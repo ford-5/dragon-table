@@ -1,0 +1,460 @@
+// =====================================================================
+// STORY ADVENTURES FOR ONE PLAYER (Solo Adventures → 📖 Story adventures)
+// The four starter adventures, rewritten as "choose what to do" stories.
+// Each scene ("node") is read aloud, then the player picks a choice:
+//
+//   { text, go: "nodeName" }                         just go there
+//   { text, check: "Stealth", dc: 12, pass, fail }  roll d20 + the hero's skill bonus
+//   { text, check: "save:wis", dc: 12, pass, fail } a saving throw instead (str dex con int wis cha)
+//   { text, fight: { map, monsters: [[name, count]] }, win }   a real solo battle on that map
+//   tick: true    (on a check) a failure ticks the story's clock
+//
+// A node can also have:
+//   tick: true       arriving ticks the clock (Under the Black Sun's eclipse clock)
+//   gain: { gp, items: [...] }   given to the hero the first time they arrive
+//   ifClockFull: "nodeName"      go there instead if the clock is full
+//   end: true        the story is over
+//
+// The stories are original to Dragon Table. Monsters and rules: SRD 5.2.1.
+// Fights are sized for ONE hero of level 1 to 2 (Easy mode doubles the hero's HP).
+// =====================================================================
+const STORY_ADVENTURES = {
+  // -------------------------------------------------------------------
+  bell: {
+    title: "🔔 The Sunken Bell",
+    about: "Goblins stole the village bell, and the dead are stirring. Get it back.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Mossbrook in the fog",
+        text: "Thick fog hangs over the village of Mossbrook like wet wool. A dog howls somewhere you can't see. Something is wrong: for the first morning in a hundred years, the great bronze bell called Old Marrow didn't ring. In the market square a woman in a muddy coat waves you over. \"Please,\" she says. \"You look like someone who can help.\"",
+        choices: [
+          { text: "Ask her what happened", go: "mayor" },
+          { text: "Look around the square for clues", check: "Investigation", dc: 10, pass: "clues", fail: "mayor" }
+        ]
+      },
+      clues: {
+        scene: "Small muddy footprints",
+        text: "By the empty bell tower you find dozens of small, muddy footprints, too small for people, and deep grooves where something very heavy was dragged away. They lead upriver, toward the old chapel. Then the woman catches up with you: she's Mayor Odette Quill.",
+        choices: [{ text: "Listen to the mayor", go: "mayor" }]
+      },
+      mayor: {
+        scene: "Mayor Odette Quill",
+        text: "\"Goblins stole the bell three nights ago,\" Mayor Odette says. \"Its ring kept the dead asleep in the crypt under the riverside chapel. Since it went quiet, something has been knocking from inside the graveyard hill.\" Young Tam, the bell-ringer, wipes his red eyes. \"Bring it back,\" the mayor says, \"and the town will pay you well.\"",
+        choices: [{ text: "Head for the old chapel", go: "chapel" }]
+      },
+      chapel: {
+        scene: "The riverside chapel",
+        text: "The old chapel leans over the river, its roof full of holes. Inside, the pews are chewed to splinters, and the floor is moving: giant rats, as big as dogs, are nesting everywhere. Behind the altar you can see a trapdoor leading down.",
+        choices: [
+          { text: "Sneak past the rats", check: "Stealth", dc: 12, pass: "trapdoor", fail: "ratsWake" },
+          { text: "Throw them your lunch to distract them", check: "Animal Handling", dc: 10, pass: "trapdoor", fail: "ratsWake" },
+          { text: "Charge in and fight!", fight: { monsters: [["Giant Rat", 3]] }, win: "trapdoor" }
+        ]
+      },
+      ratsWake: {
+        scene: "Squeak!",
+        text: "A board creaks under your foot. Every rat in the chapel turns at once, whiskers twitching, and three of the biggest come scuttling straight at you.",
+        choices: [{ text: "Fight the rats", fight: { monsters: [["Giant Rat", 3]] }, win: "trapdoor" }]
+      },
+      trapdoor: {
+        scene: "Down into the crypt",
+        text: "The trapdoor opens onto stone steps slick with river water. At the bottom, a long crypt stretches into the dark. Stone coffins line the walls, and their lids are pushed aside. Somewhere ahead, bones rattle against stone. Two skeletons turn their empty eyes toward your light.",
+        gain: { gp: 5 },
+        choices: [
+          { text: "Hum the bell's old tune to calm them", check: "Performance", dc: 13, pass: "calmDead", fail: "deadFight" },
+          { text: "Remember what calms the dead", check: "Religion", dc: 12, pass: "calmDead", fail: "deadFight" },
+          { text: "Fight your way through", go: "deadFight" }
+        ]
+      },
+      calmDead: {
+        scene: "Back to sleep",
+        text: "The skeletons stop. Slowly, almost gently, they climb back into their coffins and lie still. At the far end of the crypt a rough tunnel has been dug through the wall. You can hear goblins arguing on the other side. (You also found 5 gold pieces on the steps.)",
+        choices: [{ text: "Creep down the tunnel", go: "hoard" }]
+      },
+      deadFight: {
+        scene: "The restless dead",
+        text: "The skeletons lurch toward you, swords raised.",
+        choices: [{ text: "Fight the skeletons", fight: { map: "crypt", monsters: [["Skeleton", 2]] }, win: "afterDead" }]
+      },
+      afterDead: {
+        scene: "Quiet again",
+        text: "The last skeleton clatters to the floor in a heap. At the far end of the crypt a rough tunnel has been dug through the wall, and on the other side goblins are arguing loudly. (You also found 5 gold pieces on the steps.)",
+        choices: [{ text: "Creep down the tunnel", go: "hoard" }]
+      },
+      hoard: {
+        scene: "Snagtooth's hoard",
+        text: "The tunnel opens into a cave lit by a smoky fire. Old Marrow, the great bronze bell, hangs from a crossbeam, and goblins are bashing it with picks. On a pile of crates, wearing a stolen mayor's chain that's far too big for him, sits a goblin with one enormous tooth. \"Intruder!\" he squeals. \"Get them!\"",
+        choices: [
+          { text: "\"Wait! Let's make a deal.\"", check: "Persuasion", dc: 15, pass: "deal", fail: "bossFight" },
+          { text: "\"Run, goblins! The town guard is right behind me!\"", check: "Intimidation", dc: 14, pass: "deal", fail: "bossFight" },
+          { text: "Draw your weapon!", go: "bossFight" }
+        ]
+      },
+      bossFight: {
+        scene: "Get them!",
+        text: "Snagtooth jumps off his crates, and his goblins rush forward.",
+        choices: [{ text: "Fight Snagtooth's gang", fight: { map: "goblin-cave", monsters: [["Goblin Boss", 1], ["Goblin Minion", 2]] }, win: "won" }]
+      },
+      deal: {
+        scene: "A goblin bargain",
+        text: "Snagtooth scratches his huge tooth and thinks hard. \"Fine! Keep your noisy bell,\" he grumbles, tossing you a small sack of coins. \"Somebody with a black sun paid us to take it, and they didn't pay enough.\" The goblins scurry off into the dark.",
+        gain: { gp: 30 },
+        choices: [{ text: "Bring the bell home", go: "ending" }]
+      },
+      won: {
+        scene: "Victory in the cave",
+        text: "Snagtooth flees squealing into the tunnels. In his hoard you find sacks of coins, the mayor's chain, and a note with a black sun drawn on it: \"Bring the bell. We'll pay double.\"",
+        gain: { gp: 60 },
+        choices: [{ text: "Bring the bell home", go: "ending" }]
+      },
+      ending: {
+        scene: "The bell rings again",
+        text: "When Old Marrow is hauled back to the chapel and rung, a deep, warm note rolls out over the village, and the fog begins to thin. Under the hill the old bones settle with a sigh. Tam is laughing and crying at the same time, and Mayor Odette presses a heavy purse into your hands. You did it!",
+        gain: { gp: 60 },
+        end: true
+      }
+    }
+  },
+
+  // -------------------------------------------------------------------
+  lantern: {
+    title: "🏮 The Thornwood Lantern",
+    about: "The great lantern on the hill went dark. Wolves, a spooky mill, and kobold thieves.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "The Thornwood road",
+        text: "The road to the village of Bramblewick winds through the Thornwood, and the trees press close on both sides. The sun is going down. On the hill ahead you can see the great iron lantern standing dark against the sky. Then, from the shadows between the trunks, comes a long, low howl, and another answers it from behind you.",
+        choices: [
+          { text: "Watch the trees for glowing eyes", check: "Perception", dc: 12, pass: "wolvesSeen", fail: "wolves" },
+          { text: "Try to calm the wolves", check: "Animal Handling", dc: 14, pass: "wolvesCalm", fail: "wolves" },
+          { text: "Run for the village!", check: "Athletics", dc: 13, pass: "village", fail: "wolves" }
+        ]
+      },
+      wolvesSeen: {
+        scene: "Ready for them",
+        text: "You spot two pairs of green eyes in the bushes before they spring. You're ready: no wolf will surprise you tonight.",
+        choices: [{ text: "Fight the wolves", fight: { map: "thornwood-road", monsters: [["Wolf", 2]] }, win: "village" }]
+      },
+      wolvesCalm: {
+        scene: "Easy, now",
+        text: "You crouch low, speak softly, and don't look them in the eye. The biggest wolf sniffs the air, huffs, and slinks off into the trees, and the other follows. That was close.",
+        choices: [{ text: "Walk on to the village", go: "village" }]
+      },
+      wolves: {
+        scene: "The pack attacks",
+        text: "Two grey wolves burst out of the trees, snarling, and circle you.",
+        choices: [{ text: "Fight the wolves", fight: { map: "thornwood-road", monsters: [["Wolf", 2]] }, win: "village" }]
+      },
+      village: {
+        scene: "Bramblewick",
+        text: "Bramblewick is a huddle of thatched cottages, every window shuttered. A tiny old woman with a huge walking stick meets you at the well: Elder Mags Fenn. \"The lantern's dark, the wolves are bold, and something in the old mill is drinking our goats dry,\" she says. \"Kobolds stole the lantern's glowing heart-stone. Their tracks lead past the mill and up to the old kiln. Bring it back.\"",
+        choices: [{ text: "Take the path past the mill", go: "mill" }]
+      },
+      mill: {
+        scene: "The old mill",
+        text: "The path runs past an abandoned watermill. Its wheel creaks in the stream, and dried-up goats lie by the door. From the rafters inside comes a thin, hungry buzzing.",
+        choices: [
+          { text: "Look closely at the dead goats", check: "Investigation", dc: 10, pass: "goatClue", fail: "stirges" },
+          { text: "Sneak past the mill", check: "Stealth", dc: 13, pass: "kiln", fail: "stirges" },
+          { text: "Go in and clear it out", go: "stirges" }
+        ]
+      },
+      goatClue: {
+        scene: "Tiny bite marks",
+        text: "Tiny puncture marks: something with a long, sharp beak drank their blood. Creatures like that hate fire. You light a torch before you step inside, and that gives you an edge.",
+        choices: [{ text: "Step into the mill", fight: { map: "old-mill", monsters: [["Stirge", 2]] }, win: "millDone" }]
+      },
+      stirges: {
+        scene: "Stirges!",
+        text: "Leathery shapes drop from the rafters: stirges, like bats with mosquito beaks, and they're thirsty.",
+        choices: [{ text: "Fight the stirges", fight: { map: "old-mill", monsters: [["Stirge", 3]] }, win: "millDone" }]
+      },
+      millDone: {
+        scene: "The miller's strongbox",
+        text: "The mill is quiet. Under a loose floorboard you find the old miller's strongbox with 12 gold pieces inside.",
+        gain: { gp: 12 },
+        choices: [{ text: "Climb the hill to the kiln", go: "kiln" }]
+      },
+      kiln: {
+        scene: "The kobold kiln",
+        text: "The old brick kiln squats at the top of the hill like a sleeping beast. Low clay tunnels dig into the hillside around it. From inside you hear yapping voices, the clink of tools, and a man's bored voice: \"Faster. The cart leaves at dawn.\"",
+        choices: [
+          { text: "Check the tunnel for traps", check: "Perception", dc: 13, pass: "kilnSneak", fail: "pit" },
+          { text: "Offer the kobolds something shinier", check: "Persuasion", dc: 13, pass: "koboldsSwitch", fail: "kilnFight" },
+          { text: "Charge in!", go: "kilnFight" }
+        ]
+      },
+      pit: {
+        scene: "A hidden pit",
+        text: "The straw under your feet gives way! You tumble into a shallow pit full of sharpened sticks, and scramble out scratched and angry. The noise brings everyone running.",
+        choices: [{ text: "Fight!", fight: { map: "kobold-kiln", monsters: [["Tough", 1], ["Kobold Warrior", 2]] }, win: "kilnWon" }]
+      },
+      kilnSneak: {
+        scene: "Around the trap",
+        text: "You spot a pit hidden under loose straw and step around it. Inside, a big man called Gristle Vane is shouting at a crowd of kobolds loading a glowing stone onto a handcart. He hasn't seen you yet.",
+        choices: [{ text: "Attack while they're busy", fight: { map: "kobold-kiln", monsters: [["Tough", 1], ["Kobold Warrior", 2]] }, win: "kilnWon" }]
+      },
+      koboldsSwitch: {
+        scene: "A better deal",
+        text: "You jingle your purse at the kobolds. \"He's paying you in BUTTONS?\" you say. The kobolds look at each other, then at Gristle Vane, then drop their tools and run. Only Gristle and one loyal kobold are left.",
+        choices: [{ text: "Face Gristle Vane", fight: { map: "kobold-kiln", monsters: [["Tough", 1], ["Kobold Warrior", 1]] }, win: "kilnWon" }]
+      },
+      kilnFight: {
+        scene: "Stop them!",
+        text: "Gristle Vane draws a heavy club. \"Get rid of them,\" he snaps, and the kobolds swarm forward.",
+        choices: [{ text: "Fight!", fight: { map: "kobold-kiln", monsters: [["Tough", 1], ["Kobold Warrior", 2]] }, win: "kilnWon" }]
+      },
+      kilnWon: {
+        scene: "The heart-stone",
+        text: "Gristle Vane gives up. In his purse are 35 gold pieces, and a letter signed with a black sun. The glowing heart-stone sits in the handcart, warm as a loaf of fresh bread.",
+        gain: { gp: 35 },
+        choices: [{ text: "Carry it up to the lantern", go: "ending" }]
+      },
+      ending: {
+        scene: "The lantern shines",
+        text: "As the sky turns grey you set the heart-stone back into the great iron lamp. It flickers, then blazes with warm golden light that spills over the whole valley. Far off in the Thornwood a wolf howls once and goes quiet. Down in Bramblewick, shutters bang open and someone starts to cheer. Elder Mags pays you from the village chest.",
+        gain: { gp: 60 },
+        end: true
+      }
+    }
+  },
+
+  // -------------------------------------------------------------------
+  eclipse: {
+    title: "🌑 Under the Black Sun",
+    about: "A strange eclipse has stolen a girl's shadow. Save her life before the sun returns.",
+    start: "start",
+    clock: { max: 6, label: "🌑 Eclipse clock" },
+    nodes: {
+      start: {
+        scene: "Noon-dark in Dunmere",
+        tick: true,
+        text: "At noon the sun goes out. A black disc slides across it, ringed with a thin line of white fire, and the market square of Dunmere falls into a strange purple twilight. Your shadow stretches the wrong way, toward the sun instead of away from it. Then someone screams. By the fountain, a big man in a healer's apron is holding a girl whose skin has turned the grey of old ashes. You can see the cobblestones through her hand.",
+        choices: [
+          { text: "Run over and help", go: "rosa" },
+          { text: "Look for what's causing this", check: "Perception", dc: 11, pass: "shadowsSeen", fail: "shadowsAttack", tick: true }
+        ]
+      },
+      rosa: {
+        scene: "Rosa Hale",
+        text: "\"My daughter, Rosa!\" sobs Healer Bram Hale. Rosa can still whisper. \"Something pulled my shadow up the hill,\" she says, \"like a kite on a string.\" She has no shadow at all, and she's getting fainter.",
+        choices: [
+          { text: "Examine her", check: "Medicine", dc: 10, pass: "lore", fail: "shadowsAttack" },
+          { text: "Remember old stories about eclipses", check: "Arcana", dc: 12, pass: "lore", fail: "shadowsAttack", tick: true }
+        ]
+      },
+      lore: {
+        scene: "The black mirror",
+        text: "You remember an old story: during an eclipse, a black mirror can catch shadows. If a shadow isn't set free before the sun returns, its owner fades away forever. And now you notice dark shapes sliding across the square against the wind, coming straight for you: shadows that belong to no one.",
+        choices: [{ text: "Protect Rosa!", fight: { map: "eclipse-square", monsters: [["Shadow", 1]] }, win: "gorge" }]
+      },
+      shadowsSeen: {
+        scene: "Shadows with no owners",
+        text: "You spot them first: dark shapes sliding across the cobbles against the wind, shadows with no one to cast them. They're heading for the grey girl by the fountain. You get between them and her.",
+        choices: [{ text: "Fight the shadows", fight: { map: "eclipse-square", monsters: [["Shadow", 1]] }, win: "gorge" }]
+      },
+      shadowsAttack: {
+        scene: "Out of the dark",
+        text: "Before you can do anything, cold dark shapes rise out of the fountain's shade. A hungry Shadow, and a giant bat confused by the sudden night, come straight at you.",
+        choices: [{ text: "Fight!", fight: { map: "eclipse-square", monsters: [["Shadow", 1], ["Giant Bat", 1]] }, win: "gorge" }]
+      },
+      gorge: {
+        scene: "The bridge that grows",
+        tick: true,
+        text: "Healer Bram points up the hill. \"The old stone circle! That's where she pointed.\" The path crosses the Dunmere Gorge on a rope bridge you've walked before: twenty steps long. But under the black sun it stretches away in front of you, a hundred steps, two hundred, swaying over a drop full of purple mist.",
+        choices: [
+          { text: "Keep your eyes on the far end and walk", check: "save:wis", dc: 12, pass: "bridgeOk", fail: "bridgeBats", tick: true },
+          { text: "Study the bridge first", check: "Investigation", dc: 11, pass: "bridgeTrick", fail: "bridgeBats", tick: true },
+          { text: "Climb along the ropes underneath", check: "Athletics", dc: 13, pass: "bridgeOk", fail: "bridgeBats", tick: true }
+        ]
+      },
+      bridgeTrick: {
+        scene: "Eyes closed",
+        text: "You notice the near end of the bridge never moves: only the planks in the middle stretch. You close your eyes and walk, counting your steps. Twenty steps later your boot touches solid ground. Then the bats come, thousands of them, woken by the false night.",
+        choices: [{ text: "Fight off the bats", fight: { map: "stretching-bridge", monsters: [["Swarm of Bats", 1]] }, win: "pack" }]
+      },
+      bridgeOk: {
+        scene: "Across!",
+        text: "Step by step, the bridge shrinks back to its true length under your feet, and you reach the far side. Then the bats come pouring out from under the planks, woken by the false night.",
+        choices: [{ text: "Fight off the bats", fight: { map: "stretching-bridge", monsters: [["Swarm of Bats", 1]] }, win: "pack" }]
+      },
+      bridgeBats: {
+        scene: "Lost on the bridge",
+        text: "The bridge keeps stretching, and you lose precious time. Halfway across, a storm of bats pours out from under the planks, and a giant bat swoops at your face.",
+        choices: [{ text: "Fight!", fight: { map: "stretching-bridge", monsters: [["Swarm of Bats", 1], ["Giant Bat", 1]] }, win: "pack" }]
+      },
+      pack: {
+        scene: "A cultist's pack",
+        text: "Tangled in the bridge ropes is a pack someone dropped. Inside is a Potion of Healing and a scrap of paper: \"The mirror breaks if the stones are turned.\"",
+        gain: { items: ["Potion of Healing"] },
+        choices: [{ text: "Hurry up the hill", go: "circle" }]
+      },
+      circle: {
+        scene: "The Black Sun Circle",
+        tick: true,
+        ifClockFull: "lastChance",
+        text: "On the hilltop, nine standing stones ring a tall black mirror. In the mirror the sun is bright, and dozens of tiny shadows swim in front of it like fish. One is the shape of a girl. Robed cultists chant at the stones, and a woman in a black veil turns to face you. \"Too late,\" says Sister Veyla softly. \"When the sun returns, the light will be ours.\"",
+        choices: [
+          { text: "Tell the cultists the truth: she's tricking them", check: "Persuasion", dc: 14, pass: "fewCultists", fail: "circleFight" },
+          { text: "Rush past them and turn the stones", check: "Athletics", dc: 12, pass: "stonesTurned", fail: "circleFight" },
+          { text: "Attack Sister Veyla", go: "circleFight" }
+        ]
+      },
+      lastChance: {
+        scene: "The sun is coming back",
+        text: "As you reach the hilltop, a sliver of bright sun slips out from behind the black disc. The eclipse is ending! Nine standing stones ring a black mirror, and inside it a small girl-shaped shadow is fading. Sister Veyla and her cultists stand between you and the mirror. There's no time to talk.",
+        choices: [{ text: "Break through!", fight: { map: "black-sun-circle", monsters: [["Priest Acolyte", 1], ["Cultist", 2]] }, win: "mirrorBroken" }]
+      },
+      fewCultists: {
+        scene: "Some of them run",
+        text: "\"She'll steal YOUR shadows next!\" you shout. Half the cultists look at each other and run down the hill. Sister Veyla hisses and raises her hands. One cultist stays loyal at her side.",
+        choices: [{ text: "Fight Sister Veyla", fight: { map: "black-sun-circle", monsters: [["Priest Acolyte", 1], ["Cultist", 1]] }, win: "mirrorBroken" }]
+      },
+      stonesTurned: {
+        scene: "Turning the stones",
+        text: "You dodge between the cultists and heave at a standing stone. It grinds around. Then another! A crack zig-zags across the black mirror. Sister Veyla screams in fury and comes at you herself.",
+        choices: [{ text: "Fight Sister Veyla", fight: { map: "black-sun-circle", monsters: [["Priest Acolyte", 1]] }, win: "mirrorBroken" }]
+      },
+      circleFight: {
+        scene: "Stop them!",
+        text: "\"Keep them away from the stones!\" Sister Veyla cries, and her cultists rush at you.",
+        choices: [{ text: "Fight!", fight: { map: "black-sun-circle", monsters: [["Priest Acolyte", 1], ["Cultist", 2]] }, win: "mirrorBroken" }]
+      },
+      mirrorBroken: {
+        scene: "The mirror breaks",
+        ifClockFull: "endingSleep",
+        text: "The black mirror cracks from top to bottom with a sound like ice on a lake, and every caught shadow pours out of it in a rush of cool air. One small shadow races down the hill toward the town. In Sister Veyla's bag you find 40 gold pieces.",
+        gain: { gp: 40 },
+        choices: [{ text: "Run back to Rosa", go: "ending" }]
+      },
+      endingSleep: {
+        scene: "Just in time?",
+        text: "The black mirror cracks from top to bottom, and the caught shadows pour out, but the sun is already back. When you reach the square, Rosa is lying very still, grey as stone, fast asleep. Her shadow is back, but she won't wake. Healer Bram looks at you with desperate eyes. In Sister Veyla's bag you found 40 gold pieces.",
+        gain: { gp: 40 },
+        choices: [
+          { text: "Use your healing skills to wake her", check: "Medicine", dc: 15, pass: "ending", fail: "endingSleep2" },
+          { text: "Call her name, and remind her of home", check: "Persuasion", dc: 13, pass: "ending", fail: "endingSleep2" }
+        ]
+      },
+      endingSleep2: {
+        scene: "Keep trying",
+        text: "Rosa's fingers twitch, but she doesn't wake. Her father grips your arm. \"Don't stop. Please. I think she can hear you.\"",
+        choices: [
+          { text: "Try again", check: "Medicine", dc: 12, pass: "ending", fail: "endingSleep2" },
+          { text: "Hum the lullaby her father taught you", check: "Performance", dc: 10, pass: "ending", fail: "endingSleep2" }
+        ]
+      },
+      ending: {
+        scene: "Rosa's shadow",
+        text: "Back in the square, Rosa Hale is sitting up by the fountain, pink-cheeked and solid, and her shadow is at her feet exactly where it should be. She waves at you with both hands. Healer Bram hugs you so hard your feet leave the ground, then gives you every coin he has saved. You saved her life.",
+        gain: { gp: 100 },
+        end: true
+      }
+    }
+  },
+
+  // -------------------------------------------------------------------
+  lighthouse: {
+    title: "🌊 The Drowned Lighthouse",
+    about: "The lighthouse went dark and a ship wrecked. Find the keeper and the smugglers.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Gullrock harbour",
+        text: "Gullrock smells of salt and tar. Gulls scream over the harbour, and past the point you can see a broken mast sticking out of the rocks. Harbour master Dellan Ruse wrings his hands. \"The lighthouse has been dark for three nights, and nobody's seen Old Nan, the keeper. Last night a ship ran onto the rocks. The quickest way to the lighthouse is along the beach at low tide, but the crabs have been bold this year.\"",
+        choices: [
+          { text: "Take the beach path", go: "beach" },
+          { text: "Ask around the harbour first", check: "Persuasion", dc: 11, pass: "rumour", fail: "beach" }
+        ]
+      },
+      rumour: {
+        scene: "Harbour gossip",
+        text: "An old fisherwoman mending nets leans close. \"Captain Saltjaw's boat has been out at night,\" she whispers. \"No lights. Rowing toward the cliffs under the lighthouse. You didn't hear it from me.\"",
+        choices: [{ text: "Take the beach path", go: "beach" }]
+      },
+      beach: {
+        scene: "The beach at low tide",
+        text: "The beach is all rock pools and slippery weed. Boot prints, lots of them, lead from the water's edge up to the cliffs. Then a rock pool moves: two giant crabs, each as big as a cart wheel, rise up clacking their claws.",
+        choices: [
+          { text: "Back away slowly from their pools", check: "Nature", dc: 12, pass: "crabsAvoided", fail: "crabs" },
+          { text: "Fight them", go: "crabs" }
+        ]
+      },
+      crabsAvoided: {
+        scene: "Not your pool",
+        text: "You know crabs only fight to protect their pools, so you back off slowly and walk wide around them. They clack once and settle down. Among the rocks you find a few coins washed up from the wreck.",
+        gain: { gp: 4 },
+        choices: [{ text: "Climb up to the lighthouse", go: "lighthouse" }]
+      },
+      crabs: {
+        scene: "Snap, snap!",
+        text: "The crabs scuttle sideways toward you, claws snapping.",
+        choices: [{ text: "Fight the crabs", fight: { map: "gullrock-beach", monsters: [["Giant Crab", 2]] }, win: "lighthouse" }]
+      },
+      lighthouse: {
+        scene: "The lighthouse",
+        text: "The lighthouse door is barred from the inside, but the coal hatch at the back has been forced open. Inside, the keeper's rooms are a mess: chairs knocked over, a cold kettle, a half-eaten fish pie. A spiral stair winds up into the dark, and from above comes a faint, steady tapping: tap, tap-tap, tap. On the stairs something rustles and squeaks.",
+        choices: [
+          { text: "Listen to the tapping", check: "Insight", dc: 12, pass: "tapping", fail: "stairs" },
+          { text: "Climb the OUTSIDE wall instead", check: "Athletics", dc: 14, pass: "nan", fail: "stairs" },
+          { text: "Go up the stairs", go: "stairs" }
+        ]
+      },
+      tapping: {
+        scene: "A message",
+        text: "It's sailors' code: H-E-L-P. Someone is alive up there! You start up the stairs, fast.",
+        choices: [{ text: "Up the stairs!", go: "stairs" }]
+      },
+      stairs: {
+        scene: "Things on the stairs",
+        text: "Rats pour out of a crack in the wall, a whole squeaking carpet of them, and a giant centipede uncurls from the banister.",
+        choices: [{ text: "Fight your way up", fight: { map: "lighthouse-stairs", monsters: [["Swarm of Rats", 1], ["Giant Centipede", 1]] }, win: "nan" }]
+      },
+      nan: {
+        scene: "Old Nan Tidewell",
+        text: "At the top, in the lamp room, a small old woman is tied to a chair, tapping her boot on the floor. \"Took you long enough,\" says Old Nan Tidewell. \"Saltjaw and her gang put my light out so ships would wreck, then tied me up. They hide in the sea cave under the cliff: the cellar tunnel goes right down to it.\" She relights the great lamp, then presses two Potions of Healing into your hands.",
+        gain: { items: ["Potion of Healing", "Potion of Healing"] },
+        choices: [{ text: "Go down the cellar tunnel", go: "cove" }]
+      },
+      cove: {
+        scene: "Smugglers' cove",
+        text: "The tunnel slopes down into a huge sea cave. Lanterns hang from a wooden jetty, and crates from the wrecked ship are stacked everywhere. A big woman with a grey braid is counting coins on a barrel. \"Well, well,\" says Captain Saltjaw, without looking up. \"Nan's little rescue party. Lads, show them the way out. The wet way.\"",
+        choices: [
+          { text: "\"The lamp is lit. The whole town is coming. Give up.\"", check: "Persuasion", dc: 15, pass: "surrender", fail: "coveFight" },
+          { text: "Sneak over and cut her boat loose first", check: "Sleight of Hand", dc: 12, pass: "boatCut", fail: "coveFight" },
+          { text: "Attack!", go: "coveFight" }
+        ]
+      },
+      boatCut: {
+        scene: "No way out",
+        text: "Your knife slices the rope, and Saltjaw's boat drifts away into the dark. \"My boat!\" she roars. With no escape, her deckhand runs for it, and Saltjaw faces you alone.",
+        choices: [{ text: "Fight Captain Saltjaw", fight: { map: "smugglers-cove", monsters: [["Pirate", 1]] }, win: "won" }]
+      },
+      coveFight: {
+        scene: "On the jetty",
+        text: "Saltjaw sighs, puts down her coins and draws a cutlass. Her deckhand grabs a club.",
+        choices: [{ text: "Fight!", fight: { map: "smugglers-cove", monsters: [["Pirate", 1], ["Guard", 1]] }, win: "won" }]
+      },
+      surrender: {
+        scene: "A smart smuggler",
+        text: "Saltjaw looks at the light glowing down the tunnel, then at you, and laughs. \"Fair enough. I know when I'm beaten.\" She tosses down her cutlass and her purse.",
+        gain: { gp: 45 },
+        choices: [{ text: "March her back to town", go: "ending" }]
+      },
+      won: {
+        scene: "The cave is yours",
+        text: "Captain Saltjaw drops her cutlass and surrenders. Her purse holds 45 gold pieces, and all the stolen cargo is here, ready to go back to its owner.",
+        gain: { gp: 45 },
+        choices: [{ text: "March her back to town", go: "ending" }]
+      },
+      ending: {
+        scene: "The light on the point",
+        text: "That night the whole village gathers on the harbour wall. Up on the point the great lamp blazes out over the water, sweeping across the rocks, and a little fishing boat that waited out at sea turns safely for home. The harbour master pays you, and the ship's owner adds a reward for the cargo. Old Nan, wrapped in three blankets, raises a mug of cocoa in your direction. \"Not bad,\" she shouts. \"For a landlubber.\"",
+        gain: { gp: 80 },
+        end: true
+      }
+    }
+  }
+};

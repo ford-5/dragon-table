@@ -3702,3 +3702,56 @@ body.book-open {
     break-after: page;
   }
 }
+
+/* ---------- Story adventures on Solo Adventures (solo.html + stories.js) ---------- */
+.story-panel {
+  max-width: 680px;
+  text-align: left;
+}
+.story-panel h2 {
+  text-align: center;
+}
+.story-scene {
+  font-size: 18px;
+  line-height: 1.5;
+  color: #2b1d14;        /* dark ink on the light "read aloud" box */
+  font-style: normal;
+}
+.story-scene p {
+  color: #2b1d14;
+}
+.story-clock {
+  text-align: center;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: #c9a227;
+}
+.story-roll {
+  font-weight: bold;
+  color: #c9a227;
+}
+.story-gain {
+  color: #9fd38b;
+}
+.story-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+.story-choice {
+  text-align: left;
+  font-size: 18px;
+  margin: 0;
+}
+.story-choice .hint {
+  display: block;
+  font-size: 13px;
+}
+.story-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}

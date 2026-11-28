@@ -33,6 +33,8 @@
         <select id="story">
           <option value="bell">🔔 The Sunken Bell</option>
           <option value="lantern">🏮 The Thornwood Lantern</option>
+          <option value="eclipse">🌑 Under the Black Sun</option>
+          <option value="lighthouse">🌊 The Drowned Lighthouse</option>
         </select>
       </label>
       <label>Heroes
@@ -47,6 +49,7 @@
       </label>
       <button class="small-button" id="printBtn">🖨️ Print or save as PDF</button>
     </div>
+    <p><a class="plain-button" id="soloLink" href="solo.html?story=bell">🎧 Play this adventure on your own (read aloud, you choose)</a></p>
     <p class="hint">The fights below change to fit the party you choose, using the rules' encounter budget table.</p>
   </div>
 
@@ -90,7 +93,15 @@
       // The Thornwood Lantern (map: the pre-made map in maps.js that goes with each fight)
       wolves: { title: "Wolves on the Road", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Wolf"], mode: "ordered", map: "thornwood-road" },
       mill: { title: "Stirges in the Old Mill", target: "low", fraction: 0.8, perHeroCap: 1.5, core: [], fillers: ["Stirge"], mode: "ordered", map: "old-mill" },
-      kiln: { title: "The Kobold Kiln", target: "moderate", fraction: 1, perHeroCap: 2, core: [["Tough", 1]], core2: [["Tough", 2]], fillers: ["Kobold Warrior", "Scout"], mode: "round", map: "kobold-kiln" }
+      kiln: { title: "The Kobold Kiln", target: "moderate", fraction: 1, perHeroCap: 2, core: [["Tough", 1]], core2: [["Tough", 2]], fillers: ["Kobold Warrior", "Scout"], mode: "round", map: "kobold-kiln" },
+      // Under the Black Sun
+      shades: { title: "Shadows in the Square", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Shadow", "Giant Bat"], mode: "round", map: "eclipse-square" },
+      bridge: { title: "The Bridge That Grows", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Swarm of Bats", "Giant Bat"], mode: "round", map: "stretching-bridge" },
+      circle: { title: "The Black Sun Circle", target: "moderate", fraction: 1, perHeroCap: 2, core: [["Priest Acolyte", 1], ["Shadow", 1]], core2: [["Priest Acolyte", 1], ["Shadow", 2]], fillers: ["Cultist", "Tough"], mode: "round", map: "black-sun-circle" },
+      // The Drowned Lighthouse
+      crabs: { title: "Crabs in the Rock Pools", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Giant Crab"], mode: "ordered", map: "gullrock-beach" },
+      stairs: { title: "Things on the Stairs", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Swarm of Rats", "Giant Centipede"], mode: "round", map: "lighthouse-stairs" },
+      cove: { title: "Captain Saltjaw's Cove", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Pirate", 1]], core2: [["Pirate", 1], ["Tough", 1]], fillers: ["Tough", "Guard"], mode: "round", map: "smugglers-cove" }
     };
 
     function findMonster(name) {
@@ -228,8 +239,23 @@
         root.append(table);
       };
 
-      if (el("story").value === "lantern") {
-        buildLantern(level, size, root, { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks });
+      // Any table with its own column names (checks() is the usual Check / DC / What happens one)
+      const table = function (headers, rows) {
+        const t = make("table", "ps-table");
+        const head = make("tr");
+        for (const h of headers) head.append(make("th", "", h));
+        t.append(head);
+        for (const row of rows) {
+          const tr = make("tr");
+          for (const cell of row) tr.append(make("td", "", cell));
+          t.append(tr);
+        }
+        root.append(t);
+      };
+      const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse };
+      if (otherStories[el("story").value]) {
+        otherStories[el("story").value](level, size, root, helpers);
         return;
       }
       document.title = "The Sunken Bell: a free starter adventure";
@@ -428,6 +454,197 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE THIRD ADVENTURE: UNDER THE BLACK SUN (written for Dragon Table)
+    // The goal: save a girl's life before a strange eclipse ends.
+    // =====================================================================
+    function buildEclipse(level, size, root, h) {
+      document.title = "Under the Black Sun: a free starter adventure";
+      root.append(make("h1", "", "Under the Black Sun"));
+      root.append(make("div", "ps-sub", "A third free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · the black sun mystery from the first two adventures ends here, but it works on its own too"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "The goal is to SAVE A LIFE before the eclipse ends. Keep the Eclipse Clock (below) where the players can see it.",
+        "At the start of each scene, roll a d6 on the Eclipse Distortions table. The eclipse bends the world in strange ways.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Today at noon the sun over the hill town of Dunmere goes black: an eclipse that only happens once in a hundred years. The Circle of the Black Sun, a small group of cultists led by Sister Veyla, has waited for this day. (They're the ones who wanted the bell and the lantern in the other adventures.) At the stone circle above town they hold a black mirror that can catch shadows during an eclipse. Their first catch is the shadow of Rosa Hale, the 12-year-old daughter of the town's healer, because she was born on the day of the last eclipse shadow, and her shadow is strong.");
+      h.para("A person without a shadow fades. Rosa is turning grey and see-through. When the eclipse ends, if her shadow is still in the mirror, she'll vanish for good. The heroes must cross town, cross the gorge and break the mirror before the sun comes back.");
+      h.para("Reward: 100 gp from Healer Bram Hale (all his savings), the cult's treasure, and the town's thanks. Rosa's life is the real reward.");
+
+      h.heading("The Eclipse Clock");
+      h.para("Draw six boxes on a piece of paper. Tick one box at the start of each scene and one every time the heroes fail a check marked ⏳. When the sixth box is ticked, the eclipse is ending: the heroes have 3 rounds left to break the mirror.");
+      h.tip("Never let the clock make the game cruel. If the heroes run out of time, Rosa doesn't vanish: she turns to stone-grey and sleeps, and the heroes can still wake her with a Healer's Kit and a DC 15 Wisdom (Medicine) check once the mirror breaks. The ticking clock is there to make the game exciting, not to punish anyone.");
+
+      h.heading("Eclipse Distortions (roll a d6 at the start of each scene)");
+      h.table(["d6", "Distortion", "What happens until the scene ends"], [
+        ["1", "Long shadows", "Every shadow stretches 30 feet. Hiding is easy: Stealth checks have Advantage."],
+        ["2", "Stretched ground", "Distances lie. All ground counts as difficult terrain (every foot of movement costs 2 feet)."],
+        ["3", "Backwards echoes", "Sounds arrive before they happen. Everyone has Advantage on Initiative and can't be Surprised."],
+        ["4", "Light as a feather", "Things float a little. Jumps go twice as far, and falling creatures take no damage."],
+        ["5", "Wrong colours", "The sky turns green and the grass turns black. Each creature makes a DC 10 Wisdom save at the start of its first turn or has Disadvantage on its first attack roll."],
+        ["6", "Mirror step", "Reflections in water and metal move by themselves. Once this scene, each hero can use a Bonus Action to swap places with a willing ally they can see within 30 feet."]
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Noon-dark in Dunmere");
+      h.read("At noon the sun goes out. A black disc slides across it, ringed with a thin line of white fire, and the whole market square of Dunmere falls into a strange purple twilight. The birds stop singing. Your shadows stretch the wrong way, toward the sun instead of away from it. Then a scream cuts through the square. By the fountain, a big man in a healer's apron is holding a girl whose skin has turned the grey of old ashes. You can see the cobblestones through her hand.");
+      h.para("Healer Bram Hale begs for help. Rosa can still talk, faintly: she felt her shadow being pulled up the hill \"like a kite on a string\". Anyone looking can see she has no shadow at all.");
+      h.checks([
+        ["Medicine (examine Rosa)", "10", "She isn't sick or poisoned. Something has been taken from her, and she's getting fainter every minute."],
+        ["Arcana or Religion (the eclipse)", "12", "Old stories say shadows can be caught in a black mirror during an eclipse. If the shadow isn't freed before the sun returns, the person fades away."],
+        ["Perception (look around)", "11", "Dark shapes are sliding across the square against the wind: shadows that belong to no one. They're coming this way. ⏳ on a failure: the heroes are caught off guard."]
+      ]);
+      root.append(encounterCard("shades", level, size, [
+        "The cult sent hungry Shadows to stop anyone from following. They slip out of the fountain's shade and the stalls' awnings.",
+        "A Shadow's touch drains Strength. That's scary at level 1, so it uses its attacks on whoever hasn't been hit yet, and flees when bright light (a torch, a Light spell) is waved at it.",
+        "Giant Bats, confused by the sudden dark, swoop through the square too and attack whoever is closest.",
+        "Map: Dunmere Square at Noon-Dark (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The bridge that grows");
+      h.read("The path to the stone circle crosses the Dunmere Gorge on an old rope bridge. You've walked it before: it's twenty steps long. Now, under the black sun, it stretches away in front of you, a hundred steps, two hundred, swaying over a drop full of purple mist. And from under the planks comes a sound like dry leaves rushing: bats, thousands of them, woken by the false night.");
+      h.checks([
+        ["Wisdom save (walk toward the far end)", "12", "The bridge shrinks back to its real length for that hero. Once one hero is across, they can call out and guide the others: the rest get Advantage."],
+        ["Athletics (climb along the ropes instead)", "13", "That hero crosses safely but slowly. ⏳ on a failure: they slip and must be pulled back up."],
+        ["Investigation (the bridge)", "11", "The near end of the bridge never moves. Something is only stretching the planks in the middle: walk with your eyes closed and it stops working."]
+      ]);
+      root.append(encounterCard("bridge", level, size, [
+        "Swarms of Bats and Giant Bats attack the heroes on the bridge. Bats fly, so they don't care how long it is.",
+        "A swarm takes half damage from most single attacks but hates area spells and fire.",
+        "If a hero falls off, make it a Dexterity save DC 12 to grab the ropes. On a failure they land on a ledge 20 feet down (2d6 bludgeoning damage) and must climb back up.",
+        "Map: The Bridge That Grows (comes with the fight button). The water squares are the gorge."
+      ]));
+      h.para("Treasure: tangled in the ropes is a cultist's pack with a Potion of Healing and a scrap of paper: \"The mirror breaks if the stones are turned.\"");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The Black Sun Circle");
+      h.read("On the hilltop, nine standing stones make a ring around a tall black mirror in a stone frame. The black sun hangs straight overhead, and the mirror reflects it, but in the mirror the sun is bright, and dozens of tiny shadows swim in front of it like fish. One is the shape of a girl. Robed figures stand at the stones, chanting. A woman in a black veil turns to face you. \"You're too late,\" she says softly. \"When the sun returns, the light will be ours.\"");
+      h.checks([
+        ["Insight (Sister Veyla)", "12", "She truly believes the mirror will make the eclipse last forever, so the cult can rule a world without daylight. She's scared of the mirror breaking."],
+        ["Arcana (the mirror)", "12", "The mirror is fed by the stones. Turning any three of the nine standing stones (an action and a DC 12 Strength check each) cracks it. It can also be smashed: AC 12, 10 Hit Points."],
+        ["Persuasion (talk to the cultists)", "14", "Some of the cultists are townsfolk who were promised power. A good speech makes half of them drop their weapons and run."]
+      ]);
+      root.append(encounterCard("circle", level, size, [
+        "Sister Veyla uses the Priest Acolyte stat block. She stays by the mirror and heals her cultists. Level 2 heroes also face a second Shadow, pulled out of the mirror.",
+        "A Shadow guards the mirror. When the mirror breaks, every Shadow made by it melts away at once.",
+        "Bigger parties also face the Circle's guards, who use the Tough stat block.",
+        "Cultists fight to keep the heroes away from the stones. Let the players split up: some fight, some turn stones. That's the fun of this fight.",
+        "When the mirror breaks, read the ending straight away, even if some cultists are still standing (they flee).",
+        "Map: The Black Sun Circle (comes with the fight button, starts in fog). The # squares in the middle are the mirror's frame."
+      ]));
+      h.para("Treasure: Sister Veyla's bag holds 40 gp, a silver eclipse-shaped brooch worth 25 gp, and her notes. One hero can take an Uncommon magic item of your choice from the Library: a Pearl of Power or Goggles of Night fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("The black mirror cracks from top to bottom with a sound like ice on a lake, and every caught shadow pours out of it in a rush of cool air. One small shadow races down the hill toward the town. Overhead, the first bright sliver of sun slips out from behind the black disc. Later, in the square, Rosa Hale is standing by the fountain, pink-cheeked and solid, and her shadow is back at her feet, exactly where it should be. She waves at you with both hands.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Sister Veyla's notes say the Circle has other mirrors, waiting for the next eclipse in another land.",
+        "Rosa can now see shadows that belong to no one. She wants to be an adventurer, and her father isn't happy about it.",
+        "The bell from The Sunken Bell and the lantern from The Thornwood Lantern were meant to keep the eclipse from ever ending. Now that the mirror is broken, they're safe."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["shades", "bridge", "circle"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 100 from Healer Bram, 40 from Sister Veyla, the brooch, and the Potion of Healing.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "Under the Black Sun is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
+    // =====================================================================
+    // THE FOURTH ADVENTURE: THE DROWNED LIGHTHOUSE (written for Dragon Table)
+    // =====================================================================
+    function buildLighthouse(level, size, root, h) {
+      document.title = "The Drowned Lighthouse: a free starter adventure";
+      root.append(make("h1", "", "The Drowned Lighthouse"));
+      root.append(make("div", "ps-sub", "A fourth free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · seaside smugglers and a dark lighthouse"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "There's a mystery here: who put the light out? Let the players find the clues before they find the answer.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map.",
+        "Ask for a roll only when failing would be interesting. The DC is shown for each check."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("The fishing village of Gullrock lives by its lighthouse. Every night, keeper Old Nan Tidewell lights the great lamp so ships don't wreck on the Teeth, a line of sharp rocks off the point. For three nights the lamp has been dark, Nan hasn't come down to the village, and last night a cargo ship ran onto the rocks. By morning its cargo was gone. Captain Saltjaw, a smuggler, locked Nan in the lamp room and put the light out so ships would wreck, then hid the stolen cargo in a sea cave under the cliffs.");
+      h.para("Reward: 80 gp from the harbour master, plus a share of the recovered cargo, and Nan's grateful thanks.");
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The beach at low tide");
+      h.read("Gullrock smells of salt and tar. Gulls scream over the harbour, and out past the point you can see the broken mast of a ship stuck on the rocks. Harbour master Dellan Ruse, a nervous man in a too-tight coat, wrings his hands. \"Nobody's seen Nan for three days, and the lighthouse door is barred from the inside. The quickest way is along the beach at low tide. But the crabs have been bold this year.\"");
+      h.checks([
+        ["Investigation (the beach)", "11", "Boot prints, lots of them, lead from the water's edge to the cliff. Someone came ashore in a boat at night, more than once."],
+        ["Perception (the wreck)", "13", "The ship's crates are gone, but the ropes holding them were cut neatly with a knife. This was no accident."],
+        ["Nature (the crabs)", "10", "Giant crabs only come up this far when something big has stirred up the water: like a heavy boat being rowed in at night."]
+      ]);
+      root.append(encounterCard("crabs", level, size, [
+        "Giant Crabs grab with their claws. A grabbed hero can't move until they break free (an action and an Athletics or Acrobatics check against the crab's escape DC).",
+        "Crabs are animals: they fight to protect their rock pools. Heroes who back away from the pools can avoid some of them.",
+        "Rock pools are water squares: difficult terrain, and slippery.",
+        "Map: Gullrock Beach (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: Up the lighthouse stairs");
+      h.read("The lighthouse door is barred, but the coal hatch at the back has been forced open. Inside, the keeper's rooms are a mess: chairs knocked over, a cold kettle, a half-eaten fish pie. A spiral stair winds up into darkness, and from above you hear a faint, steady tapping: tap, tap-tap, tap. On the stairs between you and the tapping, something rustles and squeaks.");
+      h.checks([
+        ["Insight or Investigation (the tapping)", "12", "It's a code that sailors use: H-E-L-P. Somebody is alive up there."],
+        ["Investigation (the keeper's rooms)", "11", "A torn page from Nan's logbook: \"Saltjaw's boat again tonight. I'll tell the harbour master in the morning.\" She never got the chance."],
+        ["Stealth (creep up the stairs)", "13", "The heroes get the first move: the creatures on the stairs are Surprised."]
+      ]);
+      root.append(encounterCard("stairs", level, size, [
+        "Swarms of Rats pour out of the walls, and Giant Centipedes drop from the stair rails. Their bites can poison.",
+        "The stairs are narrow: only one hero at a time can fight on them. Clever heroes might find another way up, like climbing the outside wall (Athletics DC 14).",
+        "Map: The Lighthouse Stairs (comes with the fight button, starts in fog)."
+      ]));
+      h.para("At the top, Old Nan Tidewell is locked in the lamp room, thirsty and furious, but alive. Once she has a drink, she tells the heroes everything: Saltjaw's gang hides in the sea cave under the cliff, reached through a tunnel from the lighthouse cellar. And she relights the lamp.");
+      h.para("Treasure: Nan gives the heroes her old spyglass-shaped lucky charm (worth 10 gp) and two Potions of Healing from her cupboard.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Smugglers' Cove");
+      h.read("The cellar tunnel slopes down, wet and echoing, until it opens into a huge sea cave. Lanterns hang from a wooden jetty, and crates from the wrecked ship are stacked everywhere. A big woman with a grey braid and a jaw like a cliff is counting coins on a barrel. \"Well, well,\" she says, without looking up. \"Nan's little rescue party. Lads, show them the way out. The wet way.\"");
+      h.checks([
+        ["Persuasion or Intimidation (Captain Saltjaw)", "15", "She's a businesswoman, not a fool. A good argument (the lamp is lit, the town is coming) makes her surrender, and the heroes earn the XP as if they won."],
+        ["Sleight of Hand (cut the boat loose)", "12", "Saltjaw can't escape by sea. Without the boat, she fights to the end, or gives up."],
+        ["Perception (the cave)", "12", "A rope holds a net full of crates over the jetty. Cutting it (an attack against AC 10) drops the crates on whoever is below: Dexterity save DC 12 or 2d6 bludgeoning damage."]
+      ]);
+      root.append(encounterCard("cove", level, size, [
+        "Captain Saltjaw uses the Pirate stat block. She's quick and clever, and tries to reach her boat if the fight turns against her. Level 2 heroes also face her first mate, a Tough.",
+        "Her gang (Toughs and Guards) fight on the jetty. Anyone knocked into the water must swim (Athletics DC 10) to climb out.",
+        "Make the cave feel alive: waves slap the jetty, lanterns swing, coins spill everywhere.",
+        "Map: Smugglers' Cove (comes with the fight button, starts in fog). The water squares are the sea."
+      ]));
+      h.para("Treasure: Saltjaw's purse holds 45 gp. The recovered cargo is worth 300 gp: the ship's owner pays the heroes 50 gp for finding it. One hero can take an Uncommon magic item of your choice from the Library: a Cap of Water Breathing or a Cloak of the Manta Ray fits this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("That night the whole village of Gullrock gathers on the harbour wall. Up on the point, the great lamp of the lighthouse blazes out over the water, sweeping across the Teeth, and a little fishing boat that has been waiting out at sea turns safely for home. Old Nan, wrapped in three blankets, raises a mug of hot cocoa in your direction. \"Not bad,\" she shouts down. \"For landlubbers.\"");
+      h.para("Pay the heroes, let them shop, then pick a hook:");
+      h.bullets([
+        "Saltjaw had a buyer for the stolen cargo, someone in the city. Who?",
+        "The giant crabs were stirred up by something bigger than a boat. What lives under the Teeth?",
+        "Nan's logbook mentions a sunken chapel out in the bay, with a bell that still rings at low tide."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["crabs", "stairs", "cove"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 80 from the harbour master, 45 from Saltjaw, 50 from the ship's owner, Nan's charm, and two Potions of Healing.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Drowned Lighthouse is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -442,8 +659,15 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (story === "lantern" || story === "bell") el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse"].includes(story)) el("story").value = story;
     }
+    // The same adventure as a one-player story on the Solo Adventures page
+    function updateSoloLink() {
+      el("soloLink").href = "solo.html?story=" + el("story").value;
+    }
+    updateSoloLink();
+    if (embedded) el("soloLink").target = "_top";   // inside the GM Screen: open it as a whole page
+    el("story").addEventListener("change", updateSoloLink);
     el("story").addEventListener("change", function () {
       try { localStorage.setItem("adventureStory", el("story").value); } catch (error) { /* fine */ }
       build();

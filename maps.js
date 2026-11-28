@@ -207,6 +207,139 @@ const PREMADE_MAPS = [
       "#......:.......#",
       "################"
     ]
+  },
+
+  // ---- Maps for "Under the Black Sun" (adventure.html?story=eclipse) ----
+  {
+    key: "eclipse-square",
+    name: "🌑 Dunmere Square at Noon-Dark",
+    about: "A market square under the eclipse: stalls, a fountain, long wrong-way shadows.",
+    level: "Under the Black Sun, scene 1",
+    ground: "stone",
+    fog: false,
+    monsters: {},
+    rows: [
+      "####################",
+      "#..S......#........#",
+      "#...:..........T...#",
+      "#..##.......:......#",
+      "#.......~~~~.......#",
+      "#..T....~~~~...##..#",
+      "#.......~~~~.......#",
+      "#..:...........:...#",
+      "#......##......T...#",
+      "#..##.........:....#",
+      "#..................#",
+      "####################"
+    ]
+  },
+  {
+    key: "stretching-bridge",
+    name: "🌉 The Bridge That Grows",
+    about: "A rope bridge over a gorge that stretches longer while the eclipse lasts.",
+    level: "Under the Black Sun, scene 2",
+    ground: "grass",
+    fog: false,
+    monsters: {},
+    rows: [
+      "TT.....~~~~~~~~...TT",
+      "T......~~~~~~~~....T",
+      "..S....~~~~~~~~.....",
+      "...........:........",
+      "......:.............",
+      "T......~~~~~~~~....T",
+      "TT.....~~~~~~~~...TT",
+      "TTT....~~~~~~~~..TTT"
+    ]
+  },
+  {
+    key: "black-sun-circle",
+    name: "⭕ The Black Sun Circle",
+    about: "A ring of standing stones on a hilltop, a black mirror in the middle. Starts in fog.",
+    level: "Under the Black Sun, scene 3",
+    ground: "grass",
+    fog: true,
+    monsters: {},
+    rows: [
+      "TT................TT",
+      "T......T....T......T",
+      "....T..........T....",
+      "..S.................",
+      "...T......#.....T...",
+      ".........#:#........",
+      "...T......#.....T...",
+      "....................",
+      "....T..........T....",
+      "T......T....T......T",
+      "TT................TT"
+    ]
+  },
+
+  // ---- Maps for "The Drowned Lighthouse" (adventure.html?story=lighthouse) ----
+  {
+    key: "gullrock-beach",
+    name: "🦀 Gullrock Beach",
+    about: "A rocky beach at low tide, rock pools and a wrecked rowing boat.",
+    level: "The Drowned Lighthouse, scene 1",
+    ground: "sand",
+    fog: false,
+    monsters: {},
+    rows: [
+      "TT..T......T....TTTT",
+      "..S........:.....TTT",
+      "......~~.........T..",
+      "...:..~~.....##.....",
+      "..............:.....",
+      ".....T....~~........",
+      "..........~~....:...",
+      "~~~~~.............~~",
+      "~~~~~~~~~.....~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~"
+    ]
+  },
+  {
+    key: "lighthouse-stairs",
+    name: "🗼 The Lighthouse Stairs",
+    about: "The keeper's rooms and a winding stair, damp and full of things that scuttle. Starts in fog.",
+    level: "The Drowned Lighthouse, scene 2",
+    ground: "wood",
+    fog: true,
+    monsters: {},
+    rows: [
+      "################",
+      "#S.....#.......#",
+      "#......#..:....#",
+      "#..:...........#",
+      "####.####.######",
+      "#......#.......#",
+      "#..##..:..##...#",
+      "#......#.......#",
+      "######.####.####",
+      "#..............#",
+      "################"
+    ]
+  },
+  {
+    key: "smugglers-cove",
+    name: "⚓ Smugglers' Cove",
+    about: "A sea cave under the cliffs: a jetty, crates and a little boat. Starts in fog.",
+    level: "The Drowned Lighthouse, scene 3",
+    ground: "stone",
+    fog: true,
+    monsters: {},
+    rows: [
+      "####################",
+      "#S...##.....########",
+      "#....##..:.....#####",
+      "#..........##....###",
+      "##..:..##........:.#",
+      "###....##..##......#",
+      "#.................##",
+      "#..~~~~~~~~~~~~~...#",
+      "#~~~~~~~~~~~~~~~~..#",
+      "#~~~~~~~~~~~~~~~~~~#",
+      "####################"
+    ]
   }
 ];
 

@@ -49,7 +49,11 @@
     </div>
     <p class="hint">Easy is a Dragon Table solo rule (not from the rulebook), because the real rules expect a whole party of heroes helping each other.</p>
 
-    <h2>3. Where to?</h2>
+    <h2>3. 📖 Play a story</h2>
+    <p class="hint">The starter adventures, made for one player. Each scene is read aloud, then YOU decide what to do. Your hero's real skills are rolled for every check, and fights happen on the map.</p>
+    <div id="storyList" class="premade-list"></div>
+
+    <h2>4. Or explore a map</h2>
     <div id="adventureList" class="premade-list"></div>
 
     <h3 class="section-label">🎯 Training arena</h3>
@@ -61,6 +65,25 @@
       </select>
       <button class="small-button" id="arenaBtn">🎯 Train</button>
     </div>
+  </div>
+
+  <!-- ===================== A STORY (stories.js) ===================== -->
+  <div class="panel story-panel hidden" id="storyArea">
+    <h2 id="storyTitle"></h2>
+    <p id="storyClock" class="story-clock hidden"></p>
+    <div class="adv-read story-scene">
+      <div class="adv-label" id="storyScene"></div>
+      <p id="storyText"></p>
+    </div>
+    <p id="storyRoll" class="story-roll" aria-live="polite"></p>
+    <p id="storyGain" class="story-gain"></p>
+    <div id="storyChoices" class="story-choices"></div>
+    <div class="story-tools">
+      <label class="hint"><input type="checkbox" id="storyAutoRead" checked> 🔊 Read each scene aloud</label>
+      <button class="small-button" id="storyReadBtn">🔁 Read it again</button>
+      <button class="small-button" id="storyLeaveBtn">💾 Leave (your story is saved)</button>
+    </div>
+    <div id="storyVoice"></div>
   </div>
 
   <!-- ===================== PLAYING ===================== -->
@@ -128,6 +151,7 @@
   <script src="play.js"></script>
   <script src="combat.js"></script>
   <script src="maps.js"></script>
+  <script src="stories.js"></script>
   <script src="voice.js"></script>
   <script src="bookshelf.js"></script>
   <script>
@@ -330,8 +354,8 @@
       return Math.max(Math.floor((parseInt(text, 10) || 30) / 5), 1);
     }
 
-    function startAdventure(name, layout, fogOn, tutorial) {
-      if (savedGame() && !confirm("Start a new adventure? Your saved one will be replaced.")) return;
+    function startAdventure(name, layout, fogOn, tutorial, storyFight) {
+      if (!storyFight && savedGame() && !confirm("Start a new adventure? Your saved one will be replaced.")) return;
       const c = heroRecord();
       if (!c) { alert("Choose a hero first (or make one on the Characters page)."); return; }
       const maxHp = getMaxHp(c);
@@ -342,7 +366,7 @@
         name: name, heroId: c.id, cols: layout.cols, rows: layout.rows, ground: layout.ground,
         terrain: layout.terrain, fogOn: fogOn, fog: {}, round: 0, inCombat: false, order: [], turn: 0,
         moveLeft: Infinity, actionUsed: false, over: null, xp: 0, log: [],
-        tutorial: Boolean(tutorial), coached: {}, revived: false,
+        tutorial: Boolean(tutorial), coached: {}, revived: false, story: Boolean(storyFight),
         potions: (layout.potions || []).map(function (p) { return { x: p.x, y: p.y, kind: p.kind || "healing" }; }),   // still on the floor
         potionBag: [], bonusUsed: false,   // potions picked up, by kind ("healing", "greater", "superior")
         // Hit Dice for Short Rests: one per level, the class's die (d10 for a Fighter), + Constitution
@@ -372,6 +396,7 @@
       }
       picked = null;
       el("setupPanel").classList.add("hidden");
+      el("storyArea").classList.add("hidden");
       el("playArea").classList.remove("hidden");
       log("🗺️ " + name + ". " + (fogOn ? "It's dark. Your light shows only what's near you." : "Look around: danger is near."));
       coach("start", "👋 Welcome to your first adventure! The yellow token is your hero. Tap a square near you to walk there. " +
@@ -1072,9 +1097,11 @@
       game = null;
       busy = false;
       el("playArea").classList.add("hidden");
+      el("storyArea").classList.add("hidden");
       el("setupPanel").classList.remove("hidden");
       fillHeroes();
       fillAdventures();
+      fillStories();
       renderContinue();
     }
 
@@ -1196,7 +1223,9 @@
       }
 
       let hint;
-      if (game.over === "won") hint = "🏆 You won! Leave the adventure to pick another, or take on a training fight.";
+      if (game.over === "won" && game.story) hint = "🏆 You won the fight! Press 📖 Back to the story.";
+      else if (game.over === "lost" && game.story) hint = "💀 You fell. Rest and try the fight again, or leave the story for now.";
+      else if (game.over === "won") hint = "🏆 You won! Leave the adventure to pick another, or take on a training fight.";
       else if (game.over === "lost") hint = "💀 You fell. Leave the adventure, take a long rest, and try again.";
       else if (busy || (game.inCombat && current() !== hero)) hint = "⏳ " + (current() ? current().name : "The monsters") + " is acting…";
       else if (picked) hint = "🎯 Tap a monster to use " + picked.action.name + ". (Tap the floor to cancel.)";
@@ -1239,7 +1268,297 @@
           buttons.append(b);
         }
       }
+      if (game.over && game.story) {
+        if (game.over === "won") buttons.append(makeChip("📖 Back to the story", backToStory));
+        else {
+          buttons.append(makeChip("🛌 Rest and try the fight again", retryStoryFight));
+          buttons.append(makeChip("📖 Leave the story for now", function () { forgetSave(); backToMenu(); }));
+        }
+      }
       el("endTurnBtn").classList.toggle("hidden", !game.inCombat || !myTurn);
+    }
+
+    // =====================================================================
+    // STORIES (stories.js): the starter adventures as "choose what to do"
+    // The story in progress is saved in localStorage "storySave":
+    //   { key, node, clock, heroId, visited: [node names], roll, gain, fight }
+    // =====================================================================
+    let story = null;
+
+    function makeChip(text, onClick) {
+      const b = document.createElement("button");
+      b.className = "small-button";
+      b.textContent = text;
+      b.addEventListener("click", onClick);
+      return b;
+    }
+
+    function saveStory() {
+      try { localStorage.setItem("storySave", JSON.stringify(story)); } catch (error) { /* can't save: still playable */ }
+    }
+    function loadStory() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("storySave") || "null");
+        if (saved && STORY_ADVENTURES[saved.key] && STORY_ADVENTURES[saved.key].nodes[saved.node]) return saved;
+      } catch (error) { /* damaged: start fresh */ }
+      return null;
+    }
+    function forgetStory() {
+      story = null;
+      try { localStorage.removeItem("storySave"); } catch (error) { /* fine */ }
+    }
+    function storyHero() {
+      return story ? loadCharacters().find(function (c) { return c.id === story.heroId; }) || null : null;
+    }
+    // Change the story's hero and save it (gold, items)
+    function changeStoryHero(change) {
+      const list = loadCharacters();
+      const c = list.find(function (h) { return h.id === story.heroId; });
+      if (!c) return;
+      change(c);
+      saveCharacters(list);
+    }
+
+    // The cards in the setup: one per story, plus "Continue" for a saved one
+    function fillStories() {
+      const box = el("storyList");
+      box.innerHTML = "";
+      const saved = loadStory();
+      for (const key of Object.keys(STORY_ADVENTURES)) {
+        const tale = STORY_ADVENTURES[key];
+        const card = document.createElement("button");
+        card.className = "premade-card";
+        const title = document.createElement("strong");
+        title.textContent = tale.title;
+        const about = document.createElement("span");
+        about.className = "hint";
+        about.textContent = tale.about;
+        card.append(title, about);
+        if (saved && saved.key === key) {
+          const badge = document.createElement("span");
+          badge.className = "level-badge good";
+          badge.textContent = "▶️ Continue (saved)";
+          card.append(badge);
+        }
+        card.addEventListener("click", function () { startStory(key); });
+        box.append(card);
+      }
+    }
+
+    function startStory(key) {
+      const saved = loadStory();
+      if (saved && saved.key === key) {
+        story = saved;
+        el("heroPick").value = String(story.heroId);
+        if (!storyHero()) { forgetStory(); alert("The hero from this story isn't saved in this browser any more."); return; }
+        showStory(true);
+        return;
+      }
+      if (saved && !confirm("Start a new story? Your saved one (" + STORY_ADVENTURES[saved.key].title + ") will be replaced.")) return;
+      const c = heroRecord();
+      if (!c) { alert("Choose a hero first (or make one on the Characters page)."); return; }
+      story = { key: key, node: "", clock: 0, heroId: c.id, visited: [], roll: "", gain: "", fight: null };
+      enterNode(STORY_ADVENTURES[key].start);
+    }
+
+    function enterNode(name) {
+      const tale = STORY_ADVENTURES[story.key];
+      let node = tale.nodes[name];
+      if (node.ifClockFull && tale.clock && story.clock >= tale.clock.max) {
+        name = node.ifClockFull;
+        node = tale.nodes[name];
+      }
+      story.gain = "";
+      if (!story.visited.includes(name)) {
+        story.visited.push(name);
+        if (node.tick && tale.clock) story.clock = Math.min(story.clock + 1, tale.clock.max);
+        if (node.gain) {
+          const gp = node.gain.gp || 0;
+          const items = node.gain.items || [];
+          changeStoryHero(function (c) {
+            if (gp) c.coins = coinsOf(c) + gp * 100;   // coins are kept in copper pieces (rules.js)
+            for (const item of items) c.inventory = (c.inventory && c.inventory.trim() ? c.inventory.trim() + "\n" : "") + item;
+          });
+          const bits = [];
+          if (gp) bits.push(gp + " gp");
+          if (items.length) bits.push(items.join(", "));
+          story.gain = "💰 You got " + bits.join(" and ") + ". It's on your character sheet.";
+        }
+      }
+      story.node = name;
+      story.fight = null;
+      if (node.end) {
+        const finished = story;   // the save is no longer needed, but we still show the last scene
+        forgetStory();
+        story = finished;
+      } else {
+        saveStory();
+      }
+      showStory(true);
+    }
+
+    function showStory(readAloud) {
+      const tale = STORY_ADVENTURES[story.key];
+      const node = tale.nodes[story.node];
+      el("setupPanel").classList.add("hidden");
+      el("continuePanel").classList.add("hidden");
+      el("playArea").classList.add("hidden");
+      el("storyArea").classList.remove("hidden");
+      el("storyTitle").textContent = tale.title;
+      el("storyScene").textContent = node.scene;
+      el("storyText").textContent = node.text;
+      el("storyRoll").textContent = story.roll || "";
+      el("storyGain").textContent = story.gain || "";
+      const clock = el("storyClock");
+      clock.classList.toggle("hidden", !tale.clock);
+      if (tale.clock) {
+        clock.textContent = tale.clock.label + ": " + "●".repeat(story.clock) + "○".repeat(tale.clock.max - story.clock) +
+          (story.clock >= tale.clock.max ? "  The eclipse is ending!" : "  (" + (tale.clock.max - story.clock) + " left)");
+      }
+
+      const box = el("storyChoices");
+      box.innerHTML = "";
+      if (node.end) {
+        box.append(makeChip("🏆 The end! Back to Solo Adventures", function () { Voice.stop(); story = null; backToMenu(); }));
+      } else {
+        const hero = storyHero();
+        for (const choice of node.choices) {
+          const b = document.createElement("button");
+          b.className = "story-choice";
+          b.textContent = (choice.fight ? "⚔️ " : choice.check ? "🎲 " : "➡️ ") + choice.text;
+          if (choice.check && hero) {
+            const info = checkInfo(hero, choice.check);
+            const hint = document.createElement("span");
+            hint.className = "hint";
+            hint.textContent = " " + info.label + " " + formatBonus(info.bonus) + " · DC " + choice.dc;
+            b.append(hint);
+          }
+          b.addEventListener("click", function () { choose(choice); });
+          box.append(b);
+        }
+      }
+      el("storyArea").scrollIntoView({ block: "start" });
+      if (readAloud && el("storyAutoRead").checked) readStory();
+    }
+
+    function readStory() {
+      const node = STORY_ADVENTURES[story.key].nodes[story.node];
+      Voice.speak(node.scene + ". " + node.text);
+    }
+
+    // "Stealth" -> the hero's Stealth bonus; "save:wis" -> their Wisdom saving throw
+    function checkInfo(hero, check) {
+      if (check.startsWith("save:")) {
+        const key = check.slice(5);
+        const names = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };
+        return { label: names[key] + " save", bonus: getSaveBonus(hero, key) };
+      }
+      const skill = SKILLS.find(function (s) { return s.name === check; });
+      return { label: check, bonus: skill ? getSkillBonus(hero, skill) : 0 };
+    }
+
+    function choose(choice) {
+      const tale = STORY_ADVENTURES[story.key];
+      story.roll = "";
+      if (choice.go) { enterNode(choice.go); return; }
+      if (choice.check) {
+        const hero = storyHero();
+        const info = checkInfo(hero, choice.check);
+        const d20 = rollOneDie(20);   // dice.js
+        const total = d20 + info.bonus;
+        const pass = total >= choice.dc;
+        if (window.DiceFx) DiceFx.toss();
+        story.roll = "🎲 " + info.label + ": " + d20 + " " + formatBonus(info.bonus) + " = " + total + " vs DC " + choice.dc +
+          (pass ? "  ✅ Success!" : "  ❌ Not this time.");
+        if (!pass && choice.tick && tale.clock) {
+          story.clock = Math.min(story.clock + 1, tale.clock.max);
+          story.roll += "  The eclipse clock ticks.";
+        }
+        enterNode(pass ? choice.pass : choice.fail);
+        return;
+      }
+      if (choice.fight) {
+        story.fight = { fight: choice.fight, win: choice.win, title: STORY_ADVENTURES[story.key].nodes[story.node].scene };
+        saveStory();
+        startStoryFight();
+      }
+    }
+
+    // Put the story's monsters on the map: open squares about 5 to 9 squares from the
+    // hero's start, spread out a little, so the fight begins soon after you move.
+    function storyLayout(fight) {
+      const preset = fight.map && PREMADE_MAPS.find(function (p) { return p.key === fight.map; });
+      const layout = preset ? parsePremade(preset)
+        : { cols: 14, rows: 10, ground: "stone", terrain: { "6,2": "rubble", "7,7": "rubble" }, start: { x: 2, y: 5 }, monsters: [], potions: [] };
+      const open = [];
+      for (let x = 0; x < layout.cols; x++) {
+        for (let y = 0; y < layout.rows; y++) {
+          const t = layout.terrain[x + "," + y];
+          if (t === "wall" || t === "tree" || t === "water") continue;
+          const d = Math.max(Math.abs(x - layout.start.x), Math.abs(y - layout.start.y));
+          if (d >= 3) open.push({ x: x, y: y, score: Math.abs(d - 7) });
+        }
+      }
+      open.sort(function (a, b) { return a.score - b.score; });
+      const spots = [];
+      for (const [name, count] of fight.monsters) {
+        for (let i = 0; i < count; i++) {
+          const spot = open.find(function (o) {
+            return !spots.some(function (s) { return Math.max(Math.abs(s.x - o.x), Math.abs(s.y - o.y)) < 2; });
+          }) || open.find(function (o) { return !spots.some(function (s) { return s.x === o.x && s.y === o.y; }); });
+          if (!spot) break;
+          spots.push({ name: name, x: spot.x, y: spot.y });
+        }
+      }
+      layout.monsters = spots;
+      return { layout: layout, fog: Boolean(preset && preset.fog) };
+    }
+
+    function startStoryFight() {
+      Voice.stop();
+      el("heroPick").value = String(story.heroId);
+      const plan = storyLayout(story.fight.fight);
+      startAdventure("📖 " + story.fight.title, plan.layout, plan.fog, false, true);
+    }
+
+    function backToStory() {
+      if (!story) story = loadStory();
+      forgetSave();
+      game = null;
+      busy = false;
+      if (!story || !story.fight) { backToMenu(); return; }
+      el("playArea").classList.add("hidden");
+      enterNode(story.fight.win);
+    }
+
+    function retryStoryFight() {
+      if (!story) story = loadStory();
+      if (!story || !story.fight) { backToMenu(); return; }
+      changeStoryHero(function (c) {
+        takeLongRest(c);
+        c.hp = getMaxHp(c);
+      });
+      forgetSave();
+      game = null;
+      busy = false;
+      startStoryFight();
+    }
+
+    el("storyReadBtn").addEventListener("click", readStory);
+    el("storyLeaveBtn").addEventListener("click", function () {
+      Voice.stop();
+      story = null;
+      el("storyArea").classList.add("hidden");
+      backToMenu();
+    });
+    try { el("storyAutoRead").checked = localStorage.getItem("storyAutoRead") !== "off"; } catch (error) { /* on */ }
+    el("storyAutoRead").addEventListener("change", function () {
+      try { localStorage.setItem("storyAutoRead", el("storyAutoRead").checked ? "on" : "off"); } catch (error) { /* fine */ }
+      if (!el("storyAutoRead").checked) Voice.stop();
+    });
+    {
+      const picker = Voice.voicePicker();
+      if (picker) el("storyVoice").append(picker);
     }
 
     // =====================================================================
@@ -1290,7 +1609,13 @@
 
     fillHeroes();
     fillAdventures();
+    fillStories();
     renderContinue();
+    // solo.html?story=eclipse (from the starter adventure page) starts or continues that story
+    {
+      const asked = new URLSearchParams(location.search).get("story");
+      if (asked && STORY_ADVENTURES[asked] && heroRecord()) startStory(asked);
+    }
     addBookEdges(el("leftBooks"), el("rightBooks"), ["rules", "spells", "monsters"], ["items", "gear", "heroes"]);
     // solo.html?tutorial=1 (from Learn to Play) starts the tutorial straight away
     if (new URLSearchParams(location.search).get("tutorial") === "1" && !savedGame() && heroRecord()) {

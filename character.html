@@ -2597,8 +2597,28 @@
       }
     }
 
+    // =====================================================================
+    // CREATOR MODE: an endless purse, for the game's creator to try things out.
+    // It's switched on per browser (localStorage "creatorMode"), by opening
+    //   character.html?creator=on    (and ?creator=off to switch it off again)
+    // It only changes the shop on THIS device, so it can't give anyone else gold.
+    // =====================================================================
+    function creatorMode() {
+      try { return localStorage.getItem("creatorMode") === "on"; } catch (error) { return false; }
+    }
+    {
+      const asked = new URLSearchParams(location.search).get("creator");
+      if (asked === "on" || asked === "off") {
+        try { localStorage.setItem("creatorMode", asked); } catch (error) { /* can't remember: fine */ }
+      }
+    }
+
     function renderShop() {
-      document.getElementById("purseText").textContent = formatCoins(coinsOf(currentCharacter));
+      const endless = creatorMode();
+      document.getElementById("purseText").textContent = endless ? "♾️ Infinite copper and gold (creator mode)" : formatCoins(coinsOf(currentCharacter));
+      document.getElementById("spendGpBtn").classList.toggle("hidden", endless);
+      document.getElementById("addTreasureBtn").classList.toggle("hidden", endless);
+      document.getElementById("treasureGp").parentElement.classList.toggle("hidden", endless);
     }
 
     function shopSays(text) {
@@ -2638,11 +2658,12 @@
       if (!item || !item.cp) return;
       if (kind === "armor" && item.name === "Shield" && c.shield === true) { shopSays("You already carry a shield."); return; }
       if (kind === "armor" && item.name !== "Shield" && c.armor === item.name) { shopSays("You're already wearing " + item.name + "."); return; }
-      if (item.cp > coinsOf(c)) {
+      const endless = creatorMode();   // creator mode: everything is free
+      if (!endless && item.cp > coinsOf(c)) {
         shopSays("Not enough coins: " + item.name + " costs " + formatCoins(item.cp) + ", and the purse has " + formatCoins(coinsOf(c)) + ".");
         return;
       }
-      c.coins = coinsOf(c) - item.cp;
+      if (!endless) c.coins = coinsOf(c) - item.cp;
       if (kind === "weapon") {
         c.weapons = (c.weapons || []).concat([item.name]);
       } else if (kind === "armor" && item.name === "Shield") {
@@ -2656,7 +2677,9 @@
       }
       persist();
       buildSheet();
-      shopSays("🪙 Bought " + item.name + " for " + formatCoins(item.cp) + ". Left in the purse: " + formatCoins(coinsOf(c)) + ".");
+      shopSays(endless
+        ? "🪙 Bought " + item.name + ". The purse is still endless (creator mode)."
+        : "🪙 Bought " + item.name + " for " + formatCoins(item.cp) + ". Left in the purse: " + formatCoins(coinsOf(c)) + ".");
     });
 
     fillShopItems();

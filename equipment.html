@@ -25,7 +25,8 @@
 
   <h1>🛒 Equipment</h1>
   <p class="lead">3D-printed gear for your table</p>
-  <p><a class="plain-button" href="mini.html">🖨️ Design a mini of your own hero</a></p>
+  <p><a class="plain-button" href="mini.html">🖨️ Design a mini of your own hero</a>
+    <a class="plain-button" href="#gameGear">⚔️ In-game gear for your heroes ↓</a></p>
   <p id="exampleNote" class="guide-banner hidden">🧪 These are example products. Real ones are coming soon.</p>
 
   <!-- One button per section of the shop, plus "Everything" -->
@@ -56,9 +57,27 @@
     </p>
   </div>
 
+  <!-- ===== IN-GAME GEAR: bought with a hero's coins (not real money). The prices and
+       the buying rules are in rules.js (shopChoices, buyGear), shared with the hero sheet. ===== -->
+  <div class="panel game-gear" id="gameGear">
+    <h2>⚔️ In-game gear</h2>
+    <p class="hint">Weapons, armor and adventuring gear for your heroes, paid with their in-game coins. No real money.</p>
+    <div id="gearNoHeroes" class="hidden">
+      <p>You don't have a hero yet. <a href="character.html">🧙 Make one first</a>, then come back to shop.</p>
+    </div>
+    <div id="gearShop" class="hidden">
+      <label class="sheet-field">Shopping for <select id="gearHero"></select></label>
+      <p class="shop-price" id="gearPurse"></p>
+      <div id="gearTabs" class="shop-tabs"></div>
+      <p id="gearStatus" class="hint" aria-live="polite"></p>
+      <ul id="gearList" class="gear-list"></ul>
+    </div>
+  </div>
+
   <p><a href="index.html" class="back-link">← Back</a> · <a href="policies.html" class="back-link">Privacy & Shop Policies</a></p>
   <p class="hint">⚠️ Hobby items with small parts: not suitable for children under 3.</p>
 
+  <script src="rules.js"></script>
   <script src="equipment.js"></script>
   <script>
     // Shown inside the GM Screen (?embed=1): hide the page furniture.
@@ -319,6 +338,71 @@
     });
   </script>
   <!-- The "Send feedback" link at the bottom of the page -->
+  <script>
+    // =====================================================================
+    // IN-GAME GEAR SECTION
+    // =====================================================================
+    const GEAR_KINDS = [
+      { kind: "weapon", label: "🗡️ Weapons" },
+      { kind: "armor", label: "🛡️ Armor" },
+      { kind: "gear", label: "🎒 Adventuring gear" }
+    ];
+    let gearHeroes = loadCharacters();   // rules.js: the heroes saved in this browser
+    let gearKind = "weapon";
+
+    // Creator mode (username "AM", or ?creator=on): everything is free.
+    function gearIsFree() {
+      try { return localStorage.getItem("creatorMode") === "on"; } catch (error) { return false; }
+    }
+
+    function gearHero() {
+      return gearHeroes.find(function (c) { return String(c.id) === el("gearHero").value; });
+    }
+
+    function renderGear() {
+      const hero = gearHero();
+      el("gearPurse").textContent = gearIsFree()
+        ? "♾️ Infinite copper and gold (creator mode)"
+        : "👛 " + hero.name + "'s purse: " + formatCoins(coinsOf(hero));
+
+      el("gearTabs").innerHTML = "";
+      for (const tab of GEAR_KINDS) {
+        const button = makeButton(tab.label, "small-button" + (tab.kind === gearKind ? " picked" : ""), function () {
+          gearKind = tab.kind;
+          el("gearStatus").textContent = "";
+          renderGear();
+        });
+        el("gearTabs").append(button);
+      }
+
+      el("gearList").innerHTML = "";
+      for (const item of shopChoices(gearKind)) {
+        const row = document.createElement("li");
+        const name = document.createElement("span");
+        name.textContent = item.name;
+        const price = document.createElement("span");
+        price.className = "gear-price";
+        price.textContent = formatCoins(item.cp);
+        const buy = makeButton("🪙 Buy", "small-button", function () {
+          const result = buyGear(hero, gearKind, item.name, gearIsFree());
+          if (result.ok) saveCharacters(gearHeroes);   // rules.js
+          el("gearStatus").textContent = result.message;
+          renderGear();
+        });
+        row.append(name, price, buy);
+        el("gearList").append(row);
+      }
+    }
+
+    if (gearHeroes.length) {
+      for (const c of gearHeroes) el("gearHero").append(new Option(c.name || "Unnamed hero", String(c.id)));
+      el("gearHero").addEventListener("change", function () { el("gearStatus").textContent = ""; renderGear(); });
+      el("gearShop").classList.remove("hidden");
+      renderGear();
+    } else {
+      el("gearNoHeroes").classList.remove("hidden");
+    }
+  </script>
   <script src="pwa.js"></script>
   <script src="feedback.js"></script>
 </body>

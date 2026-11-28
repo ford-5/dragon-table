@@ -165,7 +165,7 @@
       const error = document.getElementById("usernameError");
       const name = DragonInbox.setUsername(input.value);
       error.classList.toggle("hidden", Boolean(name));
-      error.textContent = name ? "" : "Usernames are 2 to 20 letters or numbers (- and _ are fine), starting and ending with a letter or number. (\"am\" is taken.)";
+      error.textContent = name ? "" : "Usernames are 2 to 20 letters or numbers (- and _ are fine), starting and ending with a letter or number.";
       if (name) showWelcome();
     }
     function changeUsername() {

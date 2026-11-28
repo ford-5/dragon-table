@@ -1689,6 +1689,42 @@ function formatCoins(cp) {
   return parts.join(" ");
 }
 
+// What the shop sells, by kind: "weapon", "armor" or "gear". Each is { name, cp }.
+// Used by the hero sheet's shop day and the Equipment page's in-game gear section.
+function shopChoices(kind) {
+  const priced = function (thing) { return { name: thing.name, cp: GEAR_PRICES_CP[thing.name] }; };
+  if (kind === "weapon") return WEAPONS.map(priced).filter(function (item) { return item.cp; });
+  if (kind === "armor") return ARMOR.map(priced).concat([{ name: "Shield", cp: GEAR_PRICES_CP.Shield }]).filter(function (item) { return item.cp; });
+  return ADVENTURING_GEAR;
+}
+
+// Buy one thing for a hero. free = creator mode (the endless purse).
+// Changes the character and returns { ok, message }; the page then saves it.
+function buyGear(c, kind, itemName, free) {
+  const item = shopChoices(kind).find(function (i) { return i.name === itemName; });
+  if (!item || !item.cp) return { ok: false, message: "That isn't in the shop." };
+  if (kind === "armor" && item.name === "Shield" && c.shield === true) return { ok: false, message: c.name + " already carries a shield." };
+  if (kind === "armor" && item.name !== "Shield" && c.armor === item.name) return { ok: false, message: c.name + " is already wearing " + item.name + "." };
+  if (!free && item.cp > coinsOf(c)) {
+    return { ok: false, message: "Not enough coins: " + item.name + " costs " + formatCoins(item.cp) + ", and the purse has " + formatCoins(coinsOf(c)) + "." };
+  }
+  if (!free) c.coins = coinsOf(c) - item.cp;
+  if (kind === "weapon") {
+    c.weapons = (c.weapons || []).concat([item.name]);
+  } else if (kind === "armor" && item.name === "Shield") {
+    c.shield = true;
+    if (typeof c.armor !== "string") c.armor = "none";   // AC is now worked out by the rules
+  } else if (kind === "armor") {
+    c.armor = item.name;   // worn straight away; AC is worked out by the rules
+    if (typeof c.shield !== "boolean") c.shield = false;
+  } else {
+    c.inventory = (c.inventory && c.inventory.trim() ? c.inventory.trim() + "\n" : "") + item.name;
+  }
+  return { ok: true, message: free
+    ? "🪙 Bought " + item.name + ". The purse is still endless (creator mode)."
+    : "🪙 Bought " + item.name + " for " + formatCoins(item.cp) + ". Left in the purse: " + formatCoins(coinsOf(c)) + "." };
+}
+
 // The picture of a saved hero, found by name (the map and the GM's cards only know names)
 function portraitByName(name) {
   const hero = loadCharacters().find(function (c) { return c.name === name; });

@@ -24,7 +24,7 @@
 
   // THE CREATOR'S USERNAME. In creator mode (localStorage "creatorMode", switched on by
   // opening any page that loads this file with ?creator=on) your username is always "am",
-  // shown as "AM (App Master)". Nobody else can pick "am" in this app.
+  // shown as "AM (App Master)". Typing "AM" as your username switches creator mode on too.
   const CREATOR_USERNAME = "am";
   const CREATOR_NAME = "AM (App Master)";
   {
@@ -46,7 +46,11 @@
   }
   function setUsername(text) {
     const name = cleanUsername(text);
-    if (!isValidUsername(name) || (name === CREATOR_USERNAME && !isCreator())) return "";
+    if (!isValidUsername(name)) return "";
+    // Choosing "AM" switches creator mode on: infinite copper and gold in the shop.
+    if (name === CREATOR_USERNAME) {
+      try { localStorage.setItem("creatorMode", "on"); } catch (error) { /* can't remember: fine */ }
+    }
     try { localStorage.setItem("username", name); } catch (error) { /* storage blocked */ }
     return name;
   }

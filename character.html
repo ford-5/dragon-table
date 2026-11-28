@@ -2582,13 +2582,6 @@
     // GOLD AND SHOP DAY: treasure goes into the purse (character.coins, in copper),
     // and the shop turns coins into gear on the sheet. Prices come from rules.js.
     // =====================================================================
-    function shopChoices(kind) {
-      const priced = function (thing) { return { name: thing.name, cp: GEAR_PRICES_CP[thing.name] }; };
-      if (kind === "weapon") return WEAPONS.map(priced);
-      if (kind === "armor") return ARMOR.map(priced).concat([{ name: "Shield", cp: GEAR_PRICES_CP.Shield }]);
-      return ADVENTURING_GEAR;
-    }
-
     function fillShopItems() {
       const select = document.getElementById("shopItem");
       select.innerHTML = "";
@@ -2652,34 +2645,14 @@
     document.getElementById("shopKind").addEventListener("change", fillShopItems);
 
     document.getElementById("buyBtn").addEventListener("click", function () {
-      const c = currentCharacter;
-      const kind = document.getElementById("shopKind").value;
-      const item = shopChoices(kind).find(function (i) { return i.name === document.getElementById("shopItem").value; });
-      if (!item || !item.cp) return;
-      if (kind === "armor" && item.name === "Shield" && c.shield === true) { shopSays("You already carry a shield."); return; }
-      if (kind === "armor" && item.name !== "Shield" && c.armor === item.name) { shopSays("You're already wearing " + item.name + "."); return; }
-      const endless = creatorMode();   // creator mode: everything is free
-      if (!endless && item.cp > coinsOf(c)) {
-        shopSays("Not enough coins: " + item.name + " costs " + formatCoins(item.cp) + ", and the purse has " + formatCoins(coinsOf(c)) + ".");
-        return;
+      // buyGear (rules.js) checks the price and changes the hero; we save and redraw.
+      const result = buyGear(currentCharacter, document.getElementById("shopKind").value,
+        document.getElementById("shopItem").value, creatorMode());
+      if (result.ok) {
+        persist();
+        buildSheet();
       }
-      if (!endless) c.coins = coinsOf(c) - item.cp;
-      if (kind === "weapon") {
-        c.weapons = (c.weapons || []).concat([item.name]);
-      } else if (kind === "armor" && item.name === "Shield") {
-        c.shield = true;
-        if (typeof c.armor !== "string") c.armor = "none";   // AC is now worked out by the rules
-      } else if (kind === "armor") {
-        c.armor = item.name;   // worn straight away; AC is worked out by the rules
-        if (typeof c.shield !== "boolean") c.shield = false;
-      } else {
-        c.inventory = (c.inventory && c.inventory.trim() ? c.inventory.trim() + "\n" : "") + item.name;
-      }
-      persist();
-      buildSheet();
-      shopSays(endless
-        ? "🪙 Bought " + item.name + ". The purse is still endless (creator mode)."
-        : "🪙 Bought " + item.name + " for " + formatCoins(item.cp) + ". Left in the purse: " + formatCoins(coinsOf(c)) + ".");
+      shopSays(result.message);
     });
 
     fillShopItems();

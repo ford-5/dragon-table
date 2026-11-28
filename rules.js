@@ -1662,7 +1662,7 @@ const ADVENTURING_GEAR = [
   { name: "Hooded Lantern", cp: 500 }, { name: "Hunting Trap", cp: 500 }, { name: "Lamp", cp: 50 },
   { name: "Manacles", cp: 200 }, { name: "Mirror", cp: 500 }, { name: "Oil (flask)", cp: 10 },
   { name: "Potion of Healing", cp: 5000 }, { name: "Rations (1 day)", cp: 50 }, { name: "Rope (50 feet)", cp: 100 },
-  { name: "Shovel", cp: 200 }, { name: "Tent", cp: 200 }, { name: "Tinderbox", cp: 50 }, { name: "Torch", cp: 1 },
+  { name: "Shovel", cp: 200 }, { name: "Spellbook", cp: 5000 }, { name: "Tent", cp: 200 }, { name: "Tinderbox", cp: 50 }, { name: "Torch", cp: 1 },
   { name: "Waterskin", cp: 20 }
 ];
 

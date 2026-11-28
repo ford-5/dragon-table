@@ -32,6 +32,29 @@
   </nav>
 
   <h1>🐉 Dragon Table</h1>
+
+  <!-- WELCOME + USERNAME. First visit: pick a username. After that: "Welcome back".
+       The username is how a Game Master sends you their game code (see inbox.js). -->
+  <div id="welcomeBox" class="panel welcome-box">
+    <div id="welcomeNew" class="hidden">
+      <h2>👋 Welcome to Dragon Table!</h2>
+      <p>Pick a username. Then your Game Master can type it and send you the code for their game, straight to this page.</p>
+      <label class="sheet-field">Your username
+        <input id="usernameInput" type="text" class="wide-input" maxlength="20" placeholder="e.g. brave_otter" autocomplete="off" autocapitalize="none">
+      </label>
+      <p class="hint">3 to 20 letters or numbers (- and _ are fine). Don't use your full real name.</p>
+      <button onclick="saveUsername()">✅ Save my username</button>
+      <button class="small-button" onclick="skipWelcome()">Skip for now</button>
+      <p id="usernameError" class="chat-error hidden"></p>
+    </div>
+    <div id="welcomeBack" class="hidden">
+      <h2>👋 Welcome back, <span id="welcomeName"></span>!</h2>
+      <p class="hint">Your username: <strong id="welcomeUser"></strong> · tell it to your Game Master.
+        <button class="small-button" onclick="changeUsername()">✏️ Change</button></p>
+      <p id="inboxStatus" class="hint"></p>
+    </div>
+  </div>
+
   <p class="lead">Who's sitting down at the table?</p>
 
   <!-- The start page is a TABLE seen from above: the Game Master sits in the
@@ -119,7 +142,46 @@
   </footer>
   <!-- The "Send feedback" link at the bottom of the page -->
   <script src="monetize.js"></script>
+  <script src="dicefx.js"></script>
+  <script src="inbox.js"></script>
   <script>
+    // ---------- Welcome + username (inbox.js does the saving and listening) ----------
+    function showWelcome() {
+      const name = DragonInbox.getUsername();
+      let skipped = false;
+      try { skipped = sessionStorage.getItem("skipWelcome") === "yes"; } catch (error) { /* fine */ }
+      document.getElementById("welcomeNew").classList.toggle("hidden", Boolean(name));
+      document.getElementById("welcomeBack").classList.toggle("hidden", !name);
+      document.getElementById("welcomeBox").classList.toggle("hidden", !name && skipped);
+      if (name) {
+        document.getElementById("welcomeName").textContent = name;
+        document.getElementById("welcomeUser").textContent = name;
+        DragonInbox.listen(function (text) { document.getElementById("inboxStatus").textContent = text; });
+      }
+    }
+    function saveUsername() {
+      const input = document.getElementById("usernameInput");
+      const error = document.getElementById("usernameError");
+      const name = DragonInbox.setUsername(input.value);
+      error.classList.toggle("hidden", Boolean(name));
+      error.textContent = name ? "" : "Usernames are 3 to 20 letters or numbers (- and _ are fine), starting and ending with a letter or number.";
+      if (name) showWelcome();
+    }
+    function changeUsername() {
+      document.getElementById("usernameInput").value = DragonInbox.getUsername();
+      document.getElementById("welcomeBack").classList.add("hidden");
+      document.getElementById("welcomeNew").classList.remove("hidden");
+    }
+    function skipWelcome() {
+      try { sessionStorage.setItem("skipWelcome", "yes"); } catch (error) { /* fine */ }
+      document.getElementById("welcomeBox").classList.add("hidden");
+    }
+    document.getElementById("usernameInput").addEventListener("keydown", function (event) {
+      if (event.key === "Enter") saveUsername();
+    });
+    showWelcome();
+
+
     document.getElementById("shareLink").addEventListener("click", function (event) {
       event.preventDefault();
       shareApp(document.getElementById("shareStatus"));

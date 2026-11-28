@@ -1,0 +1,144 @@
+// =====================================================================
+// USERNAME + GAME-CODE INBOX
+// Your username lives in this browser (localStorage "username").
+// While the home page (or the Player pages) is open, this file "listens" under
+// that username on PeerJS, the same free matchmaking service live games use.
+// A Game Master can then type your username and send you their game code:
+// a box pops up with a Join button.
+//
+// Everything is inside one function (an "IIFE") so none of these names can
+// clash with names in other shared files. Pages use window.DragonInbox.
+// =====================================================================
+(function () {
+  const NAME_PREFIX = "dndname-";   // live games use "dndtable-", the video room "dndroom-"
+  const PEERJS_URL = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+
+  // Usernames: 3–20 letters, numbers, - or _. Stored lowercase so "Ford_5" and "ford_5" are the same person.
+  function cleanUsername(text) {
+    return String(text || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20);
+  }
+  function isValidUsername(name) {
+    // PeerJS ids must start and end with a letter or number.
+    return /^[a-z0-9][a-z0-9_-]{1,18}[a-z0-9]$/.test(name);
+  }
+
+  function getUsername() {
+    try { return cleanUsername(localStorage.getItem("username")); } catch (error) { return ""; }
+  }
+  function setUsername(text) {
+    const name = cleanUsername(text);
+    if (!isValidUsername(name)) return "";
+    try { localStorage.setItem("username", name); } catch (error) { /* storage blocked */ }
+    return name;
+  }
+
+  // PeerJS is only on the live-game pages; elsewhere we add it when needed.
+  function loadPeerJs() {
+    if (typeof Peer !== "undefined") return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      const script = document.createElement("script");
+      script.src = PEERJS_URL;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+  }
+
+  // ---------- LISTENING (the player's side) ----------
+  let inboxPeer = null;
+  let statusListener = function () {};
+  let popupOpen = false;
+
+  function setStatus(text) { statusListener(text); }
+
+  async function listen(onStatus) {
+    if (onStatus) statusListener = onStatus;
+    const name = getUsername();
+    if (inboxPeer) { inboxPeer.destroy(); inboxPeer = null; }
+    if (!name) { setStatus(""); return; }
+    try { await loadPeerJs(); } catch (error) { setStatus("📭 Offline: no inbox right now."); return; }
+
+    setStatus("📬 Connecting your inbox…");
+    const me = new Peer(NAME_PREFIX + name);
+    inboxPeer = me;
+    me.on("open", function () {
+      setStatus("📬 Inbox open: a Game Master can send you a game code while this page is open.");
+    });
+    me.on("connection", function (connection) {
+      connection.on("data", function (data) {
+        if (!data || data.type !== "invite") return;
+        // Clean everything that came from someone else before showing it.
+        const code = String(data.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+        const from = String(data.from || "A Game Master").replace(/[\u0000-\u001f]/g, "").slice(0, 40);
+        const game = String(data.game || "").replace(/[\u0000-\u001f]/g, "").slice(0, 40);
+        if (code.length !== 6) return;
+        connection.send({ type: "got" });   // tell the GM it arrived
+        showInvite(from, game, code);
+        setTimeout(function () { connection.close(); }, 1000);
+      });
+    });
+    me.on("error", function (error) {
+      if (error.type === "unavailable-id") {
+        setStatus("📭 That username's inbox is already open: in another tab, or someone else is using \"" + name + "\" right now. Try closing other tabs, or pick a different name.");
+      } else if (error.type === "network" || error.type === "server-error" || error.type === "socket-error") {
+        setStatus("📭 Can't reach the internet, so the inbox is closed for now.");
+      }
+    });
+    me.on("disconnected", function () {
+      if (inboxPeer === me && !me.destroyed) me.reconnect();
+    });
+  }
+
+  // The pop-up: "AM invited you to a game!"  [Join] [Not now]
+  function showInvite(from, game, code) {
+    if (popupOpen) return;   // one at a time
+    popupOpen = true;
+    const box = document.createElement("div");
+    box.className = "invite-popup";
+    box.setAttribute("role", "alertdialog");
+
+    const title = document.createElement("strong");
+    title.textContent = "🎲 " + from + " invited you to a game!";
+    const text = document.createElement("p");
+    text.textContent = (game ? "\"" + game + "\" · " : "") + "Game code: " + code;
+    const join = document.createElement("a");
+    join.className = "plain-button";
+    join.href = "join.html?code=" + code;
+    join.textContent = "🚪 Join the game";
+    const later = document.createElement("button");
+    later.className = "small-button";
+    later.textContent = "Not now";
+    later.addEventListener("click", function () { box.remove(); popupOpen = false; });
+
+    box.append(title, text, join, " ", later);
+    document.body.append(box);
+    if (window.DiceFx && DiceFx.sound) { try { DiceFx.sound(); } catch (error) { /* no sound: fine */ } }
+  }
+
+  // ---------- SENDING (the Game Master's side) ----------
+  // fromPeer: the GM's open game connection. Resolves with a message to show.
+  function sendCode(fromPeer, username, details) {
+    const name = cleanUsername(username);
+    return new Promise(function (resolve) {
+      if (!isValidUsername(name)) { resolve("Usernames are 3 to 20 letters or numbers (- and _ are fine too)."); return; }
+      if (!fromPeer || fromPeer.destroyed) { resolve("Open a game first."); return; }
+      let done = false;
+      function finish(message) { if (!done) { done = true; resolve(message); } }
+
+      const connection = fromPeer.connect(NAME_PREFIX + name, { reliable: true });
+      connection.on("open", function () {
+        connection.send({ type: "invite", from: details.from, game: details.game, code: details.code });
+      });
+      connection.on("data", function (data) {
+        if (data && data.type === "got") { finish("✅ Sent! " + name + " got your code."); connection.close(); }
+      });
+      // PeerJS reports "nobody with that id" as an error on the whole peer, so we time out instead.
+      setTimeout(function () {
+        finish("📭 " + name + " isn't online right now. They need Dragon Table's home page open. You can also copy the code and send it another way.");
+        connection.close();
+      }, 8000);
+    });
+  }
+
+  window.DragonInbox = { getUsername, setUsername, cleanUsername, isValidUsername, listen, sendCode };
+})();

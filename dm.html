@@ -78,6 +78,14 @@
           <button class="small-button" onclick="copyText(gameCode, 'Code copied!')">📋 Copy code</button>
           <button class="small-button" onclick="copyText(inviteLink, 'Invite link copied!')" id="copyInviteBtn">🔗 Copy invite link</button>
           <p id="inviteNote" class="hint"></p>
+          <!-- Send the code straight to a player's username (inbox.js) -->
+          <div class="send-code">
+            <label class="sheet-field">📨 Send the code to a username
+              <input id="sendToUser" type="text" class="wide-input" maxlength="20" placeholder="e.g. brave_otter" autocomplete="off" autocapitalize="none">
+            </label>
+            <button class="small-button" onclick="sendCodeToUser()">📨 Send</button>
+            <p id="sendCodeStatus" class="hint"></p>
+          </div>
           <p id="liveStatus" class="hint"></p>
 
           <h3 class="section-label">Join requests</h3>
@@ -324,6 +332,7 @@
 
   <!-- PeerJS (MIT license, version pinned) connects the GM's browser straight to the players' browsers. -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="inbox.js"></script>
   <script src="video.js"></script>
 
   <script>
@@ -1426,6 +1435,17 @@
       box.classList.toggle("hidden", !text);
     }
 
+    // Send the game code to a player's username. They see a pop-up with a Join button
+    // if Dragon Table's home page (or the Player pages) is open on their device.
+    async function sendCodeToUser() {
+      const input = document.getElementById("sendToUser");
+      const status = document.getElementById("sendCodeStatus");
+      status.textContent = "Sending…";
+      status.textContent = await DragonInbox.sendCode(peer, input.value, {
+        from: gmName(), game: openGameName, code: gameCode
+      });
+    }
+
     function setLiveStatus(text) {
       document.getElementById("liveStatus").textContent = text;
     }
@@ -1472,6 +1492,8 @@
       });
 
       peer.on("error", function (error) {
+        // A username we sent the code to isn't online: sendCodeToUser already says so.
+        if (error.type === "peer-unavailable" && String(error.message).includes("dndname-")) return;
         // Someone else already holds that code (very unlikely): try a different one.
         if (error.type === "unavailable-id" && keepCode && attempt < 24) {
           dropPeer(me);

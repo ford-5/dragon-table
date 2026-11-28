@@ -1663,7 +1663,11 @@ const ADVENTURING_GEAR = [
   { name: "Druidic Focus: Sprig of Mistletoe", cp: 100 }, { name: "Druidic Focus: Wooden Staff", cp: 500 }, { name: "Druidic Focus: Yew Wand", cp: 1000 },
   { name: "Grappling Hook", cp: 200 }, { name: "Healer's Kit", cp: 500 }, { name: "Holy Symbol", cp: 500 }, { name: "Holy Water", cp: 2500 },
   { name: "Hooded Lantern", cp: 500 }, { name: "Hunting Trap", cp: 500 }, { name: "Lamp", cp: 50 },
-  { name: "Manacles", cp: 200 }, { name: "Mirror", cp: 500 }, { name: "Oil (flask)", cp: 10 },
+  { name: "Manacles", cp: 200 }, { name: "Mirror", cp: 500 },
+  { name: "Musical Instrument: Bagpipes", cp: 3000 }, { name: "Musical Instrument: Drum", cp: 600 }, { name: "Musical Instrument: Dulcimer", cp: 2500 },
+  { name: "Musical Instrument: Flute", cp: 200 }, { name: "Musical Instrument: Horn", cp: 300 }, { name: "Musical Instrument: Lute", cp: 3500 },
+  { name: "Musical Instrument: Lyre", cp: 3000 }, { name: "Musical Instrument: Pan Flute", cp: 1200 }, { name: "Musical Instrument: Shawm", cp: 200 },
+  { name: "Musical Instrument: Viol", cp: 3000 }, { name: "Oil (flask)", cp: 10 },
   { name: "Potion of Healing", cp: 5000 }, { name: "Rations (1 day)", cp: 50 }, { name: "Rope (50 feet)", cp: 100 },
   { name: "Shovel", cp: 200 }, { name: "Spellbook", cp: 5000 }, { name: "Tent", cp: 200 }, { name: "Tinderbox", cp: 50 }, { name: "Torch", cp: 1 },
   { name: "Waterskin", cp: 20 }

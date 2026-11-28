@@ -1654,6 +1654,8 @@ const GEAR_PRICES_CP = {
 
 // Adventuring gear: bought items go into the hero's inventory notes
 const ADVENTURING_GEAR = [
+  { name: "Arcane Focus: Crystal", cp: 1000 }, { name: "Arcane Focus: Orb", cp: 2000 }, { name: "Arcane Focus: Rod", cp: 1000 },
+  { name: "Arcane Focus: Staff", cp: 500 }, { name: "Arcane Focus: Wand", cp: 1000 },
   { name: "Arrows (20)", cp: 100 }, { name: "Crossbow Bolts (20)", cp: 100 }, { name: "Antitoxin", cp: 5000 },
   { name: "Backpack", cp: 200 }, { name: "Ball Bearings", cp: 100 }, { name: "Bedroll", cp: 100 },
   { name: "Bell", cp: 100 }, { name: "Caltrops", cp: 100 }, { name: "Candle", cp: 1 }, { name: "Chain (10 feet)", cp: 500 },

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Link cards to hand out</title>
+  <meta name="description" content="Print a sheet of small cards with Dragon Table's link and a QR code, cut them out and hand them to friends.">
+  <link rel="stylesheet" href="style.css">
+  <!-- App icon, colors, and the file that makes Dragon Table installable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+  <!-- Smaller paper margins here, so 5 rows of 2-inch cards fit on every page -->
+  <style>@media print { @page { margin: 8mm; } }</style>
+</head>
+
+<body class="paper-body">
+  <nav class="top-nav no-print">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+
+  <h1 class="no-print">✂️ Link cards to hand out</h1>
+  <div class="panel no-print">
+    <p>Print this page, cut along the dashed lines, and give the cards to friends. They can scan the square code with a phone camera, or type the link.</p>
+    <div class="settings add-form">
+      <label>How many cards
+        <select id="cardCount">
+          <option value="10">10 (1 page)</option>
+          <option value="20" selected>20 (2 pages)</option>
+          <option value="30">30 (3 pages)</option>
+        </select>
+      </label>
+      <button id="printCardsBtn">🖨️ Print the cards</button>
+    </div>
+    <p class="hint">Tip: thick paper or card stock makes them feel like real business cards.</p>
+  </div>
+
+  <!-- The cards are made by the script below: 10 per page, 2 across and 5 down -->
+  <div id="cardSheet" class="link-cards"></div>
+
+  <p class="no-print"><a href="support.html" class="back-link">← Back to Support Dragon Table</a></p>
+
+  <script>
+    const SITE_LINK = "ford-5.github.io/dragon-table";
+
+    // One card: QR code on the left, the name and link on the right.
+    function makeCard() {
+      const card = document.createElement("div");
+      card.className = "link-card";
+
+      const qr = document.createElement("img");
+      qr.src = "icons/qr-site.svg";   // made once from the link; a phone camera reads it
+      qr.alt = "QR code for " + SITE_LINK;
+      qr.className = "link-card-qr";
+
+      const words = document.createElement("div");
+      words.className = "link-card-words";
+      const title = document.createElement("strong");
+      title.className = "link-card-title";
+      title.textContent = "🐉 Dragon Table";
+      const about = document.createElement("span");
+      about.className = "link-card-about";
+      about.textContent = "A free fifth-edition tabletop app: make heroes, learn to play, and adventure with friends.";
+      const link = document.createElement("span");
+      link.className = "link-card-link";
+      link.textContent = SITE_LINK;
+      const small = document.createElement("span");
+      small.className = "link-card-small";
+      small.textContent = "No sign-up. Works on phones, tablets and computers.";
+      words.append(title, about, link, small);
+
+      card.append(qr, words);
+      return card;
+    }
+
+    function buildCards() {
+      const sheet = document.getElementById("cardSheet");
+      sheet.innerHTML = "";
+      const count = Number(document.getElementById("cardCount").value);
+      for (let i = 0; i < count; i++) sheet.append(makeCard());
+    }
+
+    document.getElementById("cardCount").addEventListener("change", buildCards);
+    document.getElementById("printCardsBtn").addEventListener("click", function () { window.print(); });
+    buildCards();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

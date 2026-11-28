@@ -3626,3 +3626,79 @@ body.book-open {
   color: #c9a227;
   white-space: nowrap;
 }
+
+/* ---------- Link cards to cut out (cards.html) ----------
+   Business-card size (3.5 × 2 inches), 2 across and 5 down = 10 on a page. */
+.link-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 3.5in);
+  justify-content: center;
+  gap: 0;
+  margin: 0 auto 24px;
+}
+.link-card {
+  box-sizing: border-box;
+  width: 3.5in;
+  height: 2in;
+  padding: 0.15in;
+  display: flex;
+  align-items: center;
+  gap: 0.12in;
+  border: 1px dashed #888888;   /* the cutting line */
+  background: #ffffff;
+  color: #2b1d14;
+  break-inside: avoid;
+}
+.link-card-qr {
+  width: 1.3in;
+  height: 1.3in;
+  flex: none;
+}
+.link-card-words {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+.link-card-title {
+  font-size: 15pt;
+  color: #5a1e1e;
+}
+.link-card-about {
+  font-size: 8pt;
+  line-height: 1.25;
+}
+.link-card-link {
+  font-size: 7.5pt;
+  font-weight: bold;
+  white-space: nowrap;   /* the link stays on one line */
+}
+.link-card-small {
+  font-size: 6.5pt;
+  opacity: 0.75;
+}
+/* On a phone screen the two columns don't fit, so show one card per row,
+   shrunk to fit. (Printing always uses the real card size.) */
+@media screen and (max-width: 760px) {
+  .link-cards {
+    grid-template-columns: minmax(0, 3.5in);
+  }
+  .link-card {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3.5 / 2;
+  }
+  .link-card-qr {
+    width: 37%;
+    height: auto;
+  }
+}
+@media print {
+  .link-cards {
+    margin: 0;
+  }
+  /* 10 cards per page */
+  .link-card:nth-child(10n) {
+    break-after: page;
+  }
+}

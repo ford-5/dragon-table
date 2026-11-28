@@ -1669,7 +1669,7 @@ const ADVENTURING_GEAR = [
   { name: "Musical Instrument: Lyre", cp: 3000 }, { name: "Musical Instrument: Pan Flute", cp: 1200 }, { name: "Musical Instrument: Shawm", cp: 200 },
   { name: "Musical Instrument: Viol", cp: 3000 }, { name: "Oil (flask)", cp: 10 },
   { name: "Potion of Healing", cp: 5000 }, { name: "Rations (1 day)", cp: 50 }, { name: "Rope (50 feet)", cp: 100 },
-  { name: "Shovel", cp: 200 }, { name: "Spellbook", cp: 5000 }, { name: "Tent", cp: 200 }, { name: "Tinderbox", cp: 50 }, { name: "Torch", cp: 1 },
+  { name: "Shovel", cp: 200 }, { name: "Spellbook", cp: 5000 }, { name: "Tent", cp: 200 }, { name: "Thieves' Tools", cp: 2500 }, { name: "Tinderbox", cp: 50 }, { name: "Torch", cp: 1 },
   { name: "Waterskin", cp: 20 }
 ];
 

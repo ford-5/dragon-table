@@ -58,7 +58,47 @@
         <option value="5">5</option><option value="7">7</option><option value="10">10</option>
       </select>
     </label>
+    <p class="hint">Tick the heroes you need, then press 🖨️ Print the ticked heroes. Each hero gets its own page. Or open one hero on its own.</p>
+    <div class="room-buttons">
+      <button class="small-button" id="tickAllPremades">Tick all</button>
+      <button class="small-button" id="untickAllPremades">Untick all</button>
+      <button id="printPremades">🖨️ Print the ticked heroes</button>
+    </div>
+    <p id="printPremadesStatus" class="hint"></p>
     <div id="premadeHeroes" class="premade-list"></div>
+  </div>
+
+  <!-- ===================== LIVE VIDEO ROOM ===================== -->
+  <div class="panel wide-panel">
+    <h2>📹 Live video room</h2>
+    <p class="hint">Can't be there in person, or want faces around the table? One person starts a room and shares the code. Everyone who joins sees and hears each other. Pictures and sound go straight between browsers, and nothing is recorded. Playing in the same room? Use headphones so nobody hears an echo. If you can't hear someone, tap their picture.</p>
+
+    <div id="roomStart">
+      <div class="room-buttons">
+        <label class="sheet-field">Your name <input id="roomName" type="text" maxlength="30" placeholder="e.g. Sam"></label>
+        <button id="startRoom">🏠 Start a room</button>
+      </div>
+      <h3 class="section-label">Or join a room</h3>
+      <div class="room-buttons">
+        <label class="sheet-field">Room code <input id="roomCode" type="text" maxlength="12" placeholder="e.g. K7QMD4" autocomplete="off" autocapitalize="characters"></label>
+        <button id="joinRoom">🚪 Join the room</button>
+      </div>
+      <p id="roomLobbyStatus" class="hint"></p>
+    </div>
+
+    <div id="roomLive" class="hidden">
+      <p class="room-code">Room code: <strong id="roomCodeText"></strong></p>
+      <p id="roomStatus" class="hint"></p>
+      <div class="room-buttons">
+        <button id="roomCamBtn">📹 Turn on my camera and sound</button>
+        <button class="small-button hidden" id="roomMuteBtn">🔇 Mute my sound</button>
+        <button class="small-button" id="roomLeaveBtn">Leave the room</button>
+        <button class="small-button" id="roomCloseBtn">Close the room for everyone</button>
+      </div>
+      <div id="roomGrid" class="video-grid"></div>
+      <h3 class="section-label">Who's in the room</h3>
+      <ul id="roomPeople" class="room-people"></ul>
+    </div>
   </div>
 
   <!-- ===================== AT THE TABLE (GM) ===================== -->
@@ -99,6 +139,8 @@
   <script src="rules.js"></script>
   <script src="spells.js"></script>
   <script src="premade.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="video.js"></script>
   <script>
     const el = function (id) { return document.getElementById(id); };
     function make(tag, className, text) {
@@ -247,18 +289,368 @@
       }
       const level = Number(el("premadeLevel").value);
       const ready = el("premadeHeroes");
+      const ticked = pickedPremades();   // keep the ticks when the level changes
       ready.innerHTML = "";
       for (const def of PREMADE_HEROES) {
-        const card = make("a", "premade-card");
-        card.href = "sheet.html?premade=" + def.key + "&level=" + level;
-        card.append(make("strong", "", "📄 " + def.name), make("span", "hint", "Level " + level + " " + def.species + " " + def.className + " · " + def.about));
+        const card = make("div", "premade-card");
+        const tick = make("label", "premade-tick");
+        const box = make("input");
+        box.type = "checkbox";
+        box.value = def.key;
+        box.checked = ticked.includes(def.key);
+        tick.append(box, make("strong", "", "📄 " + def.name));
+        const open = make("a", "small-button", "Open this sheet");
+        open.href = "sheet.html?premade=" + def.key + "&level=" + level;
+        card.append(tick, make("span", "hint", "Level " + level + " " + def.species + " " + def.className + " · " + def.about), open);
         ready.append(card);
       }
     }
 
+    function pickedPremades() {
+      return Array.from(document.querySelectorAll("#premadeHeroes input[type=checkbox]:checked")).map(function (box) { return box.value; });
+    }
+
+    function setAllPremades(on) {
+      for (const box of document.querySelectorAll("#premadeHeroes input[type=checkbox]")) box.checked = on;
+    }
+
+    el("tickAllPremades").addEventListener("click", function () { setAllPremades(true); });
+    el("untickAllPremades").addEventListener("click", function () { setAllPremades(false); });
+    el("printPremades").addEventListener("click", function () {
+      const picked = pickedPremades();
+      if (!picked.length) {
+        el("printPremadesStatus").textContent = "Tick at least one hero first.";
+        return;
+      }
+      // One sheet per page on the sheet page: press 🖨️ Print there
+      location.href = "sheet.html?premades=" + picked.join(",") + "&level=" + Number(el("premadeLevel").value);
+    });
+
     el("premadeLevel").addEventListener("change", renderSheets);
     renderNights();
     renderSheets();
+
+    // =====================================================================
+    // LIVE VIDEO ROOM
+    // One person starts a room. The room's code is its address on PeerJS (the connection
+    // service). Everyone else types the code and connects to that person, who keeps the
+    // list of who's in the room and sends it to everyone: the same idea as the GM's screen
+    // in live games. Pictures and sound come from video.js.
+    // =====================================================================
+    const ROOM_PREFIX = "dndroom-";                          // not "dndtable-": live-game codes can't open a room
+    const ROOM_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";  // no O, I, L, 0 or 1, so a code is easy to read out
+    const ROOM_MAX_GUESTS = 7;                               // the host plus 7 people: 8 at most
+    let roomPeer = null;        // my connection to PeerJS (the host's, or a guest's)
+    let roomIsHost = false;     // did I start this room?
+    let roomCode = "";          // e.g. "K7QMD4"
+    let roomName = "";          // my name in the room
+    let roomGuests = [];        // (host only) [{ conn, id, name, cam, ready }]
+    let roomHostConn = null;    // (guest only) my connection to the host
+    let roomPeople = [];        // [{ id, name, cam }]: everyone in the room, as it was last sent
+    let roomMicOn = true;       // is my sound on?
+
+    const video = createVideoChat({
+      getPeer: function () { return roomPeer; },
+      grid: el("roomGrid"),
+      onChange: renderRoom,
+      sound: true               // pictures come with sound (use headphones if you're in the same room)
+    });
+
+    function cleanRoomName(text) {
+      const clean = String(text || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 30);
+      return clean || "Guest";
+    }
+
+    function cleanRoomCode(text) {
+      return String(text || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+    }
+
+    function makeRoomCode() {
+      const numbers = new Uint32Array(6);
+      crypto.getRandomValues(numbers);
+      let code = "";
+      for (const n of numbers) code += ROOM_LETTERS[n % ROOM_LETTERS.length];
+      return code;
+    }
+
+    function roomErrorText(error) {
+      if (error.type === "network") return "The connection service couldn't be reached. Check your internet and try again.";
+      if (error.type === "browser-incompatible") return "This browser can't make video rooms. Try Chrome, Edge or Safari.";
+      return "Something went wrong (" + (error.type || "unknown") + "). Try again.";
+    }
+
+    function showLobby(message) {
+      el("roomStart").classList.remove("hidden");
+      el("roomLive").classList.add("hidden");
+      el("roomLobbyStatus").textContent = message || "";
+    }
+
+    function showRoom() {
+      el("roomStart").classList.add("hidden");
+      el("roomLive").classList.remove("hidden");
+      el("roomLobbyStatus").textContent = "";
+      el("roomCodeText").textContent = roomCode;
+      el("roomStatus").textContent = "";
+      renderRoom();
+    }
+
+    // Remember the name for next time (if storage is blocked it's simply forgotten)
+    el("roomName").value = (function () {
+      try { return localStorage.getItem("roomName") || ""; } catch (error) { return ""; }
+    })();
+    function rememberRoomName() {
+      try { localStorage.setItem("roomName", roomName); } catch (error) { /* fine */ }
+    }
+
+    // ---- Starting a room (the host) ----
+    el("startRoom").addEventListener("click", function () {
+      if (roomPeer) return;
+      roomName = cleanRoomName(el("roomName").value);
+      rememberRoomName();
+      roomIsHost = true;
+      roomCode = makeRoomCode();
+      showRoom();
+      el("roomStatus").textContent = "Starting the room…";
+      openHostPeer();
+    });
+
+    function openHostPeer() {
+      const peer = new Peer(ROOM_PREFIX + roomCode.toLowerCase());
+      roomPeer = peer;
+      peer.on("open", function () {
+        el("roomStatus").textContent = "Room open. Share the code " + roomCode + ". Waiting for others to join…";
+        sendRoomList();
+      });
+      peer.on("connection", acceptGuest);
+      peer.on("call", answerRoomCall);
+      peer.on("disconnected", function () {
+        el("roomStatus").textContent = "Reconnecting to the connection service…";
+        if (!peer.destroyed) peer.reconnect();
+      });
+      peer.on("error", function (error) {
+        if (error.type === "unavailable-id") {   // that code is already in use: start again with another
+          peer.destroy();
+          roomPeer = null;
+          roomCode = makeRoomCode();
+          el("roomCodeText").textContent = roomCode;
+          openHostPeer();
+          return;
+        }
+        el("roomStatus").textContent = "⚠️ " + roomErrorText(error);
+      });
+    }
+
+    function acceptGuest(conn) {
+      if (!roomIsHost || !roomPeer) { conn.close(); return; }
+      if (roomGuests.length >= ROOM_MAX_GUESTS) {
+        conn.on("open", function () {
+          conn.send({ type: "full" });
+          setTimeout(function () { conn.close(); }, 500);
+        });
+        return;
+      }
+      const guest = { conn: conn, id: conn.peer, name: "Guest", cam: false, ready: false };
+      roomGuests.push(guest);
+      conn.on("data", function (data) { handleGuestMessage(guest, data); });
+      conn.on("close", function () { removeGuest(guest); });
+      conn.on("error", function () { removeGuest(guest); });
+    }
+
+    function handleGuestMessage(guest, data) {
+      if (!data || typeof data !== "object") return;
+      if (data.type === "hello") {
+        guest.name = cleanRoomName(data.name);
+        guest.ready = true;
+        sendRoomList();
+      } else if (data.type === "cam") {
+        guest.cam = data.on === true;
+        sendRoomList();
+      }
+    }
+
+    function removeGuest(guest) {
+      const index = roomGuests.indexOf(guest);
+      if (index < 0) return;   // already gone (or the room has closed)
+      roomGuests.splice(index, 1);
+      sendRoomList();
+    }
+
+    // The host's list of everyone in the room, the host first
+    function currentRoomList() {
+      const list = [];
+      if (roomPeer && roomPeer.id) list.push({ id: roomPeer.id, name: roomName, cam: video.isOn() });
+      for (const guest of roomGuests) {
+        if (guest.ready) list.push({ id: guest.id, name: guest.name, cam: guest.cam });
+      }
+      return list;
+    }
+
+    function sendRoomList() {
+      const list = currentRoomList();
+      applyRoomList(list);
+      for (const guest of roomGuests) {
+        if (guest.ready && guest.conn.open) guest.conn.send({ type: "people", people: list });
+      }
+    }
+
+    // ---- Joining a room (a guest) ----
+    el("joinRoom").addEventListener("click", function () {
+      if (roomPeer) return;
+      const code = cleanRoomCode(el("roomCode").value);
+      if (code.length < 4) {
+        el("roomLobbyStatus").textContent = "Type the room code first. The person who started the room can read it out.";
+        return;
+      }
+      roomName = cleanRoomName(el("roomName").value);
+      rememberRoomName();
+      roomIsHost = false;
+      roomCode = code;
+      showRoom();
+      el("roomStatus").textContent = "Connecting…";
+      openGuestPeer(code);
+    });
+
+    function openGuestPeer(code) {
+      const peer = new Peer();   // my own address: the connection service gives me one
+      roomPeer = peer;
+      peer.on("open", function () {
+        const conn = peer.connect(ROOM_PREFIX + code.toLowerCase(), { reliable: true });
+        roomHostConn = conn;
+        conn.on("open", function () {
+          conn.send({ type: "hello", name: roomName });
+          el("roomStatus").textContent = "You're in. Waiting for the list of who's here…";
+        });
+        conn.on("data", handleHostMessage);
+        conn.on("close", function () {
+          if (roomHostConn === conn) leaveRoom("The room has closed.");
+        });
+        conn.on("error", function () {
+          if (roomHostConn === conn) leaveRoom("Lost the connection to the room.");
+        });
+      });
+      peer.on("call", answerRoomCall);
+      peer.on("error", function (error) {
+        if (error.type === "peer-unavailable") {
+          leaveRoom("No room has the code " + code + ". Check it with the person who started the room.");
+        } else {
+          leaveRoom(roomErrorText(error));
+        }
+      });
+    }
+
+    function handleHostMessage(data) {
+      if (!data || typeof data !== "object") return;
+      if (data.type === "people" && Array.isArray(data.people)) {
+        applyRoomList(cleanRoomList(data.people));
+        el("roomStatus").textContent = "You're in the room. Turn on your camera to be seen.";
+      } else if (data.type === "full") {
+        leaveRoom("That room is full (8 people at most).");
+      } else if (data.type === "closed") {
+        leaveRoom("The person who started the room closed it.");
+      }
+    }
+
+    // Keep only the parts of the list we need, with the text cleaned
+    function cleanRoomList(list) {
+      const clean = [];
+      for (const raw of list.slice(0, 9)) {
+        if (!raw || typeof raw.id !== "string" || raw.id.length > 80) continue;
+        clean.push({ id: raw.id, name: cleanRoomName(raw.name), cam: raw.cam === true });
+      }
+      return clean;
+    }
+
+    function applyRoomList(list) {
+      roomPeople = list;
+      video.setPeople(list);   // video.js calls the cameras it needs to
+      renderRoom();
+    }
+
+    function answerRoomCall(call) {
+      if (!video.handleCall(call)) call.close();   // not a video call: refuse it
+    }
+
+    // ---- Camera, sound and leaving ----
+    el("roomCamBtn").addEventListener("click", async function () {
+      if (!roomPeer) return;
+      if (video.isOn()) {
+        video.stopCamera();
+        announceCamera(false);
+        return;
+      }
+      if (!(await video.startCamera())) {
+        el("roomStatus").textContent = "⚠️ Couldn't use your camera or microphone. Allow them for this page in your browser, then try again.";
+        return;
+      }
+      roomMicOn = true;
+      announceCamera(true);
+    });
+
+    el("roomMuteBtn").addEventListener("click", function () {
+      roomMicOn = !roomMicOn;
+      video.setMicOn(roomMicOn);
+      renderRoom();
+    });
+
+    function announceCamera(on) {
+      if (roomIsHost) sendRoomList();
+      else if (roomHostConn && roomHostConn.open) roomHostConn.send({ type: "cam", on: on });
+      renderRoom();
+    }
+
+    el("roomLeaveBtn").addEventListener("click", function () { leaveRoom("You left the room."); });
+    el("roomCloseBtn").addEventListener("click", function () {
+      if (confirm("Close the room for everyone? Their pictures and sound will stop.")) leaveRoom("You closed the room.");
+    });
+
+    // Leave (or close) the room: the camera goes off, every call ends, and the connections close
+    function leaveRoom(message) {
+      const peer = roomPeer;
+      const guests = roomGuests;
+      const hostConn = roomHostConn;
+      const wasHost = roomIsHost;
+      roomPeer = null;
+      roomGuests = [];
+      roomHostConn = null;
+      roomPeople = [];
+      roomIsHost = false;
+      roomCode = "";
+      roomMicOn = true;
+      video.closeAll();
+      const finish = function () {
+        for (const guest of guests) { try { guest.conn.close(); } catch (error) { /* already closed */ } }
+        if (hostConn) { try { hostConn.close(); } catch (error) { /* already closed */ } }
+        if (peer) { try { peer.destroy(); } catch (error) { /* already gone */ } }
+      };
+      if (wasHost) {
+        for (const guest of guests) {
+          try { if (guest.conn.open) guest.conn.send({ type: "closed" }); } catch (error) { /* gone */ }
+        }
+        setTimeout(finish, 500);   // a moment for the "closed" message to arrive
+      } else {
+        finish();
+      }
+      showLobby(message || "");
+    }
+
+    // Draw the buttons and the list of who's in the room
+    function renderRoom() {
+      const camOn = video.isOn();
+      el("roomCamBtn").textContent = camOn ? "🙈 Turn off my camera" : "📹 Turn on my camera and sound";
+      el("roomMuteBtn").classList.toggle("hidden", !camOn);
+      el("roomMuteBtn").textContent = roomMicOn ? "🔇 Mute my sound" : "🔊 Turn my sound back on";
+      el("roomCloseBtn").classList.toggle("hidden", !roomIsHost);
+      el("roomLeaveBtn").classList.toggle("hidden", roomIsHost);
+      const list = el("roomPeople");
+      list.innerHTML = "";
+      for (const person of roomPeople) {
+        const me = Boolean(roomPeer) && person.id === roomPeer.id;
+        list.append(make("li", "", (person.cam ? "🟢 " : "⚪ ") + person.name + (me ? " (you)" : "")));
+      }
+    }
+
+    showLobby("");
+    renderRoom();
   </script>
   <script src="pwa.js"></script>
   <script src="feedback.js"></script>

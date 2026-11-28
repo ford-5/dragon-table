@@ -137,9 +137,10 @@
       return "☐ ".repeat(count).trim();
     }
 
-    function buildSheet() {
+    // Builds one sheet for `hero` into `target` (the page's paper, or one sheet of a bulk print)
+    function buildSheet(target) {
       const c = hero;
-      const paper = el("paper");
+      const paper = target || el("paper");
       paper.innerHTML = "";
       const prof = getProficiencyBonus(c.level);
 
@@ -305,6 +306,11 @@
     }
 
     function start() {
+      const params = new URLSearchParams(location.search);
+      if (params.get("premades")) {   // several ready-made heroes (from Meet in person), one sheet per page
+        startBulk(params);
+        return;
+      }
       hero = loadHero();
       if (!hero) {
         if (!fromLink) showChooser();
@@ -315,7 +321,7 @@
       el("printBtn").addEventListener("click", function () {
         window.print();
       });
-      el("descBox").addEventListener("change", buildSheet);
+      el("descBox").addEventListener("change", rebuildSheets);
       el("shareBtn").addEventListener("click", function () {
         const link = fromLink ? location.href : shareLink();
         const done = function (text) { el("toolStatus").textContent = text; };
@@ -330,6 +336,54 @@
         }
       });
       if (fromLink) el("tools").querySelector("h2").textContent = "🖨️ A shared character sheet (read-only)";
+    }
+
+    // =====================================================================
+    // SEVERAL READY-MADE HEROES ON ONE PRINTOUT (from Meet in person)
+    // sheet.html?premades=brakka,lyra,tam&level=3 : one sheet per page
+    // =====================================================================
+    let bulkRequest = null;   // { defs, level } while printing several heroes
+
+    function rebuildSheets() {
+      if (bulkRequest) buildBulkSheets(bulkRequest.defs, bulkRequest.level);
+      else buildSheet();
+    }
+
+    function startBulk(params) {
+      const level = Math.min(Math.max(Math.round(Number(params.get("level"))) || 1, 1), 20);
+      const wanted = (params.get("premades") || "").split(",");
+      const defs = PREMADE_HEROES.filter(function (d) { return wanted.includes(d.key); }).slice(0, 12);
+      if (!defs.length) {
+        el("errorNote").textContent = "⚠️ No ready-made heroes were chosen. Go back to Meet in person and tick the ones you want.";
+        el("errorNote").classList.remove("hidden");
+        return;
+      }
+      bulkRequest = { defs: defs, level: level };
+      el("toolButtons").classList.remove("hidden");
+      el("shareBtn").classList.add("hidden");   // a share link is for one hero only
+      el("tools").querySelector("h2").textContent = "🖨️ " + defs.length + " ready-made hero" + (defs.length === 1 ? "" : "es") + " (level " + level + ")";
+      el("printBtn").addEventListener("click", function () {
+        window.print();
+      });
+      el("descBox").addEventListener("change", rebuildSheets);
+      buildBulkSheets(defs, level);
+    }
+
+    function buildBulkSheets(defs, level) {
+      let holder = el("bulkSheets");
+      if (!holder) {
+        holder = make("div", "");
+        holder.id = "bulkSheets";
+        el("paper").before(holder);
+      }
+      holder.innerHTML = "";
+      for (const def of defs) {
+        hero = buildPremadeHero(def, level, -1);   // buildSheet() reads the global hero
+        const page = make("div", "paper-sheet");
+        holder.append(page);
+        buildSheet(page);
+      }
+      document.title = defs.length + " ready-made heroes: character sheets";
     }
 
     start();

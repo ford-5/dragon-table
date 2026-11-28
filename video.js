@@ -1,6 +1,8 @@
 // =====================================================================
-// VIDEO CHAT (see everyone's faces) for live games: dm.html and join.html.
-// Needs PeerJS (already loaded by those pages).
+// VIDEO CHAT (see everyone's faces) for live games (dm.html and join.html) and the video
+// room on Meet in person (in-person.html). Needs PeerJS (loaded by those pages).
+// options.sound = true also sends sound (the Meet in person room). Live games leave it off,
+// because their voice chat already carries the sound.
 //
 // How it works, simply:
 //   - The GM's screen keeps the list of PEOPLE at the table: the GM and every accepted
@@ -39,7 +41,7 @@ function createVideoChat(options) {
     const video = document.createElement("video");
     video.autoplay = true;
     video.playsInline = true;
-    video.muted = true;            // sound comes through voice chat, not here
+    video.muted = mine || options.sound !== true;   // live games: sound comes through voice chat, not here
     video.srcObject = stream;
     video.play().catch(function () { /* starts after the next tap */ });
     const name = document.createElement("span");
@@ -162,14 +164,22 @@ function createVideoChat(options) {
       if (options.onChange) options.onChange();
     },
 
-    // Turn my camera on. Returns true if it worked.
+    // Turn my camera on (and my sound, if options.sound). Returns true if it worked.
     startCamera: async function () {
       if (localStream) return true;
+      const pictureSize = { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: "user" };
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: "user" }, audio: false });
+        localStream = await navigator.mediaDevices.getUserMedia({ video: pictureSize, audio: options.sound === true });
       } catch (error) {
         localStream = null;
-        return false;
+        if (options.sound !== true) return false;
+        // No microphone, or it's blocked: still try for the picture on its own.
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({ video: pictureSize, audio: false });
+        } catch (error2) {
+          localStream = null;
+          return false;
+        }
       }
       makeTile("me", localStream, "You", true);
       retries.clear();
@@ -187,6 +197,12 @@ function createVideoChat(options) {
       outgoing.clear();
       removeTile("me");
       if (options.onChange) options.onChange();
+    },
+
+    // Mute or unmute my sound (only while my camera is on)
+    setMicOn: function (on) {
+      if (!localStream) return;
+      for (const track of localStream.getAudioTracks()) track.enabled = on;
     },
 
     // A call came in. Returns true if it was a video call (answered or refused here).

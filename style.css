@@ -1777,6 +1777,56 @@ body.embedded h1#pageTitle {
   max-width: 100%;
 }
 
+/* ---------- Meet in person: ticked heroes and the video room ---------- */
+.room-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  margin: 8px 0;
+}
+
+.room-buttons .sheet-field {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.room-code strong {
+  font-size: 1.3em;
+  letter-spacing: 0.12em;
+}
+
+.room-people {
+  margin: 4px 0 0;
+  padding-left: 1.4em;
+}
+
+.premade-tick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.premade-tick input {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.premade-card > a.small-button {
+  align-self: flex-start;
+  color: #f3e6c8;
+}
+
+/* Several ready-made heroes on one printout (sheet.html?premades=...): a new page for each sheet */
+@media print {
+  #bulkSheets .paper-sheet + .paper-sheet {
+    break-before: page;
+    page-break-before: always;
+  }
+}
+
 /* =====================================================================
    GM SCREEN: one screen in three parts (dm.html)
    Phone: the middle (stage) comes first, then the side drawers below it.

@@ -42,7 +42,7 @@
       <label class="sheet-field">Your username
         <input id="usernameInput" type="text" class="wide-input" maxlength="20" placeholder="e.g. brave_otter" autocomplete="off" autocapitalize="none">
       </label>
-      <p class="hint">3 to 20 letters or numbers (- and _ are fine). Don't use your full real name.</p>
+      <p class="hint">2 to 20 letters or numbers (- and _ are fine). Don't use your full real name.</p>
       <button onclick="saveUsername()">✅ Save my username</button>
       <button class="small-button" onclick="skipWelcome()">Skip for now</button>
       <p id="usernameError" class="chat-error hidden"></p>
@@ -50,7 +50,7 @@
     <div id="welcomeBack" class="hidden">
       <h2>👋 Welcome back, <span id="welcomeName"></span>!</h2>
       <p class="hint">Your username: <strong id="welcomeUser"></strong> · tell it to your Game Master.
-        <button class="small-button" onclick="changeUsername()">✏️ Change</button></p>
+        <button id="changeNameBtn" class="small-button" onclick="changeUsername()">✏️ Change</button></p>
       <p id="inboxStatus" class="hint"></p>
     </div>
   </div>
@@ -154,7 +154,8 @@
       document.getElementById("welcomeBack").classList.toggle("hidden", !name);
       document.getElementById("welcomeBox").classList.toggle("hidden", !name && skipped);
       if (name) {
-        document.getElementById("welcomeName").textContent = name;
+        document.getElementById("welcomeName").textContent = DragonInbox.displayName();
+        document.getElementById("changeNameBtn").classList.toggle("hidden", DragonInbox.isCreator());   // the creator is always "am"
         document.getElementById("welcomeUser").textContent = name;
         DragonInbox.listen(function (text) { document.getElementById("inboxStatus").textContent = text; });
       }
@@ -164,7 +165,7 @@
       const error = document.getElementById("usernameError");
       const name = DragonInbox.setUsername(input.value);
       error.classList.toggle("hidden", Boolean(name));
-      error.textContent = name ? "" : "Usernames are 3 to 20 letters or numbers (- and _ are fine), starting and ending with a letter or number.";
+      error.textContent = name ? "" : "Usernames are 2 to 20 letters or numbers (- and _ are fine), starting and ending with a letter or number. (\"am\" is taken.)";
       if (name) showWelcome();
     }
     function changeUsername() {

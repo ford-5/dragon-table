@@ -18,16 +18,35 @@
     return String(text || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20);
   }
   function isValidUsername(name) {
-    // PeerJS ids must start and end with a letter or number.
-    return /^[a-z0-9][a-z0-9_-]{1,18}[a-z0-9]$/.test(name);
+    // 2 to 20 characters. PeerJS ids must start and end with a letter or number.
+    return /^[a-z0-9][a-z0-9_-]{0,18}[a-z0-9]$/.test(name);
+  }
+
+  // THE CREATOR'S USERNAME. In creator mode (localStorage "creatorMode", switched on by
+  // opening any page that loads this file with ?creator=on) your username is always "am",
+  // shown as "AM (App Master)". Nobody else can pick "am" in this app.
+  const CREATOR_USERNAME = "am";
+  const CREATOR_NAME = "AM (App Master)";
+  {
+    const asked = new URLSearchParams(location.search).get("creator");
+    if (asked === "on" || asked === "off") {
+      try { localStorage.setItem("creatorMode", asked); } catch (error) { /* can't remember: fine */ }
+    }
+  }
+  function isCreator() {
+    try { return localStorage.getItem("creatorMode") === "on"; } catch (error) { return false; }
+  }
+  function displayName() {
+    return isCreator() ? CREATOR_NAME : getUsername();
   }
 
   function getUsername() {
+    if (isCreator()) return CREATOR_USERNAME;
     try { return cleanUsername(localStorage.getItem("username")); } catch (error) { return ""; }
   }
   function setUsername(text) {
     const name = cleanUsername(text);
-    if (!isValidUsername(name)) return "";
+    if (!isValidUsername(name) || (name === CREATOR_USERNAME && !isCreator())) return "";
     try { localStorage.setItem("username", name); } catch (error) { /* storage blocked */ }
     return name;
   }
@@ -120,7 +139,7 @@
   function sendCode(fromPeer, username, details) {
     const name = cleanUsername(username);
     return new Promise(function (resolve) {
-      if (!isValidUsername(name)) { resolve("Usernames are 3 to 20 letters or numbers (- and _ are fine too)."); return; }
+      if (!isValidUsername(name)) { resolve("Usernames are 2 to 20 letters or numbers (- and _ are fine too)."); return; }
       if (!fromPeer || fromPeer.destroyed) { resolve("Open a game first."); return; }
       let done = false;
       function finish(message) { if (!done) { done = true; resolve(message); } }
@@ -140,5 +159,5 @@
     });
   }
 
-  window.DragonInbox = { getUsername, setUsername, cleanUsername, isValidUsername, listen, sendCode };
+  window.DragonInbox = { getUsername, displayName, isCreator, setUsername, cleanUsername, isValidUsername, listen, sendCode };
 })();

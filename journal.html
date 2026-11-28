@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campaign Journal</title>
+  <meta name="description" content="Write down what happened at each game night, and read out &quot;Last time on…&quot; at the start of the next one.">
+  <link rel="stylesheet" href="style.css">
+  <!-- App icon, colors, and the file that makes Dragon Table installable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+</head>
+
+<body>
+  <nav class="top-nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+
+  <h1>📖 Campaign Journal</h1>
+  <p class="hint">After each game night, write down what happened. At the start of the next one, read out "Last time on…" so everyone remembers where the story left off. Saved in this browser.</p>
+
+  <!-- ===================== LAST TIME ON… ===================== -->
+  <div class="panel wide-panel">
+    <label class="sheet-field">Campaign name <input id="campaignName" type="text" maxlength="60" placeholder="e.g. The Black Sun"></label>
+    <div id="lastTime" class="journal-recap"></div>
+  </div>
+
+  <!-- ===================== WRITE A NEW ENTRY ===================== -->
+  <div class="panel wide-panel">
+    <h2 id="formTitle">✍️ Write tonight's entry</h2>
+    <div class="plan-form">
+      <label class="sheet-field">Date <input id="entryDate" type="date"></label>
+      <label class="sheet-field">Session title <input id="entryTitle" type="text" maxlength="80" placeholder="e.g. The bell rings again"></label>
+    </div>
+    <label class="sheet-field">What happened? <textarea id="entryHappened" class="notes-box" maxlength="3000" placeholder="The heroes forced the chapel door, fought the rats, and found the trapdoor…"></textarea></label>
+    <label class="sheet-field">Who did we meet? <textarea id="entryPeople" class="notes-box short-notes" maxlength="1000" placeholder="Mayor Odette Quill, Tam the bell-ringer…"></textarea></label>
+    <label class="sheet-field">Treasure and items <textarea id="entryLoot" class="notes-box short-notes" maxlength="1000" placeholder="25 gp, an old silver ring…"></textarea></label>
+    <label class="sheet-field">Next time… (where the story stopped) <textarea id="entryNext" class="notes-box short-notes" maxlength="1000" placeholder="The heroes stand at the top of the crypt stairs…"></textarea></label>
+    <div class="room-buttons">
+      <button id="saveEntry">💾 Save this entry</button>
+      <button class="small-button hidden" id="cancelEdit">Cancel editing</button>
+    </div>
+    <p id="entryStatus" class="hint"></p>
+  </div>
+
+  <!-- ===================== ALL ENTRIES ===================== -->
+  <div class="panel wide-panel">
+    <h2>📚 Every session</h2>
+    <div class="room-buttons">
+      <button class="small-button" id="copyAll">📋 Copy the whole journal</button>
+    </div>
+    <div id="entryList"></div>
+  </div>
+
+  <p><a href="in-person.html" class="back-link">← Back</a></p>
+
+  <footer class="site-footer">
+    <p>
+      This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC,
+      available at <a href="https://www.dndbeyond.com/srd">https://www.dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the
+      Creative Commons Attribution 4.0 International License, available at
+      <a href="https://creativecommons.org/licenses/by/4.0/legalcode">https://creativecommons.org/licenses/by/4.0/legalcode</a>.
+    </p>
+    <p>Compatible with fifth edition.</p>
+  </footer>
+
+  <script src="voice.js"></script>
+  <script>
+    const el = function (id) { return document.getElementById(id); };
+    function make(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;   // textContent: never treated as HTML
+      return node;
+    }
+
+    // =====================================================================
+    // SAVED ENTRIES (localStorage key "campaignJournal": a list of sessions)
+    //   { key, date: "2026-11-28", title, happened, people, loot, next }
+    // and the campaign's name in "campaignName"
+    // =====================================================================
+    const FIELDS = ["happened", "people", "loot", "next"];
+    let editingKey = null;   // the entry being changed, or null for a new one
+
+    function loadEntries() {
+      try {
+        const list = JSON.parse(localStorage.getItem("campaignJournal") || "[]");
+        return Array.isArray(list) ? list.filter(function (e) { return e && typeof e.key === "string"; }) : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function storeEntries(list) {
+      try {
+        localStorage.setItem("campaignJournal", JSON.stringify(list));
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    // Newest first (by date, then by when it was written)
+    function sortedEntries() {
+      return loadEntries().sort(function (a, b) { return (b.date || "").localeCompare(a.date || "") || b.key.localeCompare(a.key); });
+    }
+
+    function niceDate(date) {
+      const d = new Date(date + "T12:00");
+      return isNaN(d) ? "" : d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function today() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    // The "Last time on…" words, ready to read out
+    function recapText(entry) {
+      const name = el("campaignName").value.trim();
+      const parts = ["Last time on " + (name || "our adventure") + "…"];
+      if (entry.happened) parts.push(entry.happened);
+      if (entry.people) parts.push("Along the way you met " + entry.people.replace(/[.\s]+$/, "") + ".");
+      if (entry.loot) parts.push("You found " + entry.loot.replace(/[.\s]+$/, "") + ".");
+      if (entry.next) parts.push(entry.next);
+      return parts.join(" ");
+    }
+
+    // =====================================================================
+    // DRAWING THE PAGE
+    // =====================================================================
+    function renderLastTime() {
+      const box = el("lastTime");
+      box.innerHTML = "";
+      const latest = sortedEntries()[0];
+      if (!latest) {
+        box.append(make("p", "hint", "No sessions yet. After your first game night, write it down below."));
+        return;
+      }
+      box.append(make("h2", "", "📜 Last time on " + (el("campaignName").value.trim() || "our adventure") + "…"));
+      box.append(make("p", "hint", (latest.title ? latest.title + " · " : "") + niceDate(latest.date)));
+      const words = make("p", "journal-recap-text", recapText(latest));
+      box.append(words);
+      const speaker = Voice.speakButton(function () { return recapText(latest); });   // read it to the table
+      if (speaker) box.append(speaker);
+    }
+
+    function renderList() {
+      const list = el("entryList");
+      list.innerHTML = "";
+      const entries = sortedEntries();
+      if (!entries.length) list.append(make("p", "hint", "Your sessions will appear here."));
+      entries.forEach(function (entry, index) {
+        const card = make("details", "panel journal-entry");
+        if (index === 0) card.open = true;
+        card.append(make("summary", "", "Session " + (entries.length - index) + ": " + (entry.title || "Untitled") + " · " + niceDate(entry.date)));
+        const labels = { happened: "What happened", people: "Who we met", loot: "Treasure and items", next: "Next time" };
+        for (const field of FIELDS) {
+          if (!entry[field]) continue;
+          const p = make("p", "");
+          p.append(make("strong", "", labels[field] + ": "), document.createTextNode(entry[field]));
+          card.append(p);
+        }
+        const buttons = make("div", "room-buttons");
+        const edit = make("button", "small-button", "✏️ Edit");
+        edit.addEventListener("click", function () { startEditing(entry); });
+        const remove = make("button", "small-button", "🗑️ Delete");
+        remove.addEventListener("click", function () {
+          if (!confirm("Delete the entry \"" + (entry.title || "Untitled") + "\"? This can't be undone.")) return;
+          storeEntries(loadEntries().filter(function (e) { return e.key !== entry.key; }));
+          if (editingKey === entry.key) resetForm();
+          renderAll();
+        });
+        buttons.append(edit, remove);
+        card.append(buttons);
+        list.append(card);
+      });
+    }
+
+    function renderAll() {
+      renderLastTime();
+      renderList();
+    }
+
+    // =====================================================================
+    // WRITING AND EDITING
+    // =====================================================================
+    function resetForm() {
+      editingKey = null;
+      el("entryDate").value = today();
+      el("entryTitle").value = "";
+      el("entryHappened").value = el("entryPeople").value = el("entryLoot").value = el("entryNext").value = "";
+      el("formTitle").textContent = "✍️ Write tonight's entry";
+      el("saveEntry").textContent = "💾 Save this entry";
+      el("cancelEdit").classList.add("hidden");
+    }
+
+    function startEditing(entry) {
+      editingKey = entry.key;
+      el("entryDate").value = entry.date || today();
+      el("entryTitle").value = entry.title || "";
+      el("entryHappened").value = entry.happened || "";
+      el("entryPeople").value = entry.people || "";
+      el("entryLoot").value = entry.loot || "";
+      el("entryNext").value = entry.next || "";
+      el("formTitle").textContent = "✏️ Editing: " + (entry.title || "Untitled");
+      el("saveEntry").textContent = "💾 Save changes";
+      el("cancelEdit").classList.remove("hidden");
+      el("entryStatus").textContent = "";
+      el("formTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    el("saveEntry").addEventListener("click", function () {
+      const entry = {
+        key: editingKey || "session-" + Date.now(),
+        date: el("entryDate").value || today(),
+        title: el("entryTitle").value.trim().slice(0, 80),
+        happened: el("entryHappened").value.trim().slice(0, 3000),
+        people: el("entryPeople").value.trim().slice(0, 1000),
+        loot: el("entryLoot").value.trim().slice(0, 1000),
+        next: el("entryNext").value.trim().slice(0, 1000)
+      };
+      if (!entry.happened && !entry.next) {
+        el("entryStatus").textContent = "Write at least what happened, or where the story stopped.";
+        return;
+      }
+      const list = loadEntries().filter(function (e) { return e.key !== entry.key; });
+      if (list.length >= 200) { el("entryStatus").textContent = "The journal is full (200 sessions). Delete an old one first."; return; }
+      list.push(entry);
+      const wasEditing = Boolean(editingKey);
+      el("entryStatus").textContent = storeEntries(list)
+        ? (wasEditing ? "💾 Changes saved." : "💾 Saved! It's at the top as \"Last time on…\" for next game night.")
+        : "⚠️ This browser wouldn't save it.";
+      resetForm();
+      renderAll();
+    });
+
+    el("cancelEdit").addEventListener("click", function () {
+      resetForm();
+      el("entryStatus").textContent = "";
+    });
+
+    // The whole journal as plain text: paste it into a message or a document
+    el("copyAll").addEventListener("click", function () {
+      const entries = sortedEntries().reverse();   // oldest first, like a book
+      const name = el("campaignName").value.trim() || "Our campaign";
+      const text = name + "\n\n" + entries.map(function (e, i) {
+        return "Session " + (i + 1) + ": " + (e.title || "Untitled") + " (" + niceDate(e.date) + ")\n" +
+          (e.happened ? "What happened: " + e.happened + "\n" : "") + (e.people ? "Who we met: " + e.people + "\n" : "") +
+          (e.loot ? "Treasure and items: " + e.loot + "\n" : "") + (e.next ? "Next time: " + e.next + "\n" : "");
+      }).join("\n");
+      const button = el("copyAll");
+      const done = function () { button.textContent = "✅ Copied!"; setTimeout(function () { button.textContent = "📋 Copy the whole journal"; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { prompt("Copy the journal:", text); });
+      else prompt("Copy the journal:", text);
+    });
+
+    // The campaign's name, remembered
+    try { el("campaignName").value = localStorage.getItem("campaignName") || ""; } catch (error) { /* fine */ }
+    el("campaignName").addEventListener("input", function () {
+      try { localStorage.setItem("campaignName", el("campaignName").value.trim().slice(0, 60)); } catch (error) { /* fine */ }
+      renderLastTime();
+    });
+
+    // Microphones: speak an entry instead of typing it
+    for (const id of ["entryHappened", "entryPeople", "entryLoot", "entryNext"]) Voice.micButton(el(id));
+
+    resetForm();
+    renderAll();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

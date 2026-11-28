@@ -1827,6 +1827,182 @@ body.embedded h1#pageTitle {
   }
 }
 
+/* ---------- Hero portraits (character.html, sheet.html, the GM's cards, map tokens) ---------- */
+.portrait-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.hero-portrait {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 3px solid #c9a227;
+  object-fit: cover;
+  background-color: #ffffff;
+}
+
+.portrait-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+/* A label that opens the file chooser, dressed like the other buttons */
+.portrait-upload {
+  display: inline-block;
+  margin: 6px;
+  border: 2px solid #c9a227;
+  border-radius: 8px;
+  background-color: #5a1e1e;
+  color: #f3e6c8;
+  cursor: pointer;
+}
+
+.portrait-upload:hover {
+  background-color: #7a2a2a;
+}
+
+.portrait-pad {
+  text-align: center;
+  margin: 8px 0;
+}
+
+.portrait-pad canvas {
+  width: 240px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  background-color: #ffffff;
+  border: 2px solid #c9a227;
+  border-radius: 8px;
+  touch-action: none;   /* drawing with a finger doesn't scroll the page */
+  cursor: crosshair;
+}
+
+.portrait-colors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.portrait-swatch {
+  width: 30px;
+  height: 30px;
+  min-width: 0;
+  padding: 0;
+  border: 2px solid #c9a227;
+  border-radius: 50%;
+}
+
+.portrait-swatch.picked {
+  outline: 3px solid #f3e6c8;
+  outline-offset: 2px;
+}
+
+.turn-portrait {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #c9a227;
+  align-self: center;
+}
+
+.map-token.has-portrait {
+  background-size: cover;
+  background-position: center;
+}
+
+.ps-portrait {
+  float: right;
+  width: 90px;
+  height: 90px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #999999;
+}
+
+/* ---------- Gold & shop day (character.html) ---------- */
+.coin-purse strong {
+  font-size: 1.3em;
+  color: #f1c40f;
+}
+
+/* ---------- Campaign journal (journal.html) ---------- */
+.journal-recap {
+  text-align: left;
+}
+
+.journal-recap-text {
+  font-size: 1.1em;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.journal-entry {
+  text-align: left;
+  margin: 8px 0;
+}
+
+.journal-entry summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.short-notes {
+  min-height: 60px;
+}
+
+/* ---------- Dice effects (dicefx.js) ---------- */
+.dice-rolling {
+  animation: dice-shake 0.14s linear infinite;
+}
+
+.dice-landed {
+  animation: dice-land 0.35s ease-out;
+}
+
+.dice-toss {
+  position: fixed;
+  bottom: 18px;
+  left: -60px;
+  z-index: 2000;
+  font-size: 44px;
+  pointer-events: none;
+  animation: dice-tumble 0.85s cubic-bezier(0.25, 0.7, 0.35, 1) forwards;
+}
+
+@keyframes dice-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-3px) rotate(-3deg); }
+  75% { transform: translateX(3px) rotate(3deg); }
+}
+
+@keyframes dice-land {
+  0% { transform: scale(1.25); }
+  60% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+@keyframes dice-tumble {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  30% { transform: translate(28vw, -60px) rotate(300deg); }
+  55% { transform: translate(45vw, 0) rotate(540deg); }
+  75% { transform: translate(52vw, -18px) rotate(650deg); }
+  100% { transform: translate(56vw, 0) rotate(720deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dice-rolling, .dice-landed, .dice-toss { animation: none; }
+}
+
 /* =====================================================================
    GM SCREEN: one screen in three parts (dm.html)
    Phone: the middle (stage) comes first, then the side drawers below it.

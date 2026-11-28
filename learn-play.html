@@ -43,6 +43,7 @@
   </footer>
 
   <script src="dice.js"></script>
+  <script src="dicefx.js"></script>
   <script src="rules.js"></script>
   <script src="spells.js"></script>
   <script src="monsters.js"></script>
@@ -245,6 +246,7 @@
             const skill = SKILLS.find(function (s) { return s.name === name; });
             const bonus = getSkillBonus(h, skill);
             const trained = (h.proficientSkills || []).includes(name);
+            DiceFx.toss();
             const die = rollOneDie(20);
             const total = die + bonus;
             result.textContent = "🎲 You rolled " + die + " " + formatBonus(bonus) + " (" + abilityName(skill.ability) + " modifier" +
@@ -271,6 +273,7 @@
       const result = make("p", "quiz-feedback");
       const tried = new Set();
       const roll = function (mode) {
+        DiceFx.toss();
         const r = rollD20WithMode(mode);
         const total = r.kept + bonus;
         result.textContent = (mode === "advantage" ? "⬆️ Advantage" : "⬇️ Disadvantage") + ": you rolled " + r.rolls.join(" and ") +
@@ -411,6 +414,7 @@
         complete();
       };
       roll.addEventListener("click", function () {
+        DiceFx.toss();
         const die = rollOneDie(20);
         if (die === 20) { show(); finish("🎲 20! A natural 20: " + h.name + " wakes up with 1 HP!"); return; }
         if (die === 1) bad += 2;

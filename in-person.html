@@ -110,6 +110,8 @@
       <a class="premade-card" href="dm.html"><strong>⚔️ Party &amp; Initiative</strong><span class="hint">The GM Screen: turn order, HP, notes, music and secret rolls.</span></a>
       <a class="premade-card" href="create.html"><strong>📦 Ready-made battles &amp; maps</strong><span class="hint">Load a fight or a dungeon in one tap.</span></a>
       <a class="premade-card" href="adventure.html"><strong>🔔 The Sunken Bell</strong><span class="hint">A printable starter adventure with read-aloud boxes.</span></a>
+      <a class="premade-card" href="adventure.html?story=lantern"><strong>🏮 The Thornwood Lantern</strong><span class="hint">The second adventure, with a map for every fight.</span></a>
+      <a class="premade-card" href="journal.html"><strong>📖 Campaign journal</strong><span class="hint">Write down each game night, then read out "Last time on…" at the next one.</span></a>
       <a class="premade-card" href="dice.html"><strong>🎲 Dice roller</strong><span class="hint">Forgot the dice? Roll any of them here.</span></a>
     </div>
     <h3 class="section-label">📚 The books</h3>
@@ -547,6 +549,8 @@
         leaveRoom("That room is full (8 people at most).");
       } else if (data.type === "closed") {
         leaveRoom("The person who started the room closed it.");
+      } else if (data.type === "removed") {
+        leaveRoom("The person who started the room removed you.");
       }
     }
 
@@ -645,8 +649,25 @@
       list.innerHTML = "";
       for (const person of roomPeople) {
         const me = Boolean(roomPeer) && person.id === roomPeer.id;
-        list.append(make("li", "", (person.cam ? "🟢 " : "⚪ ") + person.name + (me ? " (you)" : "")));
+        const item = make("li", "", (person.cam ? "🟢 " : "⚪ ") + person.name + (me ? " (you)" : ""));
+        // The host can remove anyone else from the room
+        if (roomIsHost && !me) {
+          const remove = make("button", "small-button", "Remove");
+          remove.addEventListener("click", function () { removeFromRoom(person.id, person.name); });
+          item.append(" ", remove);
+        }
+        list.append(item);
       }
+    }
+
+    // (host) Tell one guest they were removed, then close their connection.
+    // Closing it is the same as that guest leaving: removeGuest() sends everyone the new list.
+    function removeFromRoom(id, name) {
+      const guest = roomGuests.find(function (g) { return g.id === id; });
+      if (!guest || !confirm("Remove " + name + " from the room?")) return;
+      try { if (guest.conn.open) guest.conn.send({ type: "removed" }); } catch (error) { /* gone */ }
+      setTimeout(function () { try { guest.conn.close(); } catch (error) { /* already closed */ } }, 300);
+      removeGuest(guest);
     }
 
     showLobby("");

@@ -484,6 +484,9 @@
         incoming = null;
       }
       if (!incoming) return;
+      // An adventure fight can bring its own map: load it first, then add the monsters
+      const preset = typeof incoming.premade === "string" ? PREMADE_MAPS.find(function (p) { return p.key === incoming.premade; }) : null;
+      if (preset) loadPremade(preset, true);
       const heroes = knownHeroes();
       for (const name of Array.isArray(incoming.heroes) ? incoming.heroes : []) {
         const hero = heroes.find(function (h) { return h.name === name; });
@@ -545,7 +548,13 @@
         piece.style.top = token.y * cell + "px";
         piece.style.width = piece.style.height = token.size * cell + "px";
         piece.style.fontSize = Math.round(cell * 0.36 * Math.min(token.size, 2)) + "px";
-        piece.textContent = token.label;
+        const picture = token.side === "hero" ? portraitByName(token.name) : "";
+        if (picture) {
+          piece.classList.add("has-portrait");
+          piece.style.backgroundImage = "url(\"" + picture + "\")";   // safe: portraitByName only returns a checked data: picture
+        } else {
+          piece.textContent = token.label;
+        }
         piece.title = token.name;
         piece.setAttribute("role", "button");
         piece.setAttribute("aria-label", token.name + ", HP " + token.hp + " of " + token.maxHp);
@@ -874,8 +883,12 @@
     connectBoard();
     fillMonsterPick();
     setMode("move");
-    importFromSimulator();
-    broadcastMap();   // tell the GM Screen what's on the map right now
+    // Run the import after the whole page script has loaded: a fight from an adventure can bring a
+    // pre-made map, and the code that draws those (loadPremade) is further down this page.
+    setTimeout(function () {
+      importFromSimulator();
+      broadcastMap();   // tell the GM Screen what's on the map right now
+    }, 0);
     // Shown inside the GM Screen (map.html?embed=1): hide the page furniture.
     if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embedded");   // after setMode, so its message isn't cleared
 
@@ -953,8 +966,8 @@
     // The letters in each row turn into terrain, monsters and the heroes' start.
     const MAP_LETTERS = { "#": "wall", "T": "tree", ":": "rubble", "~": "water" };
 
-    function loadPremade(preset) {
-      if (map.tokens.length > 0 || Object.keys(map.terrain).length > 0) {
+    function loadPremade(preset, noQuestion) {   // noQuestion: an adventure asked for this map on purpose
+      if (!noQuestion && (map.tokens.length > 0 || Object.keys(map.terrain).length > 0)) {
         if (!confirm("Load \"" + preset.name.replace(/^\S+\s/, "") + "\"? This replaces the map you have now.")) return;
       }
       const fresh = newMap();
@@ -1034,7 +1047,8 @@
             if (name) count[name] = (count[name] || 0) + 1;
           }
         }
-        level.textContent = preset.level + " · " + Object.keys(count).map(function (n) { return count[n] + " " + n; }).join(", ");
+        const who = Object.keys(count).map(function (n) { return count[n] + " " + n; }).join(", ");
+        level.textContent = preset.level + (who ? " · " + who : " · no monsters drawn in");
         card.append(title, about, level);
         card.addEventListener("click", function () { loadPremade(preset); });
         list.append(card);

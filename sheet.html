@@ -146,6 +146,12 @@
 
       // ----- Header -----
       const header = make("header", "ps-header");
+      if (heroPortrait(c)) {
+        const img = make("img", "ps-portrait");
+        img.src = heroPortrait(c);
+        img.alt = "";
+        header.append(img);
+      }
       header.append(make("h1", "", c.name));
       if (c.playerName) header.append(make("div", "ps-note", "Player: " + c.playerName));   // (shared links never carry it)
       header.append(make("div", "ps-sub", "Level " + c.level + " " + c.species + " " + classSummary(c) + (c.background ? " · " + c.background + " background" : "")));
@@ -206,6 +212,7 @@
       gear.append(make("p", "", "Armor: " + (usesArmorRules(c) ? (armor ? armor.name : "none") + (c.shield ? " + Shield" : "") : "worn as noted (Armor Class set by hand)")));
       if (usesArmorRules(c)) for (const warning of getArmorWarnings(c)) gear.append(make("p", "ps-note", "⚠ " + warning));
       if (c.inventory) gear.append(make("p", "", "Notes: " + c.inventory));
+      if (coinsOf(c)) gear.append(make("p", "", "Coins: " + formatCoins(coinsOf(c))));
       paper.append(gear);
 
       // ----- Spellcasting -----

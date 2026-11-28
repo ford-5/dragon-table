@@ -141,6 +141,72 @@ const PREMADE_MAPS = [
       "T.........T.....T...",
       "...T..............T."
     ]
+  },
+  // ---- Maps for "The Thornwood Lantern" (adventure.html?story=lantern). No monsters drawn in:
+  // the adventure sends monsters sized to the party when you press "Put this fight on the Battle Map".
+  {
+    key: "thornwood-road",
+    name: "🌲 Thornwood Road",
+    about: "A forest road at dusk, trees close on both sides. For the Thornwood Lantern's wolf fight.",
+    level: "The Thornwood Lantern, scene 1",
+    ground: "grass",
+    fog: false,
+    monsters: {},
+    rows: [
+      "TT..T....T...TT..T",
+      "T......T.......T.T",
+      "..S...............",
+      "......:...........",
+      "..................",
+      "..................",
+      "...T......:.......",
+      "T......T......T...",
+      "TT...T....T....TTT",
+      "TTT..TT..TTT..TTTT"
+    ]
+  },
+  {
+    key: "old-mill",
+    name: "🌾 The Old Mill",
+    about: "A broken watermill: two rooms, fallen beams, the millrace along the south wall.",
+    level: "The Thornwood Lantern, scene 2",
+    ground: "wood",
+    fog: false,
+    monsters: {},
+    rows: [
+      "################",
+      "#S.....#.......#",
+      "#......#..::...#",
+      "#..............#",
+      "#......#.......#",
+      "###.####...:...#",
+      "#.....:........#",
+      "#..............#",
+      "~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~"
+    ]
+  },
+  {
+    key: "kobold-kiln",
+    name: "🔥 The Kobold Kiln",
+    about: "Clay tunnels under the hill around an old brick kiln. Dungeon: starts in fog.",
+    level: "The Thornwood Lantern, scene 3",
+    ground: "stone",
+    fog: true,
+    monsters: {},
+    rows: [
+      "################",
+      "#S..#######....#",
+      "#...#.....#....#",
+      "#.........:....#",
+      "##..#.....#....#",
+      "###.###.###.:..#",
+      "#......:.......#",
+      "#..###....###..#",
+      "#..#~~.....#...#",
+      "#......:.......#",
+      "################"
+    ]
   }
 ];
 

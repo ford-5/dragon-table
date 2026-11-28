@@ -121,6 +121,7 @@
   </footer>
 
   <script src="dice.js"></script>
+  <script src="dicefx.js"></script>
   <script src="rules.js"></script>
   <script src="spells.js"></script>
   <script src="monsters.js"></script>
@@ -787,6 +788,7 @@
     }
 
     function doHeroAction(option, target) {
+      DiceFx.toss();
       const action = option.action;
       const spell = action.kind === "spell" ? action.spell : null;
       let slot = null;

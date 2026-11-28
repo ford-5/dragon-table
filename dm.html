@@ -632,6 +632,7 @@
         if (c.id === panelActorId) card.classList.add("picked");
         if (c.hp <= 0) card.classList.add("down");
 
+        if (info.side === "hero") addPortrait(card, c.name);
         card.append(makeEl("span", "turn-init", String(c.initiative)));
         card.append(makeEl("strong", "turn-name", (c.secret ? "🙈 " : "") + c.name));
         const bar = makeEl("span", "turn-hpbar");
@@ -662,6 +663,16 @@
     }
 
     // Outside a fight: one card per player with their AC and HP (from the party).
+    // A saved hero's picture on a GM card (rules.js checks it's a real picture)
+    function addPortrait(card, name) {
+      const picture = portraitByName(name);
+      if (!picture) return;
+      const img = makeEl("img", "turn-portrait");
+      img.src = picture;
+      img.alt = "";
+      card.append(img);
+    }
+
     function renderPartyCards() {
       document.getElementById("turnRound").textContent = party.length ? "🧑‍🤝‍🧑 The players" : "🧑‍🤝‍🧑 No players yet";
       const row = document.getElementById("turnCards");
@@ -673,6 +684,7 @@
       }
       for (const member of party) {
         const card = makeEl("div", "turn-card side-hero" + (member.hp <= 0 ? " down" : ""));
+        addPortrait(card, member.name);
         card.append(makeEl("strong", "turn-name", (member.remoteKey ? (liveConns.has(member.remoteKey) ? "🟢 " : "⚪ ") : "") + member.name));
         const bar = makeEl("span", "turn-hpbar");
         const fill = makeEl("span", "turn-hpfill");

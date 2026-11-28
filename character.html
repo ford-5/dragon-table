@@ -163,6 +163,22 @@
     <div class="panel">
       <input id="sheetName" type="text" aria-label="Character name">
       <p id="sheetSubtitle"></p>
+      <!-- The hero's picture: shown here, on the printed sheet, the GM's cards and the map -->
+      <div class="portrait-row">
+        <img id="sheetPortrait" class="hero-portrait hidden" alt="Your hero's picture">
+        <div class="portrait-buttons">
+          <label class="small-button portrait-upload">🖼️ Add a picture<input type="file" id="portraitFile" accept="image/*" class="hidden"></label>
+          <button class="small-button" id="portraitDrawBtn">✏️ Draw one</button>
+          <button class="small-button hidden" id="portraitRemoveBtn">🗑️ Remove picture</button>
+        </div>
+      </div>
+      <div id="portraitPad" class="portrait-pad hidden">
+        <canvas id="portraitCanvas" width="240" height="240" aria-label="Drawing space for your hero's picture"></canvas>
+        <div id="portraitColors" class="portrait-colors"></div>
+        <button class="small-button" id="padClear">Clear</button>
+        <button class="small-button" id="padSave">✅ Use this drawing</button>
+        <button class="small-button" id="padCancel">Cancel</button>
+      </div>
       <div class="level-controls">
         <button class="small-button" onclick="changeLevel(-1)">−</button>
         <span>Level <strong id="sheetLevel">1</strong></span>
@@ -234,6 +250,29 @@
         <button class="small-button" id="addWeaponBtn">➕ Add weapon</button>
       </div>
       <p class="hint">Attack = d20 + the bonus shown. Melee weapons use Strength, ranged use Dexterity, and Finesse weapons use whichever is better. You add your proficiency bonus only for weapons your class is trained with.</p>
+    </div>
+
+    <!-- Gold and the shop: treasure from adventures buys real gear for the sheet -->
+    <div class="panel" id="shopPanel">
+      <h2>💰 Gold &amp; shop day</h2>
+      <p class="coin-purse">Your purse: <strong id="purseText">0 cp</strong></p>
+      <div class="settings add-form">
+        <label class="sheet-field">Treasure found (gp) <input id="treasureGp" type="number" min="0" step="1" value="10"></label>
+        <button class="small-button" id="addTreasureBtn">➕ Add to purse</button>
+        <button class="small-button" id="spendGpBtn">➖ Take out of purse</button>
+      </div>
+      <h3 class="section-label">🛒 Shop day (between adventures)</h3>
+      <div class="settings add-form">
+        <select id="shopKind" aria-label="What kind of thing">
+          <option value="weapon">Weapons</option>
+          <option value="armor">Armor &amp; shields</option>
+          <option value="gear">Adventuring gear</option>
+        </select>
+        <select id="shopItem" aria-label="What to buy"></select>
+        <button class="small-button" id="buyBtn">🪙 Buy</button>
+      </div>
+      <p id="shopStatus" class="hint"></p>
+      <p class="hint">Prices are from the fifth-edition rules (SRD 5.2.1). Weapons go on your weapon list, armor is worn straight away, and gear goes into your inventory notes. 1 gp = 10 sp = 100 cp.</p>
     </div>
 
     <!-- Spellcasting: shown only for characters whose class casts spells -->
@@ -349,6 +388,7 @@
 
   <!-- Shared code: dice first, then the game rules, then this page's own script -->
   <script src="dice.js"></script>
+  <script src="dicefx.js"></script>
   <script src="rules.js"></script>
   <script src="spells.js"></script>
   <script src="voice.js"></script>
@@ -1166,6 +1206,10 @@
       document.getElementById("sheetInventory").value = c.inventory || "";
       document.getElementById("miniLink").href = "mini.html?hero=" + c.id;
       document.getElementById("printLink").href = "sheet.html?hero=" + c.id;
+      showPortrait();
+      document.getElementById("portraitPad").classList.add("hidden");
+      renderShop();
+      document.getElementById("shopStatus").textContent = "";
 
       // ----- Ability scores -----
       const abilityGrid = document.getElementById("sheetAbilities");
@@ -2272,7 +2316,9 @@
 
     function showToast(message) {
       const toast = document.getElementById("rollToast");
-      toast.textContent = message;
+      // Rolls (🎲, 💥 damage, 💚 healing) spin and clatter first (dicefx.js); other messages just appear
+      if (/^(🎲|💥|💚)/u.test(message)) DiceFx.reveal(toast, message);
+      else toast.textContent = message;
       toast.classList.remove("hidden");
     }
 
@@ -2411,6 +2457,209 @@
     connectTarget();
     // Microphones: speak notes and item descriptions instead of typing.
     for (const id of ["sheetInventory", "itemAppearance", "itemPowers"]) Voice.micButton(document.getElementById(id));
+    document.getElementById("critBox").parentElement.after(DiceFx.soundToggle());   // 🔊 dice sounds on/off
+
+    // =====================================================================
+    // HERO PORTRAIT: a picture you upload or draw. It's cropped to a square and shrunk
+    // to 160×160 pixels, so it fits in the browser's saved data (about 10 KB each).
+    // =====================================================================
+    const PORTRAIT_SIZE = 160;
+
+    function showPortrait() {
+      const picture = heroPortrait(currentCharacter);   // rules.js: only a real picture gets through
+      const img = document.getElementById("sheetPortrait");
+      img.classList.toggle("hidden", !picture);
+      if (picture) img.src = picture; else img.removeAttribute("src");
+      document.getElementById("portraitRemoveBtn").classList.toggle("hidden", !picture);
+    }
+
+    // Crop the middle square of a picture (or a drawing) and shrink it
+    function makePortrait(source, width, height) {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = PORTRAIT_SIZE;
+      const ctx = canvas.getContext("2d");
+      const side = Math.min(width, height);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
+      ctx.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
+      return canvas.toDataURL("image/jpeg", 0.82);
+    }
+
+    function setPortrait(picture) {
+      if (!currentCharacter) return;
+      if (picture) currentCharacter.portrait = picture;
+      else delete currentCharacter.portrait;
+      persist();
+      showPortrait();
+    }
+
+    document.getElementById("portraitFile").addEventListener("change", function (event) {
+      const file = event.target.files[0];
+      event.target.value = "";   // so the same file can be picked again later
+      if (!file || !file.type.startsWith("image/")) return;
+      const img = new Image();
+      const address = URL.createObjectURL(file);
+      img.onload = function () {
+        setPortrait(makePortrait(img, img.naturalWidth, img.naturalHeight));
+        URL.revokeObjectURL(address);
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(address);
+        showSaveStatus("⚠️ That picture couldn't be opened. Try a JPG or PNG.");
+      };
+      img.src = address;
+    });
+
+    document.getElementById("portraitRemoveBtn").addEventListener("click", function () {
+      if (confirm("Remove this hero's picture?")) setPortrait("");
+    });
+
+    // ---- The drawing pad: draw with a finger or the mouse ----
+    const pad = document.getElementById("portraitCanvas");
+    const padCtx = pad.getContext("2d");
+    let padColor = "#2b1d14";
+    let padDrawing = false;
+
+    function clearPad() {
+      padCtx.fillStyle = "#ffffff";
+      padCtx.fillRect(0, 0, pad.width, pad.height);
+    }
+
+    for (const color of ["#2b1d14", "#c0392b", "#e67e22", "#f1c40f", "#27ae60", "#2980b9", "#8e44ad", "#f5cba7", "#ffffff"]) {
+      const swatch = document.createElement("button");
+      swatch.type = "button";
+      swatch.className = "portrait-swatch";
+      swatch.style.backgroundColor = color;
+      swatch.setAttribute("aria-label", color === "#ffffff" ? "Eraser (white)" : "Colour " + color);
+      swatch.addEventListener("click", function () {
+        padColor = color;
+        for (const other of document.querySelectorAll(".portrait-swatch")) other.classList.toggle("picked", other === swatch);
+      });
+      document.getElementById("portraitColors").append(swatch);
+    }
+
+    // Where the pointer is, in the canvas's own pixels (it may be shown smaller on a phone)
+    function padPoint(event) {
+      const box = pad.getBoundingClientRect();
+      return { x: (event.clientX - box.left) * pad.width / box.width, y: (event.clientY - box.top) * pad.height / box.height };
+    }
+
+    pad.addEventListener("pointerdown", function (event) {
+      padDrawing = true;
+      pad.setPointerCapture(event.pointerId);
+      const p = padPoint(event);
+      padCtx.beginPath();
+      padCtx.moveTo(p.x, p.y);
+      padCtx.lineTo(p.x + 0.1, p.y);   // a single tap makes a dot
+      padCtx.strokeStyle = padColor;
+      padCtx.lineWidth = padColor === "#ffffff" ? 18 : 6;
+      padCtx.lineCap = padCtx.lineJoin = "round";
+      padCtx.stroke();
+    });
+    pad.addEventListener("pointermove", function (event) {
+      if (!padDrawing) return;
+      const p = padPoint(event);
+      padCtx.lineTo(p.x, p.y);
+      padCtx.stroke();
+    });
+    pad.addEventListener("pointerup", function () { padDrawing = false; });
+    pad.addEventListener("pointercancel", function () { padDrawing = false; });
+
+    document.getElementById("portraitDrawBtn").addEventListener("click", function () {
+      clearPad();
+      document.getElementById("portraitPad").classList.remove("hidden");
+    });
+    document.getElementById("padClear").addEventListener("click", clearPad);
+    document.getElementById("padCancel").addEventListener("click", function () {
+      document.getElementById("portraitPad").classList.add("hidden");
+    });
+    document.getElementById("padSave").addEventListener("click", function () {
+      setPortrait(makePortrait(pad, pad.width, pad.height));
+      document.getElementById("portraitPad").classList.add("hidden");
+    });
+
+    // =====================================================================
+    // GOLD AND SHOP DAY: treasure goes into the purse (character.coins, in copper),
+    // and the shop turns coins into gear on the sheet. Prices come from rules.js.
+    // =====================================================================
+    function shopChoices(kind) {
+      const priced = function (thing) { return { name: thing.name, cp: GEAR_PRICES_CP[thing.name] }; };
+      if (kind === "weapon") return WEAPONS.map(priced);
+      if (kind === "armor") return ARMOR.map(priced).concat([{ name: "Shield", cp: GEAR_PRICES_CP.Shield }]);
+      return ADVENTURING_GEAR;
+    }
+
+    function fillShopItems() {
+      const select = document.getElementById("shopItem");
+      select.innerHTML = "";
+      for (const item of shopChoices(document.getElementById("shopKind").value)) {
+        if (item.cp) select.append(new Option(item.name + " (" + formatCoins(item.cp) + ")", item.name));
+      }
+    }
+
+    function renderShop() {
+      document.getElementById("purseText").textContent = formatCoins(coinsOf(currentCharacter));
+    }
+
+    function shopSays(text) {
+      document.getElementById("shopStatus").textContent = text;
+    }
+
+    function treasureAmount() {
+      const gp = Math.round(Number(document.getElementById("treasureGp").value));
+      return gp > 0 && gp <= 1000000 ? gp : 0;
+    }
+
+    document.getElementById("addTreasureBtn").addEventListener("click", function () {
+      const gp = treasureAmount();
+      if (!gp) { shopSays("Type how many gold pieces you found."); return; }
+      currentCharacter.coins = coinsOf(currentCharacter) + gp * 100;
+      persist();
+      renderShop();
+      shopSays("➕ " + gp + " gp added to the purse.");
+    });
+
+    document.getElementById("spendGpBtn").addEventListener("click", function () {
+      const gp = treasureAmount();
+      if (!gp) { shopSays("Type how many gold pieces to take out."); return; }
+      if (gp * 100 > coinsOf(currentCharacter)) { shopSays("The purse only has " + formatCoins(coinsOf(currentCharacter)) + "."); return; }
+      currentCharacter.coins = coinsOf(currentCharacter) - gp * 100;
+      persist();
+      renderShop();
+      shopSays("➖ " + gp + " gp taken out of the purse.");
+    });
+
+    document.getElementById("shopKind").addEventListener("change", fillShopItems);
+
+    document.getElementById("buyBtn").addEventListener("click", function () {
+      const c = currentCharacter;
+      const kind = document.getElementById("shopKind").value;
+      const item = shopChoices(kind).find(function (i) { return i.name === document.getElementById("shopItem").value; });
+      if (!item || !item.cp) return;
+      if (kind === "armor" && item.name === "Shield" && c.shield === true) { shopSays("You already carry a shield."); return; }
+      if (kind === "armor" && item.name !== "Shield" && c.armor === item.name) { shopSays("You're already wearing " + item.name + "."); return; }
+      if (item.cp > coinsOf(c)) {
+        shopSays("Not enough coins: " + item.name + " costs " + formatCoins(item.cp) + ", and the purse has " + formatCoins(coinsOf(c)) + ".");
+        return;
+      }
+      c.coins = coinsOf(c) - item.cp;
+      if (kind === "weapon") {
+        c.weapons = (c.weapons || []).concat([item.name]);
+      } else if (kind === "armor" && item.name === "Shield") {
+        c.shield = true;
+        if (typeof c.armor !== "string") c.armor = "none";   // AC is now worked out by the rules
+      } else if (kind === "armor") {
+        c.armor = item.name;   // worn straight away; AC is worked out by the rules
+        if (typeof c.shield !== "boolean") c.shield = false;
+      } else {
+        c.inventory = (c.inventory && c.inventory.trim() ? c.inventory.trim() + "\n" : "") + item.name;
+      }
+      persist();
+      buildSheet();
+      shopSays("🪙 Bought " + item.name + " for " + formatCoins(item.cp) + ". Left in the purse: " + formatCoins(coinsOf(c)) + ".");
+    });
+
+    fillShopItems();
     fillItemSelects();
     connectNewItem();
     document.getElementById("itemSelect").addEventListener("change", showSelectedItemInfo);

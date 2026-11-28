@@ -73,12 +73,14 @@
 
   <!-- Shared dice helpers (rollOneDie, formatModifier). Must load BEFORE the script below. -->
   <script src="dice.js"></script>
+  <script src="dicefx.js"></script>
 
   <script>
     // JavaScript: what the page DOES
 
     // Roll several dice, add the modifier, and show everything on the page.
     function rollDice(sides) {
+      DiceFx.toss();
       // Read what the player typed. Inputs give us text, so Number() turns it into a number.
       // "|| 1" and "|| 0" are fallbacks in case the box is empty.
       const count = Number(document.getElementById("count").value) || 1;

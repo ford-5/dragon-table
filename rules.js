@@ -1621,3 +1621,69 @@ function saveCharacters(characters) {
     return false;
   }
 }
+
+// A hero's picture (character.portrait): a small JPEG made on the character page, kept as a
+// "data:" address (the picture itself, written as text). Only that exact shape is accepted,
+// so nothing else can sneak into a page or a style.
+function heroPortrait(character) {
+  const picture = character && character.portrait;
+  return typeof picture === "string" && picture.length < 200000 &&
+    /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(picture) ? picture : "";
+}
+
+// =====================================================================
+// MONEY AND PRICES (SRD 5.2.1 equipment tables). Coins are counted in copper pieces (cp)
+// so there are no fractions: 1 gold piece (gp) = 10 silver pieces (sp) = 100 cp.
+// A hero's purse is character.coins (a whole number of cp).
+// =====================================================================
+const GEAR_PRICES_CP = {
+  // Simple weapons
+  "Club": 10, "Dagger": 200, "Greatclub": 20, "Handaxe": 500, "Javelin": 50, "Light Hammer": 200,
+  "Mace": 500, "Quarterstaff": 20, "Sickle": 100, "Spear": 100, "Dart": 5, "Light Crossbow": 2500,
+  "Shortbow": 2500, "Sling": 10,
+  // Martial weapons
+  "Battleaxe": 1000, "Flail": 1000, "Glaive": 2000, "Greataxe": 3000, "Greatsword": 5000, "Halberd": 2000,
+  "Lance": 1000, "Longsword": 1500, "Maul": 1000, "Morningstar": 1500, "Pike": 500, "Rapier": 2500,
+  "Scimitar": 2500, "Shortsword": 1000, "Trident": 500, "Warhammer": 1500, "War Pick": 500, "Whip": 200,
+  "Blowgun": 1000, "Hand Crossbow": 7500, "Heavy Crossbow": 5000, "Longbow": 5000, "Musket": 50000, "Pistol": 25000,
+  // Armor and the shield
+  "Padded Armor": 500, "Leather Armor": 1000, "Studded Leather Armor": 4500, "Hide Armor": 1000,
+  "Chain Shirt": 5000, "Scale Mail": 5000, "Breastplate": 40000, "Half Plate Armor": 75000,
+  "Ring Mail": 3000, "Chain Mail": 7500, "Splint Armor": 20000, "Plate Armor": 150000, "Shield": 1000
+};
+
+// Adventuring gear: bought items go into the hero's inventory notes
+const ADVENTURING_GEAR = [
+  { name: "Arrows (20)", cp: 100 }, { name: "Crossbow Bolts (20)", cp: 100 }, { name: "Antitoxin", cp: 5000 },
+  { name: "Backpack", cp: 200 }, { name: "Ball Bearings", cp: 100 }, { name: "Bedroll", cp: 100 },
+  { name: "Bell", cp: 100 }, { name: "Caltrops", cp: 100 }, { name: "Candle", cp: 1 }, { name: "Chain (10 feet)", cp: 500 },
+  { name: "Chalk", cp: 1 }, { name: "Climber's Kit", cp: 2500 }, { name: "Crowbar", cp: 200 },
+  { name: "Grappling Hook", cp: 200 }, { name: "Healer's Kit", cp: 500 }, { name: "Holy Water", cp: 2500 },
+  { name: "Hooded Lantern", cp: 500 }, { name: "Hunting Trap", cp: 500 }, { name: "Lamp", cp: 50 },
+  { name: "Manacles", cp: 200 }, { name: "Mirror", cp: 500 }, { name: "Oil (flask)", cp: 10 },
+  { name: "Potion of Healing", cp: 5000 }, { name: "Rations (1 day)", cp: 50 }, { name: "Rope (50 feet)", cp: 100 },
+  { name: "Shovel", cp: 200 }, { name: "Tent", cp: 200 }, { name: "Tinderbox", cp: 50 }, { name: "Torch", cp: 1 },
+  { name: "Waterskin", cp: 20 }
+];
+
+// How many copper pieces a hero has (0 if nothing has been saved yet)
+function coinsOf(character) {
+  const n = Math.round(Number(character && character.coins));
+  return n > 0 ? Math.min(n, 1e9) : 0;
+}
+
+// 1234 cp -> "12 gp 3 sp 4 cp"
+function formatCoins(cp) {
+  const gp = Math.floor(cp / 100), sp = Math.floor((cp % 100) / 10), copper = cp % 10;
+  const parts = [];
+  if (gp) parts.push(gp.toLocaleString() + " gp");
+  if (sp) parts.push(sp + " sp");
+  if (copper || !parts.length) parts.push(copper + " cp");
+  return parts.join(" ");
+}
+
+// The picture of a saved hero, found by name (the map and the GM's cards only know names)
+function portraitByName(name) {
+  const hero = loadCharacters().find(function (c) { return c.name === name; });
+  return hero ? heroPortrait(hero) : "";
+}

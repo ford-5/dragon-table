@@ -29,6 +29,12 @@
   <div class="panel no-print">
     <h2>Your party</h2>
     <div class="settings add-form">
+      <label>Adventure
+        <select id="story">
+          <option value="bell">🔔 The Sunken Bell</option>
+          <option value="lantern">🏮 The Thornwood Lantern</option>
+        </select>
+      </label>
       <label>Heroes
         <select id="partySize">
           <option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option>
@@ -80,7 +86,11 @@
     const ENCOUNTERS = {
       rats: { title: "Rats in the Pews", target: "low", fraction: 0.75, perHeroCap: 2, core: [], fillers: ["Giant Rat"], mode: "ordered" },
       dead: { title: "The Restless Dead", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Skeleton", 2]], fillers: ["Zombie", "Skeleton"], mode: "round" },
-      boss: { title: "Snagtooth's Hoard", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Goblin Boss", 1]], fillers: ["Goblin Warrior", "Goblin Minion"], mode: "ordered" }
+      boss: { title: "Snagtooth's Hoard", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Goblin Boss", 1]], fillers: ["Goblin Warrior", "Goblin Minion"], mode: "ordered" },
+      // The Thornwood Lantern (map: the pre-made map in maps.js that goes with each fight)
+      wolves: { title: "Wolves on the Road", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Wolf"], mode: "ordered", map: "thornwood-road" },
+      mill: { title: "Stirges in the Old Mill", target: "low", fraction: 0.8, perHeroCap: 1.5, core: [], fillers: ["Stirge"], mode: "ordered", map: "old-mill" },
+      kiln: { title: "The Kobold Kiln", target: "moderate", fraction: 1, perHeroCap: 2, core: [["Tough", 1]], core2: [["Tough", 2]], fillers: ["Kobold Warrior", "Scout"], mode: "round", map: "kobold-kiln" }
     };
 
     function findMonster(name) {
@@ -104,7 +114,7 @@
       };
 
       // Level 2 heroes face a second Goblin Boss.
-      const core = key === "boss" && level >= 2 ? [["Goblin Boss", 2]] : def.core;
+      const core = key === "boss" && level >= 2 ? [["Goblin Boss", 2]] : (level >= 2 && def.core2 ? def.core2 : def.core);
       for (const [name, count] of core) {
         for (let i = 0; i < count; i++) add(name);
       }
@@ -153,9 +163,10 @@
       for (const line of tactics) ul.append(make("li", "", line));
       card.append(ul);
 
-      const button = make("button", "small-button no-print", "🗺️ Put this fight on the Battle Map");
+      const button = make("button", "small-button no-print", def.map ? "🗺️ Put this fight and its map on the Battle Map" : "🗺️ Put this fight on the Battle Map");
       button.addEventListener("click", function () {
         const send = { heroes: [], monsters: fight.groups.map(function (g) { return { n: g.n, count: g.count }; }) };
+        if (def.map) send.premade = def.map;   // map.html loads that pre-made map first
         try {
           localStorage.setItem("battleMapImport", JSON.stringify(send));   // map.html picks this up
         } catch (error) {
@@ -216,6 +227,12 @@
         }
         root.append(table);
       };
+
+      if (el("story").value === "lantern") {
+        buildLantern(level, size, root, { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks });
+        return;
+      }
+      document.title = "The Sunken Bell: a free starter adventure";
 
       // ---------- Title ----------
       root.append(make("h1", "", "The Sunken Bell"));
@@ -317,6 +334,100 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE SECOND ADVENTURE: THE THORNWOOD LANTERN (written for Dragon Table)
+    // Same building blocks as The Sunken Bell; each fight has its own pre-made map.
+    // =====================================================================
+    function buildLantern(level, size, root, h) {
+      document.title = "The Thornwood Lantern: a free starter adventure";
+      root.append(make("h1", "", "The Thornwood Lantern"));
+      root.append(make("div", "ps-sub", "A second free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · works after The Sunken Bell or on its own"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Each fight has a button that puts the monsters AND a ready-drawn map on the Battle Map.",
+        "Ask for a roll only when failing would be interesting. The DC is shown for each check.",
+        "If the heroes played The Sunken Bell, the black sun note from Snagtooth's hoard leads here."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("On the hill above the village of Bramblewick stands the Thornwood Lantern: an iron lamp as tall as a door, lit every night for three hundred years. Its light keeps the wolves of the Thornwood back and guides travellers home. Five nights ago it went dark. A smuggler called Gristle Vane paid a band of kobolds to steal its glowing heart-stone, which he plans to sell in the city. The kobolds dragged it to their warren under the old brick kiln. Since then, wolves have prowled the road and something in the abandoned mill has been draining the village's goats.");
+      h.para("Reward: 120 gp from the village council, the heart-stone back where it belongs, and whatever Gristle Vane was carrying.");
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Wolves on the road");
+      h.read("The road to Bramblewick winds through the Thornwood, and the trees press close on both sides. The sun is going down. On the hill ahead you can see the great lantern standing dark against the sky. Then, from the shadows between the trunks, comes a long, low howl, and another answers it from behind you.");
+      h.checks([
+        ["Perception (spot the wolves)", "12", "The heroes see glowing eyes before the wolves attack, and can't be surprised."],
+        ["Nature (what are they doing?)", "10", "These wolves hunt in packs and try to knock prey down. Stay close together."],
+        ["Animal Handling (calm one wolf)", "14", "One wolf backs away and doesn't fight."]
+      ]);
+      root.append(encounterCard("wolves", level, size, [
+        "Wolves use Pack Tactics: they get Advantage when another wolf is next to the same hero. Spread them out and let the heroes notice the pattern.",
+        "A wolf that hits can knock a hero Prone. Remind the player: standing up costs half your movement.",
+        "Wolves are animals, not villains. When half the pack is down, the rest run into the trees.",
+        "Map: Thornwood Road (comes with the fight button)."
+      ]));
+      h.tip("At the end of a fight, ask each player to describe their hero's last move. It turns a dice result into a story.");
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The old mill");
+      h.read("Bramblewick is a huddle of thatched cottages, every window shuttered. Elder Mags Fenn, a tiny woman with a huge walking stick, meets you at the well. \"The lantern's dark, the wolves are bold, and something in the old mill is drinking our goats dry,\" she says. \"Kobold tracks lead past the mill and up to the kiln. Find our heart-stone.\"");
+      h.para("The path to the kiln runs past the abandoned watermill. Its wheel creaks in the millrace. Dried, shrivelled goats lie by the door.");
+      h.checks([
+        ["Investigation (the dead goats)", "10", "Tiny puncture marks: something with a long, sharp beak sucked their blood. Bloodsuckers hate fire."],
+        ["Stealth (sneak past the mill)", "13", "The group can slip past and skip the fight. Use the lowest roll if the whole party sneaks together."],
+        ["Survival (kobold tracks)", "10", "Small clawed footprints and drag marks: something heavy was hauled uphill."]
+      ]);
+      root.append(encounterCard("mill", level, size, [
+        "Stirges swoop down from the rafters, latch on and drain blood each turn until they're pulled off or killed.",
+        "A latched stirge stays on: the hero (or a friend) can use an action to tear it away. Make it gross and funny, not scary.",
+        "A torch waved at a stirge makes it flee. Reward clever ideas like that.",
+        "Map: The Old Mill (comes with the fight button)."
+      ]));
+      h.para("Treasure: in the miller's old strongbox, 12 gp and a sack of good flour the village will buy for 5 gp.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The kobold kiln");
+      h.read("The brick kiln squats at the top of the hill like a sleeping beast, smoke trickling from cracks in its dome. Clay tunnels dig into the hillside around it, too low for most humans to walk upright. From deep inside you hear yapping voices, the clink of tools, and a man's bored voice saying, \"Faster. The cart leaves at dawn.\"");
+      h.checks([
+        ["Perception (the trap)", "13", "A pit with sharpened sticks hides under loose straw by the first bend. On a failure, the first hero falls: Dexterity save DC 12 or 1d6 piercing damage."],
+        ["Stealth (surprise the kobolds)", "12", "If the whole group succeeds, the kobolds are Surprised on the first round (Disadvantage on Initiative)."],
+        ["Intimidation or Persuasion (talk to the kobolds)", "13", "The kobolds were paid in shiny buttons. Offer them something better and half of them switch sides."]
+      ]);
+      root.append(encounterCard("kiln", level, size, [
+        "Gristle Vane is a Tough: a hired thug. He stays at the back and lets the kobolds take the hits. Level 2 heroes also face his bodyguard, a second Tough.",
+        "Gristle hired human lookouts (Scouts) who shoot arrows from the tunnel mouths. Heroes who rush them can stop the arrows.",
+        "Kobolds fight in a crowd and love tricks: falling rubble, a bucket of hot ash, a door slammed shut. Use one trick per round, then let the heroes answer it.",
+        "The heart-stone glows in a handcart by the kiln. A hero who grabs it and runs makes a great, dramatic finish.",
+        "Map: The Kobold Kiln (comes with the fight button, starts in fog: use 🔦 Reveal as they explore)."
+      ]));
+      h.checks([
+        ["Intimidation (after Gristle falls)", "10", "The kobolds surrender and beg to keep their buttons."],
+        ["Insight (question Gristle)", "12", "He was hired by someone who signs with a black sun. He doesn't know who."]
+      ]);
+      h.para("Treasure: Gristle's purse holds 35 gp and a silver dagger worth 25 gp. One hero can take an Uncommon magic item of your choice from the Library: a Cloak of Protection or Boots of Striding and Springing fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("You carry the heart-stone up the hill as the sky turns grey. When it settles back into the great iron lamp, it flickers, then blazes with a warm golden light that spills over the whole valley. Far off in the Thornwood, a wolf howls once and goes quiet. Down in Bramblewick, shutters bang open, and someone starts to cheer.");
+      h.para("Pay the heroes and let them spend their gold: every hero sheet now has a 💰 Gold & shop day panel. Then pick a hook:");
+      h.bullets([
+        "Gristle Vane's boss signs with a black sun, the same mark as the note in The Sunken Bell. Someone is collecting magical lights and bells. Why?",
+        "The grateful kobolds offer to guide the heroes through tunnels that run under the whole hill.",
+        "Elder Mags gives the heroes the key to the lantern, and asks them to keep watch at the next new moon."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["wolves", "mill", "kiln"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 120 from the council, plus 12 + 5 + 35 found, and the silver dagger.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Thornwood Lantern is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -327,6 +438,16 @@
     } catch (error) {
       // Storage blocked: the defaults are fine.
     }
+    {
+      const asked = new URLSearchParams(location.search).get("story");
+      let story = asked;
+      if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
+      if (story === "lantern" || story === "bell") el("story").value = story;
+    }
+    el("story").addEventListener("change", function () {
+      try { localStorage.setItem("adventureStory", el("story").value); } catch (error) { /* fine */ }
+      build();
+    });
     for (const id of ["partySize", "partyLevel"]) {
       el(id).addEventListener("change", function () {
         try {

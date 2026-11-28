@@ -177,6 +177,7 @@
   </div>
 
   <script src="dice.js"></script>
+  <script src="dicefx.js"></script>
   <script src="rules.js"></script>
   <script src="spells.js"></script>
   <script src="play.js"></script>
@@ -650,6 +651,7 @@
     function sendCheck(hero, entry) {
       if (!entry) return;
       const result = rollCharacterCheck(hero, entry, "normal", currentTarget());
+      DiceFx.toss();
       addToFeed("You " + result.text);
       send({ type: "roll", text: result.text });
     }
@@ -697,6 +699,7 @@
         const bonus = action.kind === "weapon" ? action.attack.toHit : action.caster.atk;
         const dice = action.kind === "weapon" ? action.attack.dmg : getSpellDamage(action.spell, { level: profile.level }, action.spell.level).dice;
         const times = action.kind === "weapon" ? action.times || 1 : spellRepeats(action.spell, profile, action.spell.level);
+        DiceFx.toss();
         const parts = [];
         for (let i = 0; i < times; i++) {
           const d20 = rollOneDie(20);
@@ -1361,6 +1364,7 @@
       if (event.key === "Enter") requestJoin();
     });
     el("rollBtn").addEventListener("click", rollSelectedCheck);
+    el("rollBtn").after(DiceFx.soundToggle());   // 🔊 dice sounds on/off
     connectTarget();
     el("mapZoom").addEventListener("change", renderPlayerMap);
     el("musicJoinBtn").addEventListener("click", joinMusic);

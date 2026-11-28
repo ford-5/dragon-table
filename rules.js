@@ -1658,6 +1658,7 @@ const ADVENTURING_GEAR = [
   { name: "Backpack", cp: 200 }, { name: "Ball Bearings", cp: 100 }, { name: "Bedroll", cp: 100 },
   { name: "Bell", cp: 100 }, { name: "Caltrops", cp: 100 }, { name: "Candle", cp: 1 }, { name: "Chain (10 feet)", cp: 500 },
   { name: "Chalk", cp: 1 }, { name: "Climber's Kit", cp: 2500 }, { name: "Component Pouch", cp: 2500 }, { name: "Crowbar", cp: 200 },
+  { name: "Druidic Focus: Sprig of Mistletoe", cp: 100 }, { name: "Druidic Focus: Wooden Staff", cp: 500 }, { name: "Druidic Focus: Yew Wand", cp: 1000 },
   { name: "Grappling Hook", cp: 200 }, { name: "Healer's Kit", cp: 500 }, { name: "Holy Symbol", cp: 500 }, { name: "Holy Water", cp: 2500 },
   { name: "Hooded Lantern", cp: 500 }, { name: "Hunting Trap", cp: 500 }, { name: "Lamp", cp: 50 },
   { name: "Manacles", cp: 200 }, { name: "Mirror", cp: 500 }, { name: "Oil (flask)", cp: 10 },

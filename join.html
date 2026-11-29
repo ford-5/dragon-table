@@ -1007,17 +1007,35 @@
       return { ok: true, action: action, targets: inRange.slice(0, max).map(function (e) { return e.id; }), slot: slot };
     }
 
+    // The light on the square my token stands on: "dim", "dark", "bright" or "" (none / no map)
+    function myLightSpot() {
+      if (!sharedMap || !sharedMap.map || !sharedMap.map.light) return "";
+      const mine = sharedMap.map.tokens.find(function (t) { return t.side === "hero" && t.name === sharedMap.you; });
+      return mine ? (sharedMap.map.light[mine.x + "," + mine.y] || "") : "";
+    }
+
     function renderQuickActions() {
       const box = el("quickActions");
       if (!box) return;
       box.innerHTML = "";
       if (!combat || !combat.yourTurn || waitingForGm) return;
+      // What's left this turn, and where I'm standing (shadow, darkness or bright light)
+      const left = document.createElement("p");
+      left.className = "hint quick-left";
+      const profile = myProfile();
+      const hasBonus = heroActions(profile, combat.state || undefined).some(function (a) { return a.bonus; });
+      left.textContent = "Action: " + (combat.canAct ? "✅ free" : "used") + " · Bonus action: " +
+        (!hasBonus ? "none on your sheet" : combat.canBonus ? "✅ free (⚡ buttons)" : "used");
+      box.append(left);
+      const spot = myLightSpot();
+      if (spot) box.append(Object.assign(document.createElement("p"), { className: "hint quick-left", textContent: LIGHT_MARKS[spot].here }));
       for (const action of myActions()) {
         const plan = quickPlan(action);
         const b = document.createElement("button");
         b.className = "quick-action" + (plan && plan.ok ? "" : " too-far");
+        if (action.bonus) b.classList.add("bonus");
         const name = document.createElement("span");
-        name.textContent = action.label;
+        name.textContent = (action.bonus ? "⚡ Bonus · " : "") + action.label;
         const note = document.createElement("span");
         note.className = "hint";
         const reach = actionRangeSquares(action);
@@ -1253,6 +1271,11 @@
     // =====================================================================
     const TERRAIN_ICONS = { wall: "🧱", tree: "🌳", rubble: "🪨", water: "🌊" };
     const TERRAIN_BLOCKS = ["wall", "tree"];
+    const LIGHT_MARKS = {
+      dim:    { icon: "🌘", name: "Shadow (Dim Light: Lightly Obscured)", here: "🌘 You're standing in shadow: a good spot to Hide, and shadow powers work here." },
+      dark:   { icon: "🌑", name: "Darkness (Heavily Obscured)", here: "🌑 You're in darkness: only Darkvision sees you here, and night powers work." },
+      bright: { icon: "☀️", name: "Bright light, always on", here: "☀️ You're in bright light: day powers work here, but it's hard to hide." }
+    };
     let sharedMap = null;     // { map (cleaned), canMove, you }
 
     function handleMap(data) {
@@ -1311,6 +1334,20 @@
         square.style.left = x * cell + "px";
         square.style.top = y * cell + "px";
         square.textContent = TERRAIN_ICONS[map.terrain[key]];
+        board.append(square);
+      }
+
+      // Shadows, darkness and always-on light the GM marked
+      for (const key in (map.light || {})) {
+        const [x, y] = key.split(",").map(Number);
+        const mark = LIGHT_MARKS[map.light[key]];
+        if (!mark) continue;
+        const square = document.createElement("div");
+        square.className = "map-light light-" + map.light[key];
+        square.style.left = x * cell + "px";
+        square.style.top = y * cell + "px";
+        square.textContent = mark.icon;
+        square.title = mark.name;
         board.append(square);
       }
 

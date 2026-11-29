@@ -461,6 +461,18 @@ function cleanMapSnapshot(raw) {
     }
   }
 
+  // Light: { "x,y": "dim" | "dark" | "bright" } (shadows, darkness, always-on light)
+  const light = {};
+  if (raw.light && typeof raw.light === "object" && !Array.isArray(raw.light)) {
+    let seen = 0;
+    for (const key in raw.light) {
+      if (++seen > 1700) break;
+      const match = /^(\d{1,2}),(\d{1,2})$/.exec(key);
+      if (!match || Number(match[1]) >= cols || Number(match[2]) >= rows) continue;
+      if (["dim", "dark", "bright"].includes(raw.light[key])) light[key] = raw.light[key];
+    }
+  }
+
   // Fog of war: a list of "x,y" squares the players can't see into.
   const fog = [];
   if (Array.isArray(raw.fog)) {
@@ -493,7 +505,7 @@ function cleanMapSnapshot(raw) {
     }
     tokens.push(token);
   }
-  return { cols: cols, rows: rows, ground: MAP_GROUNDS.includes(raw.ground) ? raw.ground : "stone", terrain: terrain, fog: fog, tokens: tokens };
+  return { cols: cols, rows: rows, ground: MAP_GROUNDS.includes(raw.ground) ? raw.ground : "stone", terrain: terrain, light: light, fog: fog, tokens: tokens };
 }
 
 // ---------------------------------------------------------------------

@@ -3835,3 +3835,31 @@ body.book-open {
 .item-power-box {
   border-color: #c9a227;
 }
+
+/* Shadows, darkness and always-on light on the battle maps (GM, player and Solo) */
+.map-light {
+  position: absolute;
+  width: var(--cell);
+  height: var(--cell);
+  box-sizing: border-box;
+  padding: 1px 2px;
+  font-size: calc(var(--cell) * 0.3);
+  line-height: 1;
+  text-align: right;
+  pointer-events: none;
+}
+.light-dim    { background-color: rgba(30, 20, 60, 0.35); }
+.light-dark   { background-color: rgba(5, 3, 14, 0.62); }
+.light-bright { background-color: rgba(255, 220, 110, 0.3); }
+.solo-light-dim    { box-shadow: inset 0 0 0 999px rgba(30, 20, 60, 0.35); }
+.solo-light-dark   { box-shadow: inset 0 0 0 999px rgba(5, 3, 14, 0.62); }
+.solo-light-bright { box-shadow: inset 0 0 0 999px rgba(255, 220, 110, 0.3); }
+
+/* Player quick actions: what's left this turn, and bonus actions marked */
+.quick-left {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.quick-action.bonus {
+  border-color: #c9962b;
+}

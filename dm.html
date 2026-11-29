@@ -200,6 +200,10 @@
         <button class="small-button" data-mode="rubble">🪨 Rubble</button>
         <button class="small-button" data-mode="water">🌊 Water</button>
         <button class="small-button" data-mode="erase">🧽 Erase</button>
+        <button class="small-button" data-mode="dim" title="Shadows: Dim Light">🌘 Shadow</button>
+        <button class="small-button" data-mode="dark" title="Darkness: Heavily Obscured">🌑 Dark</button>
+        <button class="small-button" data-mode="bright" title="Light that is always on">☀️ Light</button>
+        <button class="small-button" data-mode="unlight" title="Remove shadow, darkness and light marks">🧽 Light</button>
         <button class="small-button" data-mode="fog">☁️ Fog</button>
         <button class="small-button" data-mode="reveal">🔦 Reveal</button>
         <button class="small-button" data-map-action="fogAll" title="Cover the whole map in fog">☁️ All</button>
@@ -1059,7 +1063,12 @@
       }
       // Their action is used up: after a moment (so everyone sees the result), the next turn starts.
       // Not after Dash, Disengage or a teleport: they still need to move, then press "End my turn".
-      if (autoNextTurnOn() && me.acted && !result.keepTurn && !teleportFeet) {
+      // Still a bonus action they could use (Cunning Action, Second Wind, a bonus-action spell...)? Wait for it.
+      const bonusLeft = !me.bonusActed && heroActions(profile, me.state).some(function (a) { return a.bonus; });
+      if (autoNextTurnOn() && me.acted && bonusLeft && !result.keepTurn && !teleportFeet) {
+        talk("⏳ " + member.name + " can still use a bonus action, or press \"End my turn\".");
+      }
+      if (autoNextTurnOn() && me.acted && !bonusLeft && !result.keepTurn && !teleportFeet) {
         setTimeout(function () {
           if (currentId === me.id && me.acted) {
             talk("⏭️ " + member.name + " has acted. Next turn!");

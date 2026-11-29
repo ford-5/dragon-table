@@ -9,6 +9,12 @@
 //   ~  water (difficult terrain)   S  where the heroes start
 //   any other letter = a monster, listed in that map's "monsters"
 //
+// "light" (optional) marks shadows and light, as boxes: ["dim" | "dark" | "bright", x, y, width, height]
+//   dim    = 🌘 shadows (Dim Light: Lightly Obscured)
+//   dark   = 🌑 darkness (Heavily Obscured: you can't see into it without Darkvision)
+//   bright = ☀️ bright light that is always on (a fire, a lamp, sunlight)
+// Walls never get light marks.
+//
 // "fog: true" covers the map in fog of war except near the start, so the
 // players discover the dungeon as they explore.
 // The monsters are from the SRD 5.2.1 (monsters.js). The maps themselves are
@@ -24,6 +30,7 @@ const PREMADE_MAPS = [
     level: "Level 1–2, 3–5 heroes",
     ground: "stone",
     fog: true,
+    light: [["dim", 6, 5, 8, 5], ["bright", 15, 6, 4, 4], ["dark", 1, 8, 4, 4]],
     monsters: { g: "Goblin Warrior", m: "Goblin Minion", B: "Goblin Boss" },
     rows: [
       "####################",
@@ -49,6 +56,7 @@ const PREMADE_MAPS = [
     level: "Level 1–2, 3–5 heroes",
     ground: "stone",
     fog: true,
+    light: [["dim", 1, 1, 18, 12], ["dark", 13, 8, 6, 5]],
     monsters: { s: "Skeleton", z: "Zombie" },
     rows: [
       "####################",
@@ -259,6 +267,7 @@ const PREMADE_MAPS = [
     level: "Under the Black Sun, scene 3",
     ground: "grass",
     fog: true,
+    light: [["dim", 4, 2, 12, 7], ["dark", 8, 4, 5, 3]],
     monsters: {},
     rows: [
       "TT................TT",
@@ -304,6 +313,7 @@ const PREMADE_MAPS = [
     level: "The Drowned Lighthouse, scene 2",
     ground: "wood",
     fog: true,
+    light: [["bright", 8, 1, 7, 3], ["dim", 1, 5, 14, 3], ["dark", 1, 9, 14, 1]],
     monsters: {},
     rows: [
       "################",
@@ -326,6 +336,7 @@ const PREMADE_MAPS = [
     level: "The Drowned Lighthouse, scene 3",
     ground: "stone",
     fog: true,
+    light: [["dim", 1, 1, 18, 6], ["dark", 12, 2, 7, 3]],
     monsters: {},
     rows: [
       "####################",
@@ -369,6 +380,7 @@ const PREMADE_MAPS = [
     level: "The Frozen Pass, scene 2",
     ground: "stone",
     fog: true,
+    light: [["bright", 8, 1, 7, 3], ["dim", 1, 5, 14, 4]],
     monsters: {},
     rows: [
       "################",
@@ -412,6 +424,7 @@ const PREMADE_MAPS = [
     level: "The Vanishing Fair, scene 1",
     ground: "grass",
     fog: false,
+    light: [["dim", 0, 0, 20, 2], ["dim", 14, 5, 6, 3]],
     monsters: {},
     rows: [
       "TTT..T....TT...T..TT",
@@ -756,9 +769,24 @@ const SOLO_MAPS = [
 // { cols, rows, ground, terrain: { "x,y": "wall" ... }, start: { x, y }, monsters: [{ name, x, y }], potions: [{ x, y }] }
 const MAP_LETTER_TERRAIN = { "#": "wall", "T": "tree", ":": "rubble", "~": "water" };
 const POTION_LETTERS = { "+": "healing", "*": "greater", "%": "superior" };
+// The "light" boxes of a drawn map as squares: { "x,y": "dim" | "dark" | "bright" }
+function premadeLightSquares(preset) {
+  const squares = {};
+  for (const box of preset.light || []) {
+    const [kind, x0, y0, w, h] = box;
+    if (!["dim", "dark", "bright"].includes(kind)) continue;
+    for (let y = y0; y < y0 + h && y < preset.rows.length; y++) {
+      for (let x = x0; x < x0 + w && x < preset.rows[y].length; x++) {
+        if (preset.rows[y][x] !== "#") squares[x + "," + y] = kind;
+      }
+    }
+  }
+  return squares;
+}
+
 function parsePremade(preset) {
   const result = { cols: preset.rows[0].length, rows: preset.rows.length, ground: preset.ground,
-                   terrain: {}, start: null, monsters: [], potions: [] };
+                   terrain: {}, light: premadeLightSquares(preset), start: null, monsters: [], potions: [] };
   preset.rows.forEach(function (row, y) {
     for (let x = 0; x < row.length; x++) {
       const letter = row[x];

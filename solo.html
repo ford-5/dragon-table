@@ -268,7 +268,7 @@
           build: function () {
             return {
               cols: entry.map.cols, rows: entry.map.rows, ground: entry.map.ground,
-              terrain: Object.assign({}, entry.map.terrain),
+              terrain: Object.assign({}, entry.map.terrain), light: Object.assign({}, entry.map.light || {}),
               start: hero ? { x: hero.x, y: hero.y } : { x: 1, y: 1 },
               monsters: monsters.map(function (t) { return { name: t.monster, x: t.x, y: t.y }; })
             };
@@ -364,7 +364,7 @@
 
       game = {
         name: name, heroId: c.id, cols: layout.cols, rows: layout.rows, ground: layout.ground,
-        terrain: layout.terrain, fogOn: fogOn, fog: {}, round: 0, inCombat: false, order: [], turn: 0,
+        terrain: layout.terrain, light: layout.light || {}, fogOn: fogOn, fog: {}, round: 0, inCombat: false, order: [], turn: 0,
         moveLeft: Infinity, actionUsed: false, over: null, xp: 0, log: [],
         tutorial: Boolean(tutorial), coached: {}, revived: false, story: Boolean(storyFight),
         potions: (layout.potions || []).map(function (p) { return { x: p.x, y: p.y, kind: p.kind || "healing" }; }),   // still on the floor
@@ -1169,6 +1169,12 @@
             square.textContent = { wall: "🧱", tree: "🌳", rubble: "🪨", water: "🌊" }[game.terrain[k]];
           } else {
             square.className = "solo-square";
+          }
+          const lightKind = game.light && game.light[k];
+          if (lightKind && !(game.fogOn && game.fog[k] === 1)) {
+            square.classList.add("solo-light-" + lightKind);
+            square.title = { dim: "🌘 Shadow (Dim Light)", dark: "🌑 Darkness", bright: "☀️ Bright light" }[lightKind] || "";
+            if (!square.textContent) square.textContent = { dim: "🌘", dark: "🌑", bright: "☀️" }[lightKind] || "";
           }
           if (reach && reach.cost.has(k) && reach.cost.get(k) > 0 && reach.cost.get(k) <= game.moveLeft && !(game.fog[k] === 1)) {
             square.classList.add("solo-reach");

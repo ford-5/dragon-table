@@ -464,6 +464,68 @@ const PREMADE_MAPS = [
       "TT.##....:.....##.TT",
       "TTTTTTTTTTTTTTTTTTTT"
     ]
+  },
+
+  // ---- Maps for "The Harpy's Song" (adventure.html?story=harpy) ----
+  {
+    key: "cliff-path",
+    name: "🏔️ The Cliff Path",
+    about: "A narrow path zig-zagging up a cliff, with a long drop on one side.",
+    level: "The Harpy's Song, scene 1",
+    ground: "stone",
+    fog: false,
+    monsters: {},
+    rows: [
+      "####################",
+      "#S......:......#####",
+      "#..............:####",
+      "######.....T.......#",
+      "#######............#",
+      "####.......:...#####",
+      "###..T..........####",
+      "###.......##########",
+      "####################"
+    ]
+  },
+  {
+    key: "goat-meadow",
+    name: "🐐 The High Meadow",
+    about: "A windy mountain meadow with boulders, a shepherd's hut and a stream.",
+    level: "The Harpy's Song, scene 2",
+    ground: "grass",
+    fog: false,
+    monsters: {},
+    rows: [
+      "TT......T.......TTTT",
+      "T.S..........:....TT",
+      "......##...........T",
+      "......##....T.......",
+      "..T.........~~~.....",
+      "...........~~~...T..",
+      "....:.....~~~.......",
+      "T........~~~.....:.T",
+      "TT......~~~......TTT"
+    ]
+  },
+  {
+    key: "harpy-nest",
+    name: "🪺 The Harpy Nest",
+    about: "A flat rocky peak with a huge nest of branches and bones, and a drop on every side.",
+    level: "The Harpy's Song, scene 3",
+    ground: "stone",
+    fog: false,
+    monsters: {},
+    rows: [
+      "####################",
+      "####............####",
+      "###..S......:....###",
+      "##.......::.......##",
+      "##......::::......##",
+      "##.......::.....T.##",
+      "###..T...........###",
+      "####............####",
+      "####################"
+    ]
   }
 ];
 

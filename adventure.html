@@ -37,6 +37,7 @@
           <option value="lighthouse">🌊 The Drowned Lighthouse</option>
           <option value="frost">❄️ The Frozen Pass</option>
           <option value="fair">🎪 The Vanishing Fair</option>
+          <option value="harpy">🦅 The Harpy's Song</option>
         </select>
       </label>
       <label>Heroes
@@ -111,7 +112,11 @@
       // The Vanishing Fair
       webs: { title: "Webs in the Whispering Woods", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Giant Wolf Spider", "Swarm of Insects"], mode: "round", map: "whispering-woods" },
       ring: { title: "The Mushroom Ring", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Violet Fungus", "Sprite"], mode: "round", map: "mushroom-ring" },
-      revel: { title: "Thistlewick's Revel", target: "moderate", fraction: 1, perHeroCap: 2, core: [["Satyr", 1]], core2: [["Satyr", 2]], fillers: ["Sprite", "Giant Wolf Spider"], mode: "round", map: "twilight-glade" }
+      revel: { title: "Thistlewick's Revel", target: "moderate", fraction: 1, perHeroCap: 2, core: [["Satyr", 1]], core2: [["Satyr", 2]], fillers: ["Sprite", "Giant Wolf Spider"], mode: "round", map: "twilight-glade" },
+      // The Harpy's Song
+      hawks: { title: "Blood Hawks on the Cliff", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Blood Hawk"], mode: "ordered", map: "cliff-path" },
+      goats: { title: "Stampede in the High Meadow", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Giant Goat", "Blood Hawk"], mode: "round", map: "goat-meadow" },
+      nest: { title: "The Harpy Nest", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Harpy", 1]], core2: [["Harpy", 2]], fillers: ["Giant Goat", "Blood Hawk"], mode: "round", map: "harpy-nest" }
     };
 
     function findMonster(name) {
@@ -263,7 +268,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -839,6 +844,101 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE SEVENTH ADVENTURE: THE HARPY'S SONG (written for Dragon Table)
+    // A cliff-top rescue: a shepherd boy lured away by a harpy's song.
+    // =====================================================================
+    function buildHarpy(level, size, root, h) {
+      document.title = "The Harpy's Song: a free starter adventure";
+      root.append(make("h1", "", "The Harpy's Song"));
+      root.append(make("div", "ps-sub", "A seventh free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · a rescue high in the mountains"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Heights make everything exciting: describe the wind, the drop, and the tiny village far below.",
+        "The harpy's song is the big danger. Reward players who think of blocking their ears (wax, cloth, humming loudly).",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("In the mountain village of Cragmoor, shepherds take their goats up to the high meadow every summer. Three days ago, a strange, beautiful song drifted down from the peaks, and young Tobin Fell, the youngest shepherd, walked off after it with a dreamy smile and never came back. Since then the goats have been going missing too. The song belongs to a harpy called Shriekwind, who has built a nest on Eagle's Tooth, the highest peak. Her song lures people and animals to her, and she keeps them as her \"pets\". Tobin is alive, stuck in her nest, singing along whether he wants to or not.");
+      h.para("Reward: 70 gp from Tobin's family and the shepherds, plus whatever shiny things Shriekwind has collected.");
+
+      h.heading("The Luring Song (keep it simple)");
+      h.bullets([
+        "The harpy uses the Luring Song from its stat block (read it in the Library's monster book). In short: creatures that hear it must make a Wisdom saving throw or be Charmed and walk toward her.",
+        "A hero with their ears blocked (wax from a candle, cloth, or loud humming) has Advantage on the save. A hero who is deaf for any reason can't be lured at all.",
+        "A charmed hero who takes damage gets to try the save again. Friends can also shake them awake with an action."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Blood hawks on the cliff");
+      h.read("Cragmoor clings to the side of the mountain like a bird's nest. Tobin's grandmother, Old Ada Fell, grips your sleeve with knobbly fingers. \"He followed the singing up the cliff path,\" she says. \"Bring him back to me.\" The cliff path zig-zags up the rock face, barely wide enough for two. The wind tugs at your clothes, and far below, the village looks like a toy. Then shrill cries echo off the rocks: red-feathered hawks are diving at you out of the sun.");
+      h.checks([
+        ["Perception (the hawks)", "11", "The heroes see them in time: no Surprise, and they can put their backs to the cliff wall."],
+        ["Survival (the path)", "10", "Fresh boot prints, a dropped shepherd's crook, and a goat bell: Tobin came this way."],
+        ["Athletics (on the narrow path)", "10", "A hero knocked Prone near the edge must make this check or slide down to the ledge below (1d6 bludgeoning damage and a climb back up)."]
+      ]);
+      root.append(encounterCard("hawks", level, size, [
+        "Blood Hawks fight in flocks and get Advantage when another hawk is next to the same target (Pack Tactics). Spread them around.",
+        "Their beaks are sharp but they're small: each one goes down fast. Let the heroes feel strong.",
+        "The # squares on the map are cliff and sky: nobody can stand there.",
+        "Map: The Cliff Path (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: Stampede in the high meadow");
+      h.read("At the top of the path, the world opens into a windy green meadow full of wildflowers, with a shepherd's hut and a sparkling stream. Then the song comes. It's faint, drifting down from the jagged peak above you, and it's the most beautiful thing you've ever heard. Every goat in the meadow lifts its head at once. Then the whole herd turns and charges straight at you, toward the peak, eyes glazed, horns down.");
+      h.checks([
+        ["Wisdom save (the far-off song)", "10", "On a failure, the hero just wants to sit and listen until the end of their next turn (they can't move toward anything else)."],
+        ["Animal Handling (turn the herd)", "13", "A big wave of the arms and a loud shout turns most of the herd aside: fewer goats join the fight."],
+        ["Investigation (the shepherd's hut)", "10", "Tobin's pack, a pot of beeswax for the goats' hooves (perfect for blocking ears!), and a rope."]
+      ]);
+      root.append(encounterCard("goats", level, size, [
+        "Giant Goats aren't evil: they're under the song. When one is badly hurt, it shakes its head, wakes up and runs away.",
+        "A Giant Goat that charges 20 feet straight at a hero hits harder and can knock them Prone. Boulders (T) are great to hide behind.",
+        "More blood hawks circle overhead and join in.",
+        "Map: The High Meadow (comes with the fight button). The water squares are the stream."
+      ]));
+      h.para("Treasure: in Tobin's pack, his lucky silver whistle (5 gp). The beeswax in the hut is worth more than gold for the next scene.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The harpy nest");
+      h.read("Eagle's Tooth is a flat, rocky peak above the clouds. In the middle sits an enormous nest of branches, bones and stolen shepherds' cloaks. Three goats stand around it in a daze. And on the edge of the nest sits a boy in a woolly hat, swaying and humming along to a song. Above him, perched on a broken branch, is a creature with the body of a vulture and the face of a smiling woman. \"More guests for my choir!\" sings Shriekwind. \"Come closer. Closer!\"");
+      h.checks([
+        ["Insight (Shriekwind)", "12", "She's vain: she thinks her singing is the best in the world. Insulting it makes her furious and careless."],
+        ["Performance or Deception (out-sing or insult her)", "14", "Shriekwind loses her temper and screeches instead of singing: no Luring Song for the first round of the fight."],
+        ["Sleight of Hand (get Tobin out)", "12", "A hero who sneaks to the nest can stuff wax in Tobin's ears. He wakes up and hides behind the rocks."]
+      ]);
+      root.append(encounterCard("nest", level, size, [
+        "Shriekwind uses the Harpy stat block. She flies around the peak, singing, and only swoops in to claw. Level 2 heroes also face her sister, a second Harpy.",
+        "Blood hawks from scene 1 nest here too, and defend her. Bigger parties also face dazed Giant Goats, still under the song: they wake up and run off the moment Shriekwind is beaten.",
+        "If Shriekwind is badly hurt, she flies away screeching, and never comes back to Cragmoor.",
+        "Tobin is never in real danger: if a fight gets near him, he ducks.",
+        "Map: The Harpy Nest (comes with the fight button). The rubble squares in the middle are the nest."
+      ]));
+      h.para("Treasure: in the nest, among the bones, 35 gp in coins, a silver hand mirror (15 gp) that Shriekwind loved to look into, and two stolen goat bells. One hero can take an Uncommon magic item of your choice from the Library: a Broom of Flying or a Ring of Jumping fits this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("It's evening when you come down the cliff path with Tobin on your shoulders and a line of very confused goats trotting behind you, bells clanking. The whole of Cragmoor comes out to meet you. Old Ada Fell hugs her grandson so hard his woolly hat falls off, then hugs every one of you too. That night, the shepherds sing in the village square, and it's terrible, and off-key, and the best song you've ever heard.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Shriekwind flew away to the east, where a bigger flock of harpies is said to nest.",
+        "Among the stolen things in the nest is a map of the mountains with a black sun drawn on one peak.",
+        "Tobin wants to learn to use a sling, and he's very, very determined."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["hawks", "goats", "nest"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 70 from the shepherds, 35 from the nest, the mirror, and Tobin's whistle (he gives it to the hero who carried him).");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Harpy's Song is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -853,7 +953,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

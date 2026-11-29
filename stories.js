@@ -709,5 +709,110 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  harpy: {
+    title: "🦅 The Harpy's Song",
+    about: "A strange song lured a shepherd boy up the mountain. Climb the cliffs and bring him home.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Cragmoor",
+        text: "The village of Cragmoor clings to the side of a mountain like a bird's nest. Old Ada Fell grips your sleeve with knobbly fingers. \"Three days ago a song came down from the peaks,\" she says. \"The most beautiful song. My grandson Tobin walked off after it with a dreamy smile, up the cliff path, and he never came back. Now the goats are going too. Please. Bring him home.\"",
+        choices: [
+          { text: "Ask what she knows about the song", check: "History", dc: 11, pass: "legend", fail: "path" },
+          { text: "Head straight up the cliff path", go: "path" }
+        ]
+      },
+      legend: {
+        scene: "An old story",
+        text: "\"My granny told stories about it,\" Ada says. \"A harpy: half woman, half vulture. Her song pulls you to her nest. The shepherds used to plug their ears with beeswax when they heard it.\" You make a note: beeswax.",
+        choices: [{ text: "Climb the cliff path", go: "path" }]
+      },
+      path: {
+        scene: "The cliff path",
+        text: "The path zig-zags up the rock face, barely wide enough for two. The wind tugs at your clothes, and far below the village looks like a toy. A dropped shepherd's crook lies on the path. Then shrill cries echo off the rocks: red-feathered hawks are diving at you out of the sun!",
+        choices: [
+          { text: "Press your back to the cliff wall", check: "Perception", dc: 11, pass: "hawksReady", fail: "hawks" },
+          { text: "Scare them off by shouting and waving", check: "Intimidation", dc: 13, pass: "fewHawks", fail: "hawks" }
+        ]
+      },
+      hawksReady: {
+        scene: "Back to the wall",
+        text: "You see them coming and put your back to the rock, so they can only come at you from the front.",
+        choices: [{ text: "Fight the blood hawks", fight: { map: "cliff-path", monsters: [["Blood Hawk", 2]] }, win: "meadow" }]
+      },
+      fewHawks: {
+        scene: "Shoo!",
+        text: "You yell and swing your arms, and most of the flock scatters screeching. One stubborn hawk keeps diving at you.",
+        choices: [{ text: "Fight it", fight: { map: "cliff-path", monsters: [["Blood Hawk", 1]] }, win: "meadow" }]
+      },
+      hawks: {
+        scene: "Diving hawks",
+        text: "The hawks hit you in a storm of red feathers and sharp beaks. Careful: the edge is very close.",
+        choices: [{ text: "Fight!", fight: { map: "cliff-path", monsters: [["Blood Hawk", 3]] }, win: "meadow" }]
+      },
+      meadow: {
+        scene: "The high meadow",
+        text: "At the top of the path, the world opens into a windy green meadow with a shepherd's hut and a sparkling stream. Then the song comes, faint and far away from the jagged peak above. It's the most beautiful thing you've ever heard. Every goat in the meadow lifts its head, and the whole herd turns and charges straight at you, eyes glazed, horns down.",
+        choices: [
+          { text: "Shout and wave to turn the herd", check: "Animal Handling", dc: 13, pass: "herdTurned", fail: "goats" },
+          { text: "Dive into the shepherd's hut", check: "Acrobatics", dc: 11, pass: "hut", fail: "goats" },
+          { text: "Stand your ground", go: "goats" }
+        ]
+      },
+      herdTurned: {
+        scene: "Turned aside",
+        text: "You leap up on a boulder, roar and wave your arms. The herd splits around you like water around a rock. Only one big goat, too deep in the song, keeps coming.",
+        choices: [{ text: "Stop the goat (gently!)", fight: { map: "goat-meadow", monsters: [["Giant Goat", 1]] }, win: "hut" }]
+      },
+      goats: {
+        scene: "Stampede!",
+        text: "A giant goat lowers its horns and charges, and a blood hawk swoops down from the sky behind it.",
+        choices: [{ text: "Fight!", fight: { map: "goat-meadow", monsters: [["Giant Goat", 1], ["Blood Hawk", 1]] }, win: "hut" }]
+      },
+      hut: {
+        scene: "The shepherd's hut",
+        text: "In the shepherd's hut you find Tobin's pack, with his lucky silver whistle inside, and a pot of beeswax that shepherds use for the goats' hooves. Beeswax! You press a little into each ear, and the song goes quiet.",
+        gain: { gp: 5 },
+        choices: [{ text: "Climb to the peak", go: "peak" }]
+      },
+      peak: {
+        scene: "Eagle's Tooth",
+        text: "The peak is flat and rocky, above the clouds. In the middle sits an enormous nest of branches, bones and stolen cloaks. On its edge sits a boy in a woolly hat, swaying and humming. Above him, on a broken branch, perches a creature with the body of a vulture and the face of a smiling woman. \"A new singer for my choir!\" sings Shriekwind. \"Come closer. Closer!\" Thanks to the wax, her song only tickles.",
+        choices: [
+          { text: "Tell her that her singing is awful", check: "Deception", dc: 14, pass: "furious", fail: "nestFight" },
+          { text: "Sneak to the nest and wake Tobin", check: "Stealth", dc: 12, pass: "tobinSafe", fail: "nestFight" },
+          { text: "Attack!", go: "nestFight" }
+        ]
+      },
+      furious: {
+        scene: "AWFUL?!",
+        text: "\"AWFUL?\" Shriekwind's smile vanishes. She screeches so loudly that her song breaks, and Tobin blinks awake and dives behind a rock. Furious and careless, she swoops at you, claws first.",
+        choices: [{ text: "Fight Shriekwind", fight: { map: "harpy-nest", monsters: [["Harpy", 1]] }, win: "won" }]
+      },
+      tobinSafe: {
+        scene: "Tobin wakes up",
+        text: "You creep around the back of the nest and press wax into Tobin's ears. He blinks, sees the harpy, sees you, and dives behind a rock with a squeak. Shriekwind shrieks with rage, and her blood hawk dives at you.",
+        choices: [{ text: "Fight Shriekwind", fight: { map: "harpy-nest", monsters: [["Harpy", 1], ["Blood Hawk", 1]] }, win: "won" }]
+      },
+      nestFight: {
+        scene: "Shriekwind attacks",
+        text: "Shriekwind spreads her ragged wings, and a blood hawk rises from the nest beside her. \"If you won't sing,\" she hisses, \"you'll be dinner!\"",
+        choices: [{ text: "Fight!", fight: { map: "harpy-nest", monsters: [["Harpy", 1], ["Blood Hawk", 1]] }, win: "won" }]
+      },
+      won: {
+        scene: "She flies away",
+        text: "Badly hurt, Shriekwind flaps up into the clouds, screeching, and flies far away to the east. In her nest, among the bones, you find a pile of coins and a silver hand mirror she loved to look into. Tobin pulls the wax out of his ears and grins up at you. \"Can we go home now?\"",
+        gain: { gp: 35 },
+        choices: [{ text: "Carry Tobin home", go: "ending" }]
+      },
+      ending: {
+        scene: "Home to Cragmoor",
+        text: "It's evening when you come down the cliff path with Tobin on your shoulders and a line of confused goats trotting behind you, bells clanking. Old Ada Fell hugs her grandson so hard his woolly hat falls off, then hugs you too, and the shepherds pay you from their savings. That night they sing in the village square, and it's terrible, and off-key, and the best song you've ever heard.",
+        gain: { gp: 70 },
+        end: true
+      }
+    }
   }
 };

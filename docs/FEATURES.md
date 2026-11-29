@@ -158,3 +158,8 @@ The start-screen flow comes first, then one note per file or feature.
 - Players get the light marks outside the fog (`playerView`, cleaned by `cleanMapSnapshot` in `play.js`); `join.html` draws them and tells a player whether they stand in shadow, darkness or light.
 - Pre-made maps can have `light` boxes in `maps.js` (`premadeLightSquares`); 7 maps have them. Solo draws them too.
 - Bonus actions: the player's quick actions show "Action / Bonus action: free/used" and mark bonus buttons ⚡. The GM's automatic next turn now waits while a player still has a bonus action to use.
+
+## Battle Simulator: practice on any map + create (2026-11-29)
+- `battle.html` step 5 "Practice it on a map": every map (your saved maps, `PREMADE_MAPS`, `SOLO_MAPS`) with a tiny canvas picture, a search box and a hero picker. "⚔️ Practice here" saves `practiceFight` { source, key, name, monsters } and opens `solo.html?practice=1&hero=id`; the step-2 monsters go on the map (or the map's own monsters if step 2 is empty). Battle cards get "⚔️ Practice it". "✏️ Change it" opens the map on the Battle Map (via `battleMapImport` { premade, solo } or { saved }).
+- Step 6 "Create your own": new empty map (`battleMapImport` { blank: true }), new battle, Mini Maker.
+- `solo.html` practice mode: `startPractice` uses a rested COPY of the hero (`game.practiceHero`), so the real sheet never changes; end buttons "🔁 Practice again" and "⚔️ Back to the Battle Simulator". Monster placement shared with story fights (`placeMonsters`).

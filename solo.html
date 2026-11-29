@@ -174,6 +174,7 @@
 
     // ---------- Your hero (saved on the Characters page) ----------
     function heroRecord() {
+      if (game && game.practiceHero) return game.practiceHero;   // practice: a copy, the real sheet stays as it is
       const id = game ? game.heroId : Number(el("heroPick").value);
       return loadCharacters().find(function (c) { return c.id === id; }) || null;
     }
@@ -191,6 +192,7 @@
 
     // Save HP / spell slots back onto the character, so the adventure counts.
     function updateHeroRecord(change) {
+      if (game && game.practiceHero) { change(game.practiceHero); return; }   // practice: change only the copy
       const list = loadCharacters();
       const c = list.find(function (h) { return h.id === (game ? game.heroId : Number(el("heroPick").value)); });
       if (!c) return;
@@ -1248,7 +1250,8 @@
       }
 
       let hint;
-      if (game.over === "won" && game.story) hint = "🏆 You won the fight! Press 📖 Back to the story.";
+      if (game.over && game.practice) hint = game.over === "won" ? "🏆 You won the practice fight! Go again, or back to the Battle Simulator." : "💀 You fell. Practice makes perfect: try it again!";
+      else if (game.over === "won" && game.story) hint = "🏆 You won the fight! Press 📖 Back to the story.";
       else if (game.over === "lost" && game.story) hint = "💀 You fell. Rest and try the fight again, or leave the story for now.";
       else if (game.over === "won") hint = "🏆 You won! Leave the adventure to pick another, or take on a training fight.";
       else if (game.over === "lost") hint = "💀 You fell. Leave the adventure, take a long rest, and try again.";
@@ -1292,6 +1295,10 @@
           b.addEventListener("click", function () { pickAction(option); });
           buttons.append(b);
         }
+      }
+      if (game.over && game.practice) {
+        buttons.append(makeChip("🔁 Practice again", startPractice));
+        buttons.append(makeChip("⚔️ Back to the Battle Simulator", function () { forgetSave(); location.href = "battle.html"; }));
       }
       if (game.over && game.story) {
         if (game.over === "won") buttons.append(makeChip("📖 Back to the story", backToStory));
@@ -1581,6 +1588,12 @@
       const preset = fight.map && PREMADE_MAPS.find(function (p) { return p.key === fight.map; });
       const layout = preset ? parsePremade(preset)
         : { cols: 14, rows: 10, ground: "stone", terrain: { "6,2": "rubble", "7,7": "rubble" }, start: { x: 2, y: 5 }, monsters: [], potions: [] };
+      layout.monsters = placeMonsters(layout, fight.monsters);
+      return { layout: layout, fog: Boolean(preset && preset.fog) };
+    }
+
+    // Put monsters ([[name, count], ...]) on open squares about 5 to 9 squares from the hero's start
+    function placeMonsters(layout, monsterList) {
       const open = [];
       for (let x = 0; x < layout.cols; x++) {
         for (let y = 0; y < layout.rows; y++) {
@@ -1592,7 +1605,7 @@
       }
       open.sort(function (a, b) { return a.score - b.score; });
       const spots = [];
-      for (const [name, count] of fight.monsters) {
+      for (const [name, count] of monsterList) {
         for (let i = 0; i < count; i++) {
           const spot = open.find(function (o) {
             return !spots.some(function (s) { return Math.max(Math.abs(s.x - o.x), Math.abs(s.y - o.y)) < 2; });
@@ -1601,8 +1614,72 @@
           spots.push({ name: name, x: spot.x, y: spot.y });
         }
       }
-      layout.monsters = spots;
-      return { layout: layout, fog: Boolean(preset && preset.fog) };
+      return spots;
+    }
+
+    // ---------- PRACTICE (from the Battle Simulator): any map, any monsters, a copy of your hero ----------
+    function loadPracticeFight() {
+      try {
+        const p = JSON.parse(localStorage.getItem("practiceFight") || "null");
+        return p && typeof p === "object" && typeof p.key === "string" ? p : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function practiceLayout(p) {
+      let layout = null;
+      let fog = false;
+      if (p.source === "saved") {
+        let saved = [];
+        try { saved = JSON.parse(localStorage.getItem("savedMaps") || "[]"); } catch (error) { saved = []; }
+        const entry = (Array.isArray(saved) ? saved : []).find(function (m) { return m && m.key === p.key && m.map; });
+        if (!entry) return null;
+        const tokens = Array.isArray(entry.map.tokens) ? entry.map.tokens : [];
+        const hero = tokens.find(function (t) { return t.side === "hero"; });
+        layout = {
+          cols: entry.map.cols, rows: entry.map.rows, ground: entry.map.ground,
+          terrain: Object.assign({}, entry.map.terrain), light: Object.assign({}, entry.map.light || {}),
+          start: hero ? { x: hero.x, y: hero.y } : { x: 1, y: 1 }, potions: [],
+          monsters: tokens.filter(function (t) { return t.side === "monster" && t.monster && t.hp > 0; })
+                          .map(function (t) { return { name: t.monster, x: t.x, y: t.y }; })
+        };
+        fog = Object.keys(entry.map.fog || {}).length > 0;
+      } else {
+        const preset = (p.source === "solo" ? SOLO_MAPS : PREMADE_MAPS).find(function (m) { return m.key === p.key; });
+        if (!preset) return null;
+        layout = parsePremade(preset);
+        fog = Boolean(preset.fog);
+      }
+      const wanted = (Array.isArray(p.monsters) ? p.monsters : []).filter(function (m) {
+        return Array.isArray(m) && MONSTERS.some(function (x) { return x.n === m[0]; });
+      }).map(function (m) { return [m[0], Math.min(Math.max(Number(m[1]) || 1, 1), 30)]; });
+      if (wanted.length) layout.monsters = placeMonsters(layout, wanted);
+      return { layout: layout, fog: fog };
+    }
+
+    function startPractice() {
+      const p = loadPracticeFight();
+      const plan = p && practiceLayout(p);
+      if (!plan) { alert("That practice map isn't here any more. Pick another one in the Battle Simulator."); return; }
+      if (!plan.layout.monsters.length) { alert("There are no monsters on that map. Add some in the Battle Simulator (step 2), then practice again."); return; }
+      const real = loadCharacters().find(function (c) { return c.id === Number(el("heroPick").value); });
+      if (!real) { alert("Choose a hero first (or make one on the Characters page)."); return; }
+      const saved = savedGame();
+      if (saved && !/"practice":true/.test(saved.game) && !confirm("Start a practice fight? Your saved adventure will be replaced.")) return;
+      game = null;
+      startAdventure("🎯 Practice: " + String(p.name || "a map").slice(0, 60), plan.layout, plan.fog, false, true);
+      if (!game) return;
+      // A copy of the hero, rested: full HP and spell slots. The real sheet never changes in practice.
+      const copy = JSON.parse(JSON.stringify(real));
+      takeLongRest(copy);
+      copy.hp = getMaxHp(copy);
+      game.practiceHero = copy;
+      game.story = false;
+      game.practice = true;
+      game.hero.hp = game.hero.maxHp;
+      log("🎯 Practice fight! Your hero's real sheet won't change, whatever happens.");
+      render();
     }
 
     function startStoryFight() {
@@ -1708,6 +1785,8 @@
       if (asked && STORY_ADVENTURES[asked] && heroRecord()) startStory(asked);
     }
     addBookEdges(el("leftBooks"), el("rightBooks"), ["rules", "spells", "monsters"], ["items", "gear", "heroes"]);
+    // solo.html?practice=1&hero=3 (from the Battle Simulator) starts a practice fight
+    if (new URLSearchParams(location.search).get("practice") === "1" && heroRecord()) startPractice();
     // solo.html?tutorial=1 (from Learn to Play) starts the tutorial straight away
     if (new URLSearchParams(location.search).get("tutorial") === "1" && !savedGame() && heroRecord()) {
       startAdventure(TUTORIAL_MAP.name, parsePremade(TUTORIAL_MAP), true, true);

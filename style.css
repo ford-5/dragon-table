@@ -3863,3 +3863,14 @@ body.book-open {
 .quick-action.bonus {
   border-color: #c9962b;
 }
+
+/* Battle Simulator: a tiny picture of each practice map */
+.map-preview {
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  margin: 0 auto 6px;
+  border-radius: 4px;
+  image-rendering: pixelated;
+}

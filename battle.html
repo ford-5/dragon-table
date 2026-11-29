@@ -26,7 +26,7 @@
   </nav>
 
   <h1>⚔️ Battle Simulator</h1>
-  <p class="hint">Build an encounter, see how hard the rules say it is, then play it out on screen to find out how it might go.</p>
+  <p class="hint">Build an encounter, see how hard the rules say it is, then play it out on screen, or practice it yourself on any of your maps. You can make new maps and battles here too.</p>
   <p><a href="dm.html" class="back-link">← Back to the GM Screen</a></p>
 
   <!-- ===== 1. THE HEROES ===== -->
@@ -82,6 +82,32 @@
     </p>
   </div>
 
+
+  <!-- ===== 5. PRACTICE ON A MAP (play it yourself, in Solo) ===== -->
+  <div class="panel" id="practicePanel">
+    <h2>5. 🗺️ Practice it on a map</h2>
+    <p class="hint">Fight it yourself, turn by turn, with one of your heroes. Pick any map: the monsters from step 2 go on it.
+      No monsters in step 2? Then you fight the map's own monsters. Practice never changes your hero's sheet: full HP and spell slots every time.</p>
+    <div class="inline-form">
+      <label>Your hero <select id="practiceHero" aria-label="Hero to practice with"></select></label>
+      <input id="mapSearch" type="text" class="wide-input" placeholder="Find a map: cave, forest, ice…" autocomplete="off" aria-label="Find a map">
+    </div>
+    <p id="practiceStatus" class="hint"></p>
+    <div id="practiceMaps"></div>
+  </div>
+
+  <!-- ===== 6. CREATE ===== -->
+  <div class="panel">
+    <h2>6. ✏️ Create your own</h2>
+    <p class="hint">Make a map on the Battle Map (walls, trees, water, shadows, monsters), save it there with 💾, and it shows up in step 5 under "Your maps".
+      Make a battle in step 2 and save it with 💾: it shows up with the pre-made battles.</p>
+    <div class="button-row">
+      <button class="small-button" id="newMapBtn">🗺️ Make a new map</button>
+      <button class="small-button" id="newBattleBtn">⚔️ Start a new battle</button>
+      <a class="small-button" href="mini.html">🧸 Make a mini</a>
+    </div>
+  </div>
+
   <footer class="site-footer">
     <p>Monster stat blocks and encounter rules from the System Reference Document 5.2.1 by Wizards of the Coast LLC, licensed under CC-BY-4.0 (see the Home page for the full notice).</p>
   </footer>
@@ -91,6 +117,7 @@
   <script src="spells.js"></script>
   <script src="monsters.js"></script>
   <script src="premade.js"></script>
+  <script src="maps.js"></script>
   <script src="voice.js"></script>
 
   <script>
@@ -585,7 +612,15 @@
       load.className = "small-button";
       load.textContent = "📂 Load";
       load.addEventListener("click", function () { loadBattle(battle); });
-      buttons.append(load);
+      const practice = document.createElement("button");
+      practice.className = "small-button";
+      practice.textContent = "⚔️ Practice it";
+      practice.addEventListener("click", function () {
+        loadBattle(battle);
+        el("practiceStatus").textContent = "⚔️ \"" + battle.name.replace(/^\S+\s/, "") + "\" is ready. Pick a map below and press ⚔️ Practice here.";
+        el("practicePanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      buttons.append(load, practice);
       if (saved) {
         const remove = document.createElement("button");
         remove.className = "small-button";
@@ -642,6 +677,172 @@
     el("fightOnce").addEventListener("click", fightOnce);
     el("fightMany").addEventListener("click", fightMany);
     // Send the ticked heroes and the monsters to the Battle Map page.
+    // =====================================================================
+    // 5. PRACTICE ON A MAP: every map (pre-made, Solo dungeons, your own), played in Solo
+    // =====================================================================
+    function loadSavedMapList() {
+      try {
+        const list = JSON.parse(localStorage.getItem("savedMaps") || "[]");
+        return Array.isArray(list) ? list.filter(function (m) { return m && m.map && m.key; }) : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    // All the maps, in groups. Each: { source, key, name, about, terrain picture }
+    function practiceMapGroups() {
+      const fromRows = function (source) {
+        return function (p) { return { source: source, key: p.key, name: p.name, about: p.about || "", level: p.level || "", rows: p.rows, light: p.light }; };
+      };
+      return [
+        { title: "🗺️ Your maps", hint: "Maps you saved on the Battle Map.", maps: loadSavedMapList().map(function (m) {
+          return { source: "saved", key: m.key, name: "🗺️ " + m.name, about: "Your own map.", level: "", saved: m.map };
+        }) },
+        { title: "🏰 Adventure & battle maps", hint: "The maps from the starter adventures and the Battle Map.", maps: PREMADE_MAPS.map(fromRows("premade")) },
+        { title: "🗡️ Solo dungeons", hint: "Dungeons made for one hero.", maps: SOLO_MAPS.map(fromRows("solo")) }
+      ];
+    }
+
+    // A tiny picture of the map (one pixel block per square)
+    const PREVIEW_COLORS = { wall: "#3b3530", tree: "#3d6b35", rubble: "#8a7458", water: "#3f7fb5" };
+    const GROUND_COLORS = { stone: "#bdb3a3", grass: "#9cbf78", sand: "#e3cf9a", wood: "#b88a5a" };
+    function mapPreview(entry) {
+      let cols, rows, ground, terrain, light;
+      if (entry.saved) {
+        cols = entry.saved.cols; rows = entry.saved.rows; ground = entry.saved.ground;
+        terrain = entry.saved.terrain || {}; light = entry.saved.light || {};
+      } else {
+        const parsed = parsePremade(Object.assign({ monsters: {} }, entry, { monsters: {} }));
+        cols = parsed.cols; rows = parsed.rows; ground = parsed.ground; terrain = parsed.terrain; light = parsed.light;
+      }
+      const canvas = document.createElement("canvas");
+      const px = 5;
+      canvas.width = cols * px;
+      canvas.height = rows * px;
+      canvas.className = "map-preview";
+      const pen = canvas.getContext("2d");
+      pen.fillStyle = GROUND_COLORS[ground] || GROUND_COLORS.stone;
+      pen.fillRect(0, 0, canvas.width, canvas.height);
+      for (const k in terrain) {
+        const [x, y] = k.split(",").map(Number);
+        pen.fillStyle = PREVIEW_COLORS[terrain[k]] || "#777";
+        pen.fillRect(x * px, y * px, px, px);
+      }
+      for (const k in light) {
+        const [x, y] = k.split(",").map(Number);
+        pen.fillStyle = { dim: "rgba(30,20,60,0.35)", dark: "rgba(5,3,14,0.6)", bright: "rgba(255,220,110,0.45)" }[light[k]] || "transparent";
+        pen.fillRect(x * px, y * px, px, px);
+      }
+      return canvas;
+    }
+
+    function fillPracticeHeroes() {
+      const pick = el("practiceHero");
+      pick.innerHTML = "";
+      for (const c of loadCharacters()) {
+        const option = document.createElement("option");
+        option.value = String(c.id);
+        option.textContent = c.name + " (level " + c.level + " " + c.className + ")";
+        pick.append(option);
+      }
+      if (!pick.options.length) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "No saved heroes yet";
+        pick.append(option);
+      }
+    }
+
+    function renderPracticeMaps() {
+      const box = el("practiceMaps");
+      box.innerHTML = "";
+      const words = el("mapSearch").value.trim().toLowerCase();
+      for (const group of practiceMapGroups()) {
+        const maps = group.maps.filter(function (m) { return !words || (m.name + " " + m.about).toLowerCase().includes(words); });
+        if (!maps.length) continue;
+        const head = document.createElement("h3");
+        head.className = "section-label";
+        head.textContent = group.title + " (" + maps.length + ")";
+        const hint = document.createElement("p");
+        hint.className = "hint";
+        hint.textContent = group.hint;
+        const list = document.createElement("div");
+        list.className = "premade-list";
+        for (const entry of maps) list.append(practiceCard(entry));
+        box.append(head, hint, list);
+      }
+      if (!box.children.length) box.textContent = "No map matches that.";
+    }
+
+    function practiceCard(entry) {
+      const card = document.createElement("div");
+      card.className = "premade-card practice-card";
+      const title = document.createElement("strong");
+      title.textContent = entry.name;
+      const about = document.createElement("span");
+      about.className = "hint";
+      about.textContent = entry.about + (entry.level ? " " + entry.level + "." : "");
+      const buttons = document.createElement("div");
+      const play = document.createElement("button");
+      play.className = "small-button";
+      play.textContent = "⚔️ Practice here";
+      play.addEventListener("click", function () { startPractice(entry); });
+      const change = document.createElement("button");
+      change.className = "small-button";
+      change.textContent = "✏️ Change it";
+      change.title = "Open this map on the Battle Map to change it (save it there as your own)";
+      change.addEventListener("click", function () { openOnBattleMap(entry.saved ? { saved: entry.key } : { premade: entry.key, solo: entry.source === "solo" }); });
+      buttons.append(play, change);
+      card.append(mapPreview(entry), title, about, buttons);
+      return card;
+    }
+
+    function startPractice(entry) {
+      const heroId = Number(el("practiceHero").value);
+      if (!heroId) {
+        el("practiceStatus").textContent = "⚠️ Make a hero on the Characters page first: practice uses your real hero's attacks and spells.";
+        return;
+      }
+      const fight = {
+        source: entry.source, key: entry.key, name: entry.name,
+        monsters: encounter.map(function (e) { return [e.monster.n, e.count]; })
+      };
+      try {
+        localStorage.setItem("practiceFight", JSON.stringify(fight));
+      } catch (error) {
+        el("practiceStatus").textContent = "⚠️ This browser won't let the page save the practice fight.";
+        return;
+      }
+      const url = "solo.html?practice=1&hero=" + heroId;
+      if (embedded) window.open(url, "_blank");   // inside the GM Screen: open Solo in its own tab
+      else location.href = url;
+    }
+
+    // Open a map (or a blank one) on the Battle Map page so it can be changed
+    function openOnBattleMap(what) {
+      try {
+        localStorage.setItem("battleMapImport", JSON.stringify(Object.assign({ heroes: [], monsters: [] }, what)));
+      } catch (error) {
+        el("practiceStatus").textContent = "⚠️ This browser won't let the page pass the map along.";
+        return;
+      }
+      if (embedded) window.parent.postMessage({ type: "showMap" }, location.origin);
+      else location.href = "map.html";
+    }
+
+    fillPracticeHeroes();
+    renderPracticeMaps();
+    el("mapSearch").addEventListener("input", renderPracticeMaps);
+    el("newMapBtn").addEventListener("click", function () {
+      if (confirm("Start a new, empty map on the Battle Map? (The map there now is replaced: save it first if you want to keep it.)")) openOnBattleMap({ blank: true });
+    });
+    el("newBattleBtn").addEventListener("click", function () {
+      encounter = [];
+      renderEncounter();
+      el("saveBattleStatus").textContent = "New battle: add monsters above, then save it with 💾.";
+      el("monsterSearch").focus();
+    });
+
     el("toMapBtn").addEventListener("click", function () {
       if (activeHeroes().length === 0 && encounter.length === 0) {
         showSummary("Tick some heroes or add some monsters first.");

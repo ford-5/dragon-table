@@ -513,8 +513,39 @@
       }
       if (!incoming) return;
       // An adventure fight can bring its own map: load it first, then add the monsters
-      const preset = typeof incoming.premade === "string" ? PREMADE_MAPS.find(function (p) { return p.key === incoming.premade; }) : null;
+      const maps = incoming.solo ? SOLO_MAPS : PREMADE_MAPS;
+      const preset = typeof incoming.premade === "string" ? maps.find(function (p) { return p.key === incoming.premade; }) : null;
       if (preset) loadPremade(preset, true);
+      // From the Battle Simulator: one of your saved maps, or a fresh empty one
+      const savedEntry = typeof incoming.saved === "string" ? loadSavedMaps().find(function (m) { return m.key === incoming.saved; }) : null;
+      if (savedEntry) {
+        const fresh = Object.assign(newMap(), JSON.parse(JSON.stringify(savedEntry.map)));
+        if (!fresh.fog || typeof fresh.fog !== "object") fresh.fog = {};
+        if (!fresh.light || typeof fresh.light !== "object") fresh.light = {};
+        fresh.cell = map.cell;
+        map = fresh;
+        el("colsBox").value = map.cols;
+        el("rowsBox").value = map.rows;
+        el("groundBox").value = map.ground;
+        saveMap();
+        render();
+        showStatus("✏️ \"" + savedEntry.name + "\" is open. Change it, then 💾 save it again.");
+        return;
+      }
+      if (incoming.blank === true) {
+        const fresh = newMap();
+        fresh.cell = map.cell;
+        map = fresh;
+        applySettingsBoxes();
+        saveMap();
+        setMode("wall");
+        showStatus("🗺️ A new empty map. Paint walls, trees, water and shadows, add monsters, then 💾 save it with a name.");
+        return;
+      }
+      if (preset && !(incoming.monsters || []).length && !(incoming.heroes || []).length) {
+        showStatus("✏️ " + preset.name + " is open. Change anything, then 💾 save it as your own map.");
+        return;
+      }
       const heroes = knownHeroes();
       for (const name of Array.isArray(incoming.heroes) ? incoming.heroes : []) {
         const hero = heroes.find(function (h) { return h.name === name; });

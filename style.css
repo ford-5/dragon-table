@@ -3755,3 +3755,25 @@ body.book-open {
   gap: 6px;
   margin-top: 12px;
 }
+
+/* ---------- Free starter adventures on the Equipment page ---------- */
+.adventure-shop {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.adventure-shop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #c9a227;
+  border-radius: 10px;
+  background-color: #2b1d14;
+  text-align: left;
+}
+.adventure-shop-card .plain-button {
+  margin: 4px 4px 0 0;
+  padding: 6px 10px;
+  font-size: 14px;
+}

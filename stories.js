@@ -456,5 +456,132 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+
+  // -------------------------------------------------------------------
+  frost: {
+    title: "❄️ The Frozen Pass",
+    about: "A snowed-in village needs its fever medicine. Find the stolen crates in the mountains.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Highfrost in the snow",
+        text: "The mountain village of Highfrost is buried in snow, and a winter fever is spreading. In a cottage full of coughing children, the healer, Granny Wynn, grips your hand. \"Our medicine was coming up from the valley on a wagon,\" she says. \"It's two days late. If it doesn't come soon, the little ones won't get better. Please. Go down Wolfjaw Pass and find it.\"",
+        choices: [
+          { text: "Borrow a warm cloak and set off", go: "road" },
+          { text: "Ask who else knew about the wagon", check: "Insight", dc: 11, pass: "rumour", fail: "road" }
+        ]
+      },
+      rumour: {
+        scene: "A friendly trader",
+        text: "Granny Wynn frowns. \"Only a trader called Silas Frost. He came through last week, asking how much we'd pay for medicine if ours ran out. Smiled too much, that one.\" You tuck the name away and head into the storm.",
+        choices: [{ text: "Head down the pass", go: "road" }]
+      },
+      road: {
+        scene: "Wolfjaw Pass",
+        text: "The road down the pass is buried up to your knees, and the wind cuts like a knife. Around a bend you find the wagon lying on its side, its crates smashed open and empty. A young driver with frost in his eyebrows waves at you from behind a boulder and points behind you. Out of the swirling snow come low grey shapes with burning yellow eyes.",
+        choices: [
+          { text: "Wave a burning torch to scare them", check: "Intimidation", dc: 13, pass: "fewWolves", fail: "wolves" },
+          { text: "Dive behind the wagon and get ready", check: "Perception", dc: 12, pass: "wolvesReady", fail: "wolves" },
+          { text: "Fight!", go: "wolves" }
+        ]
+      },
+      fewWolves: {
+        scene: "Back off!",
+        text: "You swing the torch in a wide, roaring arc. The big wolf at the front flinches, growls, and slinks off into the storm. Only one hungry shape keeps coming.",
+        choices: [{ text: "Fight it", fight: { map: "wolfjaw-pass", monsters: [["Wolf", 1]] }, win: "pip" }]
+      },
+      wolvesReady: {
+        scene: "Ready",
+        text: "You put your back to the wagon just in time. A huge wolf, a worg, stops in front of you and speaks in a growling voice: \"The trader pays us in meat. You will do.\"",
+        choices: [{ text: "Fight the worg", fight: { map: "wolfjaw-pass", monsters: [["Worg", 1]] }, win: "pip" }]
+      },
+      wolves: {
+        scene: "Out of the snow",
+        text: "A big worg and a grey wolf burst out of the storm, snarling.",
+        choices: [{ text: "Fight!", fight: { map: "wolfjaw-pass", monsters: [["Worg", 1], ["Wolf", 1]] }, win: "pip" }]
+      },
+      pip: {
+        scene: "Pip Marlow",
+        text: "The driver, Pip Marlow, crawls out shivering. \"A nice trader called Silas Frost met me on the road,\" he says. \"He offered to help, and then the wolves came out of nowhere. He told me to run while he saved the crates. I never saw him again.\" Heavy boot prints lead off the road and uphill.",
+        choices: [
+          { text: "Follow the boot prints", check: "Survival", dc: 11, pass: "cave", fail: "lost" },
+          { text: "Send Pip home with a message and follow", go: "cave" }
+        ]
+      },
+      lost: {
+        scene: "Lost in the storm",
+        text: "The snow fills the prints faster than you can follow them. You wander for an hour, and the cold bites deep into your bones before you spot a cave mouth fringed with icicles.",
+        choices: [{ text: "Shelter in the cave", go: "cave" }]
+      },
+      cave: {
+        scene: "The ice cave",
+        text: "The cave walls are glittering blue ice, and the air is so cold it hurts to breathe. Something giggles in the dark, and a voice like tinkling glass sings out: \"Finders keepers! These are OUR boxes now!\" Little winged creatures made of ice perch on a pile of smashed crates and medicine bottles.",
+        choices: [
+          { text: "Offer them something shiny and tell a joke", check: "Persuasion", dc: 13, pass: "mephitDeal", fail: "mephits" },
+          { text: "Grab the bottles and run", check: "Acrobatics", dc: 12, pass: "mephitGrab", fail: "mephits" },
+          { text: "Chase them off!", go: "mephits" }
+        ]
+      },
+      mephitDeal: {
+        scene: "A silly bargain",
+        text: "You tell your very best joke. The ice mephits laugh so hard they fall off the crates. \"Fine, fine, take the boring bottles,\" one squeaks, and tosses you a few coins from its shiny pile too. But there are only half as many bottles as there should be: the rest were carried on uphill.",
+        gain: { gp: 8, items: ["Potion of Healing"] },
+        choices: [{ text: "Climb on up the mountain", go: "lodge" }]
+      },
+      mephitGrab: {
+        scene: "Slide!",
+        text: "You slide across the frozen floor, scoop up an armful of bottles, and skid out the far side before the mephits can stop you. Only half the medicine is here: the rest went on uphill. An ice mephit chases you out, furious.",
+        choices: [{ text: "Fight it off", fight: { map: "ice-cave", monsters: [["Ice Mephit", 1]] }, win: "caveDone" }]
+      },
+      mephits: {
+        scene: "Ice mephits!",
+        text: "The mephits shriek and swoop at you, spitting freezing frost.",
+        choices: [{ text: "Fight!", fight: { map: "ice-cave", monsters: [["Ice Mephit", 1], ["Giant Bat", 1]] }, win: "caveDone" }]
+      },
+      caveDone: {
+        scene: "Half the medicine",
+        text: "The cave is quiet. You gather up the unbroken bottles, plus the mephits' collection of shiny things: some coins and a frozen Potion of Healing that will work once it thaws. Only half the medicine is here. The boot prints go on uphill.",
+        gain: { gp: 8, items: ["Potion of Healing"] },
+        choices: [{ text: "Climb on up the mountain", go: "lodge" }]
+      },
+      lodge: {
+        scene: "The hunter's lodge",
+        text: "Above the pass, smoke curls from the chimney of a big log lodge. Through a frosty window you see a warm fire and stacks of medicine crates. A thin man in a fine fur coat is writing a price list. He looks up as you open the door and smiles a very big smile. \"Travellers! Medicine, you say? For you, a special price.\"",
+        choices: [
+          { text: "\"That medicine belongs to Highfrost. Hand it over.\"", check: "Intimidation", dc: 15, pass: "silasGivesUp", fail: "lodgeFight" },
+          { text: "Sneak round the back and block his escape", check: "Stealth", dc: 12, pass: "backDoor", fail: "lodgeFight" },
+          { text: "Grab Silas!", go: "lodgeFight" }
+        ]
+      },
+      silasGivesUp: {
+        scene: "Not worth it",
+        text: "Silas's smile slides off his face. He looks at you, then at his money box, and sighs. \"Fine. Take the boring medicine.\" His hired guard shrugs and walks out into the snow. Silas tosses you his money box as well, hoping you'll let him go.",
+        gain: { gp: 50 },
+        choices: [{ text: "Carry the medicine home", go: "ending" }]
+      },
+      backDoor: {
+        scene: "Nowhere to run",
+        text: "You slip round the back and jam the back door shut with a log. When Silas sees you coming in the front, he dashes for the back, and bounces off it. \"Guard!\" he squeaks. Just one guard comes, while Silas draws a thin, sneaky knife.",
+        choices: [{ text: "Fight Silas", fight: { map: "hunters-lodge", monsters: [["Spy", 1]] }, win: "lodgeWon" }]
+      },
+      lodgeFight: {
+        scene: "Silas Frost",
+        text: "\"Such a shame,\" says Silas, and snaps his fingers. A big hired guard steps out of the storeroom, and Silas draws a thin, sneaky knife.",
+        choices: [{ text: "Fight!", fight: { map: "hunters-lodge", monsters: [["Spy", 1], ["Guard", 1]] }, win: "lodgeWon" }]
+      },
+      lodgeWon: {
+        scene: "The rest of the medicine",
+        text: "Silas Frost gives up, shivering, and his guard runs off into the snow. In Silas's money box you find 50 gold pieces, and stacked against the wall is the rest of Highfrost's medicine.",
+        gain: { gp: 50 },
+        choices: [{ text: "Carry the medicine home", go: "ending" }]
+      },
+      ending: {
+        scene: "Snowballs in Highfrost",
+        text: "It's dark when you stamp into Highfrost with the medicine crates on your back. Granny Wynn starts handing out bottles before you've even taken your boots off. By morning, the fevers are breaking. Children who were too sick to stand are throwing snowballs in the square, and one of them hits you right on the back of the head. The whole village laughs, the council pays you, and somebody puts a mug of hot cider in your hands.",
+        gain: { gp: 90 },
+        end: true
+      }
+    }
   }
 };

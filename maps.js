@@ -340,6 +340,68 @@ const PREMADE_MAPS = [
       "#~~~~~~~~~~~~~~~~~~#",
       "####################"
     ]
+  },
+
+  // ---- Maps for "The Frozen Pass" (adventure.html?story=frost) ----
+  {
+    key: "wolfjaw-pass",
+    name: "❄️ Wolfjaw Pass",
+    about: "A narrow mountain road in deep snow, an overturned wagon, boulders and a frozen stream.",
+    level: "The Frozen Pass, scene 1",
+    ground: "sand",
+    fog: false,
+    monsters: {},
+    rows: [
+      "TTTT.......TTTTTTTTT",
+      "TT..........:...TTTT",
+      "..S.....##.......TTT",
+      ".......:##..........",
+      "....................",
+      "..T......:.....T....",
+      "~~~~~~..........~~~~",
+      "TTT~~~~~~~~~~~~~~TTT"
+    ]
+  },
+  {
+    key: "ice-cave",
+    name: "🧊 The Ice Cave",
+    about: "A glittering cave of blue ice, with frozen pools and icicle pillars. Starts in fog.",
+    level: "The Frozen Pass, scene 2",
+    ground: "stone",
+    fog: true,
+    monsters: {},
+    rows: [
+      "################",
+      "#S...##........#",
+      "#.....#..~~....#",
+      "#..:......~~...#",
+      "##....T........#",
+      "###..###...:..##",
+      "#.......T......#",
+      "#..~~.......T..#",
+      "#..~~..:.......#",
+      "################"
+    ]
+  },
+  {
+    key: "hunters-lodge",
+    name: "🪵 The Hunter's Lodge",
+    about: "A big log lodge: a hall with a fire, a storeroom and a back door. Starts in fog.",
+    level: "The Frozen Pass, scene 3",
+    ground: "wood",
+    fog: true,
+    monsters: {},
+    rows: [
+      "##################",
+      "#S......#........#",
+      "#.......#...::...#",
+      "#..............#.#",
+      "#.......#......#.#",
+      "####.####..##..#.#",
+      "#..............#.#",
+      "#..:....#........#",
+      "##################"
+    ]
   }
 ];
 

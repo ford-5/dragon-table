@@ -35,6 +35,7 @@
           <option value="lantern">🏮 The Thornwood Lantern</option>
           <option value="eclipse">🌑 Under the Black Sun</option>
           <option value="lighthouse">🌊 The Drowned Lighthouse</option>
+          <option value="frost">❄️ The Frozen Pass</option>
         </select>
       </label>
       <label>Heroes
@@ -101,7 +102,11 @@
       // The Drowned Lighthouse
       crabs: { title: "Crabs in the Rock Pools", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Giant Crab"], mode: "ordered", map: "gullrock-beach" },
       stairs: { title: "Things on the Stairs", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Swarm of Rats", "Giant Centipede"], mode: "round", map: "lighthouse-stairs" },
-      cove: { title: "Captain Saltjaw's Cove", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Pirate", 1]], core2: [["Pirate", 1], ["Tough", 1]], fillers: ["Tough", "Guard"], mode: "round", map: "smugglers-cove" }
+      cove: { title: "Captain Saltjaw's Cove", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Pirate", 1]], core2: [["Pirate", 1], ["Tough", 1]], fillers: ["Tough", "Guard"], mode: "round", map: "smugglers-cove" },
+      // The Frozen Pass
+      pass: { title: "Trouble at the Wagon", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Worg", "Wolf"], mode: "round", map: "wolfjaw-pass" },
+      icecave: { title: "The Ice Cave", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Ice Mephit", "Giant Bat"], mode: "round", map: "ice-cave" },
+      lodge: { title: "Silas Frost's Lodge", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Spy", 1]], core2: [["Spy", 1], ["Tough", 1]], fillers: ["Guard", "Tough"], mode: "round", map: "hunters-lodge" }
     };
 
     function findMonster(name) {
@@ -253,7 +258,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -538,7 +543,7 @@
         "When the mirror breaks, read the ending straight away, even if some cultists are still standing (they flee).",
         "Map: The Black Sun Circle (comes with the fight button, starts in fog). The # squares in the middle are the mirror's frame."
       ]));
-      h.para("Treasure: Sister Veyla's bag holds 40 gp, a silver eclipse-shaped brooch worth 25 gp, and her notes. One hero can take an Uncommon magic item of your choice from the Library: a Pearl of Power or Goggles of Night fit this story.");
+      h.para("Treasure: Sister Veyla's bag holds 40 gp, a silver eclipse-shaped brooch worth 25 gp, and her notes. One hero can take an Uncommon magic item of your choice from the Library: a Pearl of Power or a Brooch of Shielding fit this story.");
 
       // ---------- Ending ----------
       h.heading("Ending");
@@ -624,7 +629,7 @@
         "Make the cave feel alive: waves slap the jetty, lanterns swing, coins spill everywhere.",
         "Map: Smugglers' Cove (comes with the fight button, starts in fog). The water squares are the sea."
       ]));
-      h.para("Treasure: Saltjaw's purse holds 45 gp. The recovered cargo is worth 300 gp: the ship's owner pays the heroes 50 gp for finding it. One hero can take an Uncommon magic item of your choice from the Library: a Cap of Water Breathing or a Cloak of the Manta Ray fits this story.");
+      h.para("Treasure: Saltjaw's purse holds 45 gp. The recovered cargo is worth 300 gp: the ship's owner pays the heroes 50 gp for finding it. One hero can take an Uncommon magic item of your choice from the Library: Slippers of Spider Climbing (for cliffs) or a Cloak of Elvenkind fits this story.");
 
       // ---------- Ending ----------
       h.heading("Ending");
@@ -645,6 +650,101 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE FIFTH ADVENTURE: THE FROZEN PASS (written for Dragon Table)
+    // A snowy rescue: get the fever medicine to a snowed-in village.
+    // =====================================================================
+    function buildFrost(level, size, root, h) {
+      document.title = "The Frozen Pass: a free starter adventure";
+      root.append(make("h1", "", "The Frozen Pass"));
+      root.append(make("div", "ps-sub", "A fifth free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · a snowy mountain rescue"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "The cold is part of the danger: use the Cold Weather rules below to make the mountain feel harsh, but never cruel.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map.",
+        "Ask for a roll only when failing would be interesting. The DC is shown for each check."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("High in the mountains, the village of Highfrost is snowed in, and a winter fever is spreading. Children are sick. The healer, Granny Wynn, sent for medicine from the valley, but the wagon carrying it never arrived. It was caught in Wolfjaw Pass. The real villain is Silas Frost, a smooth-talking trader. He paid hungry worgs to scare the wagon driver away, grabbed the medicine crates, and is hiding in a hunting lodge above the pass. He plans to sell the medicine to Highfrost for ten times its price. On the way, the crates got dropped in an ice cave full of mischievous ice mephits.");
+      h.para("Reward: 90 gp from Highfrost's council, and the thanks of every family in the village.");
+
+      h.heading("Cold weather (a simple Dragon Table rule)");
+      h.bullets([
+        "Each time the heroes spend more than an hour outside without a fire or warm shelter, every hero makes a DC 10 Constitution save. On a failure they gain 1 level of Exhaustion (see Conditions in the Library).",
+        "A fire, a warm cloak, or a hot drink at an inn removes the danger. Reward heroes who think of these things.",
+        "Exhaustion goes away with a Long Rest. Use this rule to make the cold feel real, not to wear the heroes down."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Trouble at the wagon");
+      h.read("The road up Wolfjaw Pass is buried in snow up to your knees, and the wind cuts like a knife. Around a bend you find a wagon lying on its side, one wheel still slowly turning. Its crates are smashed open and empty. Huddled behind a boulder, a young driver with frost in his eyebrows waves at you frantically and points behind you. Out of the swirling snow come low, grey shapes with burning yellow eyes.");
+      h.checks([
+        ["Perception (the snow)", "12", "The heroes spot the shapes in time and can't be Surprised."],
+        ["Survival (the tracks)", "11", "Big paw prints, and boot prints too: one person in heavy boots walked away uphill carrying something heavy."],
+        ["Intimidation (scare them off with fire)", "13", "A hero waving a torch makes one Worg back away and stay out of the fight."]
+      ]);
+      root.append(encounterCard("pass", level, size, [
+        "Worgs are big, clever wolves that can talk. A Worg might growl \"The trader pays us in meat\" during the fight: a great clue.",
+        "The wolves try to knock heroes Prone in the deep snow. The boulders and the wagon make good cover.",
+        "When half the pack is down, the rest flee into the storm.",
+        "Map: Wolfjaw Pass (comes with the fight button). The water squares are a frozen stream: slippery, difficult terrain."
+      ]));
+      h.para("The driver, Pip Marlow, explains: a friendly trader called Silas Frost met him on the road, offered to \"help\", and then the worgs came out of nowhere. Silas told him to run while he \"saved the crates\". Pip never saw him again.");
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The ice cave");
+      h.read("The boot prints lead off the road to a cave mouth fringed with icicles as long as spears. Inside, the walls are glittering blue ice, and the air is so cold it hurts to breathe. Something is giggling in the dark. Then a voice like tinkling glass sings out: \"Finders keepers! These are OUR boxes now!\" Scattered across the frozen floor are smashed crates and little glass bottles of medicine.");
+      h.checks([
+        ["Persuasion (bargain with the mephits)", "13", "Ice mephits love shiny things and silly jokes. Give them something good and they hand over the bottles and let the heroes pass."],
+        ["Investigation (the crates)", "10", "Only half the medicine is here. The rest was carried on uphill: someone dropped these when the mephits attacked."],
+        ["Acrobatics (cross the frozen pool)", "12", "On a failure, the hero slips and falls Prone, and the mephits laugh and attack."]
+      ]);
+      root.append(encounterCard("icecave", level, size, [
+        "Ice Mephits are small, rude and cold. When one is destroyed it bursts in a puff of freezing shards: everyone next to it makes a DC 10 Dexterity save or takes 1d4 cold damage (read the full stat block in the SRD).",
+        "Bats, woken by the noise, swoop from the ceiling and add to the chaos.",
+        "Icicle pillars (T on the map) block movement. A strong hit can snap one off to drop on a mephit.",
+        "Map: The Ice Cave (comes with the fight button, starts in fog)."
+      ]));
+      h.para("Treasure: half of the medicine bottles, plus a mephit's collection of shiny things: 8 gp, a silver spoon (2 gp) and a frozen Potion of Healing that still works once it thaws.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Silas Frost's lodge");
+      h.read("Above the pass, smoke curls from the chimney of a big log hunting lodge. Through a frosty window you see a warm fire, a table piled with food, and stacks of medicine crates against the wall. A thin man in a fine fur coat is writing a price list. He looks up as you open the door and smiles a very big smile. \"Travellers! Come in, come in. Medicine, you say? Of course. For you, a special price.\"");
+      h.checks([
+        ["Insight (Silas)", "11", "Every word is a lie. He's nervous and keeps glancing at the back door, and at his hired guards."],
+        ["Persuasion or Intimidation (make him give it up)", "15", "Silas decides it isn't worth it and hands over the crates. His guards shrug and leave. Award the XP as if the heroes won."],
+        ["Stealth (the back door)", "12", "Heroes who sneak round the back can grab some crates before the fight, or block Silas's escape."]
+      ]);
+      root.append(encounterCard("lodge", level, size, [
+        "Silas Frost uses the Spy stat block: quick, sneaky and full of tricks. He fights from behind his guards and runs for the back door if he's losing. Level 2 heroes also face his bodyguard, a Tough.",
+        "His hired guards (Guards and Toughs) are only here for the pay. If Silas runs away, they stop fighting.",
+        "The fire is dangerous: a creature shoved into it takes 1d6 fire damage. A table can be flipped for cover.",
+        "Map: The Hunter's Lodge (comes with the fight button, starts in fog)."
+      ]));
+      h.para("Treasure: Silas's money box holds 50 gp, his fine fur coat (worth 15 gp, and very warm), and all the rest of the medicine. One hero can take an Uncommon magic item of your choice from the Library: a Periapt of Health (against the fever) or a Cloak of Protection fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("It's dark when you reach Highfrost, stamping snow off your boots, with the medicine crates on your backs. Granny Wynn takes one look at you and starts handing out the bottles. By morning, the fevers are breaking. Children who were too sick to stand are throwing snowballs at each other in the square, and one of them hits you right on the back of the head. The whole village laughs, and somebody puts a mug of hot cider in your hands.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Silas Frost escaped (or was handed to the sheriff). Either way, his price list had a black sun stamped on the back.",
+        "The worgs said \"the trader pays us in meat\". Who else in the mountains is paying monsters?",
+        "Pip Marlow wants to be an adventurer now, and he's already bought a sword that's far too big for him."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["pass", "icecave", "lodge"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 90 from the council, 50 from Silas, 8 + 2 from the mephits, the fur coat, and a Potion of Healing.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Frozen Pass is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -659,7 +759,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

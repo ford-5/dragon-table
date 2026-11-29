@@ -36,6 +36,7 @@
           <option value="eclipse">🌑 Under the Black Sun</option>
           <option value="lighthouse">🌊 The Drowned Lighthouse</option>
           <option value="frost">❄️ The Frozen Pass</option>
+          <option value="fair">🎪 The Vanishing Fair</option>
         </select>
       </label>
       <label>Heroes
@@ -106,7 +107,11 @@
       // The Frozen Pass
       pass: { title: "Trouble at the Wagon", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Worg", "Wolf"], mode: "round", map: "wolfjaw-pass" },
       icecave: { title: "The Ice Cave", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Ice Mephit", "Giant Bat"], mode: "round", map: "ice-cave" },
-      lodge: { title: "Silas Frost's Lodge", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Spy", 1]], core2: [["Spy", 1], ["Tough", 1]], fillers: ["Guard", "Tough"], mode: "round", map: "hunters-lodge" }
+      lodge: { title: "Silas Frost's Lodge", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Spy", 1]], core2: [["Spy", 1], ["Tough", 1]], fillers: ["Guard", "Tough"], mode: "round", map: "hunters-lodge" },
+      // The Vanishing Fair
+      webs: { title: "Webs in the Whispering Woods", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Giant Wolf Spider", "Swarm of Insects"], mode: "round", map: "whispering-woods" },
+      ring: { title: "The Mushroom Ring", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Violet Fungus", "Sprite"], mode: "round", map: "mushroom-ring" },
+      revel: { title: "Thistlewick's Revel", target: "moderate", fraction: 1, perHeroCap: 2, core: [["Satyr", 1]], core2: [["Satyr", 2]], fillers: ["Sprite", "Giant Wolf Spider"], mode: "round", map: "twilight-glade" }
     };
 
     function findMonster(name) {
@@ -258,7 +263,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -745,6 +750,95 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE SIXTH ADVENTURE: THE VANISHING FAIR (written for Dragon Table)
+    // A whole travelling fair vanishes into a fey glade overnight.
+    // =====================================================================
+    function buildFair(level, size, root, h) {
+      document.title = "The Vanishing Fair: a free starter adventure";
+      root.append(make("h1", "", "The Vanishing Fair"));
+      root.append(make("div", "ps-sub", "A sixth free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · a magical mystery that can be solved without the last fight"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "The villain isn't really evil: he's lonely and sulking. Clever, kind or musical heroes can win the last scene without a fight. Reward that!",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map.",
+        "Fey magic is strange: let things be silly and dream-like (talking hats, dancing chairs, lemonade fountains)."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Every summer, Mother Marigold's Travelling Fair stops at the town of Applewick: tents, a carousel, toffee apples and a fortune-teller's wagon. Last night, the whole fair vanished. Tents, wagons, carousel, and six children who sneaked out to ride the carousel at midnight. All that's left is a ring of trampled grass and a trail of glittering hoofprints into the Whispering Woods.");
+      h.para("The culprit is Thistlewick, a satyr from the fey woods who loves music and parties. For a hundred summers he has watched the fair through the trees, and nobody ever invited him. This year he got tired of waiting: he played a magic tune and danced the whole fair away into the Twilight Glade, a place where it's always dusk, so the party never has to end. The children are having a wonderful time. They also can't leave.");
+      h.para("Reward: 75 gp from Mother Marigold, free toffee apples for life, and the children back home.");
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Webs in the Whispering Woods");
+      h.read("Applewick's meadow is empty except for a ring of trampled grass, a single dropped toffee apple, and a trail of glittering hoofprints leading into the woods. Mother Marigold, a big woman in a hat covered in silk flowers, is wringing her hands. \"My fair! My carousel! And the little ones!\" Following the hoofprints, you push into the Whispering Woods. The trees really do whisper, and somewhere ahead, under the whispering, there's a dry clicking sound.");
+      h.checks([
+        ["Survival (the hoofprints)", "10", "Hoofprints of one goat-legged creature, dancing, not walking. And tiny footprints of children skipping along beside it."],
+        ["Perception (the webs)", "12", "Thick webs between the trees, and big hairy spiders waiting in them. The heroes can't be Surprised."],
+        ["Nature (the spiders)", "11", "Giant wolf spiders hunt by jumping. Fire and loud noise scare them."]
+      ]);
+      root.append(encounterCard("webs", level, size, [
+        "Giant Wolf Spiders leap out of the webs and bite. Their poison can hurt a lot: let the players feel the danger, then let them win.",
+        "Swarms of buzzing insects rise from the brook when the fight starts. Area spells and fire are great against them.",
+        "Webs between the trees are difficult terrain. A torch burns a web away in one action.",
+        "Map: The Whispering Woods (comes with the fight button). The water squares are the brook."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The Mushroom Ring");
+      h.read("The hoofprints end in a clearing where a huge ring of mushrooms glows soft purple in the shade. Faint music drifts out of the air in the middle of the ring: a fiddle, laughter, and the creak of a carousel. Tiny winged people the size of your hand are perched on the mushrooms, holding even tinier bows. \"Halt!\" squeaks the smallest. \"Nobody comes to Thistlewick's party without an invitation!\"");
+      h.checks([
+        ["Persuasion (\"We're here to invite Thistlewick to a party\")", "13", "The sprites are thrilled: they let the heroes in and become friends. Skip the fight."],
+        ["Arcana (the ring)", "12", "It's a fey door. To open it, walk around the ring three times backwards, or play music inside it."],
+        ["Perception (the mushrooms)", "11", "Some of the purple mushrooms are moving. They're violet fungus, and their tendrils sting."]
+      ]);
+      root.append(encounterCard("ring", level, size, [
+        "Violet Fungus can't move fast, but its tendrils rot flesh. Heroes who stay out of reach can deal with it safely.",
+        "Sprites shoot tiny poisoned arrows that can put a hero to sleep. They're brave but tiny: when one is hurt, the rest may surrender.",
+        "Make it fun: the sprites announce every hit like sports commentators.",
+        "Map: The Mushroom Ring (comes with the fight button). The rubble squares are the mushroom ring."
+      ]));
+      h.para("Treasure: a sprite's tiny treasure pouch with 6 gp in very small coins, and a thimble-sized Potion of Healing that is somehow a full dose.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Thistlewick's revel");
+      h.read("You step through the ring, and the light changes. It's dusk, warm and golden, and it stays dusk. In the middle of a glade full of fireflies stands Mother Marigold's whole fair: tents glowing, the carousel turning by itself, toffee apples hanging from the trees. Six children are riding the carousel, laughing, but their eyes are tired, and they keep looking back at the way home. On top of the fortune-teller's wagon, a goat-legged man with curly horns is playing a fiddle. \"More guests!\" cries Thistlewick. \"Dance! Everybody dance! Nobody leaves, ever!\"");
+      h.checks([
+        ["Insight (Thistlewick)", "11", "He isn't wicked. He's lonely. He has watched the fair for a hundred summers, and nobody ever invited him."],
+        ["Persuasion (invite him to the fair, for real)", "13", "If the heroes promise him a place at next year's fair, Thistlewick cries happy tears, stops playing, and the way home opens. Award the XP as if the heroes won."],
+        ["Performance (a music contest)", "14", "Thistlewick can't resist a contest. If a hero out-plays, out-sings or out-dances him, he keeps his word and lets everyone go."]
+      ]);
+      root.append(encounterCard("revel", level, size, [
+        "Thistlewick uses the Satyr stat block. He's fast and playful, and fights with headbutts and his magic fiddle. Level 2 heroes also face his cousin, a second Satyr.",
+        "His sprites, and a few giant wolf spiders he has \"tamed\", join in. They stop fighting the moment Thistlewick gives up.",
+        "Thistlewick surrenders when he's badly hurt, and the heroes can still make friends with him then.",
+        "The children are never in danger: Thistlewick would never hurt them. Have them cheer for the heroes from the carousel.",
+        "Map: The Twilight Glade (comes with the fight button, starts in fog). The # squares are tents and wagons."
+      ]));
+      h.para("Treasure: Thistlewick gives the heroes his \"party fund\": 40 gp and a golden fiddle string (worth 10 gp). One hero can take an Uncommon magic item of your choice from the Library: a Hat of Disguise or Eyes of Charming fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("When you step back through the mushroom ring, it's morning in Applewick, and the whole fair is standing in the meadow exactly where it should be, with the carousel still turning. Six sleepy children run into the arms of six very relieved families. Mother Marigold hugs everybody, twice. And at the edge of the woods, a goat-legged figure in a borrowed party hat waves shyly, then trots over to help put up the bunting.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Thistlewick, now a friend, warns the heroes that other fey are not so friendly, and one of them is collecting human names.",
+        "Mother Marigold's fortune-teller has a real fortune for each hero. One of them mentions a black sun.",
+        "The fair moves on to the next town, and asks the heroes to come along as its guards."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["webs", "ring", "revel"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (give the same XP if the heroes win a scene without fighting). Gold: 75 from Mother Marigold, 40 from Thistlewick, 6 from the sprites, the fiddle string, and a Potion of Healing.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Vanishing Fair is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -759,7 +853,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

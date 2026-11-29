@@ -402,6 +402,68 @@ const PREMADE_MAPS = [
       "#..:....#........#",
       "##################"
     ]
+  },
+
+  // ---- Maps for "The Vanishing Fair" (adventure.html?story=fair) ----
+  {
+    key: "whispering-woods",
+    name: "🌳 The Whispering Woods",
+    about: "A tangled wood with thick webs between the trees and a little brook.",
+    level: "The Vanishing Fair, scene 1",
+    ground: "grass",
+    fog: false,
+    monsters: {},
+    rows: [
+      "TTT..T....TT...T..TT",
+      "T..S.....:....T....T",
+      "......T.....T.......",
+      "..T.......:.....T...",
+      "~~~~.........T......",
+      "..~~~~...T.......:..",
+      "T....~~~~~.....T...T",
+      "TT..T....~~~~..T..TT"
+    ]
+  },
+  {
+    key: "mushroom-ring",
+    name: "🍄 The Mushroom Ring",
+    about: "A clearing with a huge ring of glowing mushrooms, and strange stones inside it.",
+    level: "The Vanishing Fair, scene 2",
+    ground: "grass",
+    fog: false,
+    monsters: {},
+    rows: [
+      "TTTT............TTTT",
+      "TT.S...:::::.......T",
+      "T....::.....::.....T",
+      "....:....T....:.....",
+      "....:..........:....",
+      "....:....T....:.....",
+      "T....::.....::.....T",
+      "TT.....:::::......TT",
+      "TTTT............TTTT"
+    ]
+  },
+  {
+    key: "twilight-glade",
+    name: "🎪 The Twilight Glade",
+    about: "The stolen fair, glowing in a glade of endless dusk: tents, stalls and a carousel. Starts in fog.",
+    level: "The Vanishing Fair, scene 3",
+    ground: "grass",
+    fog: true,
+    monsters: {},
+    rows: [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "T.S......##.......TT",
+      "T........##..:.....T",
+      "T..##..........##..T",
+      "T..##....T.T...##..T",
+      "T........T.T.......T",
+      "T..:.............:.T",
+      "T..##..........##..T",
+      "TT.##....:.....##.TT",
+      "TTTTTTTTTTTTTTTTTTTT"
+    ]
   }
 ];
 

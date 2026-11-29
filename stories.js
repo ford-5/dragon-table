@@ -583,5 +583,131 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+
+  // -------------------------------------------------------------------
+  fair: {
+    title: "🎪 The Vanishing Fair",
+    about: "A whole travelling fair vanished overnight, children and all. Follow the glittering hoofprints.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "An empty meadow",
+        text: "Every summer, Mother Marigold's Travelling Fair stops at the town of Applewick. Last night, the whole fair vanished: tents, wagons, the carousel, and six children who sneaked out to ride it at midnight. Now Applewick's meadow is empty except for a ring of trampled grass and a single dropped toffee apple. Mother Marigold, a big woman in a hat covered in silk flowers, grabs your arm. \"My fair! And the little ones! Please, find them!\"",
+        choices: [
+          { text: "Search the meadow for clues", check: "Investigation", dc: 10, pass: "hoofprints", fail: "woods" },
+          { text: "Ask Mother Marigold about last night", go: "marigold" }
+        ]
+      },
+      marigold: {
+        scene: "Mother Marigold",
+        text: "\"There was music in the woods at midnight,\" Mother Marigold says. \"A fiddle, the most beautiful tune you ever heard. I fell asleep listening to it, and when I woke up, everything was gone.\" Over her shoulder you see something glitter in the grass.",
+        choices: [{ text: "Look at the glittering grass", go: "hoofprints" }]
+      },
+      hoofprints: {
+        scene: "Glittering hoofprints",
+        text: "In the trampled grass there's a trail of glittering hoofprints, from one goat-legged creature that was dancing, not walking. Beside them skip the tiny footprints of children. The trail leads straight into the Whispering Woods.",
+        choices: [{ text: "Follow the trail into the woods", go: "woods" }]
+      },
+      woods: {
+        scene: "The Whispering Woods",
+        text: "The trees here really do whisper, a soft hush that never quite becomes words. Thick webs stretch between the trunks, and under the whispering there's a dry, clicking sound. Something big and hairy shifts in a web just ahead.",
+        choices: [
+          { text: "Burn a path through the webs with a torch", check: "Survival", dc: 12, pass: "spiderScared", fail: "spiders" },
+          { text: "Creep around the webs", check: "Stealth", dc: 12, pass: "ring", fail: "spiders" },
+          { text: "Fight your way through", go: "spiders" }
+        ]
+      },
+      spiderScared: {
+        scene: "Fire!",
+        text: "The webs go up in a whoosh of flame. Most of the spiders scuttle away from the fire, but one big, angry one leaps straight at you.",
+        choices: [{ text: "Fight the spider", fight: { map: "whispering-woods", monsters: [["Giant Wolf Spider", 1]] }, win: "ring" }]
+      },
+      spiders: {
+        scene: "Spiders!",
+        text: "A giant wolf spider drops out of the trees, and a buzzing cloud of insects rises from the brook.",
+        choices: [{ text: "Fight!", fight: { map: "whispering-woods", monsters: [["Giant Wolf Spider", 1], ["Swarm of Insects", 1]] }, win: "ring" }]
+      },
+      ring: {
+        scene: "The Mushroom Ring",
+        text: "The hoofprints end in a clearing with a huge ring of mushrooms glowing soft purple in the shade. Faint music drifts out of the empty air in the middle: a fiddle, laughter, and the creak of a carousel. Tiny winged people the size of your hand are perched on the mushrooms, holding even tinier bows. \"Halt!\" squeaks the smallest one. \"Nobody comes to Thistlewick's party without an invitation!\"",
+        choices: [
+          { text: "\"We've come to invite Thistlewick to a party!\"", check: "Persuasion", dc: 13, pass: "spriteFriends", fail: "sprites" },
+          { text: "Work out how the magic ring opens", check: "Arcana", dc: 12, pass: "ringOpen", fail: "sprites" },
+          { text: "Push past them", go: "sprites" }
+        ]
+      },
+      spriteFriends: {
+        scene: "New friends",
+        text: "The sprites gasp, then cheer, then do a tiny dance. \"An invitation! He'll be SO happy!\" The smallest one gives you a pouch of very small coins and a thimble-sized healing potion, \"for the party\", and shows you the way in: walk around the ring three times backwards.",
+        gain: { gp: 6, items: ["Potion of Healing"] },
+        choices: [{ text: "Walk around the ring backwards", go: "glade" }]
+      },
+      ringOpen: {
+        scene: "Backwards!",
+        text: "You recognise it: a fey door. You walk around the ring three times backwards while the sprites squeak in protest. The air in the middle shimmers. But one patch of the glowing mushrooms is moving toward you: violet fungus, its tendrils reaching for your ankles.",
+        choices: [{ text: "Fight it off and jump through", fight: { map: "mushroom-ring", monsters: [["Violet Fungus", 1]] }, win: "glade" }]
+      },
+      sprites: {
+        scene: "Tiny arrows",
+        text: "\"Get them!\" squeaks the smallest sprite, like a sports commentator. Tiny arrows whizz past your ears, and the purple mushrooms nearby begin to creep toward you.",
+        choices: [{ text: "Fight!", fight: { map: "mushroom-ring", monsters: [["Sprite", 1], ["Violet Fungus", 1]] }, win: "ringWon" }]
+      },
+      ringWon: {
+        scene: "We surrender!",
+        text: "The sprite throws down its tiny bow. \"We surrender! Here, take our treasure!\" It hands you a pouch of very small coins and a thimble-sized healing potion, then shows you how to open the way: walk around the ring three times backwards.",
+        gain: { gp: 6, items: ["Potion of Healing"] },
+        choices: [{ text: "Walk around the ring backwards", go: "glade" }]
+      },
+      glade: {
+        scene: "The Twilight Glade",
+        text: "The light changes. It's dusk, warm and golden, and it stays dusk. In a glade full of fireflies stands the whole missing fair: tents glowing, the carousel turning by itself, toffee apples hanging from the trees. Six children ride the carousel, laughing, but their eyes are tired, and they keep looking back toward home. On top of the fortune-teller's wagon, a goat-legged man with curly horns is playing a fiddle. \"More guests!\" cries Thistlewick. \"Dance! Nobody leaves, ever!\"",
+        choices: [
+          { text: "Watch him closely. Why is he doing this?", check: "Insight", dc: 11, pass: "lonely", fail: "revel" },
+          { text: "Challenge him to a music contest", check: "Performance", dc: 14, pass: "contestWon", fail: "revel" },
+          { text: "Stop the music!", go: "revel" }
+        ]
+      },
+      lonely: {
+        scene: "A lonely satyr",
+        text: "Behind the big grin, Thistlewick's eyes are sad. Every time he glances at the children, he looks guilty. You understand: for a hundred summers he watched this fair through the trees, and nobody ever invited him.",
+        choices: [
+          { text: "\"Come to the fair next year. As our guest.\"", check: "Persuasion", dc: 11, pass: "invited", fail: "revel" },
+          { text: "Challenge him to a music contest", check: "Performance", dc: 14, pass: "contestWon", fail: "revel" }
+        ]
+      },
+      invited: {
+        scene: "An invitation",
+        text: "Thistlewick stops playing. His lip wobbles. \"Me? Invited? A real guest?\" Big happy tears roll down his cheeks. \"Nobody ever asked me before.\" He plays one last, gentle tune, and the golden dusk begins to fade into morning. He presses his \"party fund\" into your hands: a bag of gold and a golden fiddle string.",
+        gain: { gp: 40 },
+        choices: [{ text: "Lead everyone home", go: "ending" }]
+      },
+      contestWon: {
+        scene: "The contest",
+        text: "You play, sing and dance like you've never done before. The children clap along, the fireflies spin, and even the carousel horses seem to nod. Thistlewick lowers his fiddle, amazed. \"You win,\" he says, and he means it. \"A satyr always keeps his word.\" He hands over his \"party fund\" and opens the way home.",
+        gain: { gp: 40 },
+        choices: [{ text: "Lead everyone home", go: "ending" }]
+      },
+      revel: {
+        scene: "The dance turns wild",
+        text: "Thistlewick's tune turns fast and wild. \"Nobody stops my party!\" He leaps off the wagon, horns lowered, and a sprite flutters to his side with its tiny bow drawn.",
+        choices: [{ text: "Face Thistlewick", fight: { map: "twilight-glade", monsters: [["Satyr", 1], ["Sprite", 1]] }, win: "revelWon" }]
+      },
+      revelWon: {
+        scene: "Thistlewick gives up",
+        text: "Thistlewick sits down hard in the grass, his fiddle in his lap. \"I only wanted to be invited,\" he sniffs. \"Just once.\" Then he sighs, hands you his \"party fund\", and opens the way home.",
+        gain: { gp: 40 },
+        choices: [
+          { text: "\"Then come to the fair next year, as our guest.\"", go: "ending" },
+          { text: "Lead everyone home", go: "ending" }
+        ]
+      },
+      ending: {
+        scene: "Morning in Applewick",
+        text: "When you step back through the mushroom ring, it's morning in Applewick, and the whole fair is standing in the meadow exactly where it should be, the carousel still turning. Six sleepy children run into the arms of six very relieved families. Mother Marigold hugs everybody, twice, and pays you with a fat purse and a promise of free toffee apples for life. And at the edge of the woods, a goat-legged figure in a borrowed party hat waves shyly.",
+        gain: { gp: 75 },
+        end: true
+      }
+    }
   }
 };

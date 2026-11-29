@@ -1358,6 +1358,11 @@
           badge.className = "level-badge good";
           badge.textContent = "▶️ Continue (saved)";
           card.append(badge);
+        } else if (storiesDone()[key]) {
+          const badge = document.createElement("span");
+          badge.className = "level-badge easy";
+          badge.textContent = "✅ Finished" + (storiesDone()[key] > 1 ? " ×" + storiesDone()[key] : "") + ": play again for a different path";
+          card.append(badge);
         }
         card.addEventListener("click", function () { startStory(key); });
         box.append(card);
@@ -1402,6 +1407,12 @@
           if (gp) bits.push(gp + " gp");
           if (items.length) bits.push(items.join(", "));
           story.gain = "💰 You got " + bits.join(" and ") + ". It's on your character sheet.";
+          story.gold = (story.gold || 0) + gp;                  // added up for the journal
+          story.items = (story.items || []).concat(items);
+        }
+        if (node.end) {
+          markStoryDone(story.key);
+          story.journaled = writeStoryJournal(name);
         }
       }
       story.node = name;
@@ -1414,6 +1425,54 @@
         saveStory();
       }
       showStory(true);
+    }
+
+    // ---------- Finished stories ----------
+    // localStorage "storiesDone": { storyKey: how many times finished }
+    function storiesDone() {
+      try {
+        const done = JSON.parse(localStorage.getItem("storiesDone") || "{}");
+        return done && typeof done === "object" ? done : {};
+      } catch (error) {
+        return {};
+      }
+    }
+    function markStoryDone(key) {
+      const done = storiesDone();
+      done[key] = (Number(done[key]) || 0) + 1;
+      try { localStorage.setItem("storiesDone", JSON.stringify(done)); } catch (error) { /* fine */ }
+    }
+
+    // A page in the Campaign journal (journal.html, localStorage "campaignJournal"), written for you:
+    // the scenes you went through, the ending, and what you found. Returns true if it was saved.
+    function writeStoryJournal(endName) {
+      const tale = STORY_ADVENTURES[story.key];
+      const hero = storyHero();
+      const scenes = story.visited.map(function (n) { return tale.nodes[n] ? tale.nodes[n].scene : ""; }).filter(Boolean);
+      const now = new Date();
+      const date = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+      const loot = [];
+      if (story.gold) loot.push(story.gold + " gp");
+      if (story.items && story.items.length) loot.push(story.items.join(", "));
+      const entry = {
+        key: "story-" + story.key + "-" + now.getTime(),
+        date: date,
+        title: (tale.title.replace(/^\S+\s/, "") + " (solo story)").slice(0, 80),
+        happened: ((hero ? hero.name : "Our hero") + "'s path: " + scenes.join(" → ") + ".\n\n" + tale.nodes[endName].text).slice(0, 3000),
+        people: "",   // "who did we meet?" is for the people in the story: the player can add them
+        loot: loot.join(", "),
+        next: "Play it again and try different choices: there's more than one way through!"
+      };
+      try {
+        const list = JSON.parse(localStorage.getItem("campaignJournal") || "[]");
+        const entries = Array.isArray(list) ? list : [];
+        if (entries.length >= 200) return false;   // the journal's own limit
+        entries.push(entry);
+        localStorage.setItem("campaignJournal", JSON.stringify(entries));
+        return true;
+      } catch (error) {
+        return false;
+      }
     }
 
     function showStory(readAloud) {
@@ -1439,6 +1498,13 @@
       box.innerHTML = "";
       if (node.end) {
         box.append(makeChip("🏆 The end! Back to Solo Adventures", function () { Voice.stop(); story = null; backToMenu(); }));
+        if (story.journaled) {
+          const link = document.createElement("a");
+          link.className = "plain-button";
+          link.href = "journal.html";
+          link.textContent = "📖 It's written in your Campaign journal";
+          box.append(link);
+        }
       } else {
         const hero = storyHero();
         for (const choice of node.choices) {

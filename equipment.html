@@ -427,6 +427,15 @@
       const buttons = document.createElement("div");
       buttons.append(read, solo);
       card.append(title, about, buttons);
+      // Finished it as a solo story? (Solo Adventures keeps count in "storiesDone")
+      let doneCount = 0;
+      try { doneCount = Number((JSON.parse(localStorage.getItem("storiesDone") || "{}") || {})[key]) || 0; } catch (error) { doneCount = 0; }
+      if (doneCount) {
+        const done = document.createElement("span");
+        done.className = "hint";
+        done.textContent = "✅ You've finished this one" + (doneCount > 1 ? " " + doneCount + " times" : "");
+        card.append(done);
+      }
       el("adventureCards").append(card);
     }
 

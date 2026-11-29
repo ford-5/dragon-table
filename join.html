@@ -69,14 +69,26 @@
       <h3 class="section-label" id="combatTitle">⚔️ Turn order</h3>
       <div id="turnOrder" class="turn-cards player-turns"></div>
       <div id="myTurn" class="hidden">
-        <p><strong>🎯 It's your turn!</strong> Pick what you do and who you aim at. Your GM's screen rolls the dice.</p>
-        <select id="actionPick" aria-label="Your attack or spell"></select>
-        <select id="slotPick" class="hidden" aria-label="Spell slot"></select>
-        <div id="targetPick" class="action-controls"></div>
-        <label class="hint hidden" id="allyNearRow"><input type="checkbox" id="allyNearBox"> A friend is right next to the target (for Sneak Attack)</label>
-        <button id="actBtn">⚔️ Do it</button>
+        <p><strong>🎯 It's your turn!</strong> <span id="quickHint">Tap what you do. Your GM's screen rolls the dice, deals the damage, and the next turn starts.</span></p>
+        <!-- One button per weapon, cantrip, spell and feature. On the battle map, a button
+             only lights up when a target is in range (tap a monster on the map to aim at it). -->
+        <div id="quickActions" class="quick-actions"></div>
+        <details class="more-options">
+          <summary class="hint">More options: choose the spell slot and targets yourself</summary>
+          <select id="actionPick" aria-label="Your attack or spell"></select>
+          <select id="slotPick" class="hidden" aria-label="Spell slot"></select>
+          <div id="targetPick" class="action-controls"></div>
+          <label class="hint hidden" id="allyNearRow"><input type="checkbox" id="allyNearBox"> A friend is right next to the target (for Sneak Attack)</label>
+          <button id="actBtn">⚔️ Do it</button>
+        </details>
       </div>
       <pre id="myResult" class="action-result hidden"></pre>
+    </div>
+
+    <!-- What fills the middle: the battle map OR your spells & weapons (shown once the GM shares a map) -->
+    <div id="viewSwitch" class="view-switch hidden" role="tablist">
+      <button id="viewMapBtn" role="tab">🗺️ Battle map</button>
+      <button id="viewSheetBtn" role="tab">📜 My spells &amp; weapons</button>
     </div>
 
     <!-- The battle map: appears when the GM shows it -->
@@ -661,6 +673,9 @@
       // In a fight, on my turn: the GM's screen rolls it (so nobody can fake a roll) and deals the damage
       if (combat && combat.order.length) {
         if (!combat.yourTurn) { addToFeed("⏳ It isn't your turn yet."); return; }
+        const plan = quickPlan(myActions().find(function (a) { return a.key === action.key; }));
+        if (plan && plan.ok) { sendQuickAction(plan); return; }
+        if (plan && plan.reason) { showMyResult("⚠️ " + plan.reason); el("myTurn").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
         const pick = el("actionPick");
         fillMyActions();
         if (![...pick.options].some(function (o) { return o.value === action.key; })) { addToFeed("You can't use that right now."); return; }
@@ -776,6 +791,9 @@
       const mine = el("myTurn");
       mine.classList.toggle("hidden", !combat.yourTurn || waitingForGm);
       if (combat.yourTurn && !waitingForGm) fillMyActions();
+      if (!combat.yourTurn) aimId = null;
+      renderQuickActions();
+      if (sharedMap) renderPlayerMap();   // the aiming ring follows the turn
     }
 
     // My attacks and spells, worked out from my own sheet by the rules.
@@ -869,6 +887,136 @@
              allyNear: Boolean(ally && ally.checked && !ally.closest(".hidden")) });
       waitingForGm = true;
       showMyResult("⏳ Sent! Your GM's screen is rolling the dice…");
+      renderCombat();
+    }
+
+    // =====================================================================
+    // ONE-TAP ACTIONS ON YOUR TURN
+    // Each weapon, cantrip, spell and feature is a button. With a shared battle map,
+    // the range comes from the rules (combat.js actionRangeSquares) and the distance
+    // from the map: a button only lights up when something is in range. Tapping it
+    // sends the action; the GM's screen rolls, deals the damage and starts the next turn.
+    // =====================================================================
+    let aimId = null;   // the combat entry you tapped on the map
+
+    // Main view: "map" or "sheet" (remembered in this browser)
+    let mainView = "map";
+    try { if (localStorage.getItem("playerView") === "sheet") mainView = "sheet"; } catch (error) { /* map */ }
+    function applyMainView() {
+      const hasMap = sharedMap !== null;
+      el("viewSwitch").classList.toggle("hidden", !hasMap);
+      el("mapBox").classList.toggle("hidden", !hasMap || mainView !== "map");
+      el("mySheet").classList.toggle("hidden", hasMap && mainView !== "sheet");
+      el("viewMapBtn").classList.toggle("picked", mainView === "map");
+      el("viewSheetBtn").classList.toggle("picked", mainView === "sheet");
+      el("viewMapBtn").setAttribute("aria-selected", String(mainView === "map"));
+      el("viewSheetBtn").setAttribute("aria-selected", String(mainView === "sheet"));
+    }
+    function setMainView(view) {
+      mainView = view;
+      try { localStorage.setItem("playerView", view); } catch (error) { /* fine */ }
+      applyMainView();
+    }
+
+    // The map token of a combat entry, and the other way round (matched by name)
+    function tokenForEntry(entry) {
+      if (!sharedMap || !entry) return null;
+      return sharedMap.map.tokens.find(function (t) { return t.name === entry.name; }) || null;
+    }
+    function combatEntryForToken(token) {
+      if (!combat || !combat.order) return null;
+      return combat.order.find(function (e) { return e.name === token.name; }) || null;
+    }
+    function myToken() {
+      if (!sharedMap || !sharedMap.you) return null;
+      return sharedMap.map.tokens.find(function (t) { return t.side === "hero" && t.name === sharedMap.you; }) || null;
+    }
+    function myEntry() {
+      const hero = selectedHero();
+      return combat && hero ? combat.order.find(function (e) { return e.side === "hero" && e.name === hero.name; }) || null : null;
+    }
+
+    // Work out who an action would hit right now. Returns { ok, action, targets, slot, reason }.
+    function quickPlan(action) {
+      if (!action || !combat) return null;
+      const profile = myProfile();
+      let slot = null;
+      if ((action.kind === "spell" && action.spell.level > 0) || action.rider) {
+        slot = profileSlotChoices(profile, action.rider || action.spell)[0] || null;   // the lowest slot that works
+        if (!slot) return { ok: false, action: action, reason: "No spell slots left for " + action.name + "." };
+      }
+      if (actionRangeSquares(action).self) return { ok: true, action: action, targets: [], slot: slot };
+
+      const healing = (action.kind === "spell" && action.spell.heal) || action.heals;
+      const me = myToken();
+      const most = actionMaxSquares(action);
+      const distanceTo = function (entry) {
+        const token = tokenForEntry(entry);
+        return me && token ? squaresBetween(me, token) : null;   // null = we can't tell (no map)
+      };
+      let choices = combat.order.filter(function (e) {
+        if (healing) return e.side === "hero" && e.hp > 0;
+        return e.side !== "hero" && e.status !== "Down";
+      });
+      if (!choices.length) return { ok: false, action: action, reason: healing ? "Nobody to heal." : "No enemies left to aim at." };
+      const inRange = choices.filter(function (e) { const d = distanceTo(e); return d === null || d <= most; });
+      if (!inRange.length) {
+        const nearest = Math.min.apply(null, choices.map(function (e) { return distanceTo(e) || 0; }));
+        return { ok: false, action: action, tooFar: true,
+                 reason: "Too far: the nearest " + (healing ? "friend" : "enemy") + " is " + nearest * 5 + " ft away, and " + action.name + " reaches " + most * 5 + " ft." };
+      }
+      // Who goes first: the one you tapped on the map, then (healing) yourself, then the nearest
+      inRange.sort(function (a, b) {
+        if (a.id === aimId) return -1;
+        if (b.id === aimId) return 1;
+        if (healing) { const mine = myEntry(); if (mine && a.id === mine.id) return -1; if (mine && b.id === mine.id) return 1; }
+        return (distanceTo(a) || 0) - (distanceTo(b) || 0);
+      });
+      if (aimId !== null && !inRange.some(function (e) { return e.id === aimId; }) && choices.some(function (e) { return e.id === aimId; })) {
+        const aimed = choices.find(function (e) { return e.id === aimId; });
+        return { ok: false, action: action, tooFar: true, reason: aimed.name + " is too far for " + action.name + " (" + distanceTo(aimed) * 5 + " ft; it reaches " + most * 5 + " ft)." };
+      }
+      const max = maxTargets(action, profile, slot ? slot.level : 0);
+      return { ok: true, action: action, targets: inRange.slice(0, max).map(function (e) { return e.id; }), slot: slot };
+    }
+
+    function renderQuickActions() {
+      const box = el("quickActions");
+      if (!box) return;
+      box.innerHTML = "";
+      if (!combat || !combat.yourTurn || waitingForGm) return;
+      for (const action of myActions()) {
+        const plan = quickPlan(action);
+        const b = document.createElement("button");
+        b.className = "quick-action" + (plan && plan.ok ? "" : " too-far");
+        const name = document.createElement("span");
+        name.textContent = action.label;
+        const note = document.createElement("span");
+        note.className = "hint";
+        const reach = actionRangeSquares(action);
+        if (plan && plan.ok) {
+          const names = plan.targets.map(function (id) { const e = combat.order.find(function (o) { return o.id === id; }); return e ? e.name : ""; }).filter(Boolean);
+          note.textContent = reach.self ? "on yourself" : "→ " + names.join(", ") + (sharedMap ? " (in range)" : "");
+        } else {
+          note.textContent = plan ? plan.reason : "";
+          b.disabled = true;
+        }
+        b.append(name, note);
+        b.addEventListener("click", function () { if (plan && plan.ok) sendQuickAction(plan); });
+        box.append(b);
+      }
+      el("quickHint").textContent = sharedMap
+        ? "Tap what you do. Grey buttons are out of range: move closer on the map, or tap a monster to aim at it. Your GM's screen rolls the dice and deals the damage."
+        : "Tap what you do. Your GM's screen rolls the dice, deals the damage, and the next turn starts.";
+    }
+
+    function sendQuickAction(plan) {
+      send({ type: "action", action: plan.action.key, slotKind: plan.slot ? plan.slot.kind : "", slotLevel: plan.slot ? plan.slot.level : 0,
+             targets: plan.targets, allyNear: false });
+      waitingForGm = true;
+      aimId = null;
+      showMyResult("⏳ Sent! Your GM's screen is rolling the dice…");
+      DiceFx.toss();
       renderCombat();
     }
 
@@ -1023,7 +1171,8 @@
     function handleMap(data) {
       if (data.map === null) {
         sharedMap = null;
-        el("mapBox").classList.add("hidden");
+        applyMainView();
+        renderQuickActions();
         addToFeed("🗺️ The GM put the map away.");
         return;
       }
@@ -1033,6 +1182,7 @@
       sharedMap = { map: clean, canMove: data.canMove === true, you: cleanText(data.you, 40) };
       if (first) addToFeed("🗺️ The GM is showing the battle map.");
       renderPlayerMap();
+      renderQuickActions();   // the range changes when anyone moves
     }
 
     function terrainBlocks(map, x, y) {
@@ -1055,7 +1205,7 @@
     }
 
     function renderPlayerMap() {
-      el("mapBox").classList.toggle("hidden", sharedMap === null);
+      applyMainView();
       if (!sharedMap) return;
       const map = sharedMap.map;
       const cell = Number(el("mapZoom").value) || 34;
@@ -1116,6 +1266,18 @@
           piece.append(mark);
         }
         if (isMine && sharedMap.canMove) makeDraggable(piece, token, cell);
+        const aimedEntry = combatEntryForToken(token);
+        if (aimedEntry && aimedEntry.id === aimId) piece.classList.add("aimed");
+        if (!isMine) {
+          // Looked up when tapped, because the fight may start after the map was drawn
+          piece.addEventListener("click", function () {
+            const entry = combatEntryForToken(token);
+            if (!entry || !combat || !combat.yourTurn) return;
+            aimId = aimId === entry.id ? null : entry.id;   // tap again to stop aiming
+            renderPlayerMap();
+            renderQuickActions();
+          });
+        }
         board.append(piece);
       }
 
@@ -1373,6 +1535,8 @@
       tableMusic.setVolume(Number(el("musicVol").value) / 100);
     });
     el("sayBtn").addEventListener("click", say);
+    el("viewMapBtn").addEventListener("click", function () { setMainView("map"); });
+    el("viewSheetBtn").addEventListener("click", function () { setMainView("sheet"); });
     el("actBtn").addEventListener("click", doMyAction);
     addBookEdges(el("leftBooks"), el("rightBooks"), ["rules", "spells", "items"], ["gear", "heroes"]);
     el("videoBtn").addEventListener("click", toggleCamera);

@@ -98,6 +98,8 @@
             <p id="mapStatus" class="hint">Players can't see the map yet. Set it up in the middle, then press the button.</p>
           </div>
 
+          <label class="hint"><input type="checkbox" id="autoNextBox" checked> ⏭️ After a player acts, go to the next turn automatically</label>
+
           <button class="small-button" onclick="closeGame()">Close game</button>
         </div>
 
@@ -1020,6 +1022,9 @@
       }
       const targets = action.self ? [me] : ids.slice(0, max).map(findCombatant).filter(function (t) { return t && !t.secret; });
       if (!targets.length) return reply(false, "Pick a target first.");
+      // On the shared battle map: is every target close enough? (worked out from the rules, not the player)
+      const tooFar = rangeProblem(member, action, targets);
+      if (tooFar) return reply(false, tooFar);
 
       const result = resolveAction(member.name, action, targets.map(targetInfo), { mode: "normal", slotLevel: slot ? slot.level : 0, profile: profile,
         state: me.state, selfId: me.id, allyNear: data.allyNear === true });
@@ -1035,6 +1040,50 @@
       bar.classList.add("player-acted");
       applyResult(me, result);
       reply(true, result.lines.join("\n"), slotUsed ? { kind: slot.kind, level: slot.level } : null);
+      // Their action is used up: after a moment (so everyone sees the result), the next turn starts
+      if (autoNextTurnOn() && me.acted) {
+        setTimeout(function () {
+          if (currentId === me.id && me.acted) {
+            talk("⏭️ " + member.name + " has acted. Next turn!");
+            nextTurn();
+          }
+        }, 2500);
+      }
+    }
+
+    // "Too far!" check for a player's action, using the map the players can see.
+    // Returns "" when it's fine (or when there's no shared map, or a token isn't on it).
+    function rangeProblem(member, action, targets) {
+      if (!mapShare.on || !mapShare.latest || !Array.isArray(mapShare.latest.tokens)) return "";
+      const r = actionRangeSquares(action);   // combat.js
+      if (r.self) return "";
+      const tokens = mapShare.latest.tokens;
+      const mine = tokens.find(function (t) { return t.side === "hero" && t.name === member.name; });
+      if (!mine) return "";
+      const most = Math.max(r.reach, r.range);
+      for (const target of targets) {
+        if (target.partyId === member.id) continue;   // yourself (a heal on your own hero)
+        const token = tokens.find(function (t) { return t.name === target.name; });
+        if (!token) continue;
+        const gap = squaresBetween(mine, token);
+        if (gap > most) {
+          return target.name + " is too far away: " + gap * 5 + " feet, and " + action.name + " only reaches " + most * 5 + " feet. Move closer first.";
+        }
+      }
+      return "";
+    }
+
+    // ⏭️ "Next turn automatically after a player acts" (on unless the GM switches it off)
+    {
+      const box = document.getElementById("autoNextBox");
+      try { box.checked = localStorage.getItem("autoNextTurn") !== "off"; } catch (error) { /* on */ }
+      box.addEventListener("change", function () {
+        try { localStorage.setItem("autoNextTurn", box.checked ? "on" : "off"); } catch (error) { /* fine */ }
+      });
+    }
+    function autoNextTurnOn() {
+      const box = document.getElementById("autoNextBox");
+      return !box || box.checked;
     }
 
     render();   // draw the empty tracker when the page first loads

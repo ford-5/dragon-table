@@ -528,3 +528,52 @@ function resolveAction(actorName, action, targets, options) {
   }
   return result;
 }
+
+// =====================================================================
+// RANGE ON THE BATTLE MAP (live games): how far an action reaches, in
+// 5-foot squares, worked out from the RULES (the weapon table and the
+// spell's range), never from what a player's device says.
+// Used by join.html (which buttons light up) and dm.html (the GM's check).
+// =====================================================================
+function actionRangeSquares(action) {
+  if (!action) return { reach: 0, range: 0, self: true };
+  if (action.self) return { reach: 0, range: 0, self: true };
+  if (action.kind === "feature") {
+    // Flurry of Blows punches, Lay On Hands touches; the rest only affect yourself
+    if (action.attack || action.heals) return { reach: 1, range: 0, self: false };
+    return { reach: 0, range: 0, self: true };
+  }
+  if (action.kind === "weapon") {
+    const weapon = findByName(WEAPONS, action.attack.n);
+    if (!weapon) return { reach: 1, range: 0, self: false };            // an unarmed strike
+    let reach = weapon.props.includes("Reach") ? 2 : 1;                 // 10 feet with a Reach weapon
+    if (weapon.kind === "Ranged") reach = 0;                             // a bow can't hit like a club
+    const range = weapon.range ? Math.floor(Number(String(weapon.range).split("/")[0]) / 5) : 0;   // normal range
+    return { reach: reach, range: range, self: false };
+  }
+  // A spell: "120 feet" = 24 squares, "Touch" = next to you, "Self (15-foot Cone)" = 3 squares
+  const text = String(action.spell && action.spell.range || "");
+  if (/^Touch/i.test(text)) return { reach: 1, range: 0, self: false };
+  const area = /^Self \((\d+)-foot/i.exec(text);
+  if (area) return { reach: 0, range: Math.floor(Number(area[1]) / 5), self: false };
+  if (/^Self/i.test(text)) return { reach: 0, range: 0, self: true };
+  const feet = /(\d+) feet/i.exec(text);
+  if (feet) return { reach: 0, range: Math.floor(Number(feet[1]) / 5), self: false };
+  if (/mile|sight|unlimited/i.test(text)) return { reach: 0, range: 999, self: false };
+  return { reach: 0, range: 24, self: false };
+}
+
+// The furthest a target can be (in squares) and still be hit by this action
+function actionMaxSquares(action) {
+  const r = actionRangeSquares(action);
+  return Math.max(r.reach, r.range);
+}
+
+// Squares between two map tokens ({x, y, size}), edge to edge: next to each other = 1.
+// (Diagonals count as one square, the simple rule most tables use.)
+function squaresBetween(a, b) {
+  const sizeA = Math.max(Number(a.size) || 1, 1), sizeB = Math.max(Number(b.size) || 1, 1);
+  const dx = Math.max(0, a.x - (b.x + sizeB - 1), b.x - (a.x + sizeA - 1));
+  const dy = Math.max(0, a.y - (b.y + sizeB - 1), b.y - (a.y + sizeA - 1));
+  return Math.max(dx, dy);
+}

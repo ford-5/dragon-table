@@ -620,3 +620,21 @@ function squaresBetween(a, b) {
   const dy = Math.max(0, a.y - (b.y + sizeB - 1), b.y - (a.y + sizeA - 1));
   return Math.max(dx, dy);
 }
+
+// Can token a see token b on the map? Follow the straight line between their centers:
+// a wall or a big tree/boulder in between blocks it (the same rule Solo Adventures uses).
+// terrain: { "x,y": "wall" | "tree" | ... } as the map stores it.
+function tokensCanSee(terrain, a, b) {
+  const sizeA = Math.max(Number(a.size) || 1, 1), sizeB = Math.max(Number(b.size) || 1, 1);
+  const ax = a.x + sizeA / 2, ay = a.y + sizeA / 2;
+  const bx = b.x + sizeB / 2, by = b.y + sizeB / 2;
+  const steps = Math.ceil(Math.max(Math.abs(bx - ax), Math.abs(by - ay)) * 4);
+  for (let i = 1; i < steps; i++) {
+    const x = Math.floor(ax + (bx - ax) * i / steps), y = Math.floor(ay + (by - ay) * i / steps);
+    const insideA = x >= a.x && x < a.x + sizeA && y >= a.y && y < a.y + sizeA;
+    const insideB = x >= b.x && x < b.x + sizeB && y >= b.y && y < b.y + sizeB;
+    const kind = terrain ? terrain[x + "," + y] : "";
+    if (!insideA && !insideB && (kind === "wall" || kind === "tree")) return false;
+  }
+  return true;
+}

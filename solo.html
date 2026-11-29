@@ -379,6 +379,12 @@
                 ac: getAc(c), speed: Math.floor(getSpeed(c) / 5) },
         monsters: []
       };
+      // A story fight: Potions of Healing the hero found in the story (on their sheet) come along
+      if (storyFight) {
+        for (const line of String(c.inventory || "").split("\n")) {
+          if (line.trim() === "Potion of Healing") game.potionBag.push("healing");
+        }
+      }
       const counts = {};
       let nextId = 1;
       for (const spot of layout.monsters) {
@@ -552,6 +558,7 @@
         game.moveLeft = game.hero.speed;
         game.actionUsed = false;
         game.bonusUsed = false;
+        game.dodging = false;   // Dodge lasts until the start of your next turn
         if (game.featState) startFeatureTurn(game.featState);
         picked = null;
         const hasSpells = heroActionsWithRange().some(function (o) { return o.action.kind === "spell"; });
@@ -719,7 +726,7 @@
       const choice = usable[0].action;
       const raging = game.featState && game.featState.raging;
       const result = resolveAction(m.name, choice, [{ id: "hero", name: game.hero.name, ac: game.hero.ac, saves: {},
-        resist: raging ? ["bludgeoning", "piercing", "slashing"] : null }], { mode: "normal" });
+        resist: raging ? ["bludgeoning", "piercing", "slashing"] : null }], { mode: game.dodging ? "disadvantage" : "normal" });   // Dodge
       applyChanges(result);
       checkFightOver();
     }
@@ -741,6 +748,8 @@
       const list = [];
       for (const action of heroActions(profile, featState(profile))) {
         if (action.kind === "feature") {
+          // Solo monsters don't make opportunity attacks or search for you, so these do nothing here
+          if (action.feature === "disengage" || action.feature === "hide") continue;
           // Out of a fight, only healing features make sense
           if (!game.inCombat && !action.heals && action.feature !== "secondWind") continue;
           if (action.feature === "actionSurge" && !game.actionUsed) continue;      // only once your action is used
@@ -889,6 +898,7 @@
         if (result.extraAction) game.actionUsed = false;   // Action Surge
         if (result.noMove) game.moveLeft = 0;              // Steady Aim
         if (result.dash) game.moveLeft += game.hero.speed; // Dash: your Speed again
+        if (action.feature === "dodge") game.dodging = true; // until the start of your next turn
       }
       checkWakeUps();   // the noise wakes up anyone who can see you
       if (!checkFightOver()) render();
@@ -972,7 +982,15 @@
       game.hero.hp = Math.min(game.hero.hp + heal.total, game.hero.maxHp);
       bag().splice(bag().indexOf(kind), 1);
       if (game.inCombat) game.bonusUsed = true;
-      updateHeroRecord(function (c) { c.hp = sheetHp(c); });
+      updateHeroRecord(function (c) {
+        c.hp = sheetHp(c);
+        // In a story fight the potion came from the sheet: take it off the backpack list
+        if (game.story && kind === "healing") {
+          const lines = String(c.inventory || "").split("\n");
+          const i = lines.findIndex(function (line) { return line.trim() === "Potion of Healing"; });
+          if (i >= 0) { lines.splice(i, 1); c.inventory = lines.join("\n"); }
+        }
+      });
       log(potion.icon + " " + game.hero.name + " drinks a " + potion.name + ": +" + heal.total + " " + heal.text + " → " + game.hero.hp + "/" + game.hero.maxHp + " HP" +
         (game.hero.hp - before < heal.total ? " (can't go above your maximum)" : "") + ".");
       render();

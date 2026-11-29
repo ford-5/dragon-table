@@ -973,7 +973,17 @@
         return e.side !== "hero" && e.status !== "Down";
       });
       if (!choices.length) return { ok: false, action: action, reason: healing ? "Nobody to heal." : "No enemies left to aim at." };
-      const inRange = choices.filter(function (e) { const d = distanceTo(e); return d === null || d <= most; });
+      // Can I see them? (a wall or a big tree in the way blocks it)
+      const visible = function (entry) {
+        const token = tokenForEntry(entry);
+        return !me || !token || token === me || tokensCanSee(sharedMap.map.terrain, me, token);
+      };
+      const reachable = choices.filter(function (e) { const d = distanceTo(e); return d === null || d <= most; });
+      const inRange = reachable.filter(visible);
+      if (reachable.length && !inRange.length) {
+        return { ok: false, action: action, tooFar: true,
+                 reason: "Something is in the way: you can't see " + (reachable.length === 1 ? reachable[0].name : "any target in range") + " from here. Move to get a clear view." };
+      }
       if (!inRange.length) {
         const nearest = Math.min.apply(null, choices.map(function (e) { return distanceTo(e) || 0; }));
         return { ok: false, action: action, tooFar: true,
@@ -988,6 +998,9 @@
       });
       if (aimId !== null && !inRange.some(function (e) { return e.id === aimId; }) && choices.some(function (e) { return e.id === aimId; })) {
         const aimed = choices.find(function (e) { return e.id === aimId; });
+        if (reachable.includes(aimed)) {
+          return { ok: false, action: action, tooFar: true, reason: "Something is in the way: you can't see " + aimed.name + " from here." };
+        }
         return { ok: false, action: action, tooFar: true, reason: aimed.name + " is too far for " + action.name + " (" + distanceTo(aimed) * 5 + " ft; it reaches " + most * 5 + " ft)." };
       }
       const max = maxTargets(action, profile, slot ? slot.level : 0);

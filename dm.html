@@ -1106,6 +1106,9 @@
         if (gap > most) {
           return target.name + " is too far away: " + gap * 5 + " feet, and " + action.name + " only reaches " + most * 5 + " feet. Move closer first.";
         }
+        if (!tokensCanSee(mapShare.latest.terrain, mine, token)) {
+          return "Something is in the way: " + member.name + " can't see " + target.name + " from there.";
+        }
       }
       return "";
     }

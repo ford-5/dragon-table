@@ -3828,3 +3828,10 @@ body.book-open {
   outline-offset: 2px;
   z-index: 3;
 }
+.quick-action.end-turn {
+  background-color: #2f4a2a;
+  justify-content: center;
+}
+.item-power-box {
+  border-color: #c9a227;
+}

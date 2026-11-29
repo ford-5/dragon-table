@@ -50,6 +50,7 @@ function makeCombatProfile(character) {
     attacks: attacks,
     spells: spells,
     saves: saves,
+    stealth: getSkillBonus(character, SKILLS.find(function (k) { return k.name === "Stealth"; })),   // for Hide
     slots: getSpellSlotsLeft(character),
     pact: pact ? { level: pact.level, left: getPactSlotsLeft(character) } : null
   };
@@ -112,7 +113,8 @@ function cleanCombatProfile(raw) {
   const extra = level >= 20 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1;
   const attacksPerAction = cleanNumber(raw.attacksPerAction, 1, extra, 1);
   return { level: level, attacksPerAction: attacksPerAction, features: cleanFeatures(raw.features, level),
-           attacks: attacks, spells: spells, saves: saves, slots: slots, pact: pact };
+           attacks: attacks, spells: spells, saves: saves, slots: slots, pact: pact,
+           stealth: cleanNumber(raw.stealth, -5, maxBonus, 0) };
 }
 
 // Class features from another device: only what a hero of that level could have.
@@ -133,6 +135,7 @@ function cleanFeatures(raw, level) {
   if (raw.layOnHands) f.layOnHands = cleanNumber(raw.layOnHands, 0, 5 * level, 5);
   if (raw.radiantStrikes === true && level >= 11) f.radiantStrikes = true;
   if (raw.focus && level >= 2) f.focus = cleanNumber(raw.focus, 0, level, 0);
+  if (raw.cunningAction === true && level >= 2) f.cunningAction = true;
   return f;
 }
 
@@ -247,6 +250,29 @@ function heroActions(profile, state) {
     list.push({ key: "f:actionSurge", kind: "feature", feature: "actionSurge", free: true, self: true, name: "Action Surge",
                 label: "⚡ Action Surge (take one more action this turn, " + st.actionSurge + " left)" });
   }
+  // Rogue 2: Cunning Action (Dash, Disengage or Hide as a BONUS action)
+  if (f.cunningAction) {
+    list.push({ key: "f:dashBonus", kind: "feature", feature: "dash", bonus: true, self: true, name: "Dash (Cunning Action)",
+                label: "🏃 Dash (Cunning Action, bonus action: double your movement this turn)" });
+    list.push({ key: "f:disengageBonus", kind: "feature", feature: "disengage", bonus: true, self: true, name: "Disengage (Cunning Action)",
+                label: "↩️ Disengage (Cunning Action, bonus action: move away safely)" });
+    list.push({ key: "f:hideBonus", kind: "feature", feature: "hide", bonus: true, self: true, name: "Hide (Cunning Action)",
+                label: "🙈 Hide (Cunning Action, bonus action: Stealth check, DC 15)" });
+  }
+  // Monk: Step of the Wind (1 Focus: Dash AND Disengage) and Patient Defense (Disengage for free)
+  if (f.focus) {
+    if (st.focus > 0) {
+      list.push({ key: "f:stepWind", kind: "feature", feature: "stepWind", bonus: true, self: true, name: "Step of the Wind",
+                  label: "🌬️ Step of the Wind (bonus action, 1 Focus: Dash and Disengage, " + st.focus + " Focus left)" });
+    }
+    list.push({ key: "f:patientDefense", kind: "feature", feature: "disengage", bonus: true, self: true, name: "Patient Defense",
+                label: "🧘 Patient Defense (bonus action: Disengage)" });
+  }
+  // The actions EVERY hero can take (SRD 5.2.1 "Actions"): they use your action
+  list.push({ key: "f:dash", kind: "feature", feature: "dash", self: true, name: "Dash", label: "🏃 Dash (action: double your movement this turn)" });
+  list.push({ key: "f:disengage", kind: "feature", feature: "disengage", self: true, name: "Disengage", label: "↩️ Disengage (action: move away without being attacked for it)" });
+  list.push({ key: "f:dodge", kind: "feature", feature: "dodge", self: true, name: "Dodge", label: "🛡️ Dodge (action: attacks against you have Disadvantage)" });
+  list.push({ key: "f:hide", kind: "feature", feature: "hide", self: true, name: "Hide", label: "🙈 Hide (action: Stealth check, DC 15)" });
   return list;
 }
 
@@ -447,6 +473,23 @@ function resolveAction(actorName, action, targets, options) {
       state.surged = true;
       result.extraAction = true;
       result.lines.push("⚡ " + actorName + " uses Action Surge: one more action this turn!");
+    } else if (action.feature === "dash" || action.feature === "stepWind") {
+      if (action.feature === "stepWind") state.focus = Math.max(state.focus - 1, 0);
+      result.dash = true;        // the page adds your Speed again for this turn
+      result.keepTurn = true;    // you still need to move, so the turn doesn't end by itself
+      result.lines.push("🏃 " + actorName + (action.feature === "stepWind" ? " uses Step of the Wind: Dashes AND Disengages" : " Dashes") +
+        ": double movement this turn" + (action.feature === "stepWind" ? ", and moving away won't let enemies attack." : "."));
+    } else if (action.feature === "disengage") {
+      result.keepTurn = true;
+      result.lines.push("↩️ " + actorName + " Disengages: moving away this turn won't let enemies make Opportunity Attacks.");
+    } else if (action.feature === "dodge") {
+      result.lines.push("🛡️ " + actorName + " Dodges: until their next turn, attacks against them have Disadvantage and they have Advantage on Dexterity saves.");
+    } else if (action.feature === "hide") {
+      const d20 = rollOneDie(20);
+      const total = d20 + (Number(profile && profile.stealth) || 0);
+      result.hidden = total >= 15;
+      result.lines.push("🙈 " + actorName + " tries to Hide: 🎲 " + d20 + " " + formatBonus(Number(profile && profile.stealth) || 0) + " = " + total + " vs DC 15 → " +
+        (result.hidden ? "hidden! (Invisible until they attack, make noise, or are found.)" : "spotted. They're still in plain sight."));
     } else if (action.feature === "layOnHands") {
       const t = targets[0];
       // Heal exactly what's missing (or what's left in the pool), so no points are wasted

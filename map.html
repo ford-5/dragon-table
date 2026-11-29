@@ -300,6 +300,18 @@
         broadcastMap();   // refuse: everyone's screen goes back to the real positions
         return;
       }
+      // A teleport (Misty Step): straight there, no path needed, but no further than the spell allows
+      const jump = Number(data.teleport);
+      if (Number.isInteger(jump) && jump > 0) {
+        const squares = Math.max(Math.abs(x - token.x), Math.abs(y - token.y));
+        if (squares > Math.min(jump, 100)) { broadcastMap(); return; }
+        token.x = x;
+        token.y = y;
+        saveMap();
+        render();
+        showStatus("✨ " + token.name + " (player) teleported " + squares * FEET_PER_SQUARE + " ft.");
+        return;
+      }
       const cost = movementCost(token, x, y);
       if (!cost) {
         broadcastMap();
@@ -309,8 +321,9 @@
       token.y = y;
       saveMap();
       render();
-      showStatus("🚶 " + token.name + " (player) moved " + cost.cost * FEET_PER_SQUARE + " ft" +
-        (token.speed && cost.cost * FEET_PER_SQUARE > token.speed ? " ⚠️ more than their Speed of " + token.speed + " ft" : "") + ".");
+      const allowed = token.speed ? token.speed * (data.dash === true ? 2 : 1) : 0;   // Dash: twice the Speed
+      showStatus("🚶 " + token.name + " (player) moved " + cost.cost * FEET_PER_SQUARE + " ft" + (data.dash === true ? " (Dashing)" : "") +
+        (allowed && cost.cost * FEET_PER_SQUARE > allowed ? " ⚠️ more than their " + (data.dash === true ? "Dash of " : "Speed of ") + allowed + " ft" : "") + ".");
     }
 
     function findToken(id) {

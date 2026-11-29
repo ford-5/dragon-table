@@ -99,6 +99,9 @@
           </div>
 
           <label class="hint"><input type="checkbox" id="autoNextBox" checked> ⏭️ After a player acts, go to the next turn automatically</label>
+          <label class="hint"><input type="checkbox" id="itemPowersBox" checked> ✨ Let players add a power to their special item when they level up (you approve each one)</label>
+          <h3 class="section-label">✨ Item power requests</h3>
+          <ul id="itemRequests" class="request-list"><li class="hint">None yet.</li></ul>
 
           <button class="small-button" onclick="closeGame()">Close game</button>
         </div>
@@ -469,6 +472,10 @@
       panelActionKey = null;
       panelTargets = [];
       lastResult = "";
+      if (window.turnMoves) {          // Dash and teleports only last for the turn they were used in
+        window.turnMoves.dashed = "";
+        window.turnMoves.teleport = null;
+      }
       render();
     }
 
@@ -982,7 +989,7 @@
         const myTurn = Boolean(mine) && mine.id === currentId && mine.hp > 0;
         const message = {
           type: "turn", round: round, started: currentId !== null, order: order,
-          yourTurn: myTurn && (!mine.acted || !mine.bonusActed),
+          yourTurn: myTurn,   // still their turn (to move, or press "End my turn") until the turn moves on
           canAct: myTurn && !mine.acted, canBonus: myTurn && !mine.bonusActed,
           state: mine ? mine.state || null : null   // their feature uses (Second Wind left, raging...)
         };
@@ -1020,7 +1027,9 @@
         const n = Number(id);
         if (!ids.includes(n)) ids.push(n);
       }
-      const targets = action.self ? [me] : ids.slice(0, max).map(findCombatant).filter(function (t) { return t && !t.secret; });
+      // Spells with a range of "Self" (Misty Step, Shield) work on the caster, like Second Wind
+      const onYourself = action.self || actionRangeSquares(action).self;
+      const targets = onYourself ? [me] : ids.slice(0, max).map(findCombatant).filter(function (t) { return t && !t.secret; });
       if (!targets.length) return reply(false, "Pick a target first.");
       // On the shared battle map: is every target close enough? (worked out from the rules, not the player)
       const tooFar = rangeProblem(member, action, targets);
@@ -1040,8 +1049,17 @@
       bar.classList.add("player-acted");
       applyResult(me, result);
       reply(true, result.lines.join("\n"), slotUsed ? { kind: slot.kind, level: slot.level } : null);
-      // Their action is used up: after a moment (so everyone sees the result), the next turn starts
-      if (autoNextTurnOn() && me.acted) {
+      // Dash: they may move twice their Speed this turn. A teleport spell (Misty Step): one jump on the map.
+      const teleportFeet = action.kind === "spell" ? teleportDistance(action.spell) : 0;
+      if (result.dash) turnMoves.dashed = member.name;
+      if (teleportFeet) {
+        turnMoves.teleport = { name: member.name, squares: Math.floor(teleportFeet / 5) };
+        talk("✨ " + member.name + " can now teleport up to " + teleportFeet + " ft on the map.");
+        sendMapTo(keyOfConnection(conn), conn);   // lets them drag their token even if moving is switched off
+      }
+      // Their action is used up: after a moment (so everyone sees the result), the next turn starts.
+      // Not after Dash, Disengage or a teleport: they still need to move, then press "End my turn".
+      if (autoNextTurnOn() && me.acted && !result.keepTurn && !teleportFeet) {
         setTimeout(function () {
           if (currentId === me.id && me.acted) {
             talk("⏭️ " + member.name + " has acted. Next turn!");
@@ -1049,6 +1067,25 @@
           }
         }, 2500);
       }
+    }
+
+    // Moves earned this turn: { dashed: hero name, teleport: { name, squares } }. Cleared every new turn.
+    // (On window, because nextTurn() can run while the page is still loading.)
+    window.turnMoves = { dashed: "", teleport: null };
+    const turnMoves = window.turnMoves;
+
+    // "Teleport up to 30 feet" in a spell's text (Misty Step) → 30. 0 when it doesn't teleport you.
+    function teleportDistance(spell) {
+      const match = /teleport up to (\d+) feet/i.exec((spell && spell.text || []).join(" "));
+      return match ? Math.min(Number(match[1]), 500) : 0;
+    }
+
+    // A player pressed "⏭️ End my turn"
+    function handleEndTurn(member) {
+      const me = combatants.find(function (c) { return c.partyId === member.id; });
+      if (!me || currentId !== me.id) return;
+      talk("⏭️ " + member.name + " ends their turn.");
+      nextTurn();
     }
 
     // "Too far!" check for a player's action, using the map the players can see.
@@ -1071,6 +1108,81 @@
         }
       }
       return "";
+    }
+
+    // =====================================================================
+    // ✨ ITEM POWERS ON LEVEL UP: a player who levels up may ask for one new power for
+    // their special item. The GM sees the request and allows it (as written or changed)
+    // or says "not this time". Only allowed while the ✨ switch is on.
+    // =====================================================================
+    const itemAsks = [];   // { key, name, item, level, text }
+
+    function itemPowersOn() {
+      const box = document.getElementById("itemPowersBox");
+      return !box || box.checked;
+    }
+
+    function handleItemPowerAsk(key, member, data) {
+      if (!itemPowersOn()) return;
+      const text = cleanText(data.text, 150);
+      const level = cleanNumber(data.level, 1, 20, 1);
+      if (!text || !member.item) return;
+      // One request per player at a time
+      for (let i = itemAsks.length - 1; i >= 0; i--) if (itemAsks[i].key === key) itemAsks.splice(i, 1);
+      itemAsks.push({ key: key, name: member.name, item: cleanText(member.item.name, 60), level: level, text: text });
+      talk("✨ " + member.name + " reached level " + level + " and asks for a new power for " + member.item.name + ". See ✨ Item power requests.");
+      renderItemAsks();
+    }
+
+    function answerItemAsk(ask, ok, text) {
+      const conn = liveConns.get(ask.key);
+      if (conn && conn.open) conn.send({ type: "itemPowerReply", ok: ok, text: ok ? text : "", level: ask.level });
+      itemAsks.splice(itemAsks.indexOf(ask), 1);
+      talk(ok ? "✨ " + ask.name + "'s " + ask.item + " gains a new power: " + text : "✨ You said \"not this time\" to " + ask.name + "'s item power.");
+      renderItemAsks();
+    }
+
+    function renderItemAsks() {
+      const list = document.getElementById("itemRequests");
+      list.innerHTML = "";
+      if (!itemAsks.length) {
+        const none = document.createElement("li");
+        none.className = "hint";
+        none.textContent = "None yet.";
+        list.append(none);
+        return;
+      }
+      for (const ask of itemAsks) {
+        const li = document.createElement("li");
+        const words = document.createElement("p");
+        words.textContent = "🎉 " + ask.name + " (level " + ask.level + ") wants to add to " + ask.item + ": \"" + ask.text + "\"";   // textContent: never HTML
+        const yes = document.createElement("button");
+        yes.className = "small-button";
+        yes.textContent = "✅ Allow";
+        yes.addEventListener("click", function () { answerItemAsk(ask, true, ask.text); });
+        const change = document.createElement("button");
+        change.className = "small-button";
+        change.textContent = "✏️ Allow with changes";
+        change.addEventListener("click", function () {
+          const edited = prompt("Change the power so it fits your game (keep it fair for level " + ask.level + "):", ask.text);
+          if (edited && edited.trim()) answerItemAsk(ask, true, cleanText(edited, 150));
+        });
+        const no = document.createElement("button");
+        no.className = "small-button";
+        no.textContent = "❌ Not this time";
+        no.addEventListener("click", function () { answerItemAsk(ask, false, ""); });
+        li.append(words, yes, change, no);
+        list.append(li);
+      }
+    }
+
+    {
+      const box = document.getElementById("itemPowersBox");
+      try { box.checked = localStorage.getItem("itemPowersAllowed") !== "off"; } catch (error) { /* on */ }
+      box.addEventListener("change", function () {
+        try { localStorage.setItem("itemPowersAllowed", box.checked ? "on" : "off"); } catch (error) { /* fine */ }
+        for (const connection of liveConns.values()) if (connection.open) connection.send({ type: "itemPowers", on: box.checked });
+      });
     }
 
     // ⏭️ "Next turn automatically after a player acts" (on unless the GM switches it off)
@@ -1914,6 +2026,10 @@
         handleMapMove(key, member, data);
       } else if (data.type === "action") {
         handlePlayerAction(conn, member, data);
+      } else if (data.type === "endTurn") {
+        handleEndTurn(member);
+      } else if (data.type === "itemPowerAsk") {
+        handleItemPowerAsk(key, member, data);
       } else if (data.type === "video-on" || data.type === "video-off") {
         if (data.type === "video-on") videoCams.add(key); else videoCams.delete(key);
         talk(data.type === "video-on" ? "📹 " + member.name + " turned their camera on." : "📹 " + member.name + " turned their camera off.");
@@ -1994,6 +2110,7 @@
       });
 
       conn.send({ type: "accepted", game: openGameName, gm: gmName(), hp: member.hp, maxHp: member.maxHp });
+      conn.send({ type: "itemPowers", on: itemPowersOn() });   // may they ask for a new item power when they level up?
       if (voice.on) conn.send({ type: "voice", on: true });   // voice chat is already running
       if (mapShare.on) sendMapTo(character.key, conn);          // the map is already being shown
       if (tableMusic.on) conn.send({ type: "music", on: true, mood: tableMusic.mood });   // so is the music
@@ -2080,7 +2197,9 @@
     function sendMapTo(key, conn) {
       if (!conn.open || !mapShare.latest) return;
       const member = party.find(function (m) { return m.remoteKey === key; });
-      conn.send({ type: "map", map: mapShare.latest, canMove: mapShare.moves, you: member ? member.name : "" });
+      const teleport = member && turnMoves.teleport && turnMoves.teleport.name === member.name;
+      conn.send({ type: "map", map: mapShare.latest, canMove: mapShare.moves || Boolean(teleport), you: member ? member.name : "",
+                  teleport: teleport ? turnMoves.teleport.squares : 0 });
     }
 
     function sendMapToAll() {
@@ -2122,13 +2241,22 @@
     // A player dragged their own hero. WHO they are comes from their connection (the GM's
     // own party list), never from the message. Only whole-number squares are passed on.
     function handleMapMove(key, member, data) {
-      if (!mapShare.on || !mapShare.moves || !mapChannel) return;
+      const teleport = turnMoves.teleport && turnMoves.teleport.name === member.name ? turnMoves.teleport : null;
+      if (!mapShare.on || (!mapShare.moves && !teleport) || !mapChannel) return;
       const now = Date.now();
       if (now - (mapShare.lastMove.get(key) || 0) < 250) return;   // at most 4 moves a second
       mapShare.lastMove.set(key, now);
       const x = data.x, y = data.y;
       if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x > 40 || y > 40) return;   // real whole numbers only
-      mapChannel.postMessage({ type: "playerMove", name: member.name, x: x, y: y });
+      if (teleport) {
+        // One jump, straight there (the map checks the distance and that the square is free)
+        mapChannel.postMessage({ type: "playerMove", name: member.name, x: x, y: y, teleport: teleport.squares });
+        turnMoves.teleport = null;
+        talk("✨ " + member.name + " teleported on the map.");
+        sendMapToAll();   // moving goes back to normal for them
+        return;
+      }
+      mapChannel.postMessage({ type: "playerMove", name: member.name, x: x, y: y, dash: turnMoves.dashed === member.name });
       talk("🚶 " + member.name + " moved on the map.");
     }
 

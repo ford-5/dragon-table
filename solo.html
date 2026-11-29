@@ -888,6 +888,7 @@
         if (result.usedBonus) game.bonusUsed = true;
         if (result.extraAction) game.actionUsed = false;   // Action Surge
         if (result.noMove) game.moveLeft = 0;              // Steady Aim
+        if (result.dash) game.moveLeft += game.hero.speed; // Dash: your Speed again
       }
       checkWakeUps();   // the noise wakes up anyone who can see you
       if (!checkFightOver()) render();

@@ -85,6 +85,14 @@
       <pre id="myResult" class="action-result hidden"></pre>
     </div>
 
+    <!-- ✨ Levelled up? Ask your GM for a new power for your special item (only if the GM allows it) -->
+    <div id="itemPowerBox" class="voice-box item-power-box hidden">
+      <p id="itemPowerTitle"></p>
+      <input id="itemPowerText" type="text" class="wide-input" maxlength="150" placeholder="e.g. Once a day, it glows to light up a dark room">
+      <button class="small-button" id="itemPowerBtn">📨 Ask my GM</button>
+      <p id="itemPowerStatus" class="hint">Keep it small and fair: your GM can allow it, change it, or say not this time.</p>
+    </div>
+
     <!-- What fills the middle: the battle map OR your spells & weapons (shown once the GM shares a map) -->
     <div id="viewSwitch" class="view-switch hidden" role="tablist">
       <button id="viewMapBtn" role="tab">🗺️ Battle map</button>
@@ -446,6 +454,11 @@
         handleTurn(data);
       } else if (data.type === "log" && joined) {
         addToFeed(cleanText(data.text, 300));
+      } else if (data.type === "itemPowers" && joined) {
+        itemPowersAllowed = data.on === true;
+        renderItemPowerBox();
+      } else if (data.type === "itemPowerReply" && joined) {
+        handleItemPowerReply(data);
       } else if (data.type === "actionResult" && joined) {
         handleActionResult(data);
       } else if (data.type === "slotUsed" && joined) {
@@ -515,6 +528,7 @@
     }
 
     function renderMySheet() {
+      renderItemPowerBox();
       const box = el("mySheet");
       const hero = selectedHero();
       box.innerHTML = "";
@@ -1005,6 +1019,14 @@
         b.addEventListener("click", function () { if (plan && plan.ok) sendQuickAction(plan); });
         box.append(b);
       }
+      const end = document.createElement("button");
+      end.className = "quick-action end-turn";
+      end.textContent = "⏭️ End my turn";
+      end.addEventListener("click", function () {
+        send({ type: "endTurn" });
+        showMyResult("⏭️ You ended your turn.");
+      });
+      box.append(end);
       el("quickHint").textContent = sharedMap
         ? "Tap what you do. Grey buttons are out of range: move closer on the map, or tap a monster to aim at it. Your GM's screen rolls the dice and deals the damage."
         : "Tap what you do. Your GM's screen rolls the dice, deals the damage, and the next turn starts.";
@@ -1018,6 +1040,58 @@
       showMyResult("⏳ Sent! Your GM's screen is rolling the dice…");
       DiceFx.toss();
       renderCombat();
+    }
+
+    // =====================================================================
+    // ✨ A NEW POWER FOR MY SPECIAL ITEM (when I level up, if my GM allows it)
+    // hero.itemPowerLevel = the level of my last request (1 if I never asked).
+    // A higher level than that = one new request. The GM's answer is saved on my sheet.
+    // =====================================================================
+    let itemPowersAllowed = false;
+    let itemPowerWaiting = false;
+
+    function renderItemPowerBox() {
+      const box = el("itemPowerBox");
+      const hero = selectedHero();
+      const item = hero && hero.specialItem;
+      const show = joined && itemPowersAllowed && item && hero.level > (hero.itemPowerLevel || 1);
+      box.classList.toggle("hidden", !show);
+      if (!show) return;
+      el("itemPowerTitle").textContent = "🎉 " + hero.name + " reached level " + hero.level + "! Your GM lets you ask for one new power for " + item.name + ".";
+      el("itemPowerBtn").disabled = itemPowerWaiting;
+      if (itemPowerWaiting) el("itemPowerStatus").textContent = "⏳ Waiting for your GM to decide…";
+    }
+
+    function askForItemPower() {
+      const hero = selectedHero();
+      const text = el("itemPowerText").value.trim().slice(0, 150);
+      if (!hero || !text) { el("itemPowerStatus").textContent = "Type the power you'd like first."; return; }
+      send({ type: "itemPowerAsk", text: text, level: hero.level });
+      itemPowerWaiting = true;
+      renderItemPowerBox();
+    }
+
+    function handleItemPowerReply(data) {
+      itemPowerWaiting = false;
+      const list = loadCharacters();
+      const hero = list.find(function (h) { return h.id === Number(el("heroSelect").value); });
+      if (!hero || !hero.specialItem) return;
+      hero.itemPowerLevel = hero.level;   // this level's chance is used, either way
+      if (data.ok === true) {
+        const text = cleanText(data.text, 150);
+        if (text) {
+          const before = hero.specialItem.powers ? hero.specialItem.powers.trim() + " " : "";
+          hero.specialItem.powers = (before + "★ Level " + hero.level + ": " + text).slice(0, 600);
+          addToFeed("✨ Your GM allowed it! " + hero.specialItem.name + " now has: " + text);
+        }
+      } else {
+        addToFeed("✨ Your GM said not this time for a new item power. Maybe at the next level!");
+      }
+      saveCharacters(list);
+      send({ type: "update", character: makeSharedCharacter(hero) });
+      el("itemPowerText").value = "";
+      el("itemPowerStatus").textContent = "Keep it small and fair: your GM can allow it, change it, or say not this time.";
+      renderMySheet();
     }
 
     function showMyResult(text) {
@@ -1179,7 +1253,8 @@
       const clean = cleanMapSnapshot(data.map);   // from play.js
       if (!clean) return;
       const first = sharedMap === null;
-      sharedMap = { map: clean, canMove: data.canMove === true, you: cleanText(data.you, 40) };
+      sharedMap = { map: clean, canMove: data.canMove === true, you: cleanText(data.you, 40),
+                    teleport: cleanNumber(data.teleport, 0, 100, 0) };   // squares, after Misty Step
       if (first) addToFeed("🗺️ The GM is showing the battle map.");
       renderPlayerMap();
       renderQuickActions();   // the range changes when anyone moves
@@ -1281,7 +1356,9 @@
         board.append(piece);
       }
 
-      el("mapNote").textContent = sharedMap.canMove && mine
+      el("mapNote").textContent = sharedMap.teleport && mine
+        ? "✨ Teleport! Drag your token to any free square up to " + sharedMap.teleport * 5 + " ft away, even over walls and monsters."
+        : sharedMap.canMove && mine
         ? "👆 Drag your own token to move. Your GM can see and fix your position."
         : "Your token has a white ring. Only your GM can move tokens right now.";
 
@@ -1536,6 +1613,7 @@
     });
     el("sayBtn").addEventListener("click", say);
     el("viewMapBtn").addEventListener("click", function () { setMainView("map"); });
+    el("itemPowerBtn").addEventListener("click", askForItemPower);
     el("viewSheetBtn").addEventListener("click", function () { setMainView("sheet"); });
     el("actBtn").addEventListener("click", doMyAction);
     addBookEdges(el("leftBooks"), el("rightBooks"), ["rules", "spells", "items"], ["gear", "heroes"]);

@@ -1022,6 +1022,7 @@ function getCombatFeatures(character) {
     }
     if (entry.name === "Rogue") {
       f.sneakDice = Math.ceil(n / 2);
+      if (n >= 2) f.cunningAction = true;   // Dash, Disengage or Hide as a bonus action
       if (n >= 3) f.steadyAim = true;
     }
     if (entry.name === "Barbarian") {

@@ -205,3 +205,6 @@ Only shows when creator mode is on (inbox.js isCreator). Counts everything from 
 Locked until the unlock code is typed; the page only holds its SHA-256 hash. The code file is ~/Documents/Dragon Table App Master code.txt (not in the repo). Unlocked devices: localStorage appMaster="unlocked" (old creatorMode is removed and ignored; ?creator=on no longer works). Reserved names (AM, A.M., App Master, admin...) are refused as usernames and as GM names for everyone else. Dashboard: players right now (dm.html writes amTableStats every 2s), app health, errors and page opens (feedback.js, local only), content counts, saved data, developer links, lock this device.
 ### Reading aloud fixes (2026-11-30)
 voice.js stops speech on pagehide/hidden and on page open, and wakes speech on the first tap (iPad/iPhone rule). Solo backToMenu stops reading. join.html: "Read the GM messages aloud" is on by default and sits in the fight screen top bar.
+
+### App-wide counters (2026-11-30)
+feedback.js window.DragonCount counts with Abacus (abacus.jasoncameron.dev, free, no account, 30 requests per 10 s): namespace dragon-table-app, keys visits, visits-<day>, devices, devices-<day>, online-<10-min slot>, games (dm.html openGame), joins (join.html accepted). Only on ford-5.github.io. am.html "Players across the whole app" reads them every minute. Described in policies.html.

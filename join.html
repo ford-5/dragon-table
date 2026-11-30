@@ -438,6 +438,7 @@
         setStatus("The GM has your request. Waiting for them to accept…");
       } else if (data.type === "accepted") {
         gmLabel = cleanText(data.gm, 40) || "GM";   // the GM's name at the table, e.g. "AM (App Master)"
+        if (window.DragonCount) DragonCount.hit("joins");   // the App Master's "players joined" count (numbers only)
         enterTable(cleanText(data.game, 40), data.hp, data.maxHp);
       } else if (data.type === "declined") {
         stopWaiting(cleanText(data.reason, 100) || "The GM declined your request.");

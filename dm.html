@@ -1720,6 +1720,7 @@
       const me = peer;   // this connection (an older, closed one must not touch the new one)
 
       peer.on("open", function () {
+        if (window.DragonCount) DragonCount.hit("games");   // the App Master's "games opened" count (numbers only)
         gameCode = code;
         liveError("");
         rememberSession();   // so "Reopen with the same code" works next time

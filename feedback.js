@@ -59,3 +59,61 @@ const FEEDBACK_FORM = {
     noteError("Promise: " + (event.reason && event.reason.message ? event.reason.message : event.reason));
   });
 })();
+
+// =====================================================================
+// APP-WIDE COUNTERS for the App Master screen (am.html): how many people use Dragon Table.
+// Uses Abacus (abacus.jasoncameron.dev), a free counting service with no account.
+// Only numbers go up: no names, usernames, heroes or anything typed is ever sent.
+// (Like any website, the service sees the internet address the request comes from.)
+//   visits / visits-<day>     every page opened (all time / today)
+//   devices / devices-<day>   each device once (ever / per day), remembered in localStorage
+//   online-<10 min slot>      each device once per 10 minutes while a page is open = "online now"
+//   games, joins              games opened on the GM Screen, players who joined one
+// Only the real website counts (not test copies on this computer).
+// =====================================================================
+window.DragonCount = (function () {
+  const BASE = "https://abacus.jasoncameron.dev";
+  const SPACE = "dragon-table-app";
+  const counting = location.hostname === "ford-5.github.io";
+  const SLOT_MS = 10 * 60 * 1000;
+
+  function today() { return new Date().toISOString().slice(0, 10); }   // e.g. "2026-11-30" (UTC)
+  function slot(offset) { return "online-" + (Math.floor(Date.now() / SLOT_MS) - (offset || 0)); }
+  function remembered(key) { try { return localStorage.getItem(key); } catch (error) { return "blocked"; } }
+  function remember(key, value) { try { localStorage.setItem(key, value); } catch (error) { /* fine */ } }
+
+  function hit(key) {
+    if (!counting || !/^[a-z0-9-]{1,40}$/.test(key)) return;
+    fetch(BASE + "/hit/" + SPACE + "/" + key, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" }).catch(function () { /* offline: fine */ });
+  }
+  // Read a number (0 if it was never counted). Used by am.html, which works anywhere.
+  async function get(key) {
+    try {
+      const reply = await fetch(BASE + "/get/" + SPACE + "/" + key, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
+      const data = await reply.json();
+      const n = Math.round(Number(data && data.value));
+      return n > 0 ? n : 0;
+    } catch (error) {
+      return null;   // couldn't reach the service
+    }
+  }
+
+  // This page was opened
+  hit("visits");
+  hit("visits-" + today());
+  if (remembered("countedDevice") !== "yes") { remember("countedDevice", "yes"); hit("devices"); }
+  if (remembered("countedDay") !== today()) { remember("countedDay", today()); hit("devices-" + today()); }
+
+  // "Online now": once per device per 10-minute slot, while a page is open and showing
+  function markOnline() {
+    if (document.visibilityState === "hidden") return;
+    if (remembered("countedSlot") === slot()) return;
+    remember("countedSlot", slot());
+    hit(slot());
+  }
+  markOnline();
+  setInterval(markOnline, 60 * 1000);
+  document.addEventListener("visibilitychange", markOnline);
+
+  return { hit: hit, get: get, today: today, slot: slot };
+})();

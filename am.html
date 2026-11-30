@@ -53,7 +53,9 @@
     <!-- 2. Everyone who uses the app: needs an outside counting service -->
     <div class="panel">
       <h2>🌍 Players across the whole app</h2>
-      <p id="amWorld">Not switched on yet. Dragon Table has no server of its own, so counting everyone who visits needs a free counting service. Ask Claude to set one up.</p>
+      <div id="amWorld" class="table-stats-row"></div>
+      <p id="amWorldNote" class="hint">Counting started on 30 November 2026. "Online now" means devices with Dragon Table open in the last 10 to 20 minutes. Updates every minute.</p>
+      <button class="small-button" id="amWorldRefresh">🔄 Refresh</button>
     </div>
 
     <!-- 3. Is the app healthy on this device? -->
@@ -176,6 +178,31 @@
         box.append(who);
       }
     }
+
+    // 2. Everyone who uses the app (feedback.js counts with Abacus; numbers only)
+    async function renderWorld() {
+      // feedback.js (which has the counters) loads after this page's script: wait for it
+      if (!window.DragonCount) { window.addEventListener("load", renderWorld, { once: true }); return; }
+      const day = DragonCount.today();
+      const keys = ["online", "devices-" + day, "visits-" + day, "devices", "visits", "games", "joins"];
+      const [now, prev, devToday, visToday, devices, visits, games, joins] = await Promise.all(
+        [DragonCount.slot(0), DragonCount.slot(1)].concat(keys.slice(1)).map(DragonCount.get));
+      if (now === null && visits === null) {
+        amEl("amWorldNote").textContent = "📴 Couldn't reach the counting service right now. Try 🔄 Refresh in a minute.";
+        return;
+      }
+      const n = function (v) { return v === null ? "?" : v.toLocaleString(); };
+      tiles("amWorld", [
+        ["🟢", n(Math.max(now || 0, prev || 0)), "online now"],
+        ["📱", n(devToday), "devices today"],
+        ["👀", n(visToday), "pages opened today"],
+        ["🌍", n(devices), "devices ever"],
+        ["📄", n(visits), "pages opened ever"],
+        ["🎲", n(games), "games opened"],
+        ["🧙", n(joins), "players joined a game"]
+      ]);
+    }
+    amEl("amWorldRefresh").addEventListener("click", renderWorld);
 
     // 3. App health: version, updates, online, installed, storage
     async function renderHealth() {
@@ -313,11 +340,13 @@
       amEl("amHello").textContent = on ? "Welcome back, App Master. 👑" : "";
       if (!on) return;
       renderLive();
+      renderWorld();
       renderHealth();
       renderErrors();
       renderVisits();
       renderCounts();
       renderSaved();
+      if (!amTimer) setInterval(renderWorld, 60 * 1000);   // the whole app, every minute
       if (!amTimer) amTimer = setInterval(renderLive, 2000);   // players right now
     }
     // Another tab (the GM Screen) changed the numbers: show them straight away

@@ -3194,6 +3194,70 @@ const PREMADE_MAPS = [
       "~~~~TT~~~~~~~~TT~~~~",
       "~~~~~~~~~~~~~~~~~~~~"
     ]
+  },
+  // ---- Maps for "The Headless Rider of Hollow Lane" (adventure.html?story=rider), levels 3-5 ----
+  {
+    key: "hollow-lane",
+    name: "🎃 Hollow Lane",
+    about: "A narrow lane between tall hedges, lit by pumpkin lanterns at midnight.",
+    level: "The Headless Rider of Hollow Lane, scene 1",
+    ground: "grass",
+    time: "night",
+    fog: false,
+    light: [["bright", 3, 1, 1, 1], ["bright", 10, 1, 1, 1], ["bright", 16, 6, 1, 1]],
+    monsters: {},
+    rows: [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "T..T......T.....TTTT",
+      "....................",
+      "S.......:...........",
+      "..........:.........",
+      "....................",
+      "TT....T.......T..T.T",
+      "TTTTTTTTTTTTTTTTTTTT"
+    ]
+  },
+  {
+    key: "old-churchyard",
+    name: "🪦 The Old Churchyard",
+    about: "Leaning gravestones in the mist, behind an old stone church.",
+    level: "The Headless Rider of Hollow Lane, scene 2",
+    ground: "grass",
+    time: "night",
+    fog: true,
+    light: [["dim", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "TTTTTTTTT######TTTTT",
+      "T..T..T..######..T.T",
+      "T................T.T",
+      "S..T..T..T...T.....T",
+      "T.........:........T",
+      "T..T..T..T...T..T..T",
+      "T..................T",
+      "TTTTTTTTTTTTTTTTTTTT"
+    ]
+  },
+  {
+    key: "pumpkin-field",
+    name: "🌕 The Pumpkin Field",
+    about: "A moonlit field of giant pumpkins behind the mayor's house.",
+    level: "The Headless Rider of Hollow Lane, scene 3",
+    ground: "grass",
+    time: "night",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "####......TTTTTTTTTT",
+      "S#..........T.....TT",
+      "S....T...T....T....T",
+      "....................",
+      "...T....T....T...T..",
+      "......:.............",
+      "T..T.....T....T....T",
+      "TTTTTTTTTTTTTTTTTTTT"
+    ]
   }
 ];
 

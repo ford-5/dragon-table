@@ -4657,6 +4657,75 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  rider: {
+    title: "🎃 The Headless Rider of Hollow Lane",
+    about: "Level 3–5: every autumn night a headless knight gallops down Hollow Lane, searching for something.",
+    minLevel: 3,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Hollow Lane",
+        text: "Mayor Ophelia Crumb pays you to get rid of \"that dreadful ghost\" before the harvest festival. At midnight you wait in Hollow Lane, between tall hedges and grinning pumpkins. Hoofbeats come, faster and faster, and skeletons climb out of the ditches, swords in their bony hands.",
+        choices: [
+          { text: "Hide in the hedge", check: "Stealth", dc: 14, pass: "whisper", fail: "skeletons" },
+          { text: "Stand your ground", go: "skeletons" }
+        ]
+      },
+      skeletons: {
+        scene: "The rider's soldiers",
+        text: "The skeletons rattle toward you, and a bony horse follows them!",
+        choices: [{ text: "Fight!", fight: { map: "hollow-lane", monsters: [["Skeleton", 2], ["Warhorse Skeleton", 1]] }, win: "whisper" }]
+      },
+      whisper: {
+        scene: "Where is it?",
+        text: "The headless rider gallops past in a gust of cold wind. As he goes, you hear a whisper from nowhere: \"Where... is... it...\" He rides up the hill, to the old churchyard.",
+        choices: [{ text: "Follow him to the churchyard", go: "churchyard" }]
+      },
+      churchyard: {
+        scene: "The old churchyard",
+        text: "Mist curls between leaning gravestones. The oldest grave has been dug open from the inside. Its stone has no name, only words on the back. As you kneel to read them, grey hands push up through the soil around you.",
+        choices: [
+          { text: "Read the words quickly", check: "Investigation", dc: 12, pass: "clue", fail: "ghouls" },
+          { text: "Back away and fight", go: "ghouls" }
+        ]
+      },
+      ghouls: {
+        scene: "Hungry things",
+        text: "A ghast and a ghoul claw their way out of the graves!",
+        choices: [{ text: "Fight!", fight: { map: "old-churchyard", monsters: [["Ghast", 1], ["Ghoul", 1]] }, win: "clue" }]
+      },
+      clue: {
+        scene: "A clue",
+        text: "\"What is taken in the dark must be returned in the dark.\" Inside the church, an old record book says Sir Aldric Thorne never came home from the war, and that same year, the Crumb family suddenly became rich.",
+        choices: [{ text: "Visit the Crumb house", go: "house" }]
+      },
+      house: {
+        scene: "The stone pumpkin",
+        text: "In the Crumb house, a carved stone pumpkin sits on the mantelpiece. It has never been moved. You lift its lid: inside is an old skull. Mayor Ophelia goes white. Then every candle in the house goes out, and outside, in the moonlit pumpkin field, a skeleton horse rears up with a headless knight on its back.",
+        choices: [
+          { text: "Hold out the skull and explain", check: "Persuasion", dc: 15, pass: "rest", fail: "fight" },
+          { text: "Run to him and put it on his shoulders", check: "Athletics", dc: 14, pass: "rest", fail: "fight" }
+        ]
+      },
+      fight: {
+        scene: "The Headless Rider",
+        text: "Sir Aldric raises his sword and charges, his bony horse's hooves thundering!",
+        choices: [{ text: "Fight the Headless Rider", fight: { map: "pumpkin-field", monsters: [["Wight", 1], ["Warhorse Skeleton", 1]] }, win: "rest" }]
+      },
+      rest: {
+        scene: "His head",
+        text: "Sir Aldric lifts his head onto his shoulders, and for the first time in two hundred years, he can see. He looks at the village and smiles. He lays his sword at your feet, bows, and rides toward the churchyard, fading as he goes, until there's nothing but hoofbeats, slower and slower, and then silence.",
+        choices: [{ text: "Go back to the mayor", go: "ending" }]
+      },
+      ending: {
+        scene: "The harvest festival",
+        text: "Mayor Ophelia pays you, and gives the rest of the Crumb fortune to the village's poor, as Sir Aldric meant all along. At the harvest festival, the village carves a new pumpkin: a knight with a head, and a smile.",
+        gain: { gp: 250, items: ["Sir Aldric's sword (+1 longsword)"] },
+        end: true
+      }
+    }
   }
 };
 

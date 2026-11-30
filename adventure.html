@@ -82,6 +82,7 @@
           <option value="winter">🌨️ The Endless Winter</option>
           <option value="menagerie">🦚 Lord Ashcombe&#39;s Menagerie</option>
           <option value="labyrinth">🐂 The Labyrinth of Lost Things</option>
+          <option value="rider">🎃 The Headless Rider of Hollow Lane</option>
           </optgroup>
         </select>
       </label>
@@ -325,7 +326,11 @@
       // The Frog Wizard's Wedding (levels 1-2)
       marshpath: { title: "The Marsh Path", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Giant Frog", "Swarm of Insects", "Venomous Snake"], mode: "round", map: "marsh-path" },
       toadcourt: { title: "The Toad Court", target: "low", fraction: 1, perHeroCap: 1, core: [["Giant Toad", 1]], fillers: ["Giant Frog", "Constrictor Snake"], mode: "round", map: "toad-court" },
-      wedding: { title: "The Swamp Wedding", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Giant Toad", 1]], core2: [["Giant Toad", 2], ["Crocodile", 1]], fillers: ["Crocodile", "Giant Frog"], mode: "round", map: "lily-chapel" }
+      wedding: { title: "The Swamp Wedding", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Giant Toad", 1]], core2: [["Giant Toad", 2], ["Crocodile", 1]], fillers: ["Crocodile", "Giant Frog"], mode: "round", map: "lily-chapel" },
+      // The Headless Rider of Hollow Lane (levels 3-5)
+      hollowlane: { title: "Hollow Lane at Midnight", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 4: [["Will-o'-Wisp", 1]], 5: [["Will-o'-Wisp", 1], ["Warhorse Skeleton", 1]] }, fillers: ["Skeleton", "Warhorse Skeleton", "Swarm of Bats"], mode: "round", map: "hollow-lane" },
+      churchyard: { title: "The Old Churchyard", target: "low", fraction: 1, perHeroCap: 1, core: [["Ghast", 1]], coreByLevel: { 3: [["Ghast", 1]], 4: [["Ghast", 1], ["Ghoul", 1]], 5: [["Wight", 1], ["Ghast", 1]] }, fillers: ["Ghoul", "Skeleton"], mode: "round", map: "old-churchyard" },
+      headless: { title: "The Headless Rider", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Wight", 1], ["Warhorse Skeleton", 1]], coreByLevel: { 3: [["Wight", 1], ["Warhorse Skeleton", 1]], 4: [["Wight", 1], ["Warhorse Skeleton", 1], ["Specter", 1]], 5: [["Wight", 1], ["Nightmare", 1], ["Ghost", 1]] }, fillers: ["Skeleton", "Specter"], mode: "round", map: "pumpkin-field" }
     };
 
     function findMonster(name) {
@@ -485,7 +490,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -4934,6 +4939,97 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE HEADLESS RIDER OF HOLLOW LANE (levels 3-5, written for Dragon Table)
+    // A spooky autumn mystery: a headless knight searching for his stolen head.
+    // =====================================================================
+    function buildRider(level, size, root, h) {
+      document.title = "The Headless Rider of Hollow Lane: a free adventure for level 3–5";
+      root.append(make("h1", "", "The Headless Rider of Hollow Lane"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 3 to 5 · about 3 hours · a spooky (not too scary) autumn mystery"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This is a ghost story: dim the lights, speak softly, and let the players feel a little shiver. Keep it spooky-fun, not truly frightening.",
+        "The Headless Rider isn't a monster at heart. He's a knight who was wronged, looking for what was stolen from him. Giving it back ends his curse.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map. Most of this adventure happens at night."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Two hundred years ago, Sir Aldric Thorne rode home from war along Hollow Lane, carrying a chest of gold for the village's poor. The village's greedy mayor, Silas Crumb, ambushed him, took the gold, and, to make sure no one would ever recognise the knight's body, took his head too. Silas hid the skull inside a carved stone pumpkin on his mantelpiece, and the Crumb family grew rich. Every autumn since, Sir Aldric has risen from his grave and galloped down Hollow Lane, searching for his head. This year he's getting closer: he's knocked on three doors, and the third one was the Crumb house. Mayor Ophelia Crumb, Silas's great-great-great-granddaughter, has no idea about any of it. She hires the heroes to \"get rid of that dreadful ghost\" before the harvest festival.");
+      h.para("Reward: 250 gp from Mayor Crumb (who pays it even after learning the truth, out of shame), and Sir Aldric's sword, which he gives to the heroes before he rests.");
+
+      h.heading("The clues (hand them out as the heroes explore)");
+      h.bullets([
+        "The village's oldest gravestone, Sir Aldric Thorne's, has no name on the front, only an old saying carved on the back: \"What is taken in the dark must be returned in the dark.\"",
+        "The church's record book says Sir Aldric \"never came home\", but the Crumbs became rich that same year.",
+        "Every house the rider knocked on has a carved pumpkin in the window. The Crumb house has a STONE one, on the mantelpiece, that's never been moved."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Hollow Lane at midnight");
+      h.read("Hollow Lane is a narrow road between tall hedges, where the trees bend overhead like a tunnel. Carved pumpkins grin from every gatepost, candles flickering inside. It's midnight. The air is cold enough to see your breath. Then, far away, you hear hoofbeats: slow at first, then faster, and faster. Blue lights bob between the trees, and the hedges rattle as skeletons, old soldiers who rode with the knight, climb out of the ditches, their swords still in their bony hands.");
+      h.checks([
+        ["Religion (the skeletons)", "12", "These were Sir Aldric's soldiers. They're bound to him, and they'll rest when he does."],
+        ["Perception (the blue lights)", "13", "Will-o'-wisps, trying to lead the heroes into the bog. Following them is a very bad idea."],
+        ["Stealth (hide in the hedge)", "14", "The rider gallops past without seeing the heroes. They hear him whisper: \"Where... is... it...\""]
+      ]);
+      root.append(encounterCard("hollowlane", level, size, [
+        "Sir Aldric's skeleton soldiers and their bony horses, bats from the hedge and, at level 4 and 5, will-o'-wisps.",
+        "The T squares are thick hedges. The ☀️ squares are lit by pumpkin lanterns; the rest is night.",
+        "Map: Hollow Lane (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The old churchyard");
+      h.read("The churchyard is on a hill above the village, behind a rusty gate. Mist curls between leaning gravestones. One grave, the oldest, has its earth turned over, as if someone climbed out of it. Its stone has no name. As you kneel to read the words carved on the back, the ground around you shifts, and grey hands push up through the soil: things that have been hungry for a very, very long time.");
+      h.checks([
+        ["Investigation (the gravestone)", "12", "\"What is taken in the dark must be returned in the dark.\" The heroes must return the head at night."],
+        ["History (the church records)", "13", "Sir Aldric Thorne never came home from the war, and that same year the Crumb family suddenly became rich."],
+        ["Religion (holy water)", "11", "The church still has holy water: a flask deals 2d6 radiant damage to undead it's splashed on (one per hero)."]
+      ]);
+      root.append(encounterCard("churchyard", level, size, [
+        "Ghouls and a ghast that dig up from the old graves. At level 5, a wight (one of Silas Crumb's ambushers, cursed too) leads them.",
+        "The T squares are gravestones (cover). The # squares are the church's walls. It's misty: everything beyond 6 squares is hard to see.",
+        "Map: The Old Churchyard (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The pumpkin field");
+      h.read("You find the skull inside the stone pumpkin on the Crumb family's mantelpiece. Mayor Ophelia goes pale as you tell her the story. But before anyone can decide what to do, the windows rattle, and every candle in the house goes out. Outside, in the moonlit pumpkin field, a horse made of bones rears up, its eyes burning. On its back sits a knight in rusted armour, with nothing at all above his shoulders. He raises his sword and points it straight at the skull in your hands.");
+      h.checks([
+        ["Persuasion (hold out the skull)", "15", "Speak to Sir Aldric and offer him his head. If the heroes explain what happened, he lowers his sword."],
+        ["Athletics (reach the rider)", "14", "A hero runs through the fight and puts the skull on his shoulders: the fight ends at once (a full action, while next to him)."],
+        ["Deception", "—", "Doesn't work: he can't hear lies. He hasn't got any ears."]
+      ]);
+      root.append(encounterCard("headless", level, size, [
+        "Sir Aldric (Wight stat block), on his skeleton warhorse when the party is big enough. Level 4: the ghost of his squire floats beside him (Specter). Level 5: he rides a burning nightmare horse, and with 4 or more heroes the ghost of his wife is at his side (Ghost).",
+        "The fight ends the moment the skull is on his shoulders (see the Athletics check above).",
+        "The T squares are big pumpkins (cover, and they can be smashed). Moonlight makes the field dim.",
+        "Map: The Pumpkin Field (comes with the fight button)."
+      ]));
+      h.para("Treasure: the Crumb family's guilty fortune (the mayor gives 250 gp, and donates the rest to the village's poor, as Sir Aldric meant), and Sir Aldric's sword: a +1 longsword (or another Uncommon magic weapon from the Library, if your table uses them).");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("Sir Aldric Thorne lifts his head onto his shoulders, and for the first time in two hundred years, he can see. He looks at the village: the lit windows, the pumpkins, the people peeking from doorways. He smiles. He takes off his sword and lays it at your feet, bows, and turns his horse toward the churchyard. As he rides, he fades: armour, horse, and smile, until there's nothing but the sound of hoofbeats, slower and slower, and then silence. At the harvest festival the next night, the village carves a new pumpkin: a knight with a head, and a smile.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Silas Crumb had two partners in the ambush. Their families are rich too, in other villages.",
+        "The will-o'-wisps lead somewhere. Something in the bog wants visitors.",
+        "Mayor Ophelia finds Silas's old diary in the attic. The last page says: \"The knight wasn't the only one I robbed.\""
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["hollowlane", "churchyard", "headless"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for laying Sir Aldric to rest without defeating him). Gold: 250 from the mayor, and Sir Aldric's sword.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Headless Rider of Hollow Lane is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -4953,6 +5049,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.rider = [3, 4, 5];
     STORY_LEVELS.labyrinth = [3, 4, 5];
     STORY_LEVELS.menagerie = [3, 4, 5];
     STORY_LEVELS.winter = [3, 4, 5];

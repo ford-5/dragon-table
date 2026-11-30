@@ -1390,5 +1390,96 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  pearl: {
+    title: "🐚 The Pearl Thieves",
+    about: "Sea raiders stole the merfolk's Moon Pearl, and the tides are flooding the village. Get it back.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Shellby",
+        text: "Shellby is a village of crooked, rainbow-painted houses on stilts. But today its streets are ankle-deep in seawater. In the harbour, a girl with blue-green skin and a fish's tail waves to you. \"Please, help! I'm Coral, a scout from the reef. The sahuagin stole our Moon Pearl. It keeps the tides calm. Without it, the sea goes crazy!\" Before you can answer, the water by the dock bubbles.",
+        choices: [
+          { text: "Watch the bubbles carefully", check: "Perception", dc: 11, pass: "ready", fail: "raid" },
+          { text: "Grab a harpoon from a boat", go: "raid" }
+        ]
+      },
+      ready: {
+        scene: "Shark teeth",
+        text: "A grey, scaly head rises slowly out of the water: a sahuagin, with a mouth full of shark teeth. You're ready for it. It hisses and climbs onto the dock, spear first.",
+        choices: [{ text: "Fight it", fight: { map: "shellby-docks", monsters: [["Sahuagin Warrior", 1]] }, win: "coral" }]
+      },
+      raid: {
+        scene: "Raiders!",
+        text: "A sahuagin bursts out of the water and lunges at you, and a giant crab scuttles up the dock behind it!",
+        choices: [{ text: "Fight!", fight: { map: "shellby-docks", monsters: [["Sahuagin Warrior", 1], ["Giant Crab", 1]] }, win: "coral" }]
+      },
+      coral: {
+        scene: "Coral's plan",
+        text: "The last raider dives back into the sea. Coral swims up to the dock, eyes wide. \"You're good at this! They took the pearl to Granny Brine, a sea hag who lives under the cliffs. The only way in is through the tide caves, and the tide is coming in. Follow me!\"",
+        choices: [{ text: "Follow Coral along the beach", go: "caves" }]
+      },
+      caves: {
+        scene: "The tide caves",
+        text: "Inside the cliffs, the caves twist and drip. The walls are crusted with barnacles, and pools shine like mirrors. The water is already at your knees, and rising. A log floats in a pool ahead. Then it opens its eyes.",
+        choices: [
+          { text: "Climb up onto the rocks out of reach", check: "Athletics", dc: 12, pass: "chest", fail: "croc" },
+          { text: "Ask Coral to lead it away", check: "Persuasion", dc: 11, pass: "decoy", fail: "croc" }
+        ]
+      },
+      decoy: {
+        scene: "A clever decoy",
+        text: "Coral splashes loudly and flicks her tail. The crocodile turns and chases her into a side tunnel. She's much too fast for it. \"Go!\" she calls, laughing. \"I'll meet you at the grotto!\"",
+        choices: [{ text: "Hurry on", go: "chest" }]
+      },
+      croc: {
+        scene: "SNAP",
+        text: "The crocodile surges through the water, jaws wide!",
+        choices: [{ text: "Fight it", fight: { map: "tide-caves", monsters: [["Crocodile", 1]] }, win: "chest" }]
+      },
+      chest: {
+        scene: "A barnacled chest",
+        text: "Wedged between two rocks is an old chest covered in barnacles. Inside: a few coins and a rusty spyglass. The water is at your waist now. Ahead, you see moonlight, and hear a horrible croaky voice singing.",
+        gain: { gp: 18 },
+        choices: [{ text: "Wade toward the moonlight", go: "grotto" }]
+      },
+      grotto: {
+        scene: "Granny Brine",
+        text: "A huge grotto under the cliffs, moonlight shining onto a black pool. In the middle, on a rock covered in shells and fishbones, sits a hunched old woman with seaweed hair. She strokes her cheek with a pearl that glows like the full moon. \"Am I beautiful yet?\" she croons. \"Am I? AM I?\" A sahuagin guard rises out of the pool beside her.",
+        choices: [
+          { text: "\"That pearl is cursed! It's making you UGLIER!\"", check: "Deception", dc: 13, pass: "tossed", fail: "grottoFight" },
+          { text: "\"You're the most beautiful creature in the sea.\"", check: "Deception", dc: 15, pass: "flattered", fail: "grottoFight" },
+          { text: "Attack the guard", go: "grottoFight" }
+        ]
+      },
+      tossed: {
+        scene: "Race for the pearl",
+        text: "Granny Brine shrieks and flings the pearl away. It bounces across the rocks, and you and the sahuagin both dive for it!",
+        choices: [{ text: "Fight for it", fight: { map: "hag-grotto", monsters: [["Sahuagin Warrior", 1]] }, win: "won" }]
+      },
+      flattered: {
+        scene: "Flattery",
+        text: "Granny Brine's face softens into a horrible smile. \"Ooh, you sweet thing. Then I don't need this silly pearl at all, do I?\" She tosses it to you and sinks happily into the pool, humming. Her guard looks very confused, then swims after her.",
+        choices: [{ text: "Grab the pearl and go", go: "won" }]
+      },
+      grottoFight: {
+        scene: "Get them!",
+        text: "\"Thieves!\" screeches Granny Brine. \"Get them, my pretties!\" A sahuagin and a giant crab come at you through the shallows.",
+        choices: [{ text: "Fight!", fight: { map: "hag-grotto", monsters: [["Sahuagin Warrior", 1], ["Giant Crab", 1]] }, win: "won" }]
+      },
+      won: {
+        scene: "The Moon Pearl",
+        text: "Granny Brine dives into the deep with a furious gurgle, and doesn't come back. The Moon Pearl is warm and smooth in your hands, and glows so brightly you can see every shell in the grotto. Among her things you find some old coins. Coral bursts out of the water, grinning. \"You did it!\"",
+        gain: { gp: 40 },
+        choices: [{ text: "Take the pearl home to the reef", go: "ending" }]
+      },
+      ending: {
+        scene: "The reef at dawn",
+        text: "At dawn, the merfolk queen rises from the water, crowned with coral, and takes the pearl in both hands. It flares like a little moon, and the sea goes calm, smooth as glass to the horizon. She gives you a pearl from her treasury. In Shellby the water drains away, the fishers cheer, someone starts playing a fiddle, and the party lasts all day.",
+        gain: { gp: 70, items: ["A pearl from the merfolk queen (50 gp)"] },
+        end: true
+      }
+    }
   }
 };

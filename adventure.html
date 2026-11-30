@@ -43,6 +43,7 @@
           <option value="egg">🥚 The Dragon Egg</option>
           <option value="manor">👻 The Ghost of Greywater Manor</option>
           <option value="fire">🌋 The Fire Portal</option>
+          <option value="pearl">🐚 The Pearl Thieves</option>
         </select>
       </label>
       <label>Heroes
@@ -141,7 +142,11 @@
       // The Fire Portal
       market: { title: "Mephits in the Market", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Steam Mephit", "Magma Mephit"], mode: "round", map: "ember-market" },
       mine: { title: "The Glowing Mine", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Giant Fire Beetle", "Magmin"], mode: "round", map: "glow-mine" },
-      portal: { title: "The Fire Portal", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Magmin", 2]], core2: [["Magmin", 2], ["Magma Mephit", 1]], fillers: ["Magma Mephit", "Steam Mephit"], mode: "round", map: "fire-portal" }
+      portal: { title: "The Fire Portal", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Magmin", 2]], core2: [["Magmin", 2], ["Magma Mephit", 1]], fillers: ["Magma Mephit", "Steam Mephit"], mode: "round", map: "fire-portal" },
+      // The Pearl Thieves
+      docks: { title: "Raiders on the Docks", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Sahuagin Warrior", "Giant Crab"], mode: "round", map: "shellby-docks" },
+      tidecave: { title: "The Tide Caves", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Crocodile", "Giant Crab"], mode: "round", map: "tide-caves" },
+      grotto: { title: "Granny Brine's Grotto", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Sahuagin Warrior", 2]], core2: [["Sea Hag", 1]], fillers: ["Sahuagin Warrior", "Giant Crab"], mode: "round", map: "hag-grotto" }
     };
 
     function findMonster(name) {
@@ -293,7 +298,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -1418,6 +1423,99 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE THIRTEENTH ADVENTURE: THE PEARL THIEVES (written for Dragon Table)
+    // A seaside quest: return the merfolk's Moon Pearl before the tides flood the village.
+    // =====================================================================
+    function buildPearl(level, size, root, h) {
+      document.title = "The Pearl Thieves: a free starter adventure";
+      root.append(make("h1", "", "The Pearl Thieves"));
+      root.append(make("div", "ps-sub", "A thirteenth free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · sea raiders and a sea hag"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "The sea is always moving: describe waves slapping the docks, the tide rushing in and out, seaweed tangling around ankles.",
+        "The tide rises during the adventure. Use it: in scene 2, the water gets higher every round.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("For as long as anyone remembers, the fishing village of Shellby has been friends with the merfolk who live on the reef. The merfolk keep the Moon Pearl, a glowing pearl as big as an apple that calms the tides. Two nights ago, sahuagin raiders (fierce fish-people with shark teeth) stole the pearl for a sea hag called Granny Brine, who lives in a grotto under the cliffs. She wants to use its magic to make herself young and beautiful again. Without the pearl, the tides have gone wild: the sea floods Shellby's streets twice a day, and it gets worse each time. Coral, a young merfolk scout, has come to the village for help.");
+      h.para("Reward: 70 gp from the fishers of Shellby, a pearl from the merfolk queen's treasury (50 gp), and a friendship with the merfolk that will matter in later adventures.");
+
+      h.heading("Water rules (keep it simple)");
+      h.bullets([
+        "Shallow water (~ on the maps) is difficult terrain. Deep water needs swimming: every square costs double, and heavy armour makes Athletics checks harder.",
+        "Sahuagin and crabs are at home in the water. Heroes fighting in water have Disadvantage on attacks with most weapons that aren't spears, daggers, darts or crossbows.",
+        "Coral can't leave the water for long, but she can carry a hero through a short underwater tunnel (and she knows the way)."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Raiders on the docks");
+      h.read("Shellby is a village of crooked houses on stilts, painted every colour of the rainbow, with nets drying everywhere. But today its streets are ankle-deep in seawater, and fishers are carrying their children on their shoulders. In the harbour, a girl with blue-green skin and a fish's tail waves to you from the water. \"You're adventurers? Please! The sahuagin stole the Moon Pearl. Without it, the sea goes crazy!\" Before you can answer, the water by the dock bubbles. Grey, scaly heads with mouths full of shark teeth rise up, spears first.");
+      h.checks([
+        ["Perception (the raiders)", "11", "The heroes see the bubbles in time: no Surprise."],
+        ["Persuasion (Coral)", "10", "Coral explains everything (see the nutshell) and offers to guide them to the tide caves."],
+        ["Athletics (the slippery dock)", "10", "A hero who fails slips and falls Prone, maybe into the water."]
+      ]);
+      root.append(encounterCard("docks", level, size, [
+        "The sahuagin are scouts, checking whether anyone will follow them. If half of them go down, the rest dive and swim away.",
+        "Giant Crabs (for bigger parties) scuttle up from under the docks.",
+        "The ~ squares are the harbour. The T squares are stacks of crates and lobster pots: good cover.",
+        "Map: Shellby Docks (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The tide caves");
+      h.read("Coral leads you along the beach to a crack in the cliffs where the sea rushes in and out. Inside, the tide caves twist and drip. The walls are covered in barnacles, and pools of seawater shine like mirrors. The water is rising: it's already at your knees. Coral swims ahead. \"Hurry,\" she whispers. \"When the tide is high, these caves fill up completely.\" Then a log in the water opens its eyes.");
+      h.checks([
+        ["Nature (the tide)", "11", "The heroes have about an hour before the caves flood. No time for a long rest."],
+        ["Perception (the crocodile)", "12", "That log is a crocodile. A hero who spots it can warn the others."],
+        ["Investigation (a glint)", "12", "In a barnacle-covered chest, wedged between rocks: 18 gp and a rusty but working spyglass."]
+      ]);
+      root.append(encounterCard("tidecave", level, size, [
+        "The water rises every round: at the end of round 2, every square next to ~ becomes ~ too. Keep track by drawing on the Battle Map (🌊 Water tool).",
+        "Crocodiles grab and drag. Giant Crabs pinch and hold on.",
+        "The 🌑 side tunnels are pitch dark. Coral glows faintly, which helps (dim light around her).",
+        "Map: The Tide Caves (comes with the fight button). It starts in fog."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Granny Brine's grotto");
+      h.read("The tunnel opens into a huge grotto under the cliffs. Moonlight glitters through a hole in the roof onto a pool of black water. In the middle of the pool, on a rock covered in shells and fishbones, sits a hunched old woman with green hair like seaweed and skin like a drowned thing. She's holding a pearl that glows like the full moon, and she's stroking her cheek with it. \"Am I beautiful yet?\" she croons. \"Am I? AM I?\" Grey sahuagin guards rise out of the pool around her.");
+      h.checks([
+        ["Insight (Granny Brine)", "12", "She's terribly vain. Telling her she's already beautiful (Deception) or that the pearl is making her uglier makes her hesitate."],
+        ["Deception (\"the pearl is cursed!\")", "13", "She screeches and tosses the pearl away from her: it rolls across the rocks, and now everyone is racing for it."],
+        ["Sleight of Hand (grab the pearl)", "14", "A hero next to her can snatch it. She shrieks with fury."]
+      ]);
+      root.append(encounterCard("grotto", level, size, [
+        "Level 1: Granny Brine stays out of the fight and sends her sahuagin guards. When they fall, she drops the pearl and dives into the sea, cursing.",
+        "Level 2: she fights with the Sea Hag stat block. Her Horrific Visage can Frighten the heroes: describe how her face twists into something truly awful.",
+        "The ☀️ squares around the pearl are bright with its glow. The rest of the grotto is 🌘 dim.",
+        "Map: Granny Brine's Grotto (comes with the fight button)."
+      ]));
+      h.para("Treasure: in Granny Brine's nest of shells, 40 gp in old coins, a coral necklace (20 gp), and a bottle of perfume that smells like rotten fish (worthless). One hero can take an Uncommon magic item of your choice from the Library: a Cloak of Protection or a Ring of Mind Shielding fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("You carry the Moon Pearl back to the reef at dawn, Coral swimming circles of joy around your boat. The merfolk queen rises from the water, crowned with coral, and takes the pearl in both hands. It flares like a little moon. All at once, the sea goes calm: smooth as glass from the reef to the horizon. In Shellby, the water drains out of the streets, the fishers cheer, and someone starts playing a fiddle. The party lasts all day, and there is more fish soup than anyone could ever eat.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Granny Brine escaped into the deep, and she has two sisters.",
+        "The merfolk queen gives the heroes a conch shell: blow it near any sea, and the merfolk will come to help once.",
+        "Among Granny Brine's treasures is a map of a sunken ship, with a black sun painted on its sail."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["docks", "tidecave", "grotto"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 70 from Shellby, 18 from the tide caves, 40 and the necklace from the grotto, and the queen's pearl (50).");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Pearl Thieves is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -1432,7 +1530,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

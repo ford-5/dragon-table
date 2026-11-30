@@ -882,6 +882,73 @@ const PREMADE_MAPS = [
       "#...#..........#...#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Pearl Thieves" (adventure.html?story=pearl) ----
+  {
+    key: "shellby-docks",
+    name: "⚓ Shellby Docks",
+    about: "Wooden docks over the harbour, stacked with crates and lobster pots.",
+    level: "The Pearl Thieves, scene 1",
+    ground: "wood",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "S.....T......T......",
+      "..T.......:.......T.",
+      "....................",
+      "...~~~..T.....~~~...",
+      "~~~~~~......~~~~~~~~",
+      "~~~~~~~....~~~~~~~~~",
+      "~~~~~~~....~~~~~~~~~",
+      "~~~~~~~~..~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~"
+    ]
+  },
+  {
+    key: "tide-caves",
+    name: "🌊 The Tide Caves",
+    about: "Twisting sea caves full of rock pools, with dark side tunnels. Starts in fog.",
+    level: "The Pearl Thieves, scene 2",
+    ground: "stone",
+    fog: true,
+    light: [["dim", 1, 1, 18, 8], ["dark", 14, 1, 5, 3], ["dark", 1, 7, 4, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S...##.....~~~....#",
+      "#.....#....~~~~....#",
+      "#..~~....:..~~..T..#",
+      "##.~~~.........#####",
+      "##..~~~~...:.......#",
+      "#.......~~~~.....:.#",
+      "#..T......~~~~.....#",
+      "#...........~~~....#",
+      "####################"
+    ]
+  },
+  {
+    key: "hag-grotto",
+    name: "🦪 Granny Brine's Grotto",
+    about: "A huge sea grotto with a black pool in the middle and a rock nest of shells.",
+    level: "The Pearl Thieves, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 9], ["bright", 8, 4, 4, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S.......:.........#",
+      "#.....~~~~~~~~.....#",
+      "#...~~~~~~~~~~~~...#",
+      "#..~~~~~::~~~~~~~..#",
+      "#..~~~~~::~~~~~~~..#",
+      "#...~~~~~~~~~~~~...#",
+      "#.....~~~~~~~~.....#",
+      "#..T.........:..T..#",
+      "#..................#",
+      "####################"
+    ]
   }
 ];
 

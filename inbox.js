@@ -220,5 +220,57 @@
     });
   }
 
-  window.DragonInbox = { getUsername, displayName, isCreator, isReservedName, setUsername, cleanUsername, isValidUsername, listen, sendCode, sendTalkRing };
+  // =====================================================================
+  // "I'M HERE" FOR THE APP MASTER SCREEN (am.html)
+  // Every page with this file, for a player who has a username, tells the App
+  // Master's screen once a minute: "@username is on solo.html". It goes straight
+  // to the App Master's browser over PeerJS (the same free service live games use),
+  // only works while that screen is open, and sends nothing else: no heroes,
+  // no messages, nothing typed. The App Master's own pages don't send it.
+  // =====================================================================
+  const PRESENCE_HUB = "dndam-presence-v1";   // the App Master screen listens under this name
+  let presencePeer = null;
+  let presenceLine = null;
+  let presenceMisses = 0;                       // App Master not there: try less often
+  let presenceWait = 0;
+
+  function presencePage() {
+    return (location.pathname.split("/").pop() || "index.html").toLowerCase().replace(/[^a-z0-9.-]/g, "").slice(0, 30) || "index.html";
+  }
+  function sendPresence() {
+    const name = getUsername();
+    if (!name || isCreator() || document.visibilityState === "hidden") return;
+    if (presenceWait > 0) { presenceWait--; return; }   // backing off while the App Master is away
+    const message = { type: "here", user: name, page: presencePage() };
+    if (presenceLine && presenceLine.open) { presenceLine.send(message); return; }
+    if (!presencePeer || presencePeer.destroyed) {
+      if (typeof Peer === "undefined") return;
+      presencePeer = new Peer();   // a random, nameless id: just for this
+      presencePeer.on("error", function (error) {
+        if (error.type === "peer-unavailable") {   // the App Master screen isn't open: fine
+          presenceMisses = Math.min(presenceMisses + 1, 5);
+          presenceWait = presenceMisses;           // wait 1, 2, ... 5 minutes before trying again
+        }
+      });
+      presencePeer.on("disconnected", function () { if (presencePeer && !presencePeer.destroyed) presencePeer.reconnect(); });
+      presencePeer.on("open", function () { sendPresence(); });
+      return;
+    }
+    if (!presencePeer.open) return;
+    const line = presencePeer.connect(PRESENCE_HUB, { reliable: true });
+    presenceLine = line;
+    line.on("open", function () { presenceMisses = 0; line.send(message); });
+    line.on("close", function () { if (presenceLine === line) presenceLine = null; });
+  }
+  function startPresence() {
+    if (!getUsername() || isCreator()) return;
+    loadPeerJs().then(function () {
+      sendPresence();
+      setInterval(sendPresence, 60 * 1000);
+      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") sendPresence(); });
+    }).catch(function () { /* offline: fine */ });
+  }
+  setTimeout(startPresence, 3000);   // after the page has settled
+
+  window.DragonInbox = { getUsername, displayName, isCreator, isReservedName, setUsername, cleanUsername, isValidUsername, listen, sendCode, sendTalkRing, PRESENCE_HUB };
 })();

@@ -234,3 +234,6 @@ voice.js micButton(input, parent, { onDone, explain }): onDone(words) runs when 
 
 ### Level 13-20 adventures (2026-11-30)
 Party level box goes to 20; optgroup #lv1320 ("🌌 For heroes of level 13–20"); STORY_LEVELS [13..20]; storyLevelRange "13–20"; story minLevel: 13. buildEncounter: coreByLevel now uses the nearest LOWER level key (so 13/15/17/19 cover 13-20; older adventures behave the same).
+
+### Who is online (App Master) (2026-11-30)
+inbox.js: every page that loads it (home, join, dm, in-person, player, am, plus solo, character, equipment, learn-play) sends {type:"here", user, page} once a minute over PeerJS to "dndam-presence-v1" (DragonInbox.PRESENCE_HUB), only for players with a username and not from the App Master device; backs off up to 5 minutes when the App Master screen is closed. am.html "🌐 Who is online right now" listens under that id and lists @usernames seen in the last 3 minutes with their page. Described in policies.html.

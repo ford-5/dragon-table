@@ -58,6 +58,14 @@
       <button class="small-button" id="amWorldRefresh">🔄 Refresh</button>
     </div>
 
+    <!-- 2a. Who's online right now: usernames from every Dragon Table page (inbox.js "I'm here") -->
+    <div class="panel">
+      <h2>🌐 Who's online right now</h2>
+      <p id="amWhoStatus" class="hint">Connecting…</p>
+      <ul id="amWhoList" class="table-who"></ul>
+      <p class="hint">Players with a username show up here within a minute of opening Dragon Table, while this screen is open. Players without a username are only counted above.</p>
+    </div>
+
     <!-- 2b. Problem reports from everyone (counted by feedback.js; the written words are in the Google Form) -->
     <div class="panel">
       <h2>📮 Problem reports</h2>
@@ -125,6 +133,7 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="dice.js"></script>
   <script src="rules.js"></script>
   <script src="spells.js"></script>
@@ -237,6 +246,56 @@
         const num = Object.assign(document.createElement("strong"), { textContent: String(n) });
         box.append(name, track, num);
       }
+    }
+
+    // 2a. Who's online: this screen listens under DragonInbox.PRESENCE_HUB, and every player's
+    // page sends { type: "here", user, page } once a minute (inbox.js). Anything that arrives is
+    // checked and shown with textContent only. Someone not heard from for 3 minutes drops off.
+    const onlineNow = new Map();   // username -> { page, last }
+    let hubPeer = null;
+    function startWhoIsOnline() {
+      if (hubPeer || typeof Peer === "undefined") {
+        if (typeof Peer === "undefined") amEl("amWhoStatus").textContent = "📴 Can't reach the internet right now.";
+        return;
+      }
+      hubPeer = new Peer(DragonInbox.PRESENCE_HUB);
+      hubPeer.on("open", function () { amEl("amWhoStatus").textContent = "🟢 Listening. Players appear here within a minute."; renderWho(); });
+      hubPeer.on("connection", function (line) {
+        line.on("data", function (data) {
+          if (!data || data.type !== "here") return;
+          const user = String(data.user || "");
+          if (!/^[a-z0-9][a-z0-9_-]{0,18}[a-z0-9]$/.test(user)) return;
+          const page = String(data.page || "").toLowerCase().replace(/[^a-z0-9.-]/g, "").slice(0, 30);
+          onlineNow.set(user, { page: page, last: Date.now() });
+          if (onlineNow.size > 500) onlineNow.delete(onlineNow.keys().next().value);   // keep it small
+          renderWho();
+        });
+      });
+      hubPeer.on("error", function (error) {
+        if (error.type === "unavailable-id") amEl("amWhoStatus").textContent = "⚠️ The App Master screen is already open in another tab (or window). Use that one.";
+        else if (error.type === "network" || error.type === "server-error" || error.type === "socket-error") amEl("amWhoStatus").textContent = "📴 Can't reach the internet right now.";
+      });
+      hubPeer.on("disconnected", function () { if (hubPeer && !hubPeer.destroyed) hubPeer.reconnect(); });
+      setInterval(renderWho, 15000);
+    }
+    const PAGE_NAMES = { "index.html": "home page", "join.html": "a live game", "solo.html": "Solo Adventures", "character.html": "Characters",
+      "dm.html": "the GM Screen", "in-person.html": "Meet in person", "equipment.html": "the shop", "learn-play.html": "Learn to Play", "player.html": "choosing how to play" };
+    function renderWho() {
+      const list = amEl("amWhoList");
+      list.innerHTML = "";
+      const now = Date.now();
+      const live = Array.from(onlineNow.entries()).filter(function (e) { return now - e[1].last < 3 * 60 * 1000; })
+        .sort(function (a, b) { return a[0].localeCompare(b[0]); });
+      for (const [user, info] of live) {
+        const line = document.createElement("li");
+        line.append(document.createTextNode("🟢 "));
+        line.append(Object.assign(document.createElement("strong"), { textContent: "@" + user }));
+        line.append(document.createTextNode(" · on " + (PAGE_NAMES[info.page] || info.page || "Dragon Table") + " · " + ago(info.last)));
+        list.append(line);
+      }
+      if (!live.length) list.append(Object.assign(document.createElement("li"), { className: "hint", textContent: "Nobody with a username yet." }));
+      const status = amEl("amWhoStatus");
+      if (hubPeer && hubPeer.open) status.textContent = "🟢 " + live.length + " player" + (live.length === 1 ? "" : "s") + " with a username online now.";
     }
 
     // 2b. Problem reports. The counting service allows about 30 asks per 10 seconds,
@@ -425,6 +484,7 @@
       amEl("amHello").textContent = on ? "Welcome back, App Master. 👑" : "";
       if (!on) return;
       renderLive();
+      startWhoIsOnline();
       renderWorld();
       renderReports();
       renderHealth();

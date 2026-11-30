@@ -135,6 +135,7 @@
               </div>
 
               <h3 class="section-label">Table talk</h3>
+              <label class="hint"><input type="checkbox" id="readPlayers" checked> 🔊 Read players' messages out loud</label>
               <div id="talkFeed" class="chat-log short-log"></div>
               <div class="settings add-form">
                 <input id="announceText" type="text" class="wide-input" maxlength="300" placeholder="Message to all players">
@@ -2108,7 +2109,11 @@
       } else if (data.type === "roll") {
         talk(member.name + " " + cleanText(data.text, 200));
       } else if (data.type === "say") {
-        talk(member.name + ": " + cleanText(data.text, 300));
+        const said = cleanText(data.text, 300);
+        talk(member.name + ": " + said);
+        // The GM can have players' messages read out loud to the table (voice.js)
+        const readBox = document.getElementById("readPlayers");
+        if (readBox && readBox.checked && said.trim()) Voice.speak(member.name + " says: " + said);
       } else if (data.type === "voice-ready") {
         if (voice.on) callPlayer(key, conn);      // they chose to join voice: ring them
       } else if (data.type === "voice-leave") {
@@ -2685,6 +2690,20 @@
 
     // ---------- Table talk ----------
     const talkLog = [];
+
+    // "Read players' messages out loud": remembered in this browser (localStorage "readPlayers")
+    {
+      const readBox = document.getElementById("readPlayers");
+      if (readBox) {
+        try { readBox.checked = localStorage.getItem("readPlayers") !== "no"; } catch (error) { /* on */ }
+        if (!Voice.canSpeak()) readBox.parentElement.classList.add("hidden");
+        readBox.addEventListener("change", function () {
+          try { localStorage.setItem("readPlayers", readBox.checked ? "yes" : "no"); } catch (error) { /* fine */ }
+          if (readBox.checked) Voice.speak("I'll read the players' messages out loud.");   // a tap wakes speech on iPads
+          else Voice.stop();
+        });
+      }
+    }
 
     function talk(text) {
       talkLog.push(text);

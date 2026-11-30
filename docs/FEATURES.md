@@ -223,3 +223,6 @@ feedback.js: the link is now "💬 Report a problem or an idea"; tapping shows 4
 
 ### Class/species guide and Quick hero (2026-11-30)
 rules.js CLASS_GUIDE (about, likes, difficulty, good species, tip), SPECIES_GUIDE (about, likes, good classes), PLAY_STYLES (12 "how do you want to play?" answers -> class, background, species, favourite skills), HERO_FEELS, HERO_NAMES, suggestHero(style, feel). character.html: class and species info boxes show the guide plus "Recommended for a <class>" and "A great match"; "⚡ Quick hero" panel (also a roster button) fills every creator step by firing the same change events a player would, picks skills, then createCharacter(). Tested: all 12 styles x 5 feels make a valid hero.
+
+### Player 🎤 sends and is read aloud (2026-11-30)
+voice.js micButton(input, parent, { onDone, explain }): onDone(words) runs when you stop talking; explain shows a 🎤 that explains when the browser has no voice typing. join.html: the 🎤 by "Say something to your GM" now sends the message by itself. dm.html Table talk: "🔊 Read players messages out loud" (on by default, localStorage readPlayers) speaks "<name> says: ...".

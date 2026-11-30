@@ -205,7 +205,7 @@
     <p class="hint">Every roll is shown to your GM.</p>
 
     <div class="settings add-form">
-      <input id="sayText" type="text" class="wide-input" maxlength="300" placeholder="Say something to your GM">
+      <input id="sayText" type="text" class="wide-input" maxlength="300" placeholder="Say something to your GM (or press 🎤 and talk)">
       <button class="small-button" id="sayBtn">Send</button>
     </div>
 
@@ -1887,7 +1887,9 @@
     el("videoBtn").addEventListener("click", toggleCamera);
     el("actionPick").addEventListener("change", fillSlotsAndTargets);
     el("slotPick").addEventListener("change", fillSlotsAndTargets);
-    Voice.micButton(el("sayText"));   // a microphone: say something to the GM
+    // A microphone: say something to the GM. When you stop talking, it's SENT, and the
+    // GM's screen reads it out loud (if the GM has that switched on).
+    Voice.micButton(el("sayText"), null, { explain: true, onDone: function () { say(); } });
     try {
       el("readFeed").checked = localStorage.getItem("liveAutoRead") !== "no";   // on unless the player switched it off
     } catch (error) {

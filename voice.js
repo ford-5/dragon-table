@@ -321,9 +321,29 @@
 
   // A 🎤 button for a text box: press, speak, and the words appear in the box.
   // "parent" (optional): where to put the button. Otherwise it goes right after the box.
-  function micButton(input, parent) {
+  // "options" (optional):
+  //   onDone(words)  called when you've finished speaking (e.g. to send the message straight away)
+  //   explain: true  if this browser can't do voice typing, still show a 🎤 that explains why
+  function micButton(input, parent, options) {
+    options = options || {};
     const Recognition = recognitionClass();
-    if (!Recognition || !input) return null;
+    if (!input) return null;
+    if (!Recognition) {
+      if (!options.explain) return null;
+      // No voice typing here: a 🎤 that says so, instead of nothing at all
+      const missing = document.createElement("button");
+      missing.type = "button";
+      missing.className = "small-button mic-btn";
+      missing.textContent = "🎤";
+      const note = document.createElement("span");
+      note.className = "hint mic-status";
+      missing.addEventListener("click", function () {
+        note.textContent = "Voice typing doesn't work in this browser. Try Chrome or Safari, or the keyboard's own microphone key.";
+      });
+      if (parent) parent.append(missing, note);
+      else if (input.parentNode) { input.insertAdjacentElement("afterend", note); input.insertAdjacentElement("afterend", missing); }
+      return missing;
+    }
 
     const button = document.createElement("button");
     button.type = "button";
@@ -373,7 +393,9 @@
               "audio-capture": "No microphone was found.",
               "network": "Voice typing needs an internet connection."
             };
-            done(messages[reason] || (input.value.trim() === before.trim() ? "I didn't hear anything." : ""), handle);
+            const heardSomething = input.value.trim() !== before.trim();
+            done(messages[reason] || (heardSomething ? "" : "I didn't hear anything."), handle);
+            if (heardSomething && !messages[reason] && options.onDone) options.onDone(input.value.trim());
           }
         });
       } catch (error) {

@@ -3442,6 +3442,68 @@ const PREMADE_MAPS = [
       "TT................TT",
       "TTTTTTTTTTTTTTTTTTTT"
     ]
+  },
+  // ---- Maps for "The Red Dragon's Return" (adventure.html?story=reddragon), levels 9-12 ----
+  {
+    key: "ash-slopes",
+    name: "🌋 The Ash Slopes",
+    about: "Black ash slopes of a volcano, cracked with glowing lava veins.",
+    level: "The Red Dragon's Return, scene 1",
+    ground: "stone",
+    time: "dusk",
+    fog: false,
+    light: [["bright", 5, 3, 2, 1], ["bright", 12, 5, 3, 1], ["bright", 16, 1, 2, 1]],
+    monsters: {},
+    rows: [
+      "####...:......#.....",
+      "##.....:..:.........",
+      "#..:........::......",
+      "S.....::..........##",
+      "#........:.....:..##",
+      "##...:.......::...##",
+      "###.......:......###",
+      "####################"
+    ]
+  },
+  {
+    key: "giant-forge",
+    name: "⚒️ The Fire Giant's Forge",
+    about: "A forge the size of a castle over a river of lava, with anvils as big as houses.",
+    level: "The Red Dragon's Return, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["bright", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..##.....~~.....###",
+      "#.........~~.......#",
+      "S.........~~.......#",
+      "#....##...~~...##..#",
+      "#.........~~.......#",
+      "#..##.....~~.......#",
+      "####################"
+    ]
+  },
+  {
+    key: "dragon-caldera",
+    name: "🐉 The Dragon's Caldera",
+    about: "A lava lake in a volcano's crater, around an island of melted gold.",
+    level: "The Red Dragon's Return, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8], ["bright", 3, 1, 14, 6]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..#....~~~~....#..#",
+      "#.....~~~..~~~.....#",
+      "S....~~......~~....#",
+      "#....~~......~~....#",
+      "#.....~~~..~~~.....#",
+      "#..#....~~~~....#..#",
+      "####################"
+    ]
   }
 ];
 

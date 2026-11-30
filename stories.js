@@ -18,7 +18,7 @@
 //
 // The stories are original to Dragon Table. Monsters and rules: SRD 5.2.1.
 // Fights are sized for ONE hero of level 1 to 2 (Easy mode doubles the hero's HP),
-// or level 3 to 5 for stories with minLevel: 3, or level 6 to 8 for minLevel: 6.
+// or level 3 to 5 for stories with minLevel: 3, level 6 to 8 for minLevel: 6, level 9 to 12 for minLevel: 9.
 // =====================================================================
 const STORY_ADVENTURES = {
   // -------------------------------------------------------------------
@@ -4936,6 +4936,88 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  reddragon: {
+    title: "🌋 The Red Dragon's Return",
+    about: "Level 9–12: a red dragon has woken in the volcano above Emberfall and demands the city's gold, or it burns.",
+    minLevel: 9,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Emberfall",
+        text: "Burning letters are carved into Emberfall's city gate: \"Every coin in the city, by the next full moon. Or I finish what I started.\" Three hundred years ago, the red dragon Ignivra burned this city. Now an earthquake has cracked the rune-stones that sealed her in Mount Cinder. An old dwarf, Brann Ashbeard, knows a lava tube into the mountain. \"Bring back my grandfather's axe from the giant's forge,\" he says, \"and I'll show you the way.\"",
+        choices: [
+          { text: "Study the old wizard's notes first", check: "Arcana", dc: 16, pass: "notes", fail: "slopes" },
+          { text: "Set off at once", go: "slopes" }
+        ]
+      },
+      notes: {
+        scene: "The wizard's notes",
+        text: "In the dusty archive you find it: the rune-stones can be repaired at the dragon's lair. If the seal closes while Ignivra is inside, she sleeps for another hundred years.",
+        choices: [{ text: "Climb the mountain", go: "slopes" }]
+      },
+      slopes: {
+        scene: "The ash slopes",
+        text: "Mount Cinder smokes against a red sky. At the mouth of the lava tube, Brann holds up a hand. Out of the smoke comes howling, and hounds of black fur and red fire bound over the ridge.",
+        choices: [
+          { text: "Slip into the lava tube unseen", check: "Stealth", dc: 17, pass: "forge", fail: "hounds" },
+          { text: "Fight!", go: "hounds" }
+        ]
+      },
+      hounds: {
+        scene: "Hell hounds",
+        text: "The hell hounds open their jaws, and fire pours out!",
+        choices: [{ text: "Fight the hell hounds", fight: { map: "ash-slopes", monsters: [["Hell Hound", 2]] }, win: "forge" }]
+      },
+      forge: {
+        scene: "The fire giant's forge",
+        text: "Inside the mountain, a forge the size of a castle stands over a river of lava. A fire giant with flaming hair looks up from an anvil as big as a house. \"Dragonslayers,\" smiles Surtha Coalheart. \"Ignivra promised me your armour.\" On the wall behind her hangs an old dwarven axe.",
+        choices: [
+          { text: "\"She'll burn your forge the moment she doesn't need you.\"", check: "Persuasion", dc: 19, pass: "ally", fail: "giant" },
+          { text: "Fight the giant", go: "giant" }
+        ]
+      },
+      giant: {
+        scene: "Surtha Coalheart",
+        text: "Surtha lifts a hammer glowing red-hot and swings it like a falling tower!",
+        choices: [{ text: "Fight the fire giant", fight: { map: "giant-forge", monsters: [["Fire Giant", 1]] }, win: "axe" }]
+      },
+      ally: {
+        scene: "An unlikely ally",
+        text: "Surtha's hammer stops in mid-air. She looks up at the ceiling, toward the crater, for a long moment. Then she takes Brann's axe off the wall and hands it to you. \"Go. I never saw you.\"",
+        choices: [{ text: "Climb to the crater", go: "caldera" }]
+      },
+      axe: {
+        scene: "The axe",
+        text: "Surtha falls with a crash that shakes the forge. You take Brann's grandfather's axe from the wall, still warm.",
+        choices: [{ text: "Climb to the crater", go: "caldera" }]
+      },
+      caldera: {
+        scene: "Ignivra",
+        text: "In the crater, a lava lake surrounds an island of melted gold, ringed by six cracked rune-stones glowing faintly blue. On the gold lies a dragon the colour of fresh blood. One yellow eye opens. \"Heroes. How sweet. The last ones are in my hoard now.\"",
+        choices: [
+          { text: "Repair the rune-stones while she talks", check: "Arcana", dc: 17, pass: "sealed", fail: "dragon" },
+          { text: "Flatter her, then strike", check: "Persuasion", dc: 18, pass: "dragon", fail: "dragon" }
+        ]
+      },
+      dragon: {
+        scene: "Fire!",
+        text: "Ignivra rises, wings spread across the crater, and breathes a river of fire!",
+        choices: [{ text: "Fight Ignivra", fight: { map: "dragon-caldera", monsters: [["Young Red Dragon", 1]] }, win: "ending" }]
+      },
+      sealed: {
+        scene: "The seal",
+        text: "One by one the rune-stones flare bright blue. Ignivra realises too late, and lunges, but the last stone glows and the seal closes. Her eyes droop. \"No... not... again...\" She curls up on her gold and falls into a hundred-year sleep.",
+        choices: [{ text: "Take what you can carry, quietly", go: "ending" }]
+      },
+      ending: {
+        scene: "Dragonslayers",
+        text: "You climb down Mount Cinder at dawn, carrying more gold than you can lift. Every bell in Emberfall is ringing. Brann Ashbeard walks at the front of the crowd with his grandfather's axe on his shoulder, tears in his beard. That night, they carve your names on the city gate, right where the dragon's burning letters used to be.",
+        gain: { gp: 5000, items: ["A dragon-scale shield", "The title: Dragonslayer of Emberfall"] },
+        end: true
+      }
+    }
   }
 };
 
@@ -4988,5 +5070,5 @@ function addStoryListTools(listEl, firstCount) {
 // "1–2", "3–5" or "6–8": which heroes a story is made for (from its minLevel)
 function storyLevelRange(tale) {
   const min = (tale && tale.minLevel) || 1;
-  return min >= 6 ? "6–8" : min >= 3 ? "3–5" : "1–2";
+  return min >= 9 ? "9–12" : min >= 6 ? "6–8" : min >= 3 ? "3–5" : "1–2";
 }

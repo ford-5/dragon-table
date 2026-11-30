@@ -89,6 +89,9 @@
           <option value="gallery">🗿 The Medusa&#39;s Gallery</option>
           <option value="greendragon">🐲 The Green Dragon&#39;s Bargain</option>
           </optgroup>
+          <optgroup label="👑 For heroes of level 9–12" id="lv912">
+          <option value="reddragon">🌋 The Red Dragon&#39;s Return</option>
+          </optgroup>
         </select>
       </label>
       <label>Heroes
@@ -98,7 +101,7 @@
       </label>
       <label>Level
         <select id="partyLevel">
-          <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option>
+          <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
         </select>
       </label>
       <button class="small-button" id="printBtn">🖨️ Print or save as PDF</button>
@@ -347,7 +350,11 @@
       // The Green Dragon's Bargain (levels 6-8)
       rottingwood: { title: "The Rotting Wood", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Shambling Mound", 1]], coreByLevel: { 6: [["Shambling Mound", 1]], 7: [["Shambling Mound", 1], ["Phase Spider", 1]], 8: [["Shambling Mound", 2]] }, fillers: ["Giant Spider", "Phase Spider", "Ettercap"], mode: "round", map: "rotting-wood" },
       troll: { title: "The Troll Bridge", target: "low", fraction: 1, perHeroCap: 1, core: [["Troll", 1]], coreByLevel: { 6: [["Troll", 1]], 7: [["Troll", 1], ["Green Hag", 1]], 8: [["Troll", 2]] }, fillers: ["Dire Wolf", "Giant Spider"], mode: "round", map: "troll-bridge" },
-      verdaxis: { title: "Verdaxis", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Young Green Dragon", 1]], coreByLevel: { 6: [["Young Green Dragon", 1]], 7: [["Young Green Dragon", 1], ["Green Hag", 1]], 8: [["Young Green Dragon", 1], ["Shambling Mound", 1], ["Green Hag", 1]] }, fillers: ["Giant Spider", "Dire Wolf"], mode: "round", map: "dragon-glade" }
+      verdaxis: { title: "Verdaxis", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Young Green Dragon", 1]], coreByLevel: { 6: [["Young Green Dragon", 1]], 7: [["Young Green Dragon", 1], ["Green Hag", 1]], 8: [["Young Green Dragon", 1], ["Shambling Mound", 1], ["Green Hag", 1]] }, fillers: ["Giant Spider", "Dire Wolf"], mode: "round", map: "dragon-glade" },
+      // The Red Dragon's Return (levels 9-12)
+      ashslopes: { title: "The Ash Slopes", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Hell Hound", 2]], coreByLevel: { 9: [["Hell Hound", 2]], 10: [["Hell Hound", 2], ["Salamander", 1]], 11: [["Fire Elemental", 1], ["Hell Hound", 2]], 12: [["Fire Elemental", 2], ["Salamander", 1]] }, fillers: ["Salamander", "Hell Hound", "Magma Mephit"], mode: "round", map: "ash-slopes" },
+      giantforge: { title: "The Fire Giant's Forge", target: "low", fraction: 1, perHeroCap: 1, core: [["Fire Giant", 1]], coreByLevel: { 9: [["Fire Giant", 1]], 10: [["Fire Giant", 1], ["Hell Hound", 1]], 11: [["Fire Giant", 1], ["Fire Elemental", 1]], 12: [["Fire Giant", 2]] }, fillers: ["Salamander", "Magma Mephit"], mode: "round", map: "giant-forge" },
+      ignivra: { title: "Ignivra the Red", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Young Red Dragon", 1]], coreByLevel: { 9: [["Young Red Dragon", 1]], 10: [["Young Red Dragon", 1], ["Salamander", 1]], 11: [["Young Red Dragon", 1], ["Fire Giant", 1]], 12: [["Young Red Dragon", 1], ["Fire Giant", 1], ["Fire Elemental", 1]] }, fillers: ["Hell Hound", "Salamander"], mode: "round", map: "dragon-caldera" }
     };
 
     function findMonster(name) {
@@ -507,7 +514,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant, gallery: buildGallery, greendragon: buildGreenDragon };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant, gallery: buildGallery, greendragon: buildGreenDragon, reddragon: buildRedDragon };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -5317,6 +5324,97 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE RED DRAGON'S RETURN (levels 9-12, written for Dragon Table)
+    // A red dragon wakes inside a volcano and demands a city's gold.
+    // =====================================================================
+    function buildRedDragon(level, size, root, h) {
+      document.title = "The Red Dragon's Return: a free adventure for level 9–12";
+      root.append(make("h1", "", "The Red Dragon's Return"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 9 to 12 · about 4 hours · a volcano, fire giants and a dragon's lair"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This is an epic adventure for powerful heroes. Make it feel huge: the heat, the noise, the size of everything. The heroes are famous now, and the dragon knows their names.",
+        "Heat: inside the volcano, a creature without fire resistance that ends its turn in a lava-lit square (☀️) takes 2d6 fire damage. Make the players think about where they stand.",
+        "Red dragons are proud, greedy and furious. Ignivra wants to be feared, and flattery works on her (a little) before the fight.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Three hundred years ago, the red dragon Ignivra burned the city of Emberfall to the ground. A band of heroes drove her into the volcano Mount Cinder, and a great wizard sealed her inside with a ring of rune-stones. The city was rebuilt, and slowly people forgot. Last month, an earthquake cracked the rune-stones. Ignivra is awake, younger and hungrier than the legends say (dragons sleeping under a seal don't age), and she's made a deal with Surtha Coalheart, a fire giant smith who wants the dragon's protection for her forge inside the mountain. Ignivra has sent Emberfall a message, carved in burning letters on the city gate: \"Every coin in the city, piled at the foot of the mountain, by the next full moon. Or I finish what I started.\"");
+      h.para("Reward: the city council offers 5,000 gp, the title of Dragonslayers of Emberfall, and a house on the Street of Heroes. And the dragon's hoard: three hundred years of gold.");
+
+      h.heading("Before the climb (keep it simple)");
+      h.bullets([
+        "The heroes have a few days to prepare. The city's old archive has the wizard's notes (Arcana DC 16): the rune-stones can be repaired with a ritual at the dragon's lair. If the seal is restored while Ignivra is inside, she falls asleep for another hundred years.",
+        "The city's smiths can make each hero one fire-resistant cloak (resistance to fire damage for the adventure) if the heroes help defend the walls against fire mephit raids first.",
+        "An old dwarf miner, Brann Ashbeard, knows a lava tube that leads into the mountain's heart. He'll guide them, if they promise to bring back his grandfather's lost axe from the giant's forge."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The ash slopes");
+      h.read("Mount Cinder smokes against a red sky. The slopes are black ash and cooling rock, cracked with veins of glowing orange. The air shimmers with heat, and every breath tastes of sulphur. Halfway up, at the mouth of an old lava tube, Brann Ashbeard holds up a hand. \"Listen,\" he whispers. Out of the smoke comes a sound like a pack of dogs, if dogs were made of embers: howling, snarling, getting closer. Then hounds of black fur and red fire bound over the ridge, and behind them, something long and serpentine slithers out of the lava, its body glowing like a forge.");
+      h.checks([
+        ["Survival (the climb)", "16", "The heroes keep to the cooler rocks: no hero starts the fight in a lava-lit square."],
+        ["Arcana (the creatures)", "15", "Hell hounds and salamanders: creatures from the plane of fire, called here by Ignivra's waking. Cold damage hurts them."],
+        ["Stealth (the lava tube)", "17", "The heroes slip into the lava tube before the hounds catch their scent. No fight, but the dragon has heard the hounds go quiet."]
+      ]);
+      root.append(encounterCard("ashslopes", level, size, [
+        "Hell hounds, salamanders, magma mephits and, at level 11 and 12, living fire elementals. They're guarding the mountain for Ignivra.",
+        "The ☀️ squares are lava-lit (see the heat rule). The : squares are loose ash (difficult terrain).",
+        "Map: The Ash Slopes (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The fire giant's forge");
+      h.read("The lava tube opens into a cavern so huge that clouds of smoke drift under its ceiling. A river of lava flows through the middle, and built over it is a forge the size of a castle: anvils as big as houses, chains as thick as tree trunks, hammers glowing red. Working at the biggest anvil is a fire giant: Surtha Coalheart, her hair a mane of flame, hammering a sword longer than a ship's mast. She sees you, and smiles. \"Dragonslayers,\" she says. \"Ignivra said you'd come. She promised me your armour for my collection.\"");
+      h.checks([
+        ["Persuasion (Surtha)", "19", "Surtha doesn't trust the dragon: \"She'll burn my forge the moment she doesn't need me.\" Convince her, and she lets the heroes pass, and tells them about the rune-stones."],
+        ["Investigation (the forge)", "15", "Brann's grandfather's axe hangs on the forge wall. Also: a cart of dragon-scale armour Surtha has been making for Ignivra's servants."],
+        ["Athletics (the chains)", "17", "A hero can swing on a forge chain across the lava river, skipping half the fight's movement."]
+      ]);
+      root.append(encounterCard("giantforge", level, size, [
+        "Surtha Coalheart (Fire Giant) and her salamander and mephit helpers. With 6 level 12 heroes, her brother Brask works the forge too.",
+        "The ~ squares are the lava river: falling in deals 10d10 fire damage. The # squares are giant anvils (cover). Everything here is lava-lit.",
+        "Map: The Fire Giant's Forge (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Ignivra the Red");
+      h.read("At the top of the mountain, inside the crater, is a lake of lava, and in the middle of the lake is an island of gold. Coins, crowns, swords, statues: three hundred years of plunder, melted and heaped together into a hill. Around the crater stand six cracked rune-stones, glowing faintly blue. And on the hill of gold, stretched out like a cat in the sun, lies a dragon the colour of fresh blood. She opens one eye, yellow as a candle flame, and her voice fills the crater: \"Heroes. How sweet. The last ones who came here are in my hoard now. Would you like to see?\"");
+      h.checks([
+        ["Arcana (the rune-stones)", "17", "Repairing a rune-stone takes a full action and an Arcana check. Repair all six while Ignivra is in the crater, and the seal closes: she falls asleep, and the fight ends."],
+        ["Intimidation or Persuasion (Ignivra)", "21", "Almost impossible. But flattery buys one round: she spends her first turn boasting instead of attacking."],
+        ["History (the last heroes)", "14", "Ignivra keeps the armour of the heroes who sealed her. One of them, a dwarf, wears the same family crest as Brann."]
+      ]);
+      root.append(encounterCard("ignivra", level, size, [
+        "Ignivra (Young Red Dragon: in the legends she was bigger, but she slept through her growing years). With 4 or more level 11 heroes, or at level 12, a fire giant fights beside her: Surtha if she's still alive and wasn't won over, otherwise her brother Brask. With 4 or more level 12 heroes, a fire elemental rises from the lava too.",
+        "The ~ squares are the lava lake. The ☀️ squares are lava-lit (heat rule). The # squares are the rune-stones.",
+        "Map: The Dragon's Caldera (comes with the fight button)."
+      ]));
+      h.para("Treasure: Ignivra's hoard: 8,000 gp in coins and melted gold, a dragon-scale shield, Brann's grandfather's axe, and two Very Rare or three Rare magic items of your choice from the Library, if your table uses them.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("When it's over, the crater is quiet except for the slow bubbling of the lava. The rune-stones hum, blue and steady. You climb down Mount Cinder at dawn, carrying more gold than you can lift, and Emberfall is waiting: every bell in the city ringing, every window full of faces. Brann Ashbeard walks at the front of the crowd, his grandfather's axe on his shoulder, tears running into his beard. That night, they carve your names on the city gate, right where the dragon's burning letters used to be.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "If Ignivra was sealed instead of slain, she'll wake again in a hundred years. Maybe the heroes' grandchildren will need a plan.",
+        "Ignivra wasn't the only dragon the wizard sealed. The archive mentions four other mountains.",
+        "Surtha Coalheart offers to forge one legendary weapon for the heroes, if they bring her a star that fell in the northern ice."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["ashslopes", "giantforge", "ignivra"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for sealing Ignivra or winning Surtha over). Gold: 5,000 from Emberfall, plus the dragon's hoard.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Red Dragon's Return is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -5336,6 +5434,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.reddragon = [9, 10, 11, 12];
     STORY_LEVELS.greendragon = [6, 7, 8];
     STORY_LEVELS.gallery = [6, 7, 8];
     STORY_LEVELS.frostgiant = [6, 7, 8];

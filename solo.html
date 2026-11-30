@@ -1368,7 +1368,7 @@
         const levels = document.createElement("span");
         levels.className = "hint";
         const range = storyLevelRange(tale);   // stories.js
-        levels.textContent = (range === "1–2" ? "⭐" : range === "3–5" ? "⚔️" : "🔥") + " For a hero of level " + range;
+        levels.textContent = (range === "1–2" ? "⭐" : range === "3–5" ? "⚔️" : range === "6–8" ? "🔥" : "👑") + " For a hero of level " + range;
         card.append(title, levels, about);
         // Made for stronger heroes than the one picked? Say so (they can still play it).
         const hero = loadCharacters().find(function (c) { return c.id === Number(el("heroPick").value); });

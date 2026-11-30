@@ -211,3 +211,6 @@ feedback.js window.DragonCount counts with Abacus (abacus.jasoncameron.dev, free
 
 ### Level 6-8 adventures (2026-11-30)
 adventure.html: party level box now goes to 8; optgroup #lv68; STORY_LEVELS.<key> = [6,7,8]. stories.js storyLevelRange(tale) gives "1–2" / "3–5" / "6–8" from minLevel (used by equipment.html and solo.html cards). Story nodes use minLevel: 6.
+
+### Level 9-12 adventures (2026-11-30)
+Party level box goes to 12; optgroup #lv912 ("👑 For heroes of level 9–12"); STORY_LEVELS.<key> = [9,10,11,12]; story minLevel: 9; storyLevelRange gives "9–12".

@@ -66,7 +66,7 @@
             <p class="hint" id="reopenText"></p>
             <button onclick="reopenGame()">🔁 Reopen with the same code</button>
           </div>
-          <label class="sheet-field">Your name at the table <input id="gmName" type="text" class="wide-input" maxlength="40" value="AM (App Master)"></label>
+          <label class="sheet-field">Your name at the table <input id="gmName" type="text" class="wide-input" maxlength="40" placeholder="e.g. GM Sam"></label>
           <label class="sheet-field">Game name (optional) <input id="gameName" type="text" class="wide-input" maxlength="40" placeholder="e.g. The Hollow Crown"></label>
           <button onclick="openGame()">🚪 Open a new game</button>
         </div>
@@ -1634,10 +1634,14 @@
     function renderTableStats() {
       const box = document.getElementById("tableStats");
       if (!box) return;
-      if (!gameCode || document.getElementById("liveOpen").classList.contains("hidden")) { box.innerHTML = ""; return; }
+      if (!gameCode || document.getElementById("liveOpen").classList.contains("hidden")) { box.innerHTML = ""; shareTableStats(null); return; }
       let live = 0;
       for (const connection of liveConns.values()) if (connection.open) live++;
       const joined = party.filter(function (m) { return m.remoteKey; });
+      shareTableStats({
+        game: openGameName, live: live, joined: joined.length, waiting: pendingRequests.length, voice: voice.players.size,
+        players: joined.map(function (m) { const conn = liveConns.get(m.remoteKey); return { name: m.name, on: Boolean(conn && conn.open) }; })
+      });
       const stats = [
         ["🟢", live, "live now"],
         ["🧙", joined.length, "joined this game"],
@@ -1674,6 +1678,13 @@
       }
     }
     setInterval(renderTableStats, 2000);
+
+    // The App Master screen (am.html) in another tab reads these numbers from this
+    // browser's storage ("amTableStats"), stamped with the time so it can tell when
+    // the GM Screen was closed. Nothing leaves this device.
+    function shareTableStats(stats) {
+      try { localStorage.setItem("amTableStats", JSON.stringify({ open: Boolean(stats), stats: stats, at: Date.now() })); } catch (error) { /* fine */ }
+    }
 
     function setLiveStatus(text) {
       document.getElementById("liveStatus").textContent = text;
@@ -1796,15 +1807,26 @@
 
     // =====================================================================
     // YOUR NAME AT THE TABLE: what players see next to your messages and on your video.
-    // Saved in this browser (localStorage "gmName"); "AM (App Master)" unless you change it.
+    // Saved in this browser (localStorage "gmName"); "AM (App Master)" only on the App Master's device.
     // =====================================================================
+    // Only the App Master's own device may use "AM" / "App Master" (inbox.js isReservedName).
     function gmName() {
       const box = document.getElementById("gmName");
-      return (box && box.value.trim()) || "AM (App Master)";
+      const typed = box ? box.value.trim() : "";
+      if (DragonInbox.isCreator()) return typed || "AM (App Master)";
+      return typed && !DragonInbox.isReservedName(typed) ? typed : "GM";
     }
     {
       const box = document.getElementById("gmName");
+      if (DragonInbox.isCreator()) box.value = "AM (App Master)";
       try { const saved = localStorage.getItem("gmName"); if (saved) box.value = saved; } catch (error) { /* keep the default */ }
+      if (!DragonInbox.isCreator() && DragonInbox.isReservedName(box.value)) box.value = "";
+      box.addEventListener("change", function () {
+        if (!DragonInbox.isCreator() && DragonInbox.isReservedName(box.value)) {
+          box.value = "";
+          alert("That name is taken by the App Master. Pick another name.");
+        }
+      });
       box.addEventListener("input", function () {
         try { localStorage.setItem("gmName", box.value.trim()); } catch (error) { /* fine */ }
       });

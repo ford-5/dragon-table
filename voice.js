@@ -187,6 +187,30 @@
     return parts.length ? parts.join(" ") : clone.textContent.replace(/\s+/g, " ").trim();
   }
 
+  // STOP READING WHEN YOU LEAVE. Browsers (Safari especially) keep talking after you
+  // go to another page, switch apps or lock the screen. "pagehide" = leaving the page,
+  // "visibilitychange" to hidden = switching tab/app or locking the screen.
+  if (canSpeak()) {
+    speechSynthesis.cancel();   // a page that just opened never carries on someone else's story
+    window.addEventListener("pagehide", stop);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") stop();
+    });
+    // iPads and iPhones only let a page talk after the person has tapped it once.
+    // So on the first tap anywhere we "wake up" speech with a silent, empty word.
+    // After that, messages that arrive later (like the GM's) can be read aloud.
+    const wakeSpeech = function () {
+      document.removeEventListener("pointerdown", wakeSpeech, true);
+      document.removeEventListener("keydown", wakeSpeech, true);
+      if (speechSynthesis.speaking) return;
+      const silent = new SpeechSynthesisUtterance(" ");
+      silent.volume = 0;
+      speechSynthesis.speak(silent);
+    };
+    document.addEventListener("pointerdown", wakeSpeech, true);
+    document.addEventListener("keydown", wakeSpeech, true);
+  }
+
   // A 🔊 button. Press to read, press again to stop.
   function speakButton(getText) {
     if (!canSpeak()) return null;

@@ -1115,6 +1115,7 @@
     }
 
     function backToMenu() {
+      Voice.stop();   // leaving a story: stop reading it
       game = null;
       busy = false;
       el("playArea").classList.add("hidden");

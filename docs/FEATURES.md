@@ -200,3 +200,8 @@ The start-screen flow comes first, then one note per file or feature.
 
 ## am.html: App Master screen
 Only shows when creator mode is on (inbox.js isCreator). Counts everything from the data files (adventures, maps, Solo dungeons, battles, heroes, special items, spells, monsters), lists the heroes on this device with coins and special items, a button to add 1,000,000 gp to every hero, and quick links. Live player numbers stay on the GM Screen (they come from the open game). The home page welcome box says "Welcome back, App Master!" with a 👑 App Master screen button in creator mode. noindex, not in the sitemap on purpose.
+
+### am.html is private (2026-11-30)
+Locked until the unlock code is typed; the page only holds its SHA-256 hash. The code file is ~/Documents/Dragon Table App Master code.txt (not in the repo). Unlocked devices: localStorage appMaster="unlocked" (old creatorMode is removed and ignored; ?creator=on no longer works). Reserved names (AM, A.M., App Master, admin...) are refused as usernames and as GM names for everyone else. Dashboard: players right now (dm.html writes amTableStats every 2s), app health, errors and page opens (feedback.js, local only), content counts, saved data, developer links, lock this device.
+### Reading aloud fixes (2026-11-30)
+voice.js stops speech on pagehide/hidden and on page open, and wakes speech on the first tap (iPad/iPhone rule). Solo backToMenu stops reading. join.html: "Read the GM messages aloud" is on by default and sits in the fight screen top bar.

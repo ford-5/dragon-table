@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>App Master: Dragon Table</title>
-  <meta name="description" content="The App Master's screen for Dragon Table: everything in the app at a glance, your heroes and quick links.">
+  <meta name="description" content="The App Master's screen for Dragon Table: players, app health, errors and everything in the app.">
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.webmanifest">
@@ -31,49 +31,78 @@
   <h1>👑 App Master</h1>
   <p class="lead" id="amHello">Welcome back, App Master.</p>
 
-  <!-- Not in creator mode: how to switch it on -->
+  <!-- Locked: the secret unlock code (only the App Master has it) -->
   <div id="amOff" class="panel hidden">
-    <h2>🔒 This screen is for the App Master</h2>
-    <p>Creator mode is off in this browser. To switch it on, type <strong>AM</strong> as your username on the home page.</p>
-    <a class="button-link" href="index.html">🏠 Go to the home page</a>
+    <h2>🔒 This screen is private</h2>
+    <p>Only the App Master can open it.</p>
+    <label class="sheet-field">🔑 Unlock code
+      <input id="amCode" type="password" class="wide-input" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false">
+    </label>
+    <button id="amUnlock">🔓 Unlock</button>
+    <p id="amCodeStatus" class="hint" aria-live="polite"></p>
   </div>
 
   <div id="amOn" class="hidden">
-    <!-- 1. Everything in the app, counted from the files themselves -->
+    <!-- 1. Players in your game right now (from the GM Screen in another tab) -->
+    <div class="panel">
+      <h2>🧙 Players right now</h2>
+      <div id="amLive"></div>
+      <p class="hint">These numbers come from your GM Screen. Open it in another tab and open a game: this updates every 2 seconds.</p>
+    </div>
+
+    <!-- 2. Everyone who uses the app: needs an outside counting service -->
+    <div class="panel">
+      <h2>🌍 Players across the whole app</h2>
+      <p id="amWorld">Not switched on yet. Dragon Table has no server of its own, so counting everyone who visits needs a free counting service. Ask Claude to set one up.</p>
+    </div>
+
+    <!-- 3. Is the app healthy on this device? -->
+    <div class="panel">
+      <h2>📲 App health (this device)</h2>
+      <div id="amHealth" class="table-stats-row"></div>
+    </div>
+
+    <!-- 4. Errors seen on this device (feedback.js notes them) -->
+    <div class="panel">
+      <h2>🐞 Errors seen on this device</h2>
+      <div id="amErrors"></div>
+      <button class="small-button" id="amClearErrors">🧹 Clear the list</button>
+    </div>
+
+    <!-- 5. Which pages get opened (on this device) -->
+    <div class="panel">
+      <h2>📈 Most-opened pages (this device)</h2>
+      <div id="amVisits"></div>
+    </div>
+
+    <!-- 6. Everything in the app, counted from the files -->
     <div class="panel">
       <h2>📦 Everything in Dragon Table</h2>
       <div id="amCounts" class="table-stats-row"></div>
     </div>
 
-    <!-- 2. Players: live numbers come from the GM Screen while a game is open -->
+    <!-- 7. Saved data on this device -->
     <div class="panel">
-      <h2>🧙 Players</h2>
-      <p>Live players, who has joined, who's waiting and who's in voice chat show on the GM Screen while your game is open (the <strong>📣 Game &amp; players</strong> drawer).</p>
-      <a class="button-link" href="dm.html">🛡️ Open the GM Screen</a>
-      <p class="hint">Counting everyone who uses the whole app would need an outside counting service, so it isn't switched on.</p>
+      <h2>💾 Saved on this device</h2>
+      <div id="amSaved" class="table-stats-row"></div>
     </div>
 
-    <!-- 3. The App Master's own heroes on this device -->
+    <!-- 8. Where the code lives -->
     <div class="panel">
-      <h2>🦸 Your heroes</h2>
-      <div id="amHeroes"></div>
-      <button id="amTopUp">💰 Give every hero another 1,000,000 gp</button>
-      <p id="amStatus" class="hint" aria-live="polite"></p>
-    </div>
-
-    <!-- 4. Quick links to the places the App Master uses most -->
-    <div class="panel">
-      <h2>🚀 Quick links</h2>
+      <h2>🔧 Developer links</h2>
       <div class="am-links">
+        <a class="button-link" href="https://github.com/ford-5/dragon-table" target="_blank" rel="noopener">📁 Code on GitHub</a>
+        <a class="button-link" href="https://github.com/ford-5/dragon-table/commits/main" target="_blank" rel="noopener">🕒 Recent changes</a>
+        <a class="button-link" href="https://ford-5.github.io/dragon-table/" target="_blank" rel="noopener">🌐 Live site</a>
         <a class="button-link" href="dm.html">🛡️ GM Screen</a>
-        <a class="button-link" href="battle.html">⚔️ Battle Simulator</a>
-        <a class="button-link" href="create.html">🛠️ Create</a>
-        <a class="button-link" href="equipment.html#starterAdventures">📜 Adventures</a>
-        <a class="button-link" href="equipment.html#gameGear">✨ Special items shop</a>
-        <a class="button-link" href="solo.html">🗡️ Solo Adventures</a>
-        <a class="button-link" href="character.html">🧙 Characters</a>
-        <a class="button-link" href="in-person.html">🎲 Meet in person</a>
       </div>
+    </div>
+
+    <!-- 9. Lock this device again (e.g. a borrowed tablet) -->
+    <div class="panel">
+      <h2>🔒 This device</h2>
+      <p class="hint">This device is unlocked as the App Master's. Lock it if it isn't yours.</p>
+      <button class="small-button" id="amLock">🔒 Lock this device</button>
     </div>
   </div>
 
@@ -102,71 +131,199 @@
       return tile;
     }
 
-    function renderCounts() {
-      // typeof checks: if one file failed to load, the rest still show
-      const count = function (list) { return Array.isArray(list) ? list.length : 0; };
-      const tiles = [
-        ["📜", typeof STORY_ADVENTURES === "object" ? Object.keys(STORY_ADVENTURES).length : 0, "adventures"],
-        ["🗺️", (typeof PREMADE_MAPS !== "undefined" ? count(PREMADE_MAPS) : 0), "ready-made maps"],
-        ["🗡️", (typeof SOLO_MAPS !== "undefined" ? count(SOLO_MAPS) : 0), "Solo dungeons"],
-        ["⚔️", (typeof PREMADE_BATTLES !== "undefined" ? count(PREMADE_BATTLES) : 0), "battles"],
-        ["🦸", (typeof PREMADE_HEROES !== "undefined" ? count(PREMADE_HEROES) : 0), "ready-made heroes"],
-        ["✨", (typeof readyMadeItems === "function" ? readyMadeItems().length : 0), "special items"],
-        ["🔮", (typeof SPELLS !== "undefined" ? count(SPELLS) : 0), "spells"],
-        ["🐉", (typeof MONSTERS !== "undefined" ? count(MONSTERS) : 0), "monsters"]
-      ];
-      amEl("amCounts").innerHTML = "";
-      for (const [icon, n, label] of tiles) amEl("amCounts").append(amTile(icon, n, label));
+    function readStore(key, fallback) {
+      try { const v = JSON.parse(localStorage.getItem(key)); return v === null || v === undefined ? fallback : v; } catch (error) { return fallback; }
+    }
+    function tiles(boxId, list) {
+      amEl(boxId).innerHTML = "";
+      for (const [icon, n, label] of list) amEl(boxId).append(amTile(icon, n, label));
+    }
+    function ago(ms) {
+      const s = Math.round((Date.now() - ms) / 1000);
+      if (s < 60) return s + " s ago";
+      if (s < 3600) return Math.round(s / 60) + " min ago";
+      if (s < 86400) return Math.round(s / 3600) + " h ago";
+      return Math.round(s / 86400) + " days ago";
     }
 
-    function renderHeroes() {
-      const heroes = loadCharacters();
-      const box = amEl("amHeroes");
+    // 1. Players right now (the GM Screen writes "amTableStats" every 2 seconds)
+    function renderLive() {
+      const box = amEl("amLive");
       box.innerHTML = "";
-      if (!heroes.length) {
-        box.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "No heroes on this device yet. Make one on the Characters page." }));
-        amEl("amTopUp").classList.add("hidden");
+      const saved = readStore("amTableStats", null);
+      const fresh = saved && typeof saved === "object" && Date.now() - Number(saved.at) < 10000;
+      const stats = fresh && saved.open && saved.stats && typeof saved.stats === "object" ? saved.stats : null;
+      const row = document.createElement("div");
+      row.className = "table-stats-row";
+      const num = function (n) { return Math.max(0, Math.round(Number(n) || 0)); };
+      for (const [icon, n, label] of [
+        ["🟢", stats ? num(stats.live) : 0, "live now"],
+        ["🧙", stats ? num(stats.joined) : 0, "joined your game"],
+        ["⏳", stats ? num(stats.waiting) : 0, "waiting to join"],
+        ["🎙️", stats ? num(stats.voice) : 0, "in voice chat"]
+      ]) row.append(amTile(icon, n, label));
+      const note = document.createElement("p");
+      if (!fresh) note.textContent = "🛡️ The GM Screen isn't open in this browser right now.";
+      else if (!stats) note.textContent = "🛡️ The GM Screen is open, but no game is open yet.";
+      else note.textContent = "🎲 Game" + (stats.game ? " \"" + String(stats.game).slice(0, 40) + "\"" : "") + " is open.";
+      box.append(note, row);
+      if (stats && Array.isArray(stats.players) && stats.players.length) {
+        const who = document.createElement("p");
+        who.className = "hint";
+        who.textContent = "Players: " + stats.players.slice(0, 20).map(function (p) {
+          return (p && p.on ? "🟢 " : "⚪ ") + String(p && p.name || "?").slice(0, 40);
+        }).join(" · ");
+        box.append(who);
+      }
+    }
+
+    // 3. App health: version, updates, online, installed, storage
+    async function renderHealth() {
+      let version = "?";
+      try {
+        const text = await (await fetch("sw.js", { cache: "no-store" })).text();
+        const m = text.match(/dragon-table-v(\d+)/);
+        if (m) version = "v" + m[1];
+      } catch (error) { version = "offline"; }
+      let running = "?";
+      try {
+        const keys = await caches.keys();
+        const mine = keys.filter(function (k) { return /^dragon-table-v\d+$/.test(k); }).sort();
+        if (mine.length) running = mine[mine.length - 1].replace("dragon-table-", "");
+      } catch (error) { /* no cache here */ }
+      let used = "?";
+      try {
+        const est = await navigator.storage.estimate();
+        used = (est.usage / 1048576).toFixed(1) + " MB";
+      } catch (error) { /* not supported */ }
+      const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+      tiles("amHealth", [
+        ["🌐", version, "newest version online"],
+        [running === version ? "✅" : "⏳", running, running === version ? "this device is up to date" : "on this device (updating)"],
+        [navigator.onLine ? "🟢" : "🔴", navigator.onLine ? "Online" : "Offline", "internet"],
+        ["📲", installed ? "Yes" : "No", "opened as an installed app"],
+        ["💾", used, "saved data and offline files"],
+        ["🔊", ("speechSynthesis" in window) ? "Yes" : "No", "can read aloud"]
+      ]);
+    }
+
+    // 4. Errors (feedback.js notes them in "appErrors")
+    function renderErrors() {
+      const list = readStore("appErrors", []);
+      const box = amEl("amErrors");
+      box.innerHTML = "";
+      if (!Array.isArray(list) || !list.length) {
+        box.append(Object.assign(document.createElement("p"), { textContent: "✅ No errors seen on this device." }));
         return;
       }
-      amEl("amTopUp").classList.remove("hidden");
-      const list = document.createElement("ul");
-      list.className = "am-heroes";
-      for (const hero of heroes) {
-        const item = document.createElement("li");
-        const name = document.createElement("strong");
-        name.textContent = hero.name || "Unnamed hero";
-        const items = getSpecialItems(hero).length;
-        item.append(name, document.createTextNode(
-          " · level " + (hero.level || 1) + " " + (hero.species || "") + " " + (hero.className || "") +
-          " · 👛 " + formatCoins(coinsOf(hero)) +
-          (items ? " · ✨ " + items + " special item" + (items === 1 ? "" : "s") : "")));
-        list.append(item);
+      const ul = document.createElement("ul");
+      ul.className = "am-heroes";
+      for (const e of list.slice().reverse()) {
+        const li = document.createElement("li");
+        li.textContent = "⚠️ " + String(e.page || "?").slice(0, 40) + ": " + String(e.text || "").slice(0, 200) + " · " + ago(Number(e.at) || Date.now());
+        ul.append(li);
       }
-      box.append(list);
+      box.append(ul);
     }
-
-    // The same top-up as the shop's button, for every hero at once
-    amEl("amTopUp").addEventListener("click", function () {
-      const heroes = loadCharacters();
-      for (const hero of heroes) hero.coins = coinsOf(hero) + CREATOR_PURSE_GP * 100;
-      amEl("amStatus").textContent = saveCharacters(heroes)
-        ? "💰 Every hero found another 1,000,000 gp."
-        : "Couldn't save (this browser's storage is blocked).";
-      renderHeroes();
+    amEl("amClearErrors").addEventListener("click", function () {
+      try { localStorage.removeItem("appErrors"); } catch (error) { /* fine */ }
+      renderErrors();
     });
 
+    // 5. Page opens on this device
+    function renderVisits() {
+      const visits = readStore("pageVisits", {});
+      const rows = Object.entries(visits && typeof visits === "object" ? visits : {})
+        .map(function ([page, n]) { return [String(page).slice(0, 40), Math.round(Number(n) || 0)]; })
+        .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8);
+      const box = amEl("amVisits");
+      box.innerHTML = "";
+      if (!rows.length) { box.textContent = "Nothing counted yet."; return; }
+      const ol = document.createElement("ol");
+      ol.className = "am-heroes";
+      for (const [page, n] of rows) {
+        const li = document.createElement("li");
+        li.textContent = page + ": " + n + (n === 1 ? " time" : " times");
+        ol.append(li);
+      }
+      box.append(ol);
+    }
+
+    // 6. Everything in the app, counted from the files themselves
+    function renderCounts() {
+      const count = function (list) { return Array.isArray(list) ? list.length : 0; };
+      tiles("amCounts", [
+        ["📜", typeof STORY_ADVENTURES === "object" ? Object.keys(STORY_ADVENTURES).length : 0, "adventures"],
+        ["🗺️", typeof PREMADE_MAPS !== "undefined" ? count(PREMADE_MAPS) : 0, "ready-made maps"],
+        ["🗡️", typeof SOLO_MAPS !== "undefined" ? count(SOLO_MAPS) : 0, "Solo dungeons"],
+        ["⚔️", typeof PREMADE_BATTLES !== "undefined" ? count(PREMADE_BATTLES) : 0, "battles"],
+        ["🦸", typeof PREMADE_HEROES !== "undefined" ? count(PREMADE_HEROES) : 0, "ready-made heroes"],
+        ["✨", typeof readyMadeItems === "function" ? readyMadeItems().length : 0, "special items"],
+        ["🔮", typeof SPELLS !== "undefined" ? count(SPELLS) : 0, "spells"],
+        ["🐉", typeof MONSTERS !== "undefined" ? count(MONSTERS) : 0, "monsters"]
+      ]);
+    }
+
+    // 7. Saved on this device
+    function renderSaved() {
+      const len = function (key) { const v = readStore(key, []); return Array.isArray(v) ? v.length : (v && typeof v === "object" ? Object.keys(v).length : 0); };
+      tiles("amSaved", [
+        ["🦸", len("characters"), "heroes"],
+        ["🗺️", len("savedMaps"), "saved maps"],
+        ["⚔️", len("savedBattles"), "saved battles"],
+        ["📖", len("storiesDone"), "stories finished"],
+        ["📓", len("campaignJournal"), "journal entries"],
+        ["👤", DragonInbox.getUsername() || "none", "username"]
+      ]);
+    }
+
+    // THE UNLOCK CODE. Only its "fingerprint" (a SHA-256 hash) is in this file. A hash
+    // works one way: the code turns into this fingerprint, but nobody can turn the
+    // fingerprint back into the code. So the code itself is never on the website.
+    const AM_CODE_HASH = "c38c8c9580039de91b7dd399537ba9e4d730b6b71632e52b3c93d5e0a3b8c7e7";
+    async function hashOf(text) {
+      const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(bytes)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    }
+    let amTries = 0;
+    amEl("amUnlock").addEventListener("click", async function () {
+      if (amTries >= 5) { amEl("amCodeStatus").textContent = "Too many tries. Reload the page to try again."; return; }
+      amTries++;
+      const code = amEl("amCode").value.trim().toLowerCase();
+      amEl("amCode").value = "";
+      let ok = false;
+      try { ok = (await hashOf(code)) === AM_CODE_HASH; } catch (error) { /* no crypto here */ }
+      if (!ok) { amEl("amCodeStatus").textContent = "❌ That's not the code."; return; }
+      try { localStorage.setItem("appMaster", "unlocked"); } catch (error) { amEl("amCodeStatus").textContent = "Couldn't save (storage blocked)."; return; }
+      amEl("amCodeStatus").textContent = "";
+      renderAppMaster();
+    });
+    amEl("amCode").addEventListener("keydown", function (event) { if (event.key === "Enter") amEl("amUnlock").click(); });
+    amEl("amLock").addEventListener("click", function () {
+      if (!confirm("Lock this device? You'll need the unlock code to open the App Master screen here again.")) return;
+      try { localStorage.removeItem("appMaster"); } catch (error) { /* fine */ }
+      location.reload();
+    });
+
+    let amTimer = null;
     function renderAppMaster() {
       const on = DragonInbox.isCreator();
       amEl("amOn").classList.toggle("hidden", !on);
       amEl("amOff").classList.toggle("hidden", on);
-      amEl("amHello").textContent = on ? "Welcome back, App Master. 👑" : "The App Master's screen.";
+      amEl("amHello").textContent = on ? "Welcome back, App Master. 👑" : "";
       if (!on) return;
-      // A first visit gives the creator's heroes their purse (the same as the shop does)
-      const heroes = loadCharacters();
-      if (fillCreatorPurses(heroes)) saveCharacters(heroes);
+      renderLive();
+      renderHealth();
+      renderErrors();
+      renderVisits();
       renderCounts();
-      renderHeroes();
+      renderSaved();
+      if (!amTimer) amTimer = setInterval(renderLive, 2000);   // players right now
     }
+    // Another tab (the GM Screen) changed the numbers: show them straight away
+    window.addEventListener("storage", function (event) {
+      if (event.key === "amTableStats" && DragonInbox.isCreator()) renderLive();
+    });
     renderAppMaster();
   </script>
   <script src="pwa.js"></script>

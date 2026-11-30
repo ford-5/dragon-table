@@ -2642,19 +2642,10 @@
 
     // =====================================================================
     // CREATOR MODE: a huge purse (1,000,000 gp per hero, rules.js fillCreatorPurses), for the game's creator.
-    // It's switched on per browser (localStorage "creatorMode"), by opening
-    //   character.html?creator=on    (and ?creator=off to switch it off again)
+    // Only a device unlocked with the App Master's secret code (am.html) has it.
     // It only changes the shop on THIS device, so it can't give anyone else gold.
     // =====================================================================
-    function creatorMode() {
-      try { return localStorage.getItem("creatorMode") === "on"; } catch (error) { return false; }
-    }
-    {
-      const asked = new URLSearchParams(location.search).get("creator");
-      if (asked === "on" || asked === "off") {
-        try { localStorage.setItem("creatorMode", asked); } catch (error) { /* can't remember: fine */ }
-      }
-    }
+    function creatorMode() { return creatorModeOn(); }
 
     function renderShop() {
       // Creator mode: no more free shopping. The creator's heroes get a huge purse instead (rules.js)

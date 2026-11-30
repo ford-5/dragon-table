@@ -2034,7 +2034,7 @@ const ADVENTURING_GEAR = [
 // and the shop has a "top up" button. It only happens on the creator's own device.
 const CREATOR_PURSE_GP = 1000000;
 function creatorModeOn() {
-  try { return localStorage.getItem("creatorMode") === "on"; } catch (error) { return false; }
+  try { return localStorage.getItem("appMaster") === "unlocked"; } catch (error) { return false; }   // unlocked on am.html
 }
 // Give each hero who hasn't had it yet the creator's purse. Returns true if anything changed (then save).
 function fillCreatorPurses(heroes) {

@@ -164,7 +164,7 @@
       <p class="hint">Voice goes straight between your browsers. Nothing is recorded.</p>
     </div>
 
-    <label class="hint"><input type="checkbox" id="readFeed"> 🔊 Read the GM's messages aloud</label>
+    <label class="hint" id="readFeedRow"><input type="checkbox" id="readFeed" checked> 🔊 Read the GM's messages aloud</label>
     <div id="feed" class="chat-log short-log" aria-live="polite"></div>
 
     <div class="roll-row">
@@ -950,7 +950,7 @@
     // ---------- The fight screen layout ----------
     let fightOn = false;
     let showWholeSheet = false;   // "📜 My whole sheet" under the fight screen
-    const FIGHT_PARTS = ["voiceBox", "voiceWaiting", "combatBox", "mapBox", "damageStrip"];
+    const FIGHT_PARTS = ["voiceBox", "voiceWaiting", "readFeedRow", "combatBox", "mapBox", "damageStrip"];
     const homes = {};             // where each part lives on the normal page
     for (const id of FIGHT_PARTS) {
       homes[id] = document.createComment(" home of " + id + " ");
@@ -961,7 +961,7 @@
       fightOn = on;
       el("fightLayout").classList.toggle("hidden", !on);
       if (on) {
-        el("fightTop").append(el("voiceBox"), el("voiceWaiting"), el("combatBox"));
+        el("fightTop").append(el("voiceBox"), el("voiceWaiting"), el("readFeedRow"), el("combatBox"));   // the 🔊 box stays in reach during a fight
         el("fightMid").append(el("mapBox"), el("damageStrip"));
       } else {
         for (const id of FIGHT_PARTS) homes[id].after(el(id));
@@ -1872,7 +1872,7 @@
     el("slotPick").addEventListener("change", fillSlotsAndTargets);
     Voice.micButton(el("sayText"));   // a microphone: say something to the GM
     try {
-      el("readFeed").checked = localStorage.getItem("liveAutoRead") === "yes";
+      el("readFeed").checked = localStorage.getItem("liveAutoRead") !== "no";   // on unless the player switched it off
     } catch (error) {
       // Storage blocked: starts unticked.
     }
@@ -1883,6 +1883,7 @@
         // Can't remember: fine.
       }
       if (!el("readFeed").checked) Voice.stop();
+      else Voice.speak("I'll read the GM's messages out loud.");   // a tap: iPads and iPhones only allow speech after one
     });
     if (!Voice.canSpeak()) el("readFeed").parentElement.classList.add("hidden");
     // "Voice and speed" for the GM's messages that are read aloud (null where speaking isn't possible)

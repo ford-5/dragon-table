@@ -28,3 +28,34 @@ const FEEDBACK_FORM = {
   p.append(a);
   document.body.append(p);
 })();
+
+// =====================================================================
+// ERRORS AND PAGE VISITS FOR THE APP MASTER SCREEN (am.html)
+// When something breaks on a page, the error is noted in THIS browser only
+// (localStorage "appErrors", the last 20). Page opens are counted the same way
+// ("pageVisits"). Nothing is sent anywhere; the App Master screen just reads them.
+// =====================================================================
+(function noteForAppMaster() {
+  const page = location.pathname.split("/").pop() || "index.html";
+  function read(key, fallback) {
+    try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === "object" ? v : fallback; } catch (error) { return fallback; }
+  }
+  function write(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) { /* storage blocked: fine */ }
+  }
+  const visits = read("pageVisits", {});
+  visits[page] = (Number(visits[page]) || 0) + 1;
+  write("pageVisits", visits);
+
+  function noteError(text) {
+    const list = Array.isArray(read("appErrors", [])) ? read("appErrors", []) : [];
+    list.push({ page: page, text: String(text || "Unknown error").replace(/[\u0000-\u001f]/g, " ").slice(0, 200), at: Date.now() });
+    write("appErrors", list.slice(-20));
+  }
+  window.addEventListener("error", function (event) {
+    noteError((event.message || "Error") + (event.lineno ? " (line " + event.lineno + ")" : ""));
+  });
+  window.addEventListener("unhandledrejection", function (event) {
+    noteError("Promise: " + (event.reason && event.reason.message ? event.reason.message : event.reason));
+  });
+})();

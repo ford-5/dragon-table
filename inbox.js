@@ -22,19 +22,23 @@
     return /^[a-z0-9][a-z0-9_-]{0,18}[a-z0-9]$/.test(name);
   }
 
-  // THE CREATOR'S USERNAME. In creator mode (localStorage "creatorMode", switched on by
-  // opening any page that loads this file with ?creator=on) your username is always "am",
-  // shown as "AM (App Master)". Typing "AM" as your username switches creator mode on too.
+  // THE APP MASTER (the app's creator). Only a device unlocked with the secret
+  // unlock code on am.html is the App Master's (localStorage "appMaster" = "unlocked").
+  // There's no public switch any more: no ?creator=on link, and nobody can type "AM"
+  // or "App Master" as a name (isReservedName below). Old "creatorMode" saves are ignored.
   const CREATOR_USERNAME = "am";
   const CREATOR_NAME = "AM (App Master)";
-  {
-    const asked = new URLSearchParams(location.search).get("creator");
-    if (asked === "on" || asked === "off") {
-      try { localStorage.setItem("creatorMode", asked); } catch (error) { /* can't remember: fine */ }
-    }
-  }
+  const APP_MASTER_KEY = "appMaster";
+  try { localStorage.removeItem("creatorMode"); } catch (error) { /* fine */ }
   function isCreator() {
-    try { return localStorage.getItem("creatorMode") === "on"; } catch (error) { return false; }
+    try { return localStorage.getItem(APP_MASTER_KEY) === "unlocked"; } catch (error) { return false; }
+  }
+  // Names nobody else may use: "AM", "A.M.", "App Master", "appmaster", "admin"...
+  function isReservedName(text) {
+    const lower = String(text || "").toLowerCase();
+    const squashed = lower.replace(/[^a-z]/g, "");                        // "A.M." -> "am", "App-Master" -> "appmaster"
+    const words = lower.split(/[^a-z]+/).filter(Boolean);                 // "AM the Great" -> ["am", "the", "great"]
+    return squashed === "am" || squashed.indexOf("appmaster") >= 0 || squashed.indexOf("admin") >= 0 || words[0] === "am";
   }
   function displayName() {
     return isCreator() ? CREATOR_NAME : getUsername();
@@ -42,15 +46,14 @@
 
   function getUsername() {
     if (isCreator()) return CREATOR_USERNAME;
-    try { return cleanUsername(localStorage.getItem("username")); } catch (error) { return ""; }
+    try {
+      const saved = cleanUsername(localStorage.getItem("username"));
+      return isReservedName(saved) ? "" : saved;   // an old "am" from before the lock: pick a new name
+    } catch (error) { return ""; }
   }
   function setUsername(text) {
     const name = cleanUsername(text);
-    if (!isValidUsername(name)) return "";
-    // Choosing "AM" switches creator mode on: a huge purse (1,000,000 gp) for each of your heroes.
-    if (name === CREATOR_USERNAME) {
-      try { localStorage.setItem("creatorMode", "on"); } catch (error) { /* can't remember: fine */ }
-    }
+    if (!isValidUsername(name) || isReservedName(name)) return "";   // "am", "appmaster"... are taken
     try { localStorage.setItem("username", name); } catch (error) { /* storage blocked */ }
     return name;
   }
@@ -217,5 +220,5 @@
     });
   }
 
-  window.DragonInbox = { getUsername, displayName, isCreator, setUsername, cleanUsername, isValidUsername, listen, sendCode, sendTalkRing };
+  window.DragonInbox = { getUsername, displayName, isCreator, isReservedName, setUsername, cleanUsername, isValidUsername, listen, sendCode, sendTalkRing };
 })();

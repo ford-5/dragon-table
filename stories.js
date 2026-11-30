@@ -5018,6 +5018,79 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  cloudcastle: {
+    title: "☁️ The Cloud Giant's Castle",
+    about: "Level 9–12: a cloud giant's floating castle is stealing all the rain from the city below.",
+    minLevel: 9,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Highmarsh",
+        text: "It hasn't rained in Highmarsh for three months. Above the city floats a castle on a cloud, and every storm that comes near is sucked into its glowing towers and vanishes. The guilds will pay a fortune to whoever brings the rain back. In the forest, the druids are said to be hiding something that fell from the sky.",
+        choices: [
+          { text: "Find the druids' hidden grove first", check: "Survival", dc: 17, pass: "druids", fail: "climb" },
+          { text: "Go straight up to the castle", go: "climb" }
+        ]
+      },
+      druids: {
+        scene: "The fallen giant",
+        text: "In the druids' grove you find a young giant girl, the size of a house, weaving flower crowns. \"I'm Stratia,\" she whispers. \"I fell from my father's castle chasing a lightning bird. I've been too ashamed to go home.\" She gives you her silver bracelet. \"Show him this.\"",
+        gain: { items: ["Stratia's silver bracelet"] },
+        choices: [{ text: "Climb to the castle", go: "climb" }]
+      },
+      climb: {
+        scene: "The sky road",
+        text: "A mile up, a road of solid cloud spirals toward a castle of white towers. A shadow falls across you: wyverns, circling, stingers like spears.",
+        choices: [
+          { text: "Hide in a passing cloud", check: "Stealth", dc: 17, pass: "gate", fail: "wyverns" },
+          { text: "Fight on the cloud's edge", go: "wyverns" }
+        ]
+      },
+      wyverns: {
+        scene: "Wyverns!",
+        text: "The wyverns dive, stingers first! Don't get pushed off the edge.",
+        choices: [{ text: "Fight the wyverns", fight: { map: "sky-road", monsters: [["Wyvern", 2]] }, win: "gate" }]
+      },
+      gate: {
+        scene: "The castle gate",
+        text: "The marble gate is forty feet tall, carved with a giant family holding hands. Hundreds of glass jars line the walls, each holding a raging storm, each labelled \"Not her.\" A stone giant steps down from its stand, eyes glowing.",
+        choices: [
+          { text: "Smash a storm jar over the golem", check: "Athletics", dc: 16, pass: "hall", fail: "golem" },
+          { text: "Fight the stone golem", go: "golem" }
+        ]
+      },
+      golem: {
+        scene: "The stone guardian",
+        text: "The golem raises a fist like a boulder and swings!",
+        choices: [{ text: "Fight the golem", fight: { map: "castle-gate", monsters: [["Stone Golem", 1]] }, win: "hall" }]
+      },
+      hall: {
+        scene: "Lord Nimbaron",
+        text: "In a hall open to the sky, a machine of silver pipes pulls a storm down from the horizon. A tired giant with silver hair stands at its lever. \"Come to take my storms? One of them has my daughter in it. One of them MUST.\" Lightning flashes in his eyes.",
+        choices: [
+          { text: "Show him Stratia's bracelet", check: "Persuasion", dc: 12, pass: "reunion", fail: "giant" },
+          { text: "Throw the machine's lever the other way", check: "Athletics", dc: 20, pass: "reunion", fail: "giant" }
+        ]
+      },
+      giant: {
+        scene: "The storm lord",
+        text: "\"THIEVES!\" Nimbaron raises his hands and the storm comes down into the hall with him!",
+        choices: [{ text: "Fight the cloud giant", fight: { map: "storm-hall", monsters: [["Cloud Giant", 1]] }, win: "reunion" }]
+      },
+      reunion: {
+        scene: "Alive",
+        text: "Nimbaron stops. You tell him: Stratia is alive, in the forest below, too ashamed to come home. The great giant sinks to his knees and weeps. Then he pulls the lever, and every jar in the castle cracks open.",
+        choices: [{ text: "Watch the storms go home", go: "ending" }]
+      },
+      ending: {
+        scene: "Rain",
+        text: "The sky over Highmarsh turns black and rumbles and then, wonderfully, RAINS. People run into the streets laughing, soaked to the skin. At the edge of the forest, a young giant girl waves up at the castle in the sky. A great silver figure leans over the edge of the cloud, and waves back.",
+        gain: { gp: 4000, items: ["Cloud-walking boots"] },
+        end: true
+      }
+    }
   }
 };
 

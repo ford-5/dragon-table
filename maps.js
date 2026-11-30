@@ -3504,6 +3504,67 @@ const PREMADE_MAPS = [
       "#..#....~~~~....#..#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Cloud Giant's Castle" (adventure.html?story=cloudcastle), levels 9-12 ----
+  {
+    key: "sky-road",
+    name: "🌤️ The Sky Road",
+    about: "A spiralling road of solid cloud, a mile above the ground.",
+    level: "The Cloud Giant's Castle, scene 1",
+    ground: "sand",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "~~~~~~~~~~~~~~~~~~~~",
+      "~~~~......~~~~~....~",
+      "~~...........~~....~",
+      "S.......:..........~",
+      "~~................~~",
+      "~~~....:.....~~..~~~",
+      "~~~~~~.....~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~"
+    ]
+  },
+  {
+    key: "castle-gate",
+    name: "🏰 The Castle Gate",
+    about: "A forty-foot marble gate lined with glass jars of bottled storms.",
+    level: "The Cloud Giant's Castle, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "####################",
+      "#T.T.T.T....T.T.T.T#",
+      "#..................#",
+      "S..................#",
+      "#..................#",
+      "#..................#",
+      "#T.T.T.T....T.T.T.T#",
+      "########....########"
+    ]
+  },
+  {
+    key: "storm-hall",
+    name: "⛈️ The Storm Hall",
+    about: "A great hall open to the sky, with a humming storm machine of silver pipes.",
+    level: "The Cloud Giant's Castle, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "~~~~~~~~~~~~~~~~~~~~",
+      "~..................~",
+      "~.......####.......~",
+      "S.......#..#.......~",
+      "~.......####.......~",
+      "~..................~",
+      "~..................~",
+      "~~~~~~~~~~~~~~~~~~~~"
+    ]
   }
 ];
 

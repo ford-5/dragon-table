@@ -91,6 +91,7 @@
           </optgroup>
           <optgroup label="👑 For heroes of level 9–12" id="lv912">
           <option value="reddragon">🌋 The Red Dragon&#39;s Return</option>
+          <option value="cloudcastle">☁️ The Cloud Giant&#39;s Castle</option>
           </optgroup>
         </select>
       </label>
@@ -354,7 +355,11 @@
       // The Red Dragon's Return (levels 9-12)
       ashslopes: { title: "The Ash Slopes", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Hell Hound", 2]], coreByLevel: { 9: [["Hell Hound", 2]], 10: [["Hell Hound", 2], ["Salamander", 1]], 11: [["Fire Elemental", 1], ["Hell Hound", 2]], 12: [["Fire Elemental", 2], ["Salamander", 1]] }, fillers: ["Salamander", "Hell Hound", "Magma Mephit"], mode: "round", map: "ash-slopes" },
       giantforge: { title: "The Fire Giant's Forge", target: "low", fraction: 1, perHeroCap: 1, core: [["Fire Giant", 1]], coreByLevel: { 9: [["Fire Giant", 1]], 10: [["Fire Giant", 1], ["Hell Hound", 1]], 11: [["Fire Giant", 1], ["Fire Elemental", 1]], 12: [["Fire Giant", 2]] }, fillers: ["Salamander", "Magma Mephit"], mode: "round", map: "giant-forge" },
-      ignivra: { title: "Ignivra the Red", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Young Red Dragon", 1]], coreByLevel: { 9: [["Young Red Dragon", 1]], 10: [["Young Red Dragon", 1], ["Salamander", 1]], 11: [["Young Red Dragon", 1], ["Fire Giant", 1]], 12: [["Young Red Dragon", 1], ["Fire Giant", 1], ["Fire Elemental", 1]] }, fillers: ["Hell Hound", "Salamander"], mode: "round", map: "dragon-caldera" }
+      ignivra: { title: "Ignivra the Red", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Young Red Dragon", 1]], coreByLevel: { 9: [["Young Red Dragon", 1]], 10: [["Young Red Dragon", 1], ["Salamander", 1]], 11: [["Young Red Dragon", 1], ["Fire Giant", 1]], 12: [["Young Red Dragon", 1], ["Fire Giant", 1], ["Fire Elemental", 1]] }, fillers: ["Hell Hound", "Salamander"], mode: "round", map: "dragon-caldera" },
+      // The Cloud Giant's Castle (levels 9-12)
+      skyroad: { title: "The Sky Road", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Wyvern", 2]], coreByLevel: { 9: [["Wyvern", 2]], 10: [["Wyvern", 2], ["Griffon", 1]], 11: [["Roc", 1]], 12: [["Roc", 1], ["Wyvern", 1]] }, fillers: ["Wyvern", "Griffon"], mode: "round", map: "sky-road" },
+      castlegate: { title: "The Castle Gate", target: "low", fraction: 1, perHeroCap: 1, core: [["Stone Golem", 1]], coreByLevel: { 9: [["Stone Golem", 1]], 10: [["Stone Golem", 1]], 11: [["Stone Golem", 1], ["Water Elemental", 1]], 12: [["Stone Golem", 1], ["Clay Golem", 1]] }, fillers: ["Water Elemental", "Ogre"], mode: "round", map: "castle-gate" },
+      nimbaron: { title: "Lord Nimbaron", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Cloud Giant", 1]], coreByLevel: { 9: [["Cloud Giant", 1]], 10: [["Cloud Giant", 1], ["Wyvern", 1]], 11: [["Cloud Giant", 1], ["Djinni", 1]], 12: [["Cloud Giant", 2]] }, fillers: ["Wyvern", "Ogre"], mode: "round", map: "storm-hall" }
     };
 
     function findMonster(name) {
@@ -514,7 +519,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant, gallery: buildGallery, greendragon: buildGreenDragon, reddragon: buildRedDragon };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant, gallery: buildGallery, greendragon: buildGreenDragon, reddragon: buildRedDragon, cloudcastle: buildCloudCastle };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -5415,6 +5420,97 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE CLOUD GIANT'S CASTLE (levels 9-12, written for Dragon Table)
+    // A floating castle has stopped over a city and is stealing its rain.
+    // =====================================================================
+    function buildCloudCastle(level, size, root, h) {
+      document.title = "The Cloud Giant's Castle: a free adventure for level 9–12";
+      root.append(make("h1", "", "The Cloud Giant's Castle"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 9 to 12 · about 4 hours · a castle in the clouds, a bottled storm and a giant who isn't quite the villain"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Everything up here is giant-sized: doors 40 feet tall, chairs like hills, a teacup you could swim in. Describe it often: it's half the fun.",
+        "Falling is the danger. The castle floats a mile up. A creature pushed off an edge falls (the SRD's falling rule: 1d6 per 10 feet, up to 20d6). Feather Fall and flying save lives.",
+        "Lord Nimbaron isn't evil: he's grieving, and very proud. The best ending is the one where he's talked round.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("For three months, it hasn't rained in the great city of Highmarsh. The fields are dust, the wells are dry and the river is a trickle of mud. Above the city, a castle floats on a cloud: the home of Lord Nimbaron, a cloud giant. Every evening, the castle's towers glow, and every storm cloud that drifts over the horizon is sucked toward them and vanishes. Nimbaron is bottling the storms. Why? A year ago, Nimbaron's daughter Stratia fell from the castle while chasing a lightning bird, and was never found. Nimbaron believes a storm took her, and he's capturing every storm in the sky, one by one, searching each for his daughter. What he doesn't know is that Stratia is alive: she landed in the forest far below, was taken in by druids, and is living in Highmarsh's woods, too ashamed to go home.");
+      h.para("Reward: 4,000 gp from Highmarsh's guilds, a pair of cloud giant's cloud-walking boots (they let one hero walk on clouds as if they were solid ground), and Lord Nimbaron's friendship: a giant who can carry the heroes anywhere in the world.");
+
+      h.heading("Getting up there (keep it simple)");
+      h.bullets([
+        "The heroes need a way up a mile into the sky: a wizard's spell, a hired griffon flight, a balloon from the city's inventors, or climbing the castle's dangling anchor chain (Athletics DC 18, three checks, or 1 Exhaustion level per failure).",
+        "In the forest, the druids are hiding a young giant who \"fell from the sky\" (Survival DC 17 to find their grove, Persuasion DC 16 to be told). If the heroes find Stratia before going up, the whole ending changes."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The sky road");
+      h.read("A mile above Highmarsh, the world is silent except for the wind. Below you, the city is a scattering of grey roofs; above you, the castle grows, and grows, and GROWS: white towers taller than mountains, built on a cloud that looks soft enough to sleep on. A road of solid cloud spirals up toward its gate. Then a shadow falls across you. Something circles overhead: wings wider than a ship's sails, a tail with a stinger like a spear. The castle's guardians have seen you coming.");
+      h.checks([
+        ["Nature (the cloud)", "15", "The cloud road is solid, but its edges are soft: a creature knocked within 1 square of the edge must make a Dexterity save (DC 13) or fall."],
+        ["Animal Handling (the flyers)", "18", "The wyverns (or the roc) were trained by Stratia. A hero who whistles her call (heard from the druids) can send them away."],
+        ["Stealth (the cloud bank)", "17", "The heroes hide in a passing cloud and reach the gate without a fight."]
+      ]);
+      root.append(encounterCard("skyroad", level, size, [
+        "Wyverns and griffons that guard the sky. At level 11 and 12, a roc: a bird so big it can carry off a horse, and a hero.",
+        "The edges of the map are the cloud's edge: see the falling rule above.",
+        "Map: The Sky Road (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The castle gate");
+      h.read("The castle's gate is forty feet tall, carved from white marble, and decorated with a picture of a giant family: a father, a mother and a little girl, all holding hands under a rainbow. On either side of the gate, rows of tall glass jars line the walls, and inside each jar, a storm rages: black clouds, flashing lightning, rain hammering against the glass. Hundreds of them. And guarding the gate, a statue steps down from its stand: a giant made of stone, eyes glowing, raising a fist like a boulder.");
+      h.checks([
+        ["Arcana (the stone guardian)", "17", "A stone golem: it obeys Nimbaron's family. The carving on the gate shows the family's sign: if a hero makes it (a raised hand, three fingers), the golem stops for one round."],
+        ["Investigation (the storm jars)", "15", "Each jar is labelled in Giant, with a date and a place, and a single word: \"Not her.\" There are 211 of them."],
+        ["Religion (the storms)", "18", "Smashing a jar releases its storm all at once: everyone within 6 squares takes 4d10 lightning damage. It's very effective against golems."]
+      ]);
+      root.append(encounterCard("castlegate", level, size, [
+        "The castle's stone golem guardian and the giant's ogre servants. Bigger groups also face a water elemental (a living rainstorm) escaping from a cracked storm jar; with 6 level 12 heroes, a clay golem guards the other side of the gate.",
+        "The T squares are giant storm jars (cover: and smashable, see above). The # squares are the castle walls.",
+        "Map: The Castle Gate (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Lord Nimbaron");
+      h.read("The great hall of the castle is open to the sky. In the middle stands a machine of silver pipes and glass globes, humming and crackling, with a storm being pulled into it from the horizon, a funnel of black cloud spinning down into its heart. Standing at the machine, his hand on a great silver lever, is Lord Nimbaron: twenty-four feet tall, silver-haired, dressed in robes the colour of a summer sky. He looks very, very tired. \"More thieves from below,\" he says, not turning around. \"Come to take my storms. You can't have them. One of them has my daughter in it. One of them MUST.\" He turns, and his eyes flash with lightning.");
+      h.checks([
+        ["Persuasion (Nimbaron)", "18", "Nimbaron listens, for a moment. If the heroes have proof that Stratia is alive (her bracelet, a message, or Stratia herself), the DC drops to 12, and he falls to his knees."],
+        ["Arcana (the machine)", "17", "The machine can be reversed: pull the lever the other way (Athletics DC 20 for a non-giant, as an action), and every storm goes home at once."],
+        ["Insight (Nimbaron)", "14", "He doesn't want to hurt anyone. He's grieving, and he hasn't slept in a year."]
+      ]);
+      root.append(encounterCard("nimbaron", level, size, [
+        "Lord Nimbaron (Cloud Giant), with ogre servants and wyverns. With 6 level 11 heroes, his storm-servant, a djinni bound to the castle, fights beside him. At level 12, his wife, Lady Cirra, comes to his side.",
+        "The fight ends the moment Nimbaron learns his daughter is alive.",
+        "The # squares are the machine's pipes. The ~ squares are open sky: falling off is a long, long way down.",
+        "Map: The Storm Hall (comes with the fight button)."
+      ]));
+      h.para("Treasure: the giants' gifts (or their hoard, if it came to a fight): 6,000 gp in silver and gems, the cloud-walking boots, a storm in a jar (one use: a Call Lightning spell, cast at level 5), and two Very Rare or three Rare magic items of your choice from the Library, if your table uses them.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("When the lever turns, all the storms go home at once. The great glass jars crack open, one after another, and the sky over Highmarsh turns black, and rumbles, and then, wonderfully, RAINS. The people of the city run out into the streets and stand with their faces turned up, laughing, soaked to the skin. And far below, at the edge of the forest, a young giant girl looks up at the castle in the sky, and waves. A great silver figure leans over the edge of the cloud, and waves back.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "The lightning bird Stratia was chasing is real, and it's the last of its kind. Somebody is hunting it.",
+        "One of the 211 storms didn't go home. It's still out there, alive and angry, heading for the coast.",
+        "Nimbaron offers to carry the heroes anywhere in the world, once. Where do they go?"
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["skyroad", "castlegate", "nimbaron"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for reuniting the family). Gold: 4,000 from Highmarsh, plus the giants' gifts.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Cloud Giant's Castle is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -5434,6 +5530,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.cloudcastle = [9, 10, 11, 12];
     STORY_LEVELS.reddragon = [9, 10, 11, 12];
     STORY_LEVELS.greendragon = [6, 7, 8];
     STORY_LEVELS.gallery = [6, 7, 8];

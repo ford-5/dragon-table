@@ -61,6 +61,7 @@
           <option value="gargoyle">🗿 The Stone Watchers</option>
           <option value="circus">🦁 The Runaway Circus</option>
           <option value="honey">🍯 The Honey Thieves</option>
+          <option value="jester">🤡 The Goblin Prince&#39;s Birthday</option>
           </optgroup>
           <optgroup label="⚔️ For heroes of level 3–5" id="lv35">
           <option value="fortress">🏰 The Iron Fist Fortress</option>
@@ -270,7 +271,11 @@
       // The Burning Forge (levels 3-5)
       ashroad: { title: "The Ash Road", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Hell Hound", 1]] }, fillers: ["Magma Mephit", "Magmin"], mode: "round", map: "ash-road" },
       forgefloor: { title: "The Forge Floor", target: "low", fraction: 1, perHeroCap: 1, core: [], coreByLevel: { 4: [["Hell Hound", 1], ["Magmin", 2]], 5: [["Hell Hound", 2]] }, fillers: ["Hell Hound", "Magmin", "Magma Mephit"], mode: "round", map: "forge-floor" },
-      salamander: { title: "The Salamander Lord", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Hell Hound", 1], ["Magma Mephit", 1]], coreByLevel: { 3: [["Hell Hound", 1], ["Magma Mephit", 1]], 4: [["Hell Hound", 2]], 5: [["Salamander", 1]] }, fillers: ["Hell Hound", "Magmin", "Magma Mephit"], mode: "round", map: "salamander-hall" }
+      salamander: { title: "The Salamander Lord", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Hell Hound", 1], ["Magma Mephit", 1]], coreByLevel: { 3: [["Hell Hound", 1], ["Magma Mephit", 1]], 4: [["Hell Hound", 2]], 5: [["Salamander", 1]] }, fillers: ["Hell Hound", "Magmin", "Magma Mephit"], mode: "round", map: "salamander-hall" },
+      // The Goblin Prince's Birthday
+      gobroad: { title: "Goblins on the Road", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Goblin Warrior", "Wolf", "Goblin Minion"], mode: "round", map: "goblin-road" },
+      warren: { title: "The Goblin Warren", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Goblin Warrior", "Giant Rat", "Goblin Minion"], mode: "round", map: "goblin-warren" },
+      party: { title: "The Birthday Party", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Goblin Boss", 1]], core2: [["Goblin Boss", 1], ["Bugbear Warrior", 1]], fillers: ["Goblin Warrior", "Goblin Minion"], mode: "round", map: "goblin-throne" }
     };
 
     function findMonster(name) {
@@ -430,7 +435,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -3873,6 +3878,99 @@
 
       const footer = make("footer", "ps-footer");
       footer.append(make("p", "", "The Burning Forge is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
+    // =====================================================================
+    // THE GOBLIN PRINCE'S BIRTHDAY (written for Dragon Table)
+    // Goblins kidnapped the town jester to make their grumpy prince laugh.
+    // =====================================================================
+    function buildJester(level, size, root, h) {
+      document.title = "The Goblin Prince's Birthday: a free starter adventure";
+      root.append(make("h1", "", "The Goblin Prince's Birthday"));
+      root.append(make("div", "ps-sub", "A free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · a silly goblin party"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This one is pure silliness: goblin party hats, terrible goblin jokes, a cake made of mud and beetles. Ham it up.",
+        "The goblin prince has never laughed in his life. A hero who makes him laugh wins the adventure without the last fight. Let the players actually tell jokes!",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Jolly Jasper is the best jester in the land: juggler, joke-teller and the official funny-man of the market town of Merrydale. Yesterday, on his way home from a wedding, he was ambushed by goblins and carried off in a sack. The goblins of the Gristle Hills have a problem: their prince, Snivel, turns ten tomorrow, and he has never laughed. Not once. Not ever. His mother, Queen Grotta, has declared that whoever makes him laugh at his birthday party gets a whole roast boar. So the goblins kidnapped the funniest person they could find. Jasper has been trying for a day and a night, and Snivel hasn't even smiled. The goblins are getting impatient, and Jasper is running out of jokes.");
+      h.para("Reward: 60 gp from the town of Merrydale, Jasper's eternal friendship (and free shows forever), and whatever goblin party gifts the heroes can carry.");
+
+      h.heading("Making Prince Snivel laugh");
+      h.bullets([
+        "Let the players tell real jokes, do silly voices, juggle, or fall over on purpose. Then they roll Performance (DC 14). Give Advantage if the joke made the real people at the table laugh!",
+        "Goblin humour is very specific: Snivel loves jokes about smelly feet, and things falling on people's heads. He hates puns.",
+        "Three failed attempts and Snivel stamps his foot: \"BORING!\" and the party guests attack."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Goblins on the road");
+      h.read("Merrydale is a cheerful town of striped awnings and street musicians, but today nobody's smiling. In the square, a crowd stands around a squashed juggling ball and a single red shoe with a bell on its toe. \"They took Jasper!\" cries the mayor, a round woman in a feathered hat. \"Goblins! With a SACK!\" The trail leads up into the Gristle Hills: broken branches, goblin footprints, and every hundred steps, a dropped juggling ball, as if Jasper were leaving a trail. Halfway up the hill, a goblin in a paper party hat pops up from behind a rock. \"Oi! No guests without an INVITATION!\"");
+      h.checks([
+        ["Survival (Jasper's trail)", "10", "The juggling balls lead straight to a cave in the hills: the goblin warren."],
+        ["Deception (\"we're the entertainment!\")", "13", "The goblins are thrilled: more entertainment! They escort the heroes straight to the warren (no fight)."],
+        ["Perception (the ambush)", "11", "The heroes spot the goblins hiding behind the rocks, and their wolf: no Surprise."]
+      ]);
+      root.append(encounterCard("gobroad", level, size, [
+        "The goblins are party guards, a bit tipsy on mushroom juice. They throw rocks and run when half of them fall.",
+        "Wolves (their party dogs, wearing little hats) fight with them.",
+        "The T squares are boulders and thorn bushes.",
+        "Map: The Goblin Road (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The goblin warren");
+      h.read("The goblin warren is a maze of low tunnels dug into the hill, decorated for a party: paper chains made of old shopping lists, a banner reading HAPY BURFDAY SNIVEL, and balloons made of pig bladders. It smells of mud cake. Goblins scurry everywhere, carrying platters of fried beetles and jugs of mushroom juice. Somewhere ahead, you hear a tired voice: \"Why did the chicken cross the road? No? Nothing? Tough crowd.\" And then a goblin shrieks, \"INTRUDERS IN THE CAKE ROOM!\"");
+      h.checks([
+        ["Stealth (sneak through)", "13", "The heroes slip through the busy tunnels in the party chaos."],
+        ["Investigation (the cake room)", "11", "The cake is made of mud and beetles. Underneath it is a hidden chest of goblin treasure (20 gp)."],
+        ["Perception (traps)", "12", "Goblins love traps: a tripwire that drops a bucket of cold gravy on your head (1 damage and very undignified)."]
+      ]);
+      root.append(encounterCard("warren", level, size, [
+        "Goblins fight with spoons, forks and real weapons. Giant rats (their party pets) bite ankles.",
+        "The tunnels are low and twisty: the # squares are walls. The 🌘 corners are dim, lit by smoky candles.",
+        "Map: The Goblin Warren (comes with the fight button)."
+      ]));
+      h.para("Treasure: the hidden cake-room chest (20 gp), and a goblin party hat (worthless, but very fetching).");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The birthday party");
+      h.read("The throne room of the goblin warren is a big cave full of goblins in party hats, all shouting and throwing food. On a throne made of a broken wagon sits Queen Grotta, a large goblin with a crown of spoons. Beside her, on a smaller throne, sits a small goblin with a huge frown: Prince Snivel. In front of them, tied to a post, a tired man in a jester's hat with bells on is doing his saddest-ever juggling. \"And then the duck said...\" Jasper begins. \"BORING!\" screams Snivel. The queen turns to you. \"More entertainers? GOOD. Make my boy laugh, or join the jester on the post!\"");
+      h.checks([
+        ["Performance (make Snivel laugh)", "14", "See \"Making Prince Snivel laugh\" above. If he laughs, the whole goblin court roars with joy, the queen frees Jasper, and the heroes are guests of honour. No fight!"],
+        ["Sleight of Hand (untie Jasper)", "12", "While the goblins watch someone else's act, a sneaky hero unties Jasper. He immediately juggles three goblin daggers out of their owners' belts."],
+        ["Intimidation or attacking", "—", "The party turns into a brawl: the queen's bodyguards attack!"]
+      ]);
+      root.append(encounterCard("party", level, size, [
+        "Queen Grotta uses the Goblin Boss stat block. At level 2 her bodyguard, a bugbear named Mumble, fights too: he's huge and quiet and very loyal.",
+        "The other goblins throw cake (no damage, but a hero hit by cake has Disadvantage on their next attack: cake in the eyes!).",
+        "If Snivel laughs at any point during the fight, everything stops and the goblins cheer.",
+        "Map: The Goblin Throne Room (comes with the fight button)."
+      ]));
+      h.para("Treasure: the goblin birthday presents (a pile of stolen junk with 30 gp of coins hidden in it). One hero can take an Uncommon magic item of your choice from the Library: a Hat of Disguise or a Ring of Jumping fit this story perfectly.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("You come down out of the Gristle Hills with Jolly Jasper on your shoulders, juggling, and the whole of Merrydale comes out to cheer. That evening, Jasper puts on the best show of his life in the town square, and in the middle of it, he tells the story of how a goblin prince laughed for the very first time. Everyone laughs. And far away, up in the Gristle Hills, if you listen very carefully, you can hear a small goblin still giggling.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Prince Snivel wants the heroes to come back for his next birthday. Goblins have birthdays every month.",
+        "Queen Grotta says the goblins are only in the Gristle Hills because something drove them out of their old home in the mountains. Something big.",
+        "Jasper wants to join the heroes on their next adventure. He's surprisingly good with daggers. Juggling them, anyway."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["gobroad", "warren", "party"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for making the prince laugh, too). Gold: 60 from Merrydale, 20 from the cake room, 30 from the birthday presents.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Goblin Prince's Birthday is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
       root.append(footer);
     }
 

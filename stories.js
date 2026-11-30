@@ -3733,6 +3733,92 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  jester: {
+    title: "🤡 The Goblin Prince's Birthday",
+    about: "Goblins kidnapped the town jester to make their grumpy prince laugh. Rescue him, or out-funny him.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Merrydale",
+        text: "In Merrydale's square, a crowd stands around a squashed juggling ball and a single red shoe with a bell on its toe. \"They took Jasper!\" cries the mayor. \"Our jester! Goblins, with a SACK!\" A trail of dropped juggling balls leads up into the Gristle Hills. Halfway up, a goblin in a paper party hat pops up from behind a rock. \"Oi! No guests without an INVITATION!\"",
+        choices: [
+          { text: "\"We're the birthday entertainment!\"", check: "Deception", dc: 13, pass: "escort", fail: "road" },
+          { text: "Draw your weapon", go: "road" }
+        ]
+      },
+      escort: {
+        scene: "VIP guests",
+        text: "\"ENTERTAINMENT!\" The goblin claps. \"Prince Snivel will be SO pleased. Or he won't. He never is.\" He leads you up the hill, chattering, straight into the goblin warren.",
+        choices: [{ text: "Follow him in", go: "warren" }]
+      },
+      road: {
+        scene: "Party guards",
+        text: "Two goblins and a wolf in a little party hat come at you from behind the rocks!",
+        choices: [{ text: "Fight!", fight: { map: "goblin-road", monsters: [["Goblin Warrior", 1], ["Wolf", 1]] }, win: "warren" }]
+      },
+      warren: {
+        scene: "The goblin warren",
+        text: "Low tunnels decorated with paper chains and a banner: HAPY BURFDAY SNIVEL. It smells of mud cake. Somewhere ahead, a tired voice: \"Why did the chicken cross the road? No? Nothing? Tough crowd.\" Then a goblin shrieks, \"INTRUDERS IN THE CAKE ROOM!\"",
+        choices: [
+          { text: "Dive under the cake table and hide", check: "Stealth", dc: 13, pass: "cake", fail: "cakeFight" },
+          { text: "Fight your way through", go: "cakeFight" }
+        ]
+      },
+      cakeFight: {
+        scene: "Cake room chaos",
+        text: "Goblins come at you waving forks and spoons, and a giant rat leaps off the cake!",
+        choices: [{ text: "Fight!", fight: { map: "goblin-warren", monsters: [["Goblin Warrior", 1], ["Giant Rat", 1]] }, win: "cake" }]
+      },
+      cake: {
+        scene: "The cake",
+        text: "The birthday cake is made of mud and beetles. Under it, you find a hidden chest of goblin coins. And a party hat, which you put on, because why not.",
+        gain: { gp: 20, items: ["A goblin party hat"] },
+        choices: [{ text: "Go to the throne room", go: "throne" }]
+      },
+      throne: {
+        scene: "Prince Snivel",
+        text: "In the throne room, goblins in party hats throw food at each other. On a wagon throne sits Queen Grotta, with a crown of spoons. Beside her sits a small goblin with a HUGE frown: Prince Snivel. A tired jester tied to a post juggles sadly. \"BORING!\" screams Snivel. The queen turns to you. \"More entertainers? Make my boy laugh, or join the jester on the post!\"",
+        choices: [
+          { text: "Tell a joke about smelly feet", check: "Performance", dc: 14, pass: "laugh", fail: "boring" },
+          { text: "Fall over on purpose, really dramatically", check: "Acrobatics", dc: 13, pass: "laugh", fail: "boring" },
+          { text: "Sneak behind the post and untie Jasper", check: "Sleight of Hand", dc: 12, pass: "jasper", fail: "brawl" }
+        ]
+      },
+      boring: {
+        scene: "Not funny",
+        text: "Silence. Snivel's frown gets even bigger. \"BORING!\" A goblin throws a cake at you. It hits you right in the face. You stagger, slip on the cake, spin around twice, and sit down hard in a jug of mushroom juice. And then you hear it: a tiny snort.",
+        choices: [{ text: "Make it worse, on purpose", go: "laugh" }]
+      },
+      laugh: {
+        scene: "The first laugh",
+        text: "Prince Snivel snorts. Then he giggles. Then he falls off his throne laughing, kicking his feet, tears rolling down his cheeks. \"AGAIN! DO IT AGAIN!\" The whole goblin court roars with joy. Queen Grotta wipes her eyes and cuts Jasper free herself. \"Guests of honour!\" she cries. The goblins shower you with birthday presents.",
+        gain: { gp: 30 },
+        choices: [{ text: "Take Jasper home", go: "ending" }]
+      },
+      jasper: {
+        scene: "A free jester",
+        text: "While the goblins argue about cake, you untie Jasper's ropes. He winks, then juggles three goblin daggers right out of their owners' belts, and juggles them so badly that he drops one on the queen's crown. CLANG. Prince Snivel snorts. Then he laughs, and laughs, and can't stop laughing.",
+        choices: [{ text: "Bow", go: "laugh" }]
+      },
+      brawl: {
+        scene: "Party brawl!",
+        text: "\"THIEVES!\" shrieks the queen. The party turns into a brawl, and Queen Grotta herself comes at you, swinging a giant spoon.",
+        choices: [{ text: "Fight the queen", fight: { map: "goblin-throne", monsters: [["Goblin Boss", 1]] }, win: "spoon" }]
+      },
+      spoon: {
+        scene: "CLONK",
+        text: "Queen Grotta's crown of spoons falls off and lands on her own head with a CLONK, and she sits down, dazed, with the crown over her eyes. Prince Snivel stares. Then he laughs so hard he falls off his throne.",
+        choices: [{ text: "That'll do", go: "laugh" }]
+      },
+      ending: {
+        scene: "The best show ever",
+        text: "You come down out of the hills with Jolly Jasper on your shoulders, juggling. That evening he puts on the best show of his life in Merrydale's square, and tells the story of how a goblin prince laughed for the very first time. Everyone laughs. The town pays you. And far away in the Gristle Hills, if you listen carefully, you can still hear a small goblin giggling.",
+        gain: { gp: 60 },
+        end: true
+      }
+    }
   }
 };
 

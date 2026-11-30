@@ -2504,6 +2504,70 @@ const PREMADE_MAPS = [
       "#..##..........##..#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Goblin Prince's Birthday" (adventure.html?story=jester) ----
+  {
+    key: "goblin-road",
+    name: "🪨 The Goblin Road",
+    about: "A hill path between boulders and thorn bushes, scattered with dropped juggling balls.",
+    level: "The Goblin Prince's Birthday, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "TT...T.......T...TTT",
+      "T.......:..........T",
+      "S....T.....T.....T..",
+      "......:.............",
+      "..T........:...T....",
+      ".......T............",
+      "T...........T.....:T",
+      "TT...:...T.......TTT"
+    ]
+  },
+  {
+    key: "goblin-warren",
+    name: "🕳️ The Goblin Warren",
+    about: "Low twisty tunnels decorated for a goblin party. Starts in fog.",
+    level: "The Goblin Prince's Birthday, scene 2",
+    ground: "stone",
+    fog: true,
+    light: [["dim", 1, 1, 18, 8]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S..#....:...#.....#",
+      "#...#........#..:..#",
+      "#.......##.........#",
+      "###.#...##...###.###",
+      "#...#........#.....#",
+      "#.:......:.........#",
+      "#...#....##..#..:..#",
+      "#...#....##..#.....#",
+      "####################"
+    ]
+  },
+  {
+    key: "goblin-throne",
+    name: "🎉 The Goblin Throne Room",
+    about: "A big cave decorated for a goblin birthday, with a wagon throne and a post for the jester.",
+    level: "The Goblin Prince's Birthday, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 7], ["bright", 13, 2, 5, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..::..........##..#",
+      "#..............##..#",
+      "S.......T..........#",
+      "#..::..............#",
+      "#..........::......#",
+      "#..::..............#",
+      "#..................#",
+      "####################"
+    ]
   }
 ];
 

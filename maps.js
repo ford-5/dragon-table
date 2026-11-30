@@ -3071,6 +3071,67 @@ const PREMADE_MAPS = [
       "#..T...........TT..#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Labyrinth of Lost Things" (adventure.html?story=labyrinth), levels 3-5 ----
+  {
+    key: "lost-gate",
+    name: "🗝️ The Gate of Lost Keys",
+    about: "A gate made of thousands of lost keys, with walls of umbrellas and boots.",
+    level: "The Labyrinth of Lost Things, scene 1",
+    ground: "stone",
+    fog: false,
+    light: [["dark", 0, 0, 20, 8], ["dim", 8, 2, 4, 4]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#......#....#......#",
+      "#..##..#....#..##..#",
+      "S..##...........##.#",
+      "#.........::.......#",
+      "#..##..#....#..##..#",
+      "#......#....#......#",
+      "####################"
+    ]
+  },
+  {
+    key: "lost-hall",
+    name: "👑 The Hall of Lost Things",
+    about: "A vast hall piled with lost treasure: crowns, chests, lamps and swords.",
+    level: "The Labyrinth of Lost Things, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8], ["bright", 4, 2, 2, 2], ["bright", 14, 4, 2, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#.TT.....TT.....TT.#",
+      "#..................#",
+      "S....T.......T.....#",
+      "#.........:........#",
+      "#..T.....TT.....T..#",
+      "#.TT............TT.#",
+      "####################"
+    ]
+  },
+  {
+    key: "maze-heart",
+    name: "🌸 The Heart of the Maze",
+    about: "A secret garden of lost flowers under a ceiling of lost stars.",
+    level: "The Labyrinth of Lost Things, scene 3",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#T..T....##....T..T#",
+      "#..................#",
+      "S....TT......TT....#",
+      "#........::........#",
+      "#....TT......TT....#",
+      "#T..T....##....T..T#",
+      "####################"
+    ]
   }
 ];
 

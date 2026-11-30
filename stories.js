@@ -4516,6 +4516,76 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  labyrinth: {
+    title: "🐂 The Labyrinth of Lost Things",
+    about: "Level 3–5: under the town of Mislaid is a maze where every lost thing ends up. A girl's lost voice is down there.",
+    minLevel: 3,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "The well",
+        text: "In the town of Mislaid, a girl called Pip has lost her voice: really lost it, it's gone. Granny Fennick leads you to an old well. \"Under the town is the Labyrinth of Lost Things,\" she says. \"Everything lost in Mislaid ends up there. Bring back Pip's voice.\" At the bottom of the well, a gate made of thousands of lost keys blocks the way. Beyond it, hyenas cackle and gruff voices argue over a sack of stolen spoons.",
+        choices: [
+          { text: "Sneak past", check: "Stealth", dc: 14, pass: "hall", fail: "gnolls" },
+          { text: "Listen to what they're saying", check: "Perception", dc: 13, pass: "overheard", fail: "gnolls" }
+        ]
+      },
+      overheard: {
+        scene: "Overheard",
+        text: "\"The boss says lose MORE gold tonight. Then we pick it up down here. Easy!\" So the gnolls are stealing from the town on purpose, using the labyrinth. They wander off, laughing, and you slip through the gate.",
+        choices: [{ text: "Into the labyrinth", go: "hall" }]
+      },
+      gnolls: {
+        scene: "Gnolls!",
+        text: "A gnoll spots you and howls. His hyena bares its teeth.",
+        choices: [{ text: "Fight!", fight: { map: "lost-gate", monsters: [["Gnoll Warrior", 1], ["Hyena", 1]] }, win: "hall" }]
+      },
+      hall: {
+        scene: "The hall of lost things",
+        text: "Corridors of left gloves, unsent letters and forgotten umbrellas lead to a vast hall piled with treasure. Very faintly, you hear a girl singing. On a high shelf is a glass bottle with a voice inside it. Between you and the shelf is a treasure chest that looks... a little too eager.",
+        choices: [
+          { text: "Poke the chest with a stick first", check: "Investigation", dc: 12, pass: "bottle", fail: "mimic" },
+          { text: "Climb straight up to the bottle", go: "mimic" }
+        ]
+      },
+      mimic: {
+        scene: "Teeth!",
+        text: "The chest opens its lid, and it has teeth. A LOT of teeth.",
+        choices: [{ text: "Fight the mimic", fight: { map: "lost-hall", monsters: [["Mimic", 1]] }, win: "bottle" }]
+      },
+      bottle: {
+        scene: "Pip's voice",
+        text: "You climb the shelf and take the bottle: inside, a tiny voice sings. And you find something you lost long ago, lying right beside it. Then, from the heart of the maze, comes a deep, sad rumble.",
+        choices: [{ text: "Go to the heart of the maze", go: "heart" }]
+      },
+      heart: {
+        scene: "Mossback",
+        text: "In a garden of lost flowers under lost stars sits a huge minotaur, sewing the ear back on a lost teddy bear. \"More thieves,\" he rumbles sadly. \"Everything here is LOST. Lost things are mine to keep safe.\" He puts the bear down very gently, and picks up an axe.",
+        choices: [
+          { text: "\"We're not thieves. The gnolls are.\"", check: "Persuasion", dc: 15, pass: "friend", fail: "fight" },
+          { text: "Sing to him", check: "Performance", dc: 14, pass: "friend", fail: "fight" }
+        ]
+      },
+      fight: {
+        scene: "The keeper",
+        text: "Mossback charges, horns lowered!",
+        choices: [{ text: "Fight Mossback", fight: { map: "maze-heart", monsters: [["Minotaur of Baphomet", 1]] }, win: "friend" }]
+      },
+      friend: {
+        scene: "A friend",
+        text: "Mossback stops. He sits down heavily among the flowers. \"Nobody ever comes down here to visit,\" he says. \"Only to take.\" He lets you keep Pip's voice, gives you the gnolls' stolen hoard to return to the town, and asks, very quietly, if you'll come back one day.",
+        gain: { gp: 150 },
+        choices: [{ text: "Promise to visit, and climb back up", go: "ending" }]
+      },
+      ending: {
+        scene: "Pip sings",
+        text: "The whole town is waiting at the well. You uncork the bottle, and Pip's voice flies out, finds her, and she SINGS: the best song the spring fair has ever heard. The council pays you. And under the town, on quiet evenings, you can hear a minotaur humming along.",
+        gain: { gp: 300, items: ["Something you lost long ago"] },
+        end: true
+      }
+    }
   }
 };
 

@@ -80,6 +80,7 @@
           <option value="ratrevenge">👑 The Rat King&#39;s Revenge</option>
           <option value="winter">🌨️ The Endless Winter</option>
           <option value="menagerie">🦚 Lord Ashcombe&#39;s Menagerie</option>
+          <option value="labyrinth">🐂 The Labyrinth of Lost Things</option>
           </optgroup>
         </select>
       </label>
@@ -315,7 +316,11 @@
       // The Kobold Bakery Raid (levels 1-2)
       bakeryraid: { title: "The Night Raid", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Kobold Warrior", "Giant Rat"], mode: "round", map: "bakery-night" },
       crumbtunnels: { title: "The Crumb Tunnels", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Kobold Warrior", "Giant Fire Beetle", "Giant Centipede"], mode: "round", map: "crumb-tunnels" },
-      ovenhall: { title: "The Oven Hall", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Pseudodragon", 1]], core2: [["Pseudodragon", 1], ["Kobold Warrior", 2]], fillers: ["Kobold Warrior", "Giant Rat"], mode: "round", map: "oven-hall" }
+      ovenhall: { title: "The Oven Hall", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Pseudodragon", 1]], core2: [["Pseudodragon", 1], ["Kobold Warrior", 2]], fillers: ["Kobold Warrior", "Giant Rat"], mode: "round", map: "oven-hall" },
+      // The Labyrinth of Lost Things (levels 3-5)
+      lostgate: { title: "The Gate of Lost Keys", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 4: [["Gnoll Warrior", 1]], 5: [["Gnoll Warrior", 2]] }, fillers: ["Gnoll Warrior", "Giant Hyena", "Hyena"], mode: "round", map: "lost-gate" },
+      losthall: { title: "The Hall of Lost Things", target: "low", fraction: 1, perHeroCap: 1, core: [["Mimic", 1]], coreByLevel: { 3: [["Mimic", 1]], 4: [["Mimic", 1], ["Rust Monster", 1]], 5: [["Mimic", 1], ["Rust Monster", 1], ["Gelatinous Cube", 1]] }, fillers: ["Shadow", "Gray Ooze"], mode: "round", map: "lost-hall" },
+      minotaur: { title: "The Keeper of the Maze", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Minotaur of Baphomet", 1]], coreByLevel: { 3: [["Minotaur of Baphomet", 1]], 4: [["Minotaur of Baphomet", 1], ["Gnoll Warrior", 2]], 5: [["Minotaur of Baphomet", 1], ["Minotaur of Baphomet", 1]] }, fillers: ["Gnoll Warrior", "Hyena"], mode: "round", map: "maze-heart" }
     };
 
     function findMonster(name) {
@@ -475,7 +480,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -4757,6 +4762,90 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE LABYRINTH OF LOST THINGS (levels 3-5, written for Dragon Table)
+    // A maze where every lost thing ends up, and its lonely minotaur keeper.
+    // =====================================================================
+    function buildLabyrinth(level, size, root, h) {
+      document.title = "The Labyrinth of Lost Things: a free adventure for level 3–5";
+      root.append(make("h1", "", "The Labyrinth of Lost Things"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 3 to 5 · about 3 hours · a strange, magical maze with a gentle twist"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "The labyrinth is where lost things go: socks, keys, umbrellas, memories, and sometimes voices and names. Let the players find funny and sad lost things as they explore.",
+        "The minotaur isn't evil: he's the keeper of lost things, and he's very lonely. He fights because he thinks the heroes are thieves.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("The town of Mislaid has always lost things more than other towns. Nobody minded: keys, gloves, the odd sheep. But last week, a girl called Pip lost her VOICE. She opened her mouth to sing at the spring fair and nothing came out. The town's oldest woman, Granny Fennick, knows why: under the town is the Labyrinth of Lost Things, where everything lost in Mislaid ends up, and a minotaur called Mossback keeps it all safe. Somebody has been sending things down there on purpose. That somebody is a gnoll chief who found the labyrinth's back door and is using it to steal: he 'loses' things from the town and then collects them from the maze. Pip's voice was an accident: it flew in through the open door.");
+      h.para("Reward: 300 gp from the town council, Pip's thanks (in song), and the chance to find something each hero lost long ago.");
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The gate of lost keys");
+      h.read("Granny Fennick leads you to a well behind the bakery. \"Down there,\" she says. \"Bring back Pip's voice. And if you see my wedding ring, I lost it in 1983.\" At the bottom of the well, a tunnel leads to a gate made entirely of lost keys, thousands of them, rusted together. Beyond it, the labyrinth stretches into the dark: walls of stacked umbrellas, single socks and forgotten books. And from the shadows, you hear giggling: the cackle of hyenas, and gruff voices arguing over a bag of stolen silver spoons.");
+      h.checks([
+        ["Perception (the gnolls)", "13", "The heroes spot the gnolls before they're seen, and hear their plan: \"The boss says lose more gold tonight.\""],
+        ["Investigation (the key gate)", "12", "One key in the gate is new and shiny: it's the gnolls' back-door key. It opens a shortcut to scene 3."],
+        ["Stealth (slip past)", "14", "The heroes sneak past the gnolls into the labyrinth: no fight."]
+      ]);
+      root.append(encounterCard("lostgate", level, size, [
+        "Gnolls and their hyenas, sorting stolen goods. They fight to keep their loot and run if half of them fall.",
+        "The # squares are walls of lost things (umbrellas, books, boots). It's dark: only lanterns light the gate.",
+        "Map: The Gate of Lost Keys (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The hall of lost things");
+      h.read("The labyrinth twists and turns. Every corridor is full of lost things: a whole room of left gloves, a cupboard of lost tempers (it growls), a wall of letters never sent. Then you enter a vast hall piled high with treasure: crowns, swords, chests and lamps. Somewhere in it, very faintly, you hear a girl singing. As you step forward, the nearest treasure chest opens its lid, and you see that it has teeth.");
+      h.checks([
+        ["Perception (the singing)", "13", "Pip's voice is trapped in a little glass bottle on the highest shelf. Reaching it needs Athletics DC 12."],
+        ["Arcana (the hall)", "13", "Lost things that stay down here long enough come alive. Not all of them are friendly."],
+        ["Investigation (lost things)", "12", "Each hero finds something they lost long ago: a toy, a letter, a lucky coin. (Ask the player what it is!)"]
+      ]);
+      root.append(encounterCard("losthall", level, size, [
+        "A mimic pretending to be a treasure chest, and lost shadows that peel off the walls, cold and hungry. At level 4 and 5, a rust monster that eats lost swords (and yours), and at level 5 a gelatinous cube full of lost umbrellas.",
+        "The T squares are treasure piles. The ☀️ squares glow with the light of lost lamps.",
+        "Map: The Hall of Lost Things (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The keeper of the maze");
+      h.read("At the heart of the labyrinth is a garden, of all things: lost flowers growing in lost pots, under a ceiling of lost stars. In the middle sits a huge minotaur, holding a lost teddy bear in one enormous hand and carefully sewing its ear back on. He looks up. His eyes are sad and very tired. \"More thieves,\" he rumbles. \"First the hyena men, now you. Everything here is LOST. Lost things are mine to keep safe.\" He puts down the bear, very gently, and picks up an axe.");
+      h.checks([
+        ["Persuasion (Mossback)", "15", "Mossback listens. He didn't know the gnolls were stealing on purpose. He lets Pip's voice go, and asks the heroes to stop the gnoll chief."],
+        ["Insight (Mossback)", "12", "He's not angry: he's lonely. Nobody ever comes down here to visit, only to take."],
+        ["Performance (sing to him)", "14", "Someone sings: Mossback stops, and listens, and cries a little. Then he asks if they'll come back and sing again."]
+      ]);
+      root.append(encounterCard("minotaur", level, size, [
+        "Mossback the minotaur. The gnoll chief's warriors (and their hyenas) arrive mid-fight and attack everyone, Mossback included. Level 5: Mossback's sister, Bramblehorn, joins him.",
+        "Mossback stops the moment someone convinces him the heroes aren't thieves (Persuasion DC 15 as an action, or DC 12 if the heroes give back something lost).",
+        "The T squares are flowerbeds and trees. The light here is lost starlight: dim everywhere.",
+        "Map: The Heart of the Maze (comes with the fight button)."
+      ]));
+      h.para("Treasure: the gnoll chief's stolen hoard (300 gp, most of it belonging to Mislaid's townsfolk), Granny Fennick's wedding ring, and one lost magic item for the party: a Rare item from the Library of your choice, if your table uses them.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("When you climb out of the well, the whole town of Mislaid is waiting. You uncork the little bottle, and Pip's voice flies out, finds her, and she opens her mouth and SINGS: loud, clear and wonderful, the best song the spring fair has ever heard. Granny Fennick puts her wedding ring back on and cries. And under the town, if you listen at the well on quiet evenings, you can hear a minotaur humming along.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Mossback asks the heroes to visit. He has found something lost that belongs to one of them, but he won't say what until they come back.",
+        "The gnoll chief escaped through the back door, with the key. Where else does the labyrinth connect to?",
+        "Somebody in Mislaid lost their shadow. It's down in the maze, and it doesn't want to come back."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["lostgate", "losthall", "minotaur"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for making peace with Mossback). Gold: 300 from the council, plus the gnolls' hoard.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Labyrinth of Lost Things is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -4776,6 +4865,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.labyrinth = [3, 4, 5];
     STORY_LEVELS.menagerie = [3, 4, 5];
     STORY_LEVELS.winter = [3, 4, 5];
     STORY_LEVELS.ratrevenge = [3, 4, 5];

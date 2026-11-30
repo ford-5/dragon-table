@@ -763,29 +763,53 @@ function buySpecialItem(character, item, free) {
 // Item ideas that suit a hero's class: [name, type, picks, how it looks]. {N} = the hero's name.
 const ITEM_IDEAS = {
   Barbarian: [["{N}'s Thunder Totem", "Wondrous item", [["resist", "Bludgeoning"], ["heal"]], "A bear-tooth necklace that hums before a storm"],
-              ["Stormbreaker", "Weapon", [["weapon"], ["returning"]], "A heavy axe with lightning patterns down the blade"]],
+              ["Stormbreaker", "Weapon", [["weapon"], ["returning"]], "A heavy axe with lightning patterns down the blade"],
+              ["{N}'s Wolfskin Mantle", "Wondrous item", [["stride"], ["darkvision"]], "A grey wolf pelt worn over the shoulders"],
+              ["Bracers of the Mountain", "Wondrous item", [["saves"], ["skill", "Athletics"]], "Stone-studded bracers heavy as boulders"]],
   Bard:      [["{N}'s Silver Lute", "Wondrous item", [["skill", "Performance"], ["spell1", "Charm Person"]], "A lute with strings that glitter like moonlight"],
-              ["Mask of a Thousand Smiles", "Wondrous item", [["skill", "Deception"], ["telepathy"]], "A painted mask that seems to wink"]],
+              ["Mask of a Thousand Smiles", "Wondrous item", [["skill", "Deception"], ["telepathy"]], "A painted mask that seems to wink"],
+              ["{N}'s Golden Tuning Fork", "Wondrous item", [["spell1", "Thunderwave"]], "A fork that rings a note only friends can hear"],
+              ["Ribbon of Applause", "Wondrous item", [["saves"], ["skill", "Persuasion"]], "A red silk ribbon that flutters when people clap"]],
   Cleric:    [["{N}'s Dawn Pendant", "Wondrous item", [["heal"], ["light"], ["resist", "Necrotic"]], "A golden sun on a chain, always warm"],
-              ["Shield of the Faithful", "Armor or shield", [["ac"]], "A white shield with a holy symbol that glows faintly"]],
+              ["Shield of the Faithful", "Armor or shield", [["ac"]], "A white shield with a holy symbol that glows faintly"],
+              ["{N}'s Bell of Waking", "Wondrous item", [["spell1", "Healing Word"], ["skill", "Insight"]], "A little silver bell with a soft, clear chime"],
+              ["Censer of Holy Smoke", "Wondrous item", [["spell1", "Bless"], ["resist", "Radiant"]], "A brass censer that smells of cedar and honey"]],
   Druid:     [["{N}'s Living Staff", "Staff", [["spell1", "Entangle"], ["climb"]], "A twisted branch that still grows leaves"],
-              ["Seashell of the Tides", "Wondrous item", [["water"], ["skill", "Nature"]], "A spiral shell that always sounds like the sea"]],
+              ["Seashell of the Tides", "Wondrous item", [["water"], ["skill", "Nature"]], "A spiral shell that always sounds like the sea"],
+              ["{N}'s Acorn of Sleep", "Wondrous item", [["spell1", "Sleep"], ["trinket", "Smells of fresh forest after rain"]], "A golden acorn on a leather cord"],
+              ["Antler Crown", "Wondrous item", [["telepathy"], ["skill", "Animal Handling"]], "A circlet of small deer antlers wrapped in ivy"]],
   Fighter:   [["{N}'s Oathblade", "Weapon", [["weapon"], ["light"]], "A sword with a name engraved in old letters"],
-              ["Shield of the Last Stand", "Armor or shield", [["ac"], ["heal"]], "A battered shield that has never broken"]],
+              ["Shield of the Last Stand", "Armor or shield", [["ac"], ["heal"]], "A battered shield that has never broken"],
+              ["{N}'s Commander's Cloak", "Wondrous item", [["saves"], ["skill", "Intimidation"]], "A red cloak with a golden lion clasp"],
+              ["Gauntlets of the Iron Grip", "Wondrous item", [["weapon"], ["skill", "Athletics"]], "Steel gauntlets that never let go"]],
   Monk:      [["{N}'s Wind-Step Sandals", "Wondrous item", [["stride"], ["climb"]], "Light straw sandals that never wear out"],
-              ["Prayer Beads of Calm", "Wondrous item", [["saves"]], "Smooth wooden beads that click softly"]],
+              ["Prayer Beads of Calm", "Wondrous item", [["saves"]], "Smooth wooden beads that click softly"],
+              ["{N}'s Lotus Wraps", "Wondrous item", [["ac"]], "Simple cloth hand-wraps embroidered with white lotuses"],
+              ["Gourd of Still Water", "Wondrous item", [["water"], ["heal"]], "A dried gourd that's always full of cool water"]],
   Paladin:   [["{N}'s Sunsteel Sword", "Weapon", [["weapon"], ["light"], ["resist", "Necrotic"]], "A sword that shines like dawn"],
-              ["Helm of the Vow", "Armor or shield", [["saves"]], "A shining helmet with wings on the sides"]],
+              ["Helm of the Vow", "Armor or shield", [["saves"]], "A shining helmet with wings on the sides"],
+              ["{N}'s Lion Banner", "Wondrous item", [["saves"], ["light"]], "A small banner with a golden lion that shines in the dark"],
+              ["Gauntlet of Mercy", "Wondrous item", [["heal"], ["spell1", "Cure Wounds"]], "A white gauntlet with a heart engraved on the palm"]],
   Ranger:    [["{N}'s Hawk-Eye Bow", "Weapon", [["weapon"], ["darkvision"]], "A longbow carved with flying hawks"],
-              ["Cloak of the Wild", "Wondrous item", [["skill", "Stealth"], ["climb"]], "A mossy green cloak that smells of pine"]],
+              ["Cloak of the Wild", "Wondrous item", [["skill", "Stealth"], ["climb"]], "A mossy green cloak that smells of pine"],
+              ["{N}'s Hunting Horn", "Wondrous item", [["spell1", "Hunter's Mark"], ["skill", "Survival"]], "A carved ox horn that echoes far across the hills"],
+              ["Boots of the Silent Trail", "Wondrous item", [["stride"], ["skill", "Stealth"]], "Soft boots that leave no tracks"]],
   Rogue:     [["{N}'s Shadow Dagger", "Weapon", [["weapon"], ["returning"]], "A black dagger that's hard to look at directly"],
-              ["Gloves of Quiet Fingers", "Wondrous item", [["skill", "Sleight of Hand"], ["climb"]], "Thin grey gloves that make no sound"]],
+              ["Gloves of Quiet Fingers", "Wondrous item", [["skill", "Sleight of Hand"], ["climb"]], "Thin grey gloves that make no sound"],
+              ["{N}'s Moonleaf Cloak", "Wondrous item", [["skill", "Stealth"], ["climb"]], "A grey-green cloak that blends into shadows and smells of rain"],
+              ["The Whisperwind Ring", "Ring", [["spell2", "Misty Step"], ["telepathy"]], "A thin silver ring shaped like a curl of wind"]],
   Sorcerer:  [["{N}'s Ember Heart", "Wondrous item", [["spell1", "Burning Hands"], ["resist", "Fire"]], "A red crystal that beats like a heart"],
-              ["Crown of Sparks", "Wondrous item", [["spell2", "Scorching Ray"]], "A thin copper circlet crackling with sparks"]],
+              ["Crown of Sparks", "Wondrous item", [["spell2", "Scorching Ray"]], "A thin copper circlet crackling with sparks"],
+              ["{N}'s Storm Pearl", "Wondrous item", [["resist", "Lightning"], ["spell1", "Thunderwave"]], "A pearl with a tiny storm swirling inside"],
+              ["Scarf of Drifting", "Wondrous item", [["spell1", "Jump"], ["stride"]], "A long blue scarf that floats as if underwater"]],
   Warlock:   [["{N}'s Whispering Ring", "Ring", [["telepathy"], ["darkvision"]], "A black ring that whispers secrets at night"],
-              ["Lantern of the Pact", "Wondrous item", [["light"], ["spell1", "Shield"]], "A lantern with a purple flame"]],
+              ["Lantern of the Pact", "Wondrous item", [["light"], ["spell1", "Shield"]], "A lantern with a purple flame"],
+              ["{N}'s Eye of Shadows", "Wondrous item", [["spell2", "Darkness"], ["darkvision"]], "A black glass eye on a chain that blinks on its own"],
+              ["Contract of Ashes", "Wondrous item", [["resist", "Fire"], ["skill", "Deception"]], "A scorched scroll signed in glowing ink"]],
   Wizard:    [["{N}'s Star-Map Spellbook", "Wondrous item", [["spell1", "Magic Missile"], ["skill", "Arcana"]], "A spellbook whose pages show the night sky"],
-              ["Owl-Eyed Spectacles", "Wondrous item", [["darkvision"], ["skill", "Investigation"]], "Round spectacles with golden owl frames"]]
+              ["Owl-Eyed Spectacles", "Wondrous item", [["darkvision"], ["skill", "Investigation"]], "Round spectacles with golden owl frames"],
+              ["{N}'s Pocket Familiar Bell", "Wondrous item", [["trinket", "Rings to call a tiny paper bird that carries notes"], ["skill", "History"]], "A brass bell no bigger than a thimble"],
+              ["Robe of the Starry Night", "Wondrous item", [["spell1", "Shield"], ["saves"]], "A deep blue robe stitched with silver stars that twinkle"]]
 };
 // THE READY-MADE SHELF: special items anyone can buy in the Workshop.
 // [name, kind, powers [[key, choice]], how it looks, who it suits]
@@ -825,13 +849,13 @@ function readyMadeItems() {
   });
 }
 
-// Three ideas for this hero: two for their class, one for any adventurer
+// Ideas for this hero: four for their class (and one for a second class), then one for any adventurer
 function recommendSpecialItems(character) {
   const first = String(character.name || "Hero").split(" ")[0];
-  const ideas = (ITEM_IDEAS[character.className] || ITEM_IDEAS.Fighter).concat(
+  const ideas = (ITEM_IDEAS[character.className] || ITEM_IDEAS.Fighter).slice(0, 4).concat(
     character.secondClass && ITEM_IDEAS[character.secondClass] ? [ITEM_IDEAS[character.secondClass][0]] : [],
     [["{N}'s Lucky Charm", "Wondrous item", [["heal"], ["light"]], "A little charm from home that has never let them down"]]);
-  return ideas.slice(0, 3).map(function (idea) {
+  return ideas.slice(0, 5).map(function (idea) {
     return makeShopItem(idea[0].replace("{N}", first), idea[1], idea[2].map(function (p) { return { key: p[0], choice: p[1] || "" }; }), idea[3]);
   });
 }

@@ -837,7 +837,20 @@ const ITEM_CATALOG = [
   ["Seven-League Sandals", "Wondrous item", [["stride"], ["climb"], ["spell1", "Jump"]], "Sandals with tiny wings stitched on the heels", "Monks and messengers"],
   ["The Everwarm Mug", "Wondrous item", [["trinket", "Any drink poured into it stays hot (or cold) forever"]], "A chunky clay mug with a smiling face", "Everyone (it's mostly for cocoa)"],
   ["Stormcaller's Horn", "Wondrous item", [["spell2", "Shatter"], ["resist", "Thunder"]], "A huge curved horn wrapped in copper wire", "Barbarians and storm lovers"],
-  ["Ring of the Deep", "Ring", [["water"], ["resist", "Cold"], ["darkvision"]], "A ring of blue coral that is always a little damp", "Sea adventurers"]
+  ["Ring of the Deep", "Ring", [["water"], ["resist", "Cold"], ["darkvision"]], "A ring of blue coral that is always a little damp", "Sea adventurers"],
+  // Batch 2 (auto mode)
+  ["Pocket Rainbow", "Wondrous item", [["trinket", "Throws a tiny rainbow across the room whenever you smile"]], "A glass marble with colours swirling inside", "Anyone who needs cheering up"],
+  ["The Talking Hat", "Wondrous item", [["trinket", "Gives terrible advice in a posh voice"], ["skill", "History"]], "A floppy purple hat with a face stitched on the brim", "Wizards with a sense of humour"],
+  ["Snowfall Snowglobe", "Wondrous item", [["resist", "Cold"], ["trinket", "Shake it and a little snow falls around you"]], "A snowglobe with a tiny mountain village inside", "Winter travellers"],
+  ["Ghostlight Candle", "Wondrous item", [["light"], ["resist", "Necrotic"]], "A white candle whose flame never flickers, even in wind", "Ghost hunters"],
+  ["Compass of True North", "Wondrous item", [["skill", "Survival"], ["trinket", "Always points to where you most want to go"]], "A brass compass with a needle shaped like a tiny arrow", "Explorers who get lost a lot"],
+  ["Gloves of the Gentle Touch", "Wondrous item", [["skill", "Animal Handling"], ["heal"]], "Soft fawn-coloured gloves that animals love", "Animal lovers"],
+  ["Helm of the Watchful Owl", "Armor or shield", [["darkvision"], ["skill", "Perception"]], "A bronze helmet shaped like an owl's face", "Night guards"],
+  ["Anchor Pendant", "Wondrous item", [["saves"], ["water"]], "A silver anchor on a sailor's cord", "Sailors and captains"],
+  ["Quickstep Anklet", "Wondrous item", [["stride"], ["skill", "Acrobatics"]], "A chain of tiny silver bells that never jingle", "Dancers and acrobats"],
+  ["Storm-Iron Spear", "Weapon", [["weapon"], ["resist", "Lightning"]], "A black iron spear that crackles before a storm", "Warriors who like the weather"],
+  ["Book of a Thousand Recipes", "Wondrous item", [["trinket", "Turns any plain food into a delicious meal"], ["skill", "Persuasion"]], "A gravy-stained cookbook that smells of cinnamon", "Cooks, and anyone who has to make friends with an ogre"],
+  ["Shield of the Sunrise", "Armor or shield", [["ac"], ["light"], ["resist", "Radiant"]], "A gold shield painted with a rising sun", "Paladins and clerics"]
 ];
 // The shelf, as items ready to buy (the "skill2" placeholder above is just a second skill pick)
 function readyMadeItems() {

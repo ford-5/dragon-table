@@ -2885,6 +2885,67 @@ const PREMADE_MAPS = [
       "####..~~.....~~.####",
       "####################"
     ]
+  },
+  // ---- Maps for "The Great Fishing Contest" (adventure.html?story=fishing) ----
+  {
+    key: "lake-reeds",
+    name: "🎣 The Lake Shore",
+    about: "A sunny lake shore with a jetty, boats and reed beds.",
+    level: "The Great Fishing Contest, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "TT......::....T.....",
+      "S........:::........",
+      "....T...........::..",
+      "..........T.T.......",
+      "~~~~~~~...T.T..~~~~~",
+      "~~~~~~~~~.T.T.~~~~~~",
+      "~~::~~~~~~~~~~~~~::~",
+      "~~~~~~~~~~~~~~~~~~~~"
+    ]
+  },
+  {
+    key: "boathouse",
+    name: "🛶 The Boathouse",
+    about: "A rich man's private boathouse, with boats on racks and water inside.",
+    level: "The Great Fishing Contest, scene 2",
+    ground: "wood",
+    fog: false,
+    light: [["dim", 1, 1, 18, 6]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#TT....TT....TT....#",
+      "S..................#",
+      "#....~~~~~~~~~~....#",
+      "#....~~~~~~~~~~....#",
+      "#..................#",
+      "#TT....TT....TT....#",
+      "#########~~#########"
+    ]
+  },
+  {
+    key: "lake-middle",
+    name: "🌊 The Middle of the Lake",
+    about: "Open water in the middle of a lake, with a few boats bobbing on it.",
+    level: "The Great Fishing Contest, scene 3",
+    ground: "wood",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "~~~~~~~~~~~~~~~~~~~~",
+      "~~...~~~~~~~~~~...~~",
+      "~S...~~~~~~~~~~...~~",
+      "~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~...~~~~~~~~~",
+      "~~~~~~~~...~~~~~~~~~",
+      "~~...~~~~~~~~~~...~~",
+      "~~~~~~~~~~~~~~~~~~~~"
+    ]
   }
 ];
 

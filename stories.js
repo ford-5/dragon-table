@@ -4273,6 +4273,116 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  fishing: {
+    title: "🎣 The Great Fishing Contest",
+    about: "A cheater's magic lure hooked the lake's ancient monster at the fishing contest. Calm her down, and catch the real culprit.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Glassmere Lake",
+        text: "The Great Fishing Contest! Glassmere Lake sparkles, the whole village of Deeping is cheering on the shore, and you have a rod in your hands. A man in a very expensive hat, Lord Percival Pettigrew, keeps pulling out enormous fish, one after another, and smirking.",
+        choices: [
+          { text: "Fish!", check: "Survival", dc: 15, pass: "bigfish", fail: "boot" },
+          { text: "Watch Pettigrew's line", check: "Perception", dc: 12, pass: "lure", fail: "boot" }
+        ]
+      },
+      bigfish: {
+        scene: "A big one!",
+        text: "You haul in a big silver fish! The crowd cheers. Then the water near the reeds starts to bubble. Then boil.",
+        choices: [{ text: "Uh oh", go: "reeds" }]
+      },
+      boot: {
+        scene: "A boot",
+        text: "You catch an old boot. Pettigrew laughs at you. Then the water near the reeds starts to bubble. Then boil.",
+        choices: [{ text: "Uh oh", go: "reeds" }]
+      },
+      lure: {
+        scene: "A glowing lure",
+        text: "Under the water, Pettigrew's lure is glowing gold. Magic! Every fish in the lake is swimming toward it, and so is everything else: the water near the reeds is starting to boil.",
+        choices: [{ text: "Uh oh", go: "reeds" }]
+      },
+      reeds: {
+        scene: "Everything in the lake",
+        text: "Frogs as big as dogs leap out of the reeds, and a crocodile slides off a mud bank. They're all heading for Pettigrew's golden lure, and your boat is in the way!",
+        choices: [
+          { text: "Row hard for the shore", check: "Athletics", dc: 11, pass: "frog", fail: "lakeFight" },
+          { text: "Fight them off", go: "lakeFight" }
+        ]
+      },
+      frog: {
+        scene: "Almost made it",
+        text: "You almost reach the shore, but one giant frog leaps onto the jetty after you.",
+        choices: [{ text: "Fight the frog", fight: { map: "lake-reeds", monsters: [["Giant Frog", 1]] }, win: "nessie" }]
+      },
+      lakeFight: {
+        scene: "Frogs and crocodiles",
+        text: "A giant frog leaps into your boat, and a crocodile surges out of the water beside it!",
+        choices: [{ text: "Fight!", fight: { map: "lake-reeds", monsters: [["Giant Frog", 1], ["Crocodile", 1]] }, win: "nessie" }]
+      },
+      nessie: {
+        scene: "Old Nessie",
+        text: "A terrible, sad moan rolls across the lake. A long neck rises out of the water: Old Nessie, the lake's gentle three-hundred-year-old monster, with a golden lure hooked in her lip, thrashing in pain. The villagers gasp. Pettigrew is gone, and his footprints lead to a boathouse across the bay.",
+        choices: [
+          { text: "Go after Pettigrew first", go: "boathouse" },
+          { text: "Row straight out to Nessie", go: "rowout" }
+        ]
+      },
+      boathouse: {
+        scene: "The boathouse",
+        text: "Two guards in fancy uniforms block the boathouse door. Inside, you can hear Pettigrew packing his trophy case.",
+        choices: [
+          { text: "\"Your boss just hooked the town's favourite monster.\"", check: "Persuasion", dc: 13, pass: "caught", fail: "guards" },
+          { text: "Push past", go: "guards" }
+        ]
+      },
+      guards: {
+        scene: "Hired help",
+        text: "\"Nobody gets past us!\" A guard swings a club, and an archer behind him draws a bow.",
+        choices: [{ text: "Fight!", fight: { map: "boathouse", monsters: [["Tough", 1], ["Scout", 1]] }, win: "caught" }]
+      },
+      caught: {
+        scene: "Caught!",
+        text: "You catch Pettigrew halfway out of the back window with his trophy case. \"Do you know who I AM?\" he squeals. In the boathouse you find a receipt for a magic lure (\"WARNING: do not use near large creatures\") and his purse, which the village decides he owes them.",
+        gain: { gp: 40 },
+        choices: [{ text: "Row out to Nessie", go: "rowout" }]
+      },
+      rowout: {
+        scene: "In the middle of the lake",
+        text: "You row out through choppy water. Old Nessie is enormous, with flippers as big as doors and a gentle face crumpled with pain. Crocodiles circle her, drawn by the lure. She sees your boat and roars: not angry, scared.",
+        choices: [
+          { text: "Speak softly and hold out a fish", check: "Animal Handling", dc: 14, pass: "unhook", fail: "crocs" },
+          { text: "Fight off the crocodiles first", go: "crocs" }
+        ]
+      },
+      crocs: {
+        scene: "Crocodiles",
+        text: "Two crocodiles, crazed by the lure, lunge at your boat!",
+        choices: [{ text: "Fight them off", fight: { map: "lake-middle", monsters: [["Crocodile", 2]] }, win: "unhook" }]
+      },
+      unhook: {
+        scene: "Gently does it",
+        text: "Nessie lowers her huge head toward you, trembling. The golden lure is hooked deep in her lip.",
+        choices: [{ text: "Unhook it, very gently", check: "Medicine", dc: 12, pass: "free", fail: "tug" }]
+      },
+      tug: {
+        scene: "Ouch",
+        text: "Nessie flinches and nearly tips the boat over. You take a deep breath, steady your hands, and try again, slowly, slowly...",
+        choices: [{ text: "Try again", go: "free" }]
+      },
+      free: {
+        scene: "Free",
+        text: "The lure comes out. Nessie gives a long, deep sigh that ripples across the whole lake, and every creature circling her loses interest and swims away. She nuzzles your boat so hard it nearly tips over, then slides under the water with a gentle splash. You drop the lure into the deepest part of the lake.",
+        choices: [{ text: "Row back to shore", go: "ending" }]
+      },
+      ending: {
+        scene: "A fair contest",
+        text: "The contest is finished properly, with no cheating. Pettigrew spends the night in the stocks in his expensive hat, while children throw small, wet fish at him. Deeping pays you. And when the winner is announced, a long neck rises out of the lake at the end of the jetty, and drops a huge silver fish at your feet. The judges give you the Golden Rod.",
+        gain: { gp: 60, items: ["The Golden Rod"] },
+        end: true
+      }
+    }
   }
 };
 

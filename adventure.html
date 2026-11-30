@@ -64,6 +64,7 @@
           <option value="jester">🤡 The Goblin Prince&#39;s Birthday</option>
           <option value="lamps">🏮 The Night Without Lamps</option>
           <option value="toothache">🦷 The Dragon&#39;s Toothache</option>
+          <option value="fishing">🎣 The Great Fishing Contest</option>
           </optgroup>
           <optgroup label="⚔️ For heroes of level 3–5" id="lv35">
           <option value="fortress">🏰 The Iron Fist Fortress</option>
@@ -300,7 +301,11 @@
       // The Endless Winter (levels 3-5)
       blizzard: { title: "Wolves in the Blizzard", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Winter Wolf", 1]] }, fillers: ["Dire Wolf", "Wolf"], mode: "round", map: "blizzard-pass" },
       icelake: { title: "The Frozen Lake", target: "low", fraction: 1, perHeroCap: 1, core: [], coreByLevel: { 4: [["Polar Bear", 1]], 5: [["Polar Bear", 1], ["Ice Mephit", 2]] }, fillers: ["Ice Mephit"], mode: "round", map: "frozen-lake" },
-      frostfang: { title: "Old Frostfang", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Winter Wolf", 1]], coreByLevel: { 3: [["Winter Wolf", 1]], 4: [["Winter Wolf", 1], ["Dire Wolf", 2]], 5: [["Winter Wolf", 2], ["White Dragon Wyrmling", 1]] }, fillers: ["Winter Wolf", "Dire Wolf", "Wolf"], mode: "round", map: "frostfang-den" }
+      frostfang: { title: "Old Frostfang", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Winter Wolf", 1]], coreByLevel: { 3: [["Winter Wolf", 1]], 4: [["Winter Wolf", 1], ["Dire Wolf", 2]], 5: [["Winter Wolf", 2], ["White Dragon Wyrmling", 1]] }, fillers: ["Winter Wolf", "Dire Wolf", "Wolf"], mode: "round", map: "frostfang-den" },
+      // The Great Fishing Contest
+      reeds: { title: "Trouble in the Reeds", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Giant Frog", "Crocodile", "Piranha"], mode: "round", map: "lake-reeds" },
+      boathouse: { title: "The Cheater's Boathouse", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Tough", "Scout"], mode: "round", map: "boathouse" },
+      nessie: { title: "Old Nessie", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Crocodile", 2]], core2: [["Plesiosaurus", 1]], fillers: ["Crocodile", "Giant Frog"], mode: "round", map: "lake-middle" }
     };
 
     function findMonster(name) {
@@ -460,7 +465,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -4467,6 +4472,99 @@
 
       const footer = make("footer", "ps-footer");
       footer.append(make("p", "", "The Endless Winter is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
+    // =====================================================================
+    // THE GREAT FISHING CONTEST (written for Dragon Table)
+    // A cheater's magic lure hooked the lake's gentle monster.
+    // =====================================================================
+    function buildFishing(level, size, root, h) {
+      document.title = "The Great Fishing Contest: a free starter adventure";
+      root.append(make("h1", "", "The Great Fishing Contest"));
+      root.append(make("div", "ps-sub", "A free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · a lake monster and a cheat"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Start with an actual fishing contest! Let each hero roll Survival or Nature to catch fish: the biggest catch wins a prize (and the GM can describe hilariously small fish).",
+        "Old Nessie, the lake monster, is a gentle giant who's lived in the lake for three hundred years. She's not the villain: the villain is the cheat who hooked her.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Every summer, the village of Deeping holds the Great Fishing Contest on Glassmere Lake. The prize is the Golden Rod, and the winner's name is carved into the old oak by the jetty. This year, a rich visitor called Lord Percival Pettigrew wants to win so badly that he's cheating: he bought a magic lure from a travelling wizard, a glowing golden fish on a hook that draws every creature in the lake toward it. It works far too well. It drew the frogs, the crocodiles, the piranhas, and worst of all, Old Nessie, the gentle, ancient lake creature everyone in Deeping loves. The lure is now hooked in Nessie's lip, she's in pain and frightened, and she's thrashing through the lake, sinking boats. Pettigrew has hidden in his boathouse with his hired helpers, pretending nothing is his fault.");
+      h.para("Reward: 60 gp from the village of Deeping, the Golden Rod (if the heroes win the contest fair and square: it's worth 50 gp, and catches fish suspiciously well), and Nessie's friendship.");
+
+      h.heading("The contest (just for fun)");
+      h.bullets([
+        "Each hero rolls Survival or Nature. Under 10: a boot. 10-14: a small fish. 15-19: a big fish. 20 or more: a HUGE fish.",
+        "Lord Pettigrew always rolls a 25. Suspicious. A hero who watches him (Perception DC 12) sees his lure glowing gold under the water."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Trouble in the reeds");
+      h.read("Glassmere Lake sparkles in the summer sun. Boats and fishing lines are everywhere, and the whole village of Deeping is on the shore, cheering. A man in a very expensive hat, Lord Percival Pettigrew, keeps pulling out enormous fish, one after another, and smirking. Then the water near the reeds starts to bubble. Then it boils. Frogs as big as dogs leap out of the reeds, crocodiles slide off the mud banks, and little silver fish with very sharp teeth churn the water to foam. Every one of them is swimming toward Pettigrew's boat. And everyone's boat is in the way.");
+      h.checks([
+        ["Perception (Pettigrew's lure)", "12", "His fishing line has a glowing golden lure on it: magic. Every creature in the lake is swimming toward it."],
+        ["Athletics (row to shore)", "11", "The heroes row their boat (or someone else's) to safety before the creatures arrive: fewer enemies."],
+        ["Arcana (the lure)", "13", "A Lure of Calling: it pulls every creature nearby. Cutting the line, or covering the lure, stops the pull."]
+      ]);
+      root.append(encounterCard("reeds", level, size, [
+        "Giant frogs swallow small heroes. Crocodiles grab and drag. Piranhas only bite things in the water.",
+        "The ~ squares are the lake. The T squares are boats and the jetty posts; the : squares are reed beds.",
+        "Map: The Lake Shore (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The cheater's boathouse");
+      h.read("With the creatures driven off, Deeping counts its losses: three boats sunk, one fisherman up a tree, and Lord Pettigrew nowhere to be seen. His boat is drifting empty, his line snapped. Then a terrible, sad, booming moan rolls across the lake, and a long neck rises out of the water in the middle of Glassmere: Old Nessie, with a glowing golden lure hooked in her lip, thrashing in pain. The villagers gasp. An old woman starts to cry. Pettigrew's footprints lead to a private boathouse across the bay, guarded by men in fancy uniforms.");
+      h.checks([
+        ["Intimidation or Persuasion (the guards)", "13", "The guards were paid to keep people out, not to fight heroes. One or two walk away."],
+        ["Investigation (the boathouse)", "11", "A receipt from a travelling wizard: \"One Lure of Calling, 200 gp. WARNING: do not use near large creatures.\" And a box of stolen prize fish from other contestants."],
+        ["Stealth (sneak in)", "13", "The heroes catch Pettigrew trying to escape out of the back with his trophy case: Surprise."]
+      ]);
+      root.append(encounterCard("boathouse", level, size, [
+        "Pettigrew's hired helpers are Toughs and Scouts. They're bored and grumpy, and give up quickly once Pettigrew is caught.",
+        "Pettigrew himself doesn't fight. He hides behind a barrel and shouts \"Do you know who I AM?\"",
+        "The T squares are boats on racks and barrels. The ~ squares are the water inside the boathouse.",
+        "Map: The Boathouse (comes with the fight button)."
+      ]));
+      h.para("Treasure: the box of stolen prize fish (return them!), and Pettigrew's purse (40 gp, which the village decides he owes them for the sunk boats).");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Old Nessie");
+      h.read("In the middle of Glassmere Lake, Old Nessie thrashes in pain. She's enormous: a long neck, flippers as big as doors, and a gentle face like a horse made of green stone, crumpled with pain. The glowing lure is hooked deep in her lip, and every creature in the lake is still drawn to it, circling her, biting at her. You row out toward her through the choppy water. She sees your boat and roars, not angry, but scared. She doesn't know you've come to help.");
+      h.checks([
+        ["Animal Handling (calm Nessie)", "14", "Speaking softly, holding out a hand (and a big fish), the heroes calm her enough to come close."],
+        ["Sleight of Hand or Medicine (remove the lure)", "12", "A hero who gets next to her mouth can gently unhook the lure. At once, every creature in the lake loses interest and swims away."],
+        ["Athletics (hold the boat steady)", "12", "Nessie's thrashing makes waves. On a failure, the boat tips: everyone in it is in the water (with the crocodiles)."]
+      ]);
+      root.append(encounterCard("nessie", level, size, [
+        "Level 1: Nessie is too big and too gentle to fight. Crocodiles and frogs, drawn by the lure, circle her and attack the boat. The heroes must fight them off while someone unhooks the lure.",
+        "Level 2: Nessie herself thrashes at anything near her (Plesiosaurus stat block). She's in pain, not wicked. When she's at half Hit Points, or the lure is removed, she calms down at once.",
+        "Nobody should kill Nessie. The whole village would never forgive them.",
+        "The whole map is the lake (~) except the boats (.).",
+        "Map: The Middle of the Lake (comes with the fight button)."
+      ]));
+      h.para("Treasure: the Lure of Calling (a dangerous magic item: maybe throw it in the deepest part of the lake?). One hero can take an Uncommon magic item of your choice from the Library: a Ring of Jumping or Boots of Striding and Springing fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("When the lure comes out, Old Nessie gives a long, deep sigh that ripples across the whole lake. She lowers her great head to your boat and nuzzles it so hard it nearly tips over, and then she slides back under the water with a gentle splash. That evening, the Great Fishing Contest is finished, properly, with no cheating. Lord Pettigrew spends the night in the village stocks, wearing his expensive hat, while children throw (small, very wet) fish at him. And when the winner is announced, there's a surprise: a long neck rises out of the lake at the end of the jetty, and drops a huge silver fish onto the boards at your feet.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "The travelling wizard who sold the Lure of Calling has sold other dangerous things. A lot of other dangerous things.",
+        "Old Nessie keeps leaving gifts at the end of the jetty: shells, pearls, and once, an old bronze key from the bottom of the lake.",
+        "Lord Pettigrew swears revenge. He's rich, he's petty, and he's very, very determined."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["reeds", "boathouse", "nessie"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for saving Nessie without hurting her). Gold: 60 from Deeping, 40 from Pettigrew's purse, and the Golden Rod (50) for the contest winner.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Great Fishing Contest is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
       root.append(footer);
     }
 

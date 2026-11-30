@@ -902,7 +902,20 @@ const ITEM_CATALOG = [
   ["Lantern Beetle Jar", "Wondrous item", [["light"]], "A glass jar with a friendly glowing beetle inside", "Cave explorers"],
   ["Hat of Many Feathers", "Wondrous item", [["trinket", "Grows a different feather every day"]], "A floppy green hat", "Bards and show-offs"],
   ["The Snack Pouch", "Wondrous item", [["trinket", "Always has one warm biscuit inside"]], "A little cloth pouch that smells of baking", "Halflings and hungry heroes"],
-  ["Thimble of Mending", "Wondrous item", [["trinket", "Mends a small tear or crack when you tap it"]], "A silver thimble with tiny stars on it", "Tailors and clumsy adventurers"]
+  ["Thimble of Mending", "Wondrous item", [["trinket", "Mends a small tear or crack when you tap it"]], "A silver thimble with tiny stars on it", "Tailors and clumsy adventurers"],
+  // Batch 7 (auto mode): treasures from the newest adventures
+  ["Griffon Feather Cloak", "Wondrous item", [["spell1", "Feather Fall"], ["skill", "Perception"]], "A cloak of golden moulted griffon feathers, given freely", "Heroes who freed the menagerie"],
+  ["Ashcombe's Silver Whistle", "Wondrous item", [["skill", "Animal Handling"], ["trinket", "Any tame animal that hears it comes to you"]], "A silver whistle with a lord's crest, now used kindly", "Animal rescuers"],
+  ["The Broken Jewelled Collar", "Wondrous item", [["skill", "Intimidation"], ["heal"]], "A snapped collar of rubies, worn as a bracelet", "Anyone who stands up to bullies"],
+  ["Mittens of the Endless Winter", "Wondrous item", [["resist", "Cold"], ["trinket", "Snowflakes land on them and never melt"]], "Thick white mittens stitched with icicles", "Northern travellers"],
+  ["The Prize-Winning Rod", "Wondrous item", [["skill", "Survival"], ["trinket", "Always catches one fish for supper"]], "A fishing rod with a gold ribbon tied on it", "Patient anglers"],
+  ["Forge-Heart Hammer", "Weapon", [["weapon"], ["resist", "Fire"]], "A smith's hammer that's always warm to the touch", "Dwarves and blacksmiths"],
+  ["Lamp of the Long Night", "Wondrous item", [["light"], ["darkvision"]], "A brass lamp that glows even when it's out of oil", "Heroes who fear the dark"],
+  ["Ghost Ship Compass", "Wondrous item", [["skill", "Survival"], ["water"]], "A compass whose needle points to drowned things", "Sailors and treasure hunters"],
+  ["Honeycomb Amulet", "Wondrous item", [["heal"], ["trinket", "Tastes of honey when you lick it"]], "A golden amulet shaped like six-sided cells", "Kind healers"],
+  ["Toothache Charm", "Wondrous item", [["resist", "Fire"], ["skill", "Medicine"]], "A huge dragon's tooth on a chain, thankfully not painful", "Brave dentists"],
+  ["Rat King's Crown", "Wondrous item", [["skill", "Stealth"], ["trinket", "Rats bow and leave you alone"]], "A tiny crooked crown of copper wire", "Sewer explorers"],
+  ["The Birthday Goblet", "Wondrous item", [["trinket", "Fills with any drink you name, once a day"], ["skill", "Persuasion"]], "A goblin-sized gold goblet covered in candles", "Party lovers"]
 ];
 // The shelf, as items ready to buy (the "skill2" placeholder above is just a second skill pick)
 function readyMadeItems() {

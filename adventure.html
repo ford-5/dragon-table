@@ -51,6 +51,7 @@
           <option value="delve">💎 The Deep Delve</option>
           <option value="valley">🦖 The Lost Valley</option>
           <option value="ball">🎭 The Masked Ball</option>
+          <option value="wyrm">🧊 The Frozen Dragon</option>
         </select>
       </label>
       <label>Heroes
@@ -181,7 +182,11 @@
       // The Masked Ball
       ballroom: { title: "Brawl in the Ballroom", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Tough", "Warrior Infantry"], mode: "round", map: "ballroom" },
       rooftops: { title: "The Rooftop Chase", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Scout", "Giant Bat"], mode: "round", map: "rooftops" },
-      clocktower: { title: "The Clock Tower", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Spy", 1]], core2: [["Spy", 1], ["Tough", 2]], fillers: ["Tough", "Guard"], mode: "round", map: "clock-tower" }
+      clocktower: { title: "The Clock Tower", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Spy", 1]], core2: [["Spy", 1], ["Tough", 2]], fillers: ["Tough", "Guard"], mode: "round", map: "clock-tower" },
+      // The Frozen Dragon
+      trail: { title: "Kobold Traps on the Trail", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Kobold Warrior", "Giant Weasel"], mode: "round", map: "kobold-trail" },
+      shrine: { title: "The Ice Shrine", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Ice Mephit", "Kobold Warrior"], mode: "round", map: "ice-shrine" },
+      thaw: { title: "The Thawing", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Kobold Warrior", 4], ["Ice Mephit", 1]], core2: [["White Dragon Wyrmling", 1]], fillers: ["Kobold Warrior", "Ice Mephit"], mode: "round", map: "glacier-cave" }
     };
 
     function findMonster(name) {
@@ -333,7 +338,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -2187,6 +2192,99 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE TWENTY-FIRST ADVENTURE: THE FROZEN DRAGON (written for Dragon Table)
+    // Kobolds want to thaw a white dragon frozen in a glacier. Bad idea.
+    // =====================================================================
+    function buildWyrm(level, size, root, h) {
+      document.title = "The Frozen Dragon: a free starter adventure";
+      root.append(make("h1", "", "The Frozen Dragon"));
+      root.append(make("div", "ps-sub", "A twenty-first free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · kobolds and a dragon in the ice"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Kobolds are small, sneaky and very proud of their traps. Their leader, Snikket the Bold, is a show-off who talks about himself in the third person.",
+        "At level 1, the heroes stop the kobolds before the dragon wakes. At level 2, they're a little too late: the wyrmling wakes up, cold and cranky.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("High in the snowy mountains, the village of Snowdrift keeps warm all winter by burning coal from its little mine. This winter, the coal keeps disappearing: whole carts of it, every night. The villagers are cold, the children are coughing, and the coal is nearly gone. The thieves are kobolds from the glacier above the village. Their leader, Snikket the Bold, found something amazing in the ice: a baby white dragon, frozen solid long ago. Kobolds worship dragons, and Snikket is sure that if he thaws it out, it will make him the greatest kobold who ever lived. So they're burning all of Snowdrift's coal around the ice. What Snikket hasn't thought about: white dragons LOVE the cold, and it's going to be VERY grumpy about being woken up by a bonfire.");
+      h.para("Reward: 75 gp from the village of Snowdrift, all the coal that's left, and a winter of free hot cocoa at the inn.");
+
+      h.heading("Snow and ice (keep it simple)");
+      h.bullets([
+        "Snow-covered squares are difficult terrain (the : squares on these maps). Ice (~) is slippery: a creature that Dashes across it makes a DC 10 Dexterity save or falls Prone.",
+        "Kobolds love traps. In scene 1, before the fight, each hero makes a DC 12 Perception check. On a failure, they step on a trap: a snare (Restrained, DC 11 Strength to escape) or a falling bucket of snow (1d4 damage and very cold)."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Kobold traps on the trail");
+      h.read("Snowdrift is a huddle of wooden houses half-buried in snow, with thin smoke rising from only a few chimneys. Mayor Olga Frost, wrapped in four scarves, leads you to the empty coal store. \"Every night, another cart, gone,\" she says. \"Little footprints. Lots of them. They lead up toward the glacier.\" The trail up the mountain is steep and white and silent. Too silent. Then you notice a tripwire in the snow. And another. And a little face with horns poking out from behind a rock, grinning.");
+      h.checks([
+        ["Perception (traps)", "12", "See the snow rules above. A hero who spots a trap can disarm it, or use it against the kobolds!"],
+        ["Survival (the trail)", "10", "Coal dust in the snow, and the tracks of a cart pulled by many small feet."],
+        ["Intimidation", "12", "The kobolds squeak and a couple of them run away: one fewer enemy."]
+      ]);
+      root.append(encounterCard("trail", level, size, [
+        "Kobolds fight in packs (Pack Tactics: Advantage when a friend is next to the target). They throw rocks and run.",
+        "Giant Weasels (for bigger parties) are the kobolds' pets, white-furred for winter.",
+        "The T squares are snowy pine trees; : squares are deep snow (difficult terrain).",
+        "Map: The Kobold Trail (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The ice shrine");
+      h.read("A cave mouth in the side of the glacier glows with a strange blue light. Inside, the walls are pure ice, so clear you can see bubbles frozen in them, and your breath turns to frost. Kobolds have decorated it with dragon drawings scratched into the ice, and piles of shiny things: buttons, spoons, a doorknob. Little creatures made of ice, with spiky wings, flit around the ceiling giggling. They seem to have made friends with the kobolds. One of them blows a raspberry at you, and it freezes in the air.");
+      h.checks([
+        ["Persuasion (the ice mephits)", "13", "Ice mephits love the cold and HATE the bonfire the kobolds are building. Told about the plan, they might help the heroes instead!"],
+        ["Investigation (the shrine)", "11", "Kobold drawings show their plan: a big fire, a big dragon, and a small kobold with a crown sitting on its head."],
+        ["Athletics (the ice slide)", "10", "A long ice slide leads down to the glacier cave. Sliding down is fast, and fun. Failing means arriving upside down."]
+      ]);
+      root.append(encounterCard("shrine", level, size, [
+        "Ice Mephits breathe freezing cold and explode in shards when they're beaten. Kobolds hide behind them.",
+        "The ~ squares are slippery ice. The cave is ☀️ bright with blue ice-light in the middle and 🌘 dim at the edges.",
+        "Map: The Ice Shrine (comes with the fight button)."
+      ]));
+      h.para("Treasure: in the kobolds' shiny pile, 15 gp in coins, a silver spoon (2 gp) and a brass doorknob that Snikket is VERY proud of.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The thawing");
+      h.read("At the bottom of the ice slide is a huge cave inside the glacier. In the middle, sealed inside a block of ice as big as a house, is a dragon: white as snow, with a long neck and folded wings, eyes closed. It's small for a dragon, only as long as a horse, but it's still a dragon. All around the ice block, kobolds are piling coal and lighting fires, and water is dripping and steaming. Standing on a crate, wearing a crown made from a tin pot, is a kobold with a tiny cloak. \"Snikket the Bold welcomes you!\" he squeaks. \"You are just in time to see Snikket become SNIKKET THE MIGHTY!\" There's a loud CRACK from the ice.");
+      h.checks([
+        ["Persuasion or Deception (Snikket)", "13", "\"White dragons love cold, Snikket! It'll be FURIOUS!\" Snikket hesitates. The other kobolds look at each other nervously."],
+        ["Athletics (put out the fires)", "11", "Kicking snow onto a fire puts it out (an action). Put out 4 fires and the ice stops melting."],
+        ["Arcana or Nature (the dragon)", "12", "It's a white dragon wyrmling. It's been asleep for a hundred years. If it wakes up hot and cranky, it'll blame whoever's nearest."]
+      ]);
+      root.append(encounterCard("thaw", level, size, [
+        "Level 1: the kobolds and an ice mephit defend the fires. If the heroes put out the fires (see above) the dragon stays asleep, and the kobolds give up in despair.",
+        "Level 2: the ice cracks open in round 2, and the White Dragon Wyrmling bursts out, roaring a blast of freezing breath. It attacks EVERYONE. The kobolds flee screaming, \"SORRY! SORRY!\". When the wyrmling is badly hurt, it flies off up the glacier to sulk.",
+        "The ## block in the middle is the dragon in the ice. The ☀️ squares around it are the bonfires.",
+        "Map: The Glacier Cave (comes with the fight button)."
+      ]));
+      h.para("Treasure: the kobolds' hoard (40 gp, a lot of buttons, and half a cart of coal), plus Snikket's tin crown. If the wyrmling flew away, it left a few white dragon scales behind (worth 10 gp each to a wizard). One hero can take an Uncommon magic item of your choice from the Library: a Cloak of Protection or a Brooch of Shielding fit this story.");
+
+      // ---------- Ending ----------
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("You come down the mountain pulling a cart full of coal, with a line of sulky kobolds behind you (they've promised to dig their OWN coal from now on). That night, every chimney in Snowdrift is smoking, and the inn is so warm that people take off three of their four scarves. Mayor Frost pours you mugs of hot cocoa with marshmallows. And far up on the glacier, if you listen carefully, you can hear a very small dragon grumbling in its sleep.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Snikket wants to join the heroes as their \"official trap expert\". His traps are terrible. He's very enthusiastic.",
+        "If the dragon woke up, it's still out there. One day, it will be big. And it remembers faces.",
+        "In the glacier, behind the dragon's ice block, there's another shape frozen in the ice. Something much, much bigger."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["trail", "shrine", "thaw"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for stopping the thaw without a fight, too). Gold: 75 from Snowdrift, 15 from the shrine, 40 from the kobold hoard, and any dragon scales.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Frozen Dragon is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -2201,7 +2299,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley", "ball"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley", "ball", "wyrm"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

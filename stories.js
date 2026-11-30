@@ -2212,5 +2212,97 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  wyrm: {
+    title: "🧊 The Frozen Dragon",
+    about: "Kobolds are stealing a village's coal to thaw a dragon frozen in the glacier. Stop them before it wakes.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Snowdrift",
+        text: "Snowdrift is a huddle of wooden houses half-buried in snow, with smoke rising from only a few chimneys. Mayor Olga Frost, wrapped in four scarves, shows you the empty coal store. \"Every night, another cart, gone. Little footprints. LOTS of them. Up toward the glacier.\" She gives you a pair of fur mittens. \"You'll need these.\"",
+        choices: [
+          { text: "Follow the tracks up the mountain", go: "trail" }
+        ]
+      },
+      trail: {
+        scene: "The kobold trail",
+        text: "The trail up the mountain is steep, white and silent. Too silent. Coal dust is sprinkled in the snow. Then you notice a tripwire. And another. And a little face with horns peeping from behind a rock, grinning.",
+        choices: [
+          { text: "Spot the traps and step around them", check: "Perception", dc: 12, pass: "trapsSeen", fail: "trapped" },
+          { text: "Charge the kobold!", go: "trapped" }
+        ]
+      },
+      trapsSeen: {
+        scene: "Traps",
+        text: "You step carefully around a snare, a bucket of snow on a rope, and a pit full of pinecones. The kobold behind the rock looks very disappointed. \"Snikket made those!\" it squeaks, and two of them come at you with little spears.",
+        choices: [{ text: "Fight!", fight: { map: "kobold-trail", monsters: [["Kobold Warrior", 2]] }, win: "shrine" }]
+      },
+      trapped: {
+        scene: "SPLOOSH",
+        text: "A bucket of snow tips over your head with a SPLOOSH, and while you're spluttering, kobolds charge out from behind the rocks, cackling!",
+        choices: [{ text: "Fight!", fight: { map: "kobold-trail", monsters: [["Kobold Warrior", 2], ["Giant Weasel", 1]] }, win: "shrine" }]
+      },
+      shrine: {
+        scene: "The ice shrine",
+        text: "A cave in the glacier glows blue. The walls are clear ice, scratched with kobold drawings of dragons. Piles of shiny things lie everywhere: buttons, spoons, a doorknob. Little creatures made of ice, with spiky wings, flit around the ceiling giggling. One drawing shows a big fire, a big dragon, and a tiny kobold in a crown sitting on its head.",
+        choices: [
+          { text: "Tell the ice mephits about the bonfire", check: "Persuasion", dc: 12, pass: "mephitsHelp", fail: "mephits" },
+          { text: "Grab the shiny things and go", go: "mephits" }
+        ]
+      },
+      mephitsHelp: {
+        scene: "A BONFIRE?",
+        text: "\"A BONFIRE?\" the ice mephits shriek. \"In OUR glacier? Disgusting!\" They zoom off down a long ice slide ahead of you, to cause trouble for the kobolds. You help yourself to a few coins from the shiny pile.",
+        gain: { gp: 15 },
+        choices: [{ text: "Slide down the ice slide", go: "cave" }]
+      },
+      mephits: {
+        scene: "Icy giggles",
+        text: "\"Thief! Thief!\" giggles an ice mephit, and swoops at you, breathing frost.",
+        choices: [{ text: "Fight it", fight: { map: "ice-shrine", monsters: [["Ice Mephit", 1]] }, win: "slide" }]
+      },
+      slide: {
+        scene: "The ice slide",
+        text: "In the shiny pile you find some coins. At the back of the shrine, a long ice slide leads down into the glacier.",
+        gain: { gp: 15 },
+        choices: [{ text: "Slide down", go: "cave" }]
+      },
+      cave: {
+        scene: "The thawing",
+        text: "You whoosh down the slide into a huge cave inside the glacier. In the middle, sealed in a block of ice as big as a house, is a dragon: white as snow, eyes closed. Kobolds are piling coal around it and lighting fires. Water drips and steams. On a crate stands a kobold in a crown made from a tin pot. \"Snikket the Bold welcomes you! Soon Snikket will be SNIKKET THE MIGHTY!\" There's a loud CRACK from the ice.",
+        choices: [
+          { text: "\"White dragons LOVE the cold, Snikket! It'll be FURIOUS!\"", check: "Persuasion", dc: 13, pass: "doubt", fail: "fires" },
+          { text: "Kick snow onto the fires as fast as you can", check: "Athletics", dc: 12, pass: "out", fail: "fires" }
+        ]
+      },
+      doubt: {
+        scene: "Snikket thinks",
+        text: "Snikket opens his mouth. Closes it. Looks at the dragon. Looks at the fire. \"...Snikket did not think of that.\" The other kobolds start kicking snow onto the fires as fast as they can. Snikket takes off his tin crown and sits down sadly on his crate.",
+        choices: [{ text: "Sit down next to him", go: "ending" }]
+      },
+      out: {
+        scene: "Fires out",
+        text: "You kick snow onto one fire, then another, then another, until the cave is full of steam and hissing and very annoyed kobolds. The ice stops dripping. Snikket shrieks with rage. \"NO! Snikket's DRAGON!\" He and his guards charge!",
+        choices: [{ text: "Fight Snikket", fight: { map: "glacier-cave", monsters: [["Kobold Warrior", 2]] }, win: "ending" }]
+      },
+      fires: {
+        scene: "Too hot",
+        text: "Snikket laughs. \"Stop them!\" Kobolds rush at you, and more ice cracks. You have to get past them to the fires!",
+        choices: [{ text: "Fight your way through", fight: { map: "glacier-cave", monsters: [["Kobold Warrior", 2], ["Ice Mephit", 1]] }, win: "out2" }]
+      },
+      out2: {
+        scene: "Just in time",
+        text: "You kick snow onto the last fire just as a crack runs right across the ice block. Everyone holds their breath. The dragon's eyelid twitches. Then, slowly, it settles back into its icy sleep, and starts to snore. Snikket sits down hard in the snow. \"...Snikket will dig his OWN coal,\" he mutters.",
+        choices: [{ text: "Head back down the mountain", go: "ending" }]
+      },
+      ending: {
+        scene: "Warm at last",
+        text: "You come down the mountain pulling a cart full of coal, with a line of sulky kobolds behind you who've promised to dig their own coal from now on. That night, every chimney in Snowdrift is smoking. Mayor Frost pays you and pours hot cocoa with marshmallows. And far up on the glacier, if you listen carefully, you can hear a very small dragon snoring.",
+        gain: { gp: 75, items: ["Snikket's tin crown"] },
+        end: true
+      }
+    }
   }
 };

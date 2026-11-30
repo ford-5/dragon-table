@@ -1401,6 +1401,71 @@ const PREMADE_MAPS = [
       "#.............::...#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Frozen Dragon" (adventure.html?story=wyrm) ----
+  {
+    key: "kobold-trail",
+    name: "🌲 The Kobold Trail",
+    about: "A steep snowy mountain trail between pine trees, full of kobold traps.",
+    level: "The Frozen Dragon, scene 1",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 5, 9], ["dim", 15, 0, 5, 9]],
+    monsters: {},
+    rows: [
+      "TTTT....::....TTTTTT",
+      "TT.......::.....TTTT",
+      "S....:......:.....TT",
+      "...T....::.....T....",
+      "......:....::.......",
+      "..::......T....:....",
+      "T......::.......::.T",
+      "TT..T........T....TT",
+      "TTTT....::.....TTTTT"
+    ]
+  },
+  {
+    key: "ice-shrine",
+    name: "💠 The Ice Shrine",
+    about: "A cave of clear blue ice, scratched with kobold dragon drawings and piled with shiny things.",
+    level: "The Frozen Dragon, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8], ["bright", 7, 3, 6, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "####....~~~~....####",
+      "##...:.......:.....#",
+      "#.......~~~~.......#",
+      "S......~~~~~~......#",
+      "#.......~~~~.....::#",
+      "##..:...........:..#",
+      "####....~~~~....####",
+      "####################"
+    ]
+  },
+  {
+    key: "glacier-cave",
+    name: "🐉 The Glacier Cave",
+    about: "A huge cave inside a glacier, with a dragon frozen in a block of ice and bonfires all around.",
+    level: "The Frozen Dragon, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 9], ["bright", 6, 2, 8, 6]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S...~~.......~~...#",
+      "#....~..:...:..~...#",
+      "#.......####.......#",
+      "#..:....####....:..#",
+      "#.......####.......#",
+      "#....~..:...:..~...#",
+      "#...~~.........~~..#",
+      "#..................#",
+      "####################"
+    ]
   }
 ];
 

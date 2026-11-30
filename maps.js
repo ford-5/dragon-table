@@ -812,6 +812,76 @@ const PREMADE_MAPS = [
       "#..................#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Fire Portal" (adventure.html?story=fire) ----
+  {
+    key: "ember-market",
+    name: "🏮 Emberfall Market",
+    about: "A town square full of market stalls, with a boiling fountain in the middle.",
+    level: "The Fire Portal, scene 1",
+    ground: "stone",
+    fog: false,
+    light: [["bright", 8, 4, 4, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S.....T.....T.....#",
+      "#..T.........:..T..#",
+      "#..................#",
+      "#.....T..::..T.....#",
+      "#.........~~.......#",
+      "#.....T......T.....#",
+      "#..:...............#",
+      "#..T.....T.....T...#",
+      "#..................#",
+      "########....########"
+    ]
+  },
+  {
+    key: "glow-mine",
+    name: "⛏️ The Glowing Mine",
+    about: "Twisting mine tunnels, dark except where lava glows in the cracks. Starts in fog.",
+    level: "The Fire Portal, scene 2",
+    ground: "stone",
+    fog: true,
+    light: [["dark", 1, 1, 18, 9], ["bright", 8, 4, 4, 2], ["bright", 15, 7, 3, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S...###.......#####",
+      "#.....##..:.....####",
+      "##...........##..###",
+      "###..###.....##...##",
+      "#.....##..:.......##",
+      "#..:.......###.....#",
+      "##....###..###.....#",
+      "###...####.....::..#",
+      "####..........######",
+      "####################"
+    ]
+  },
+  {
+    key: "fire-portal",
+    name: "🔥 The Fire Portal",
+    about: "A huge hot cave with a crackling portal to the Plane of Fire in the middle.",
+    level: "The Fire Portal, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 9], ["bright", 7, 3, 6, 5]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S......:......#...#",
+      "#..............#...#",
+      "#..T...........:...#",
+      "#........##........#",
+      "#........##........#",
+      "#..:............T..#",
+      "#.....T............#",
+      "#..........:.......#",
+      "#...#..........#...#",
+      "####################"
+    ]
   }
 ];
 

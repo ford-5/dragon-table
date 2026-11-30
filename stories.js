@@ -1297,5 +1297,98 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  fire: {
+    title: "🌋 The Fire Portal",
+    about: "An apprentice wizard opened a door to the Plane of Fire. Close it before the town goes up in smoke.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Emberfall market",
+        text: "Emberfall's market is chaos. Stalls are steaming, a cart of apples has been roasted to mush, and the fountain in the square is boiling. Little creatures made of steam, the size of cats, with bat wings and very rude faces, swoop between the stalls. One blows a raspberry at you. \"Hey, ugly! Wanna see me melt your boots?\"",
+        choices: [
+          { text: "Grab a bucket from the fountain and throw it", check: "Athletics", dc: 11, pass: "splash", fail: "mephits" },
+          { text: "Draw your weapon", go: "mephits" }
+        ]
+      },
+      splash: {
+        scene: "SPLASH",
+        text: "The hot water hits a mephit with a hiss. It shrieks, \"NOT FAIR!\" and flies off toward the mountain in a puff of steam. Its friend is furious.",
+        choices: [{ text: "Fight the other one", fight: { map: "ember-market", monsters: [["Steam Mephit", 1]] }, win: "miner" }]
+      },
+      mephits: {
+        scene: "Rude little mephits",
+        text: "Two of them dive at you, cackling and puffing scalding steam.",
+        choices: [{ text: "Fight!", fight: { map: "ember-market", monsters: [["Steam Mephit", 2]] }, win: "miner" }]
+      },
+      miner: {
+        scene: "A worried miner",
+        text: "A miner with a sooty face runs up. \"They came out of the old mine! And Juniper, the wizard's apprentice, went up there last night with some dusty old scroll. Nobody's seen her since.\" She gives you a miner's lamp and a full waterskin.",
+        gain: { items: ["Potion of Healing"] },
+        choices: [{ text: "Head up to the old mine", go: "mine" }]
+      },
+      mine: {
+        scene: "The glowing mine",
+        text: "It gets hotter with every step. The walls sweat and the air smells of matches. Then you see the glow: beetles as big as dogs, their bellies shining orange like lanterns, crawling over the rocks. Among them, a chubby little figure made of glowing lava hums happily to itself.",
+        choices: [
+          { text: "Sneak past along the dark wall", check: "Stealth", dc: 12, pass: "pouch", fail: "beetles" },
+          { text: "Ask the lava creature what's going on", check: "Persuasion", dc: 14, pass: "magminTalk", fail: "beetles" }
+        ]
+      },
+      magminTalk: {
+        scene: "A chatty magmin",
+        text: "\"Ooh, visitors!\" it says. \"I'm Spark! A girl opened a door and we all came through! Isn't it LOVELY here? So many things to burn!\" It tells you the way to the portal, then sets fire to a wooden beam out of sheer happiness and wanders off. You hurry on before the beetles notice.",
+        choices: [{ text: "Go deeper", go: "pouch" }]
+      },
+      beetles: {
+        scene: "Bright and angry",
+        text: "A beetle clicks loudly, and every glowing belly turns toward you. The little lava creature claps. \"Ooh, a fight!\"",
+        choices: [{ text: "Fight!", fight: { map: "glow-mine", monsters: [["Giant Fire Beetle", 2], ["Magmin", 1]] }, win: "pouch" }]
+      },
+      pouch: {
+        scene: "Deeper",
+        text: "Scorch marks lead deeper into the mountain. Under a loose rock you find a miner's lost pouch. Ahead, the tunnel glows red, and you can hear a crackling roar, like a giant fireplace.",
+        gain: { gp: 15 },
+        choices: [{ text: "Walk toward the roar", go: "portal" }]
+      },
+      portal: {
+        scene: "The fire portal",
+        text: "The main chamber is as hot as an oven. In the middle, a hole in the air spins and crackles: a doorway of fire, getting bigger. Through it you see a world of flames and lava rivers. Beyond a wall of fire stands a girl in singed purple robes, waving an old scroll. \"Hello! I may have made a small mistake! Read this BACKWARDS in front of the portal! Catch!\" She throws it. Then the portal flares, and things start climbing out.",
+        choices: [
+          { text: "Leap and catch the scroll", check: "Acrobatics", dc: 11, pass: "caught", fail: "dropped" }
+        ]
+      },
+      caught: {
+        scene: "Caught it!",
+        text: "You snatch the scroll out of the air. Now you just need to stand in front of the portal and read. A lava creature and a mephit stand in the way.",
+        choices: [
+          { text: "Read the scroll backwards, right now", check: "Arcana", dc: 12, pass: "closed", fail: "portalFight" },
+          { text: "Clear the way first", go: "portalFight" }
+        ]
+      },
+      dropped: {
+        scene: "It's on the floor",
+        text: "The scroll bounces off your fingers and lands right next to the portal. Something made of lava is waddling toward it.",
+        choices: [{ text: "Fight your way to it", go: "portalFight" }]
+      },
+      portalFight: {
+        scene: "Things from the fire",
+        text: "A cheerful magmin and a sneering magma mephit block your way, and the portal roars behind them.",
+        choices: [{ text: "Fight!", fight: { map: "fire-portal", monsters: [["Magmin", 1], ["Magma Mephit", 1]] }, win: "closed" }]
+      },
+      closed: {
+        scene: "POP",
+        text: "You read the strange words backwards, tripping over them, and the portal shrinks: a door, a window, a coin, then it winks out with a POP. Every fire creature is sucked back through with a WHOOSH. The wall of fire goes out, and Juniper runs over, coughing and grinning. \"That,\" she says, \"was the most interesting thing that has ever happened to me.\" On the floor where the portal was lie three glowing fire opals.",
+        gain: { gp: 60 },
+        choices: [{ text: "Go back down to Emberfall", go: "ending" }]
+      },
+      ending: {
+        scene: "Emberfall cools down",
+        text: "The fountain stops boiling. The miners cheer and pay you from their savings. That night the town roasts potatoes in the warm ashes, and Juniper's master, a tall woman with a very stern face, makes Juniper wash every pot in Emberfall. Juniper winks at you over the bubbles.",
+        gain: { gp: 80 },
+        end: true
+      }
+    }
   }
 };

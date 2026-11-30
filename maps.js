@@ -3628,6 +3628,67 @@ const PREMADE_MAPS = [
       "#..................#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Drowned Cathedral" (adventure.html?story=cathedral), levels 6-8 ----
+  {
+    key: "tide-flats",
+    name: "🏖️ The Tide Flats",
+    about: "A mile of wet sand at the lowest tide, cut by channels and tidal pools.",
+    level: "The Drowned Cathedral, scene 1",
+    ground: "sand",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "....~~~.......~~~...",
+      "...~~~~~.:...~~~~...",
+      "S......~~.......~~..",
+      "..::....~~~.....~~..",
+      "........~~~~..::....",
+      "...~~~....~~........",
+      "..~~~~~....~~~..:...",
+      "...~~~......~~~....."
+    ]
+  },
+  {
+    key: "flooded-nave",
+    name: "⛪ The Flooded Nave",
+    about: "A cathedral nave knee-deep in seawater, lit green through weed-covered windows.",
+    level: "The Drowned Cathedral, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..................#",
+      "#.TT.TT.TT..TT.TT..#",
+      "S........~~........#",
+      "#........~~........#",
+      "#.TT.TT.TT..TT.TT..#",
+      "#..................#",
+      "####################"
+    ]
+  },
+  {
+    key: "bell-tower",
+    name: "🔔 The Bell Tower",
+    about: "The top of a bell tower open to the sky, with a great bronze bell and the sea far below.",
+    level: "The Drowned Cathedral, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "~~~~~~~~~~~~~~~~~~~~",
+      "~..................~",
+      "~.......#..#.......~",
+      "S..................~",
+      "~.......#..#.......~",
+      "~..................~",
+      "~..................~",
+      "~~~~~~~~~~~~~~~~~~~~"
+    ]
   }
 ];
 

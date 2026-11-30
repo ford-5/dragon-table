@@ -5161,6 +5161,79 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  cathedral: {
+    title: "🌊 The Drowned Cathedral",
+    about: "Level 6–8: the lowest tide in a hundred years reveals a sunken cathedral, and something inside is ringing the bell.",
+    minLevel: 6,
+    clock: { max: 3, label: "Hours of low tide used", full: "The tide is coming back!" },
+    start: "start",
+    nodes: {
+      start: {
+        scene: "The lowest tide",
+        text: "At dawn the sea pulls back a whole mile, revealing the black, weed-draped spires of a cathedral that sank three hundred years ago. You have six hours before the tide returns. As you walk out across the sand, the cathedral's bell rings once beneath your feet. From the tidal pools, sea ogres rise with hooked spears.",
+        choices: [
+          { text: "Sprint past them across the sand", check: "Athletics", dc: 15, pass: "nave", fail: "merrow", tick: true },
+          { text: "Fight them on the sand", go: "merrow" }
+        ]
+      },
+      merrow: {
+        scene: "Sea ogres",
+        text: "The merrow lumber out of the pools, spears raised!",
+        choices: [{ text: "Fight!", fight: { map: "tide-flats", monsters: [["Merrow", 2]] }, win: "nave" }]
+      },
+      nave: {
+        scene: "The flooded nave",
+        text: "Inside, the nave is knee-deep in seawater, lit green through weed-covered windows. Crabs scuttle across the pews. Under the altar you could search for the priestess's diary. But the water at your feet is swirling.",
+        tick: true,
+        choices: [
+          { text: "Search under the altar", check: "Investigation", dc: 15, pass: "diary", fail: "chuul", tick: true },
+          { text: "Head straight for the bell tower stairs", go: "chuul" }
+        ]
+      },
+      diary: {
+        scene: "The diary",
+        text: "Mother Ysolde's diary: \"If my bell rings again, someone must silence it. Break the clapper, and the bargain breaks.\" Then the water swirls, and something armoured rises from it.",
+        choices: [{ text: "Face it", go: "chuul" }]
+      },
+      chuul: {
+        scene: "The chuul",
+        text: "A huge armoured creature rises from the water: pincers like a lobster's, a writhing mass of tentacles for a mouth!",
+        choices: [{ text: "Fight the chuul", fight: { map: "flooded-nave", monsters: [["Chuul", 1]] }, win: "tower" }]
+      },
+      tower: {
+        scene: "The bell tower",
+        text: "At the top of the tower, the great bell swings, pouring water. Coiled around its frame is a sea serpent with the face of an old priestess. \"Pilgrims,\" says Mother Ysolde. \"With your souls, my city rises again.\" She rings the bell, and far out to sea, the waves begin to turn.",
+        tick: true,
+        ifClockFull: "flood",
+        choices: [
+          { text: "Break the bell's clapper", check: "Athletics", dc: 17, pass: "silence", fail: "naga" },
+          { text: "\"Your people are suffering down there, Mother.\"", check: "Persuasion", dc: 19, pass: "silence", fail: "naga" }
+        ]
+      },
+      flood: {
+        scene: "The tide returns!",
+        text: "You took too long. The sea is coming back, roaring across the sand. You must silence the bell NOW, while the water climbs the tower!",
+        choices: [{ text: "Fight the drowned priestess", fight: { map: "bell-tower", monsters: [["Spirit Naga", 1]] }, win: "silence" }]
+      },
+      naga: {
+        scene: "Mother Ysolde",
+        text: "Ysolde rears up, and her spells crash over you like waves!",
+        choices: [{ text: "Fight the drowned priestess", fight: { map: "bell-tower", monsters: [["Spirit Naga", 1]] }, win: "silence" }]
+      },
+      silence: {
+        scene: "The last note",
+        text: "The bell gives one last note, high and clear, like a sigh of relief. Ysolde looks at her hands, human again for a moment, smiles, and fades like mist. Hundreds of faint shining figures rise through the roof into the morning sky.",
+        choices: [{ text: "Run for the shore!", go: "ending" }]
+      },
+      ending: {
+        scene: "Quiet bells",
+        text: "You reach the sand just as the sea rushes back and the cathedral's spires sink beneath the waves for another hundred years. This time, they'll be quiet. The harbour guild pays you, and the old offerings you carried out shine in the sun.",
+        gain: { gp: 1500, items: ["Mother Ysolde's pearl rosary"] },
+        end: true
+      }
+    }
   }
 };
 

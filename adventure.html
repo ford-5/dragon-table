@@ -88,6 +88,7 @@
           <option value="frostgiant">❄️ The Frost Giant&#39;s Prisoner</option>
           <option value="gallery">🗿 The Medusa&#39;s Gallery</option>
           <option value="greendragon">🐲 The Green Dragon&#39;s Bargain</option>
+          <option value="cathedral">🌊 The Drowned Cathedral</option>
           </optgroup>
           <optgroup label="👑 For heroes of level 9–12" id="lv912">
           <option value="reddragon">🌋 The Red Dragon&#39;s Return</option>
@@ -364,7 +365,11 @@
       // The Vampire Count of Ravenmoor (levels 9-12)
       moorvillage: { title: "The Village at Night", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Werewolf", 2]], coreByLevel: { 9: [["Werewolf", 2]], 10: [["Werewolf", 2], ["Dire Wolf", 2]], 11: [["Werewolf", 3]], 12: [["Werewolf", 3], ["Wraith", 1]] }, fillers: ["Dire Wolf", "Werewolf", "Swarm of Bats"], mode: "round", map: "raven-village" },
       castlecrypt: { title: "The Castle Crypt", target: "low", fraction: 1, perHeroCap: 1, core: [["Wraith", 1]], coreByLevel: { 9: [["Wraith", 1], ["Vampire Spawn", 1]], 10: [["Wraith", 1], ["Vampire Spawn", 2]], 11: [["Wraith", 2], ["Vampire Spawn", 2]], 12: [["Ghost", 1], ["Wraith", 2], ["Vampire Spawn", 2]] }, fillers: ["Wight", "Ghoul", "Specter"], mode: "round", map: "castle-crypt" },
-      malachai: { title: "Count Malachai", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Vampire Spawn", 3]], coreByLevel: { 9: [["Vampire Spawn", 3]], 10: [["Vampire Spawn", 3], ["Wight", 1]], 11: [["Vampire", 1]], 12: [["Vampire", 1], ["Vampire Spawn", 2]] }, fillers: ["Vampire Spawn", "Wight", "Swarm of Bats"], mode: "round", map: "throne-of-night" }
+      malachai: { title: "Count Malachai", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Vampire Spawn", 3]], coreByLevel: { 9: [["Vampire Spawn", 3]], 10: [["Vampire Spawn", 3], ["Wight", 1]], 11: [["Vampire", 1]], 12: [["Vampire", 1], ["Vampire Spawn", 2]] }, fillers: ["Vampire Spawn", "Wight", "Swarm of Bats"], mode: "round", map: "throne-of-night" },
+      // The Drowned Cathedral (levels 6-8)
+      tideflats: { title: "The Tide Flats", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Merrow", 2]], coreByLevel: { 6: [["Merrow", 2]], 7: [["Merrow", 2], ["Hunter Shark", 1]], 8: [["Merrow", 3], ["Giant Shark", 1]] }, fillers: ["Merrow", "Hunter Shark", "Merfolk Skirmisher"], mode: "round", map: "tide-flats" },
+      nave: { title: "The Flooded Nave", target: "low", fraction: 1, perHeroCap: 1, core: [["Chuul", 1]], coreByLevel: { 6: [["Chuul", 1]], 7: [["Chuul", 2]], 8: [["Chuul", 2], ["Water Elemental", 1]] }, fillers: ["Merrow", "Ghoul"], mode: "round", map: "flooded-nave" },
+      bellchoir: { title: "The Drowned Priestess", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Spirit Naga", 1]], coreByLevel: { 6: [["Spirit Naga", 1]], 7: [["Spirit Naga", 1], ["Water Elemental", 1]], 8: [["Spirit Naga", 1], ["Water Elemental", 1], ["Chuul", 1]] }, fillers: ["Merrow", "Specter"], mode: "round", map: "bell-tower" }
     };
 
     function findMonster(name) {
@@ -524,7 +529,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant, gallery: buildGallery, greendragon: buildGreenDragon, reddragon: buildRedDragon, cloudcastle: buildCloudCastle, vampire: buildVampire };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant, gallery: buildGallery, greendragon: buildGreenDragon, reddragon: buildRedDragon, cloudcastle: buildCloudCastle, vampire: buildVampire, cathedral: buildCathedral };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -5609,6 +5614,90 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE DROWNED CATHEDRAL (levels 6-8, written for Dragon Table)
+    // A sunken cathedral appears at the lowest tide in a hundred years.
+    // =====================================================================
+    function buildCathedral(level, size, root, h) {
+      document.title = "The Drowned Cathedral: a free adventure for level 6–8";
+      root.append(make("h1", "", "The Drowned Cathedral"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 6 to 8 · about 3 to 4 hours · a race against the tide through a sunken church"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "THE TIDE is the clock. The cathedral is above water for six hours. Each fight takes about an hour; each long search or rest takes another. Tell the players how many hours are left, often. When the sixth hour ends, the sea comes back, fast.",
+        "When the tide returns, anyone still inside has 3 rounds to get out before the cathedral floods completely (swimming, holding breath: see the SRD's underwater rules).",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Three hundred years ago, the city of Saltmere sank beneath the waves in a single night, and its great cathedral with it. Once every hundred years, the lowest tide of the century pulls the sea back far enough to reveal the cathedral's spires, and for six hours, people can walk out to it across the sand. Tomorrow is that tide. And for the last week, sailors have heard the cathedral's great bell ringing beneath the waves: one slow note, every hour. Sister Morwen of the harbour chapel believes it's a warning, or a summons. In the cathedral's records, the city sank because its high priestess, Mother Ysolde, made a bargain with something in the deep to save her flock from a plague, and the something took the whole city as payment. Ysolde is still there, transformed into a spirit naga, ringing the bell to call the sea creatures to her. She wants to raise Saltmere back up, and she needs living souls to do it.");
+      h.para("Reward: 1,000 gp from the harbour guild, the cathedral's sunken treasures (300 years of offerings), and the gratitude of a city's worth of ghosts, finally at rest.");
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The tide flats");
+      h.read("At dawn, the sea pulls back like a breath held in. Where waves crashed yesterday there's now a mile of wet sand, glittering with shells and stranded fish, and in the distance, rising out of the shallows, the spires of a cathedral, black with seaweed, streaming with water. You walk out across the sand. Halfway there, the bell rings: one slow, deep note that you feel in your chest. And from the tidal pools on either side of you, things rise up: tall, scaly, with hooked spears and eyes like a fish's, and behind them, a dark fin cutting through a channel of seawater.");
+      h.checks([
+        ["Survival (the sand)", "14", "The heroes avoid the quicksand patches and save half an hour."],
+        ["Nature (the merrow)", "14", "Merrow: sea ogres, called by the bell. They hate the sun. They're weaker out of the water."],
+        ["Athletics (the channel)", "15", "Jumping the tidal channel skips the shark, but splits the party for one round."]
+      ]);
+      root.append(encounterCard("tideflats", level, size, [
+        "Merrow (sea ogres) and sharks in the tidal channels, called by the bell. Bigger groups face merfolk raiders too.",
+        "The ~ squares are tidal channels and pools: sharks can only move in them. The : squares are quicksand (difficult terrain).",
+        "Map: The Tide Flats (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The flooded nave");
+      h.read("The cathedral doors hang open, crusted with barnacles. Inside, the great nave is still knee-deep in seawater, and the light comes green and wavering through stained-glass windows covered in weed. Crabs scuttle across the pews. Statues of saints wear crowns of starfish. At the far end, beneath the bell tower, a staircase spirals upward. Then the water at your feet swirls, and something huge rises from it: armoured like a lobster, with great snapping pincers and a writhing mass of tentacles where its mouth should be.");
+      h.checks([
+        ["History (the windows)", "14", "The windows tell the story: a plague, a priestess, a bargain with a shape in the deep, and a city swallowed by the sea."],
+        ["Investigation (the altar)", "15", "Under the altar: Mother Ysolde's diary. Its last line: \"If my bell rings again, someone must silence it. Break the clapper, and the bargain breaks.\""],
+        ["Religion (the ghosts)", "16", "The cathedral is full of drowned souls who can't rest while the bell rings. One of them, a choirboy, points the way up the stairs."]
+      ]);
+      root.append(encounterCard("nave", level, size, [
+        "Chuuls (armoured sea monsters with paralysing tentacles), and drowned dead or merrow who followed the heroes in. With 4 or more level 8 heroes, a water elemental surges up from the flooded crypt.",
+        "The whole nave is shallow water (difficult terrain except for swimming creatures). The T squares are pews and statues (cover). Green light makes it dim.",
+        "Map: The Flooded Nave (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The drowned priestess");
+      h.read("At the top of the bell tower, the great bronze bell hangs in a room open to the sky and the sea. Water pours from it with every swing. Coiled around the bell's frame is something that was once a woman: the body of a great sea serpent, scales green and silver, and at its head, the face of an old priestess, kind and terrible, with seaweed in her hair. \"Pilgrims,\" says Mother Ysolde. \"Welcome. I have waited three hundred years for the tide to bring me living souls. With yours, my city rises again.\" She lifts a hand, and the bell rings, and far out to sea, you hear the waves begin to turn.");
+      h.checks([
+        ["Persuasion (Ysolde)", "19", "Ysolde wavers: \"My people... are they still suffering?\" If the heroes tell her what the ghosts below are going through, she stops fighting, and lets them break the bell."],
+        ["Athletics (the clapper)", "17", "Breaking the bell's clapper (AC 17, 40 HP, or this check as an action while next to the bell) breaks the bargain: Ysolde's power fades, and the sea stops coming."],
+        ["Perception (the tide)", "13", "The sea is turning early. The heroes have only 3 more rounds after this fight before the water reaches the tower."]
+      ]);
+      root.append(encounterCard("bellchoir", level, size, [
+        "Mother Ysolde (Spirit Naga): she casts spells and keeps ringing the bell. Bigger and stronger groups find the sea answering her: a chuul climbs the tower, a water elemental crashes through the windows, or both (the fight button picks what fits your party).",
+        "Every time the bell rings (once per round, on her turn), each hero makes a DC 14 Wisdom save or is pulled 2 squares toward the edge of the tower.",
+        "The ~ squares at the edges are open sea, a long way down. The # squares are the bell frame.",
+        "Map: The Bell Tower (comes with the fight button)."
+      ]));
+      h.para("Treasure: three hundred years of offerings (1,500 gp in old coins, silver candlesticks and pearls), Mother Ysolde's pearl rosary (it lets the wearer breathe underwater), and one Rare magic item of your choice from the Library for the party, if your table uses them.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("When the clapper breaks, the bell gives one last note, high and clear, like someone sighing with relief. Mother Ysolde looks down at her hands, human again for a moment, and smiles, and fades like mist in the sun. All through the cathedral, the drowned souls rise, hundreds of faint shining figures, and drift up through the roof into the morning sky. You run for the shore as the sea rushes back in, and reach the sand just as the cathedral's spires disappear beneath the waves for another hundred years. This time, though, they'll be quiet.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "The \"something in the deep\" that made the bargain with Ysolde is still down there. And it's lost its payment.",
+        "Saltmere had a sister city, built the same year. It sank the same night. Nobody knows where.",
+        "One of the drowned souls, the choirboy, didn't rise. He followed the heroes home, and he'd like to stay."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["tideflats", "nave", "bellchoir"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for any fight avoided by a clever plan). Gold: 1,000 from the harbour guild, plus the cathedral's treasures.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Drowned Cathedral is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -5628,6 +5717,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.cathedral = [6, 7, 8];
     STORY_LEVELS.vampire = [9, 10, 11, 12];
     STORY_LEVELS.cloudcastle = [9, 10, 11, 12];
     STORY_LEVELS.reddragon = [9, 10, 11, 12];

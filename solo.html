@@ -1584,7 +1584,7 @@
           (pass ? "  ✅ Success!" : "  ❌ Not this time.");
         if (!pass && choice.tick && tale.clock) {
           story.clock = Math.min(story.clock + 1, tale.clock.max);
-          story.roll += "  The eclipse clock ticks.";
+          story.roll += "  ⏳ " + tale.clock.label + ": one more.";   // every story with a clock has its own label
         }
         enterNode(pass ? choice.pass : choice.fail);
         return;

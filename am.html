@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Master: Dragon Table</title>
+  <meta name="description" content="The App Master's screen for Dragon Table: everything in the app at a glance, your heroes and quick links.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+</head>
+
+<body>
+  <nav class="top-nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+
+  <!-- =====================================================================
+       THE APP MASTER SCREEN (am.html)
+       For the app's creator ("creator mode", see inbox.js). Everything here is
+       read from files and this browser's saved data: nothing is sent anywhere.
+       ===================================================================== -->
+  <h1>👑 App Master</h1>
+  <p class="lead" id="amHello">Welcome back, App Master.</p>
+
+  <!-- Not in creator mode: how to switch it on -->
+  <div id="amOff" class="panel hidden">
+    <h2>🔒 This screen is for the App Master</h2>
+    <p>Creator mode is off in this browser. To switch it on, type <strong>AM</strong> as your username on the home page.</p>
+    <a class="button-link" href="index.html">🏠 Go to the home page</a>
+  </div>
+
+  <div id="amOn" class="hidden">
+    <!-- 1. Everything in the app, counted from the files themselves -->
+    <div class="panel">
+      <h2>📦 Everything in Dragon Table</h2>
+      <div id="amCounts" class="table-stats-row"></div>
+    </div>
+
+    <!-- 2. Players: live numbers come from the GM Screen while a game is open -->
+    <div class="panel">
+      <h2>🧙 Players</h2>
+      <p>Live players, who has joined, who's waiting and who's in voice chat show on the GM Screen while your game is open (the <strong>📣 Game &amp; players</strong> drawer).</p>
+      <a class="button-link" href="dm.html">🛡️ Open the GM Screen</a>
+      <p class="hint">Counting everyone who uses the whole app would need an outside counting service, so it isn't switched on.</p>
+    </div>
+
+    <!-- 3. The App Master's own heroes on this device -->
+    <div class="panel">
+      <h2>🦸 Your heroes</h2>
+      <div id="amHeroes"></div>
+      <button id="amTopUp">💰 Give every hero another 1,000,000 gp</button>
+      <p id="amStatus" class="hint" aria-live="polite"></p>
+    </div>
+
+    <!-- 4. Quick links to the places the App Master uses most -->
+    <div class="panel">
+      <h2>🚀 Quick links</h2>
+      <div class="am-links">
+        <a class="button-link" href="dm.html">🛡️ GM Screen</a>
+        <a class="button-link" href="battle.html">⚔️ Battle Simulator</a>
+        <a class="button-link" href="create.html">🛠️ Create</a>
+        <a class="button-link" href="equipment.html#starterAdventures">📜 Adventures</a>
+        <a class="button-link" href="equipment.html#gameGear">✨ Special items shop</a>
+        <a class="button-link" href="solo.html">🗡️ Solo Adventures</a>
+        <a class="button-link" href="character.html">🧙 Characters</a>
+        <a class="button-link" href="in-person.html">🎲 Meet in person</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="dice.js"></script>
+  <script src="rules.js"></script>
+  <script src="spells.js"></script>
+  <script src="monsters.js"></script>
+  <script src="premade.js"></script>
+  <script src="maps.js"></script>
+  <script src="stories.js"></script>
+  <script src="inbox.js"></script>
+  <script>
+    const amEl = function (id) { return document.getElementById(id); };
+
+    // One number tile, like the GM Screen's table stats
+    function amTile(icon, count, label) {
+      const tile = document.createElement("div");
+      tile.className = "table-stat";
+      const big = document.createElement("span");
+      big.className = "table-stat-num";
+      big.textContent = icon + " " + count;
+      const small = document.createElement("span");
+      small.className = "hint";
+      small.textContent = label;
+      tile.append(big, small);
+      return tile;
+    }
+
+    function renderCounts() {
+      // typeof checks: if one file failed to load, the rest still show
+      const count = function (list) { return Array.isArray(list) ? list.length : 0; };
+      const tiles = [
+        ["📜", typeof STORY_ADVENTURES === "object" ? Object.keys(STORY_ADVENTURES).length : 0, "adventures"],
+        ["🗺️", (typeof PREMADE_MAPS !== "undefined" ? count(PREMADE_MAPS) : 0), "ready-made maps"],
+        ["🗡️", (typeof SOLO_MAPS !== "undefined" ? count(SOLO_MAPS) : 0), "Solo dungeons"],
+        ["⚔️", (typeof PREMADE_BATTLES !== "undefined" ? count(PREMADE_BATTLES) : 0), "battles"],
+        ["🦸", (typeof PREMADE_HEROES !== "undefined" ? count(PREMADE_HEROES) : 0), "ready-made heroes"],
+        ["✨", (typeof readyMadeItems === "function" ? readyMadeItems().length : 0), "special items"],
+        ["🔮", (typeof SPELLS !== "undefined" ? count(SPELLS) : 0), "spells"],
+        ["🐉", (typeof MONSTERS !== "undefined" ? count(MONSTERS) : 0), "monsters"]
+      ];
+      amEl("amCounts").innerHTML = "";
+      for (const [icon, n, label] of tiles) amEl("amCounts").append(amTile(icon, n, label));
+    }
+
+    function renderHeroes() {
+      const heroes = loadCharacters();
+      const box = amEl("amHeroes");
+      box.innerHTML = "";
+      if (!heroes.length) {
+        box.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "No heroes on this device yet. Make one on the Characters page." }));
+        amEl("amTopUp").classList.add("hidden");
+        return;
+      }
+      amEl("amTopUp").classList.remove("hidden");
+      const list = document.createElement("ul");
+      list.className = "am-heroes";
+      for (const hero of heroes) {
+        const item = document.createElement("li");
+        const name = document.createElement("strong");
+        name.textContent = hero.name || "Unnamed hero";
+        const items = getSpecialItems(hero).length;
+        item.append(name, document.createTextNode(
+          " · level " + (hero.level || 1) + " " + (hero.species || "") + " " + (hero.className || "") +
+          " · 👛 " + formatCoins(coinsOf(hero)) +
+          (items ? " · ✨ " + items + " special item" + (items === 1 ? "" : "s") : "")));
+        list.append(item);
+      }
+      box.append(list);
+    }
+
+    // The same top-up as the shop's button, for every hero at once
+    amEl("amTopUp").addEventListener("click", function () {
+      const heroes = loadCharacters();
+      for (const hero of heroes) hero.coins = coinsOf(hero) + CREATOR_PURSE_GP * 100;
+      amEl("amStatus").textContent = saveCharacters(heroes)
+        ? "💰 Every hero found another 1,000,000 gp."
+        : "Couldn't save (this browser's storage is blocked).";
+      renderHeroes();
+    });
+
+    function renderAppMaster() {
+      const on = DragonInbox.isCreator();
+      amEl("amOn").classList.toggle("hidden", !on);
+      amEl("amOff").classList.toggle("hidden", on);
+      amEl("amHello").textContent = on ? "Welcome back, App Master. 👑" : "The App Master's screen.";
+      if (!on) return;
+      // A first visit gives the creator's heroes their purse (the same as the shop does)
+      const heroes = loadCharacters();
+      if (fillCreatorPurses(heroes)) saveCharacters(heroes);
+      renderCounts();
+      renderHeroes();
+    }
+    renderAppMaster();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

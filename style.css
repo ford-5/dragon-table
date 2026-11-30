@@ -4038,3 +4038,22 @@ body.book-open {
 .table-stat-num { font-size: 20px; font-weight: bold; }
 
 .workshop-find { width: 100%; max-width: 420px; box-sizing: border-box; margin-bottom: 8px; }
+
+/* ---------- App Master screen (am.html) and its home-page button ---------- */
+/* A link that looks like a button (same colors as <button>) */
+.button-link {
+  display: inline-block;
+  font-size: 18px;
+  padding: 10px 16px;
+  margin: 6px;
+  border: 2px solid #c9a227;
+  border-radius: 8px;
+  background-color: #5a1e1e;
+  color: #f3e6c8;
+  text-decoration: none;
+}
+.button-link:hover { background-color: #7a2a2a; }
+.am-links { display: flex; flex-wrap: wrap; }
+.am-heroes { padding-left: 20px; }
+.am-heroes li { margin: 4px 0; }
+.am-home { margin-top: 8px; }

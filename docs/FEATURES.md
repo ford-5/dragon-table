@@ -197,3 +197,6 @@ The start-screen flow comes first, then one note per file or feature.
 ## Creator purse and background starting kits (2026-11-30)
 - Creator mode no longer makes shopping free. `fillCreatorPurses(heroes)` gives each of the creator's heroes 1,000,000 gp once (`creatorPurse`), and the Equipment page has a "💰 Top up 1,000,000 gp" button in creator mode.
 - `BACKGROUND_STARTS` + `applyBackgroundStart(c)` (once, `startKit`): SRD background kit items into the inventory and coins: Criminal 41 gp 4 sp 7 cp (16 gp + a stolen purse), Soldier 20 gp, Acolyte 8 gp 5 sp, Sage 8 gp 3 sp. Runs when a sheet opens and on the Equipment page.
+
+## am.html: App Master screen
+Only shows when creator mode is on (inbox.js isCreator). Counts everything from the data files (adventures, maps, Solo dungeons, battles, heroes, special items, spells, monsters), lists the heroes on this device with coins and special items, a button to add 1,000,000 gp to every hero, and quick links. Live player numbers stay on the GM Screen (they come from the open game). The home page welcome box says "Welcome back, App Master!" with a 👑 App Master screen button in creator mode. noindex, not in the sitemap on purpose.

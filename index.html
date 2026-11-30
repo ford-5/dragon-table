@@ -52,6 +52,10 @@
       <p class="hint">Your username: <strong id="welcomeUser"></strong> · tell it to your Game Master.
         <button id="changeNameBtn" class="small-button" onclick="changeUsername()">✏️ Change</button></p>
       <p id="inboxStatus" class="hint"></p>
+      <!-- Only for the App Master (creator mode): straight to their screen -->
+      <div id="amHome" class="am-home hidden">
+        <a class="button-link" href="am.html">👑 App Master screen</a>
+      </div>
     </div>
   </div>
 
@@ -155,7 +159,9 @@
       document.getElementById("welcomeBack").classList.toggle("hidden", !name);
       document.getElementById("welcomeBox").classList.toggle("hidden", !name && skipped);
       if (name) {
-        document.getElementById("welcomeName").textContent = DragonInbox.displayName();
+        // The App Master gets their own greeting and a button to their screen (am.html)
+        document.getElementById("welcomeName").textContent = DragonInbox.isCreator() ? "App Master" : DragonInbox.displayName();
+        document.getElementById("amHome").classList.toggle("hidden", !DragonInbox.isCreator());
         document.getElementById("changeNameBtn").classList.toggle("hidden", DragonInbox.isCreator());   // the creator is always "am"
         document.getElementById("welcomeUser").textContent = name;
         DragonInbox.listen(function (text) { document.getElementById("inboxStatus").textContent = text; });

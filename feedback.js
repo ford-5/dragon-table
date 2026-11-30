@@ -24,8 +24,39 @@ const FEEDBACK_FORM = {
   a.href = link.href;
   a.target = "_blank";
   a.rel = "noopener";
-  a.textContent = "💬 Send feedback: something broken, confusing, or a great idea?";
+  a.textContent = "💬 Report a problem or an idea";
   p.append(a);
+
+  // First tap: pick what kind of report it is. That choice is COUNTED (numbers only,
+  // see DragonCount below) so the App Master screen can chart it, then the form opens
+  // for the details. The written report itself goes to the Google Form, as before.
+  const kinds = [["broken", "🐞 Something's broken"], ["confusing", "😕 Something's confusing"], ["idea", "💡 I have an idea"], ["love", "❤️ I love something"]];
+  const page = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 20) || "index";
+  const chooser = document.createElement("span");
+  chooser.className = "feedback-kinds hidden";
+  for (const [kind, label] of kinds) {
+    const choice = document.createElement("a");
+    choice.href = link.href;
+    choice.target = "_blank";
+    choice.rel = "noopener";
+    choice.className = "feedback-kind";
+    choice.textContent = label;
+    choice.addEventListener("click", function () {
+      if (window.DragonCount) {
+        DragonCount.hit("reports");
+        DragonCount.hit("report-" + kind);
+        DragonCount.hit("report-page-" + page);
+        DragonCount.hit("reports-" + DragonCount.today());
+      }
+      chooser.classList.add("hidden");
+    });
+    chooser.append(choice);
+  }
+  a.addEventListener("click", function (event) {
+    event.preventDefault();
+    chooser.classList.toggle("hidden");
+  });
+  p.append(chooser);
   document.body.append(p);
 })();
 

@@ -217,3 +217,6 @@ Party level box goes to 12; optgroup #lv912 ("👑 For heroes of level 9–12");
 
 ### Usernames for online players (2026-11-30)
 join.html step 2 "Your username": required before joining (DragonInbox.setUsername, reserved names refused). makeSharedCharacter sends `user`; cleanSharedCharacter keeps only a valid username. dm.html shows "@user" on join requests, party summaries, table stats and in amTableStats (am.html shows it too).
+
+### Problem reports (2026-11-30)
+feedback.js: the link is now "💬 Report a problem or an idea"; tapping shows 4 kinds (broken, confusing, idea, love). Choosing one counts reports, report-<kind>, report-page-<page>, reports-<day> with DragonCount, then opens the Google Form pre-filled with the page. am.html "📮 Problem reports": bar charts by kind, by page and for the last 7 days (asks one key at a time, 350 ms apart, because Abacus allows ~30 requests per 10 s), plus a link to Google Forms. Errors on this device also show as a bar chart.

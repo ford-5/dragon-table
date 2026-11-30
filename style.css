@@ -4057,3 +4057,15 @@ body.book-open {
 .am-heroes { padding-left: 20px; }
 .am-heroes li { margin: 4px 0; }
 .am-home { margin-top: 8px; }
+
+/* "Report a problem or an idea" choices (feedback.js) */
+.feedback-kinds { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+.feedback-kinds.hidden { display: none; }
+.feedback-kind { border: 1px solid #c9a227; border-radius: 16px; padding: 4px 10px; text-decoration: none; }
+
+/* App Master charts (am.html): simple bars made of boxes */
+.am-chart { display: grid; grid-template-columns: minmax(90px, 32%) 1fr auto; gap: 4px 8px; align-items: center; margin: 8px 0; }
+.am-bar-track { background: rgba(255, 255, 255, 0.08); border-radius: 6px; height: 16px; overflow: hidden; }
+.am-bar { background: #c9a227; height: 100%; border-radius: 6px; min-width: 2px; }
+.am-chart-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-chart > .hint { grid-column: 1 / -1; }

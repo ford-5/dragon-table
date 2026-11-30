@@ -54,6 +54,7 @@
           <option value="wyrm">🧊 The Frozen Dragon</option>
           <option value="river">⛵ The River Pirates</option>
           <option value="worg">🐺 The Worg Riders</option>
+          <option value="post">📮 The Stolen Letters</option>
         </select>
       </label>
       <label>Heroes
@@ -196,7 +197,11 @@
       // The Worg Riders
       farm: { title: "Raid on Haybright Farm", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Worg", "Goblin Warrior"], mode: "round", map: "haybright-farm" },
       watchtower: { title: "The Old Watchtower", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Hobgoblin Warrior", "Goblin Minion"], mode: "round", map: "old-watchtower" },
-      warcamp: { title: "Captain Grask's War Camp", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Hobgoblin Warrior", 2]], core2: [["Bugbear Warrior", 1], ["Hobgoblin Warrior", 2]], fillers: ["Goblin Warrior", "Worg"], mode: "round", map: "war-camp" }
+      warcamp: { title: "Captain Grask's War Camp", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Hobgoblin Warrior", 2]], core2: [["Bugbear Warrior", 1], ["Hobgoblin Warrior", 2]], fillers: ["Goblin Warrior", "Worg"], mode: "round", map: "war-camp" },
+      // The Stolen Letters
+      owlery: { title: "Trouble in the Owlery", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Stirge", "Swarm of Bats"], mode: "round", map: "owlery" },
+      belfry: { title: "The Bell Tower", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Giant Bat", "Blood Hawk", "Flying Snake"], mode: "round", map: "bell-tower" },
+      windmill: { title: "Nib's Windmill", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Quasit", 1]], core2: [["Quasit", 1], ["Imp", 1]], fillers: ["Stirge", "Flying Snake"], mode: "round", map: "nib-windmill" }
     };
 
     function findMonster(name) {
@@ -348,7 +353,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -2473,6 +2478,100 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE TWENTY-FOURTH ADVENTURE: THE STOLEN LETTERS (written for Dragon Table)
+    // Letters vanish from the owl post. A quasit is reading everyone's secrets.
+    // =====================================================================
+    function buildPost(level, size, root, h) {
+      document.title = "The Stolen Letters: a free starter adventure";
+      root.append(make("h1", "", "The Stolen Letters"));
+      root.append(make("div", "ps-sub", "A twenty-fourth free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · a mystery with owls"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This is a mystery with a funny side. Everyone in town has a silly secret, and the thief is using them to cause trouble.",
+        "Nib the quasit can turn invisible and change shape (into a bat, a centipede or a toad). Let the players feel clever when they work out what's going on.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("In the hilltop town of Featherby, letters are carried by owls. Every house has a little perch by the window, and the post office is a tall wooden owlery full of hooting. But for two weeks, letters have been vanishing. Then the notes started appearing, nailed to doors: \"I KNOW what you wrote. Leave 5 gold under the old oak, or EVERYONE will know.\" The thief is Nib, a quasit: a tiny, mean demon who escaped from a careless wizard years ago. Nib can turn invisible and change shape. Every night he slips into the owlery as a bat, steals letters, and reads them in his hideout in the old windmill. He's using the town's secrets (the baker's terrible poetry, the mayor's secret fear of chickens) to blackmail everyone. The post owls are too frightened to fly.");
+      h.para("Reward: 70 gp from the town of Featherby, every stolen letter returned, and a post owl of their own for each hero (who will deliver one letter a week, anywhere).");
+
+      h.heading("Clues around town");
+      h.bullets([
+        "Investigation DC 11 (the owlery): tiny clawed footprints in the spilled ink, and a smell of rotten eggs. Not a person.",
+        "Insight DC 12 (the townsfolk): everyone who got a blackmail note looks embarrassed, not scared. Their secrets are silly, not terrible.",
+        "Arcana DC 13 (the notes): the paper smells faintly of brimstone. A demon, a small one: a quasit or an imp.",
+        "Perception DC 12 (at night): a bat flies out of the owlery with something white in its feet, toward the old windmill."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Trouble in the owlery");
+      h.read("Featherby's post office is a tall round tower of wood, full of perches and pigeonholes, hooting and rustling. The postmistress, a tiny old woman called Hettie Quill with spectacles as thick as bottle-bottoms, wrings her hands. \"Two hundred letters, gone! And now these horrid notes!\" She shows you one. \"I KNOW what you wrote. Leave 5 gold under the old oak, or EVERYONE will know.\" As you search the owlery, the owls start screeching. Something is coming in through the high windows: bats, and worse, little blood-sucking stirges, sent to drive you away.");
+      h.checks([
+        ["Investigation (the owlery)", "11", "See the clues above."],
+        ["Animal Handling (the owls)", "12", "A hero calms the owls. One of them, a big grey owl called Professor, hoots and flies to the window, pointing its beak at the old windmill."],
+        ["Persuasion (Hettie)", "10", "Hettie admits the note she got was about her secret: she reads everybody's postcards. All of them. She's very sorry."]
+      ]);
+      root.append(encounterCard("owlery", level, size, [
+        "Stirges latch on and drink blood. A hero can pull one off as an action (Athletics DC 10).",
+        "The post owls are on the heroes' side, but they're too scared to fight. If the heroes win, the owls hoot like a cheering crowd.",
+        "The T squares are perches and sorting tables. The owlery is 🌘 dim.",
+        "Map: The Owlery (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The bell tower");
+      h.read("To reach the old windmill, you have to cross the town by the rooftops, or go through the bell tower of the old temple, which overlooks it. The bell tower is crumbling, and full of birds, and not the friendly kind. Red-feathered hawks nest in the rafters, and flying snakes hang from the bell ropes. Someone has been feeding them: there are scraps of meat everywhere, and little piles of torn envelopes. From the top of the tower, you can see the windmill on the next hill, its sails creaking slowly round. A light flickers in its window.");
+      h.checks([
+        ["Stealth (climb quietly)", "12", "The heroes get to the top without disturbing the hawks."],
+        ["Athletics (ring the bell)", "11", "Ringing the great bell scatters every bird in the tower, and wakes the whole town. Fewer enemies, but Nib knows the heroes are coming."],
+        ["Investigation (the envelopes)", "10", "The torn envelopes are addressed to half the town. Nib reads them here, then throws the boring ones to the birds."]
+      ]);
+      root.append(encounterCard("belfry", level, size, [
+        "Giant Bats roost under the bell. Blood Hawks gang up on one hero (Pack Tactics). Flying snakes bite and fly away.",
+        "The # squares are the walls and the great bell in the middle. The : squares are fallen stones.",
+        "Map: The Bell Tower (comes with the fight button)."
+      ]));
+      h.para("Treasure: in a hawk's nest, a gold ring that fell out of an envelope (15 gp). Its owner will be very glad to have it back.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Nib's windmill");
+      h.read("The old windmill creaks and groans as its broken sails turn. Inside, it's lit by a dozen stolen candles, and it's knee-deep in letters: piles and piles of them, open and crumpled. In the middle, sitting on a sack of flour, a tiny creature with green skin, horns and bat wings is reading a letter and giggling. \"Oh, this is GOOD! The mayor is afraid of CHICKENS!\" He looks up and sees you. His grin gets wider. \"Visitors! Want to know a secret? I know ALL of them!\" Then he vanishes.");
+      h.checks([
+        ["Perception (the invisible quasit)", "13", "Footprints in the flour, letters rustling where nobody is standing: a hero who succeeds knows where Nib is (but he's still invisible)."],
+        ["Deception (trick Nib)", "13", "Quasits love secrets more than anything. Promising to tell him a REALLY good one makes him turn visible to listen."],
+        ["Investigation (throw flour)", "10", "A handful of flour thrown in the air shows Nib's outline: he's no longer invisible until he moves away."]
+      ]);
+      root.append(encounterCard("windmill", level, size, [
+        "Level 1: Nib uses the Quasit stat block. He turns invisible, claws, and scares heroes with his Scare ability. When badly hurt, he begs for mercy and offers to give back every letter.",
+        "Level 2: Nib has a friend: an imp called Smudge, who stings with poison and is just as nosy.",
+        "The ☀️ squares are the candles; the rest is 🌘 dim. The : squares are piles of letters (difficult terrain, and slippery).",
+        "Map: Nib's Windmill (comes with the fight button)."
+      ]));
+      h.para("Treasure: under Nib's sack, all the gold he blackmailed out of the town (45 gp, which the heroes should probably give back; if they do, the town gives it to them as a reward anyway). One hero can take an Uncommon magic item of your choice from the Library: a Ring of Mind Shielding or Eyes of Charming fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("The next morning, every owl in Featherby takes to the sky at once, hundreds of them, carrying two weeks of letters back to their owners. People open their front doors to find their stolen letters on their doormats, and their gold back under the old oak. The mayor laughs about the chickens (bravely). The baker reads her poetry in the town square (it's terrible, and everyone claps anyway). And Hettie Quill promises, hand on heart, to stop reading postcards. Mostly.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Among the stolen letters, one was never delivered: a letter addressed to one of the heroes, from someone they've never heard of.",
+        "Nib escaped through a crack (or was caught in a jar). Who was the careless wizard he escaped from, years ago?",
+        "Professor the owl has decided to follow one hero everywhere. He hoots at danger. And at breakfast."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["owlery", "belfry", "windmill"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 70 from Featherby, the ring (15), and Nib's blackmail gold (45, if the town lets them keep it).");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Stolen Letters is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -2487,7 +2586,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley", "ball", "wyrm", "river", "worg"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley", "ball", "wyrm", "river", "worg", "post"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

@@ -1594,6 +1594,69 @@ const PREMADE_MAPS = [
       "T..TT...TT........TT",
       "TTTTTTTT....TTTTTTTT"
     ]
+  },
+  // ---- Maps for "The Stolen Letters" (adventure.html?story=post) ----
+  {
+    key: "owlery",
+    name: "🦉 The Owlery",
+    about: "A tall round post office full of perches, pigeonholes and sorting tables.",
+    level: "The Stolen Letters, scene 1",
+    ground: "wood",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8]],
+    monsters: {},
+    rows: [
+      "####################",
+      "###TT....TT....TT###",
+      "##................##",
+      "#....TT......TT....#",
+      "S..................#",
+      "#....TT......TT....#",
+      "##................##",
+      "###TT....TT....TT###",
+      "####################"
+    ]
+  },
+  {
+    key: "bell-tower",
+    name: "🔔 The Bell Tower",
+    about: "The crumbling top of an old bell tower, with a great bell in the middle and birds' nests everywhere.",
+    level: "The Stolen Letters, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 7]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..:.........:.....#",
+      "#..................#",
+      "S.......####.......#",
+      "#.......####.......#",
+      "#..................#",
+      "#.:..............:.#",
+      "####################"
+    ]
+  },
+  {
+    key: "nib-windmill",
+    name: "🌬️ Nib's Windmill",
+    about: "An old windmill, lit by stolen candles and knee-deep in stolen letters.",
+    level: "The Stolen Letters, scene 3",
+    ground: "wood",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8], ["bright", 8, 3, 4, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "####..::....::..####",
+      "##..::........::..##",
+      "#.......:..:.......#",
+      "S.......:TT:.......#",
+      "#.......:..:.......#",
+      "##..::........::..##",
+      "####..::....::..####",
+      "####################"
+    ]
   }
 ];
 

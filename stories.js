@@ -2484,5 +2484,97 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  post: {
+    title: "📮 The Stolen Letters",
+    about: "Letters are vanishing from the owl post, and someone is reading everyone's secrets. Catch the thief.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Featherby",
+        text: "In the hilltop town of Featherby, letters are carried by owls. But for two weeks, letters have been vanishing, and horrid notes have been nailed to doors: \"I KNOW what you wrote. Leave 5 gold under the old oak, or EVERYONE will know.\" The postmistress, Hettie Quill, peers at you through spectacles as thick as bottle-bottoms. \"Two hundred letters! Please. Find the thief.\"",
+        choices: [
+          { text: "Search the owlery for clues", check: "Investigation", dc: 11, pass: "clues", fail: "owlery" },
+          { text: "Ask Hettie what her note said", check: "Persuasion", dc: 10, pass: "hettie", fail: "owlery" }
+        ]
+      },
+      clues: {
+        scene: "Clues",
+        text: "Tiny clawed footprints in spilled ink, too small for a person. A smell of rotten eggs. And a smear of something on the windowsill that smells like brimstone. This thief isn't human.",
+        choices: [{ text: "Keep searching", go: "owlery" }]
+      },
+      hettie: {
+        scene: "Hettie's secret",
+        text: "Hettie goes pink. \"My note said... it said everyone would find out that I read their postcards. All of them. Every day.\" She sniffs. \"I'm very sorry. They're just so INTERESTING.\"",
+        choices: [{ text: "Search the owlery", go: "owlery" }]
+      },
+      owlery: {
+        scene: "Things at the window",
+        text: "Suddenly every owl starts screeching. Through the high windows comes a swarm of bats, and worse, little blood-sucking stirges, sent to drive you away!",
+        choices: [
+          { text: "Fight!", fight: { map: "owlery", monsters: [["Stirge", 2]] }, win: "professor" }
+        ]
+      },
+      professor: {
+        scene: "Professor the owl",
+        text: "The last stirge flutters away. A big grey owl hops down from a perch, looks at you with huge golden eyes, and hoots. Then it flies to the window and points its beak at an old windmill on the next hill, its broken sails creaking slowly round. To get there, you'll have to go through the old bell tower.",
+        choices: [{ text: "Go to the bell tower", go: "tower" }]
+      },
+      tower: {
+        scene: "The bell tower",
+        text: "The crumbling bell tower is full of birds, and not the friendly kind. Red-feathered hawks nest in the rafters, and torn envelopes lie everywhere. A great bronze bell hangs in the middle.",
+        choices: [
+          { text: "Ring the great bell to scare the birds", check: "Athletics", dc: 11, pass: "ring", fail: "hawks" },
+          { text: "Tiptoe past the nests", check: "Stealth", dc: 12, pass: "ring", fail: "hawks" }
+        ]
+      },
+      ring: {
+        scene: "BONG",
+        text: "The hawks scatter into the sky. In one of their nests you find a gold ring that fell out of an envelope. From the top of the tower, you see a light flicker in the windmill's window.",
+        gain: { gp: 15 },
+        choices: [{ text: "Go to the windmill", go: "windmill" }]
+      },
+      hawks: {
+        scene: "Hawks!",
+        text: "The hawks dive at you, screeching!",
+        choices: [{ text: "Fight!", fight: { map: "bell-tower", monsters: [["Blood Hawk", 2]] }, win: "ring" }]
+      },
+      windmill: {
+        scene: "Nib",
+        text: "The windmill is lit by stolen candles and knee-deep in letters. On a sack of flour sits a tiny green creature with horns and bat wings, reading a letter and giggling. \"Oh, this is GOOD! The mayor is afraid of CHICKENS!\" He sees you, and grins. \"Visitors! Want to know a secret? I know ALL of them!\" Then he vanishes.",
+        choices: [
+          { text: "\"I know a secret even better than all of those.\"", check: "Deception", dc: 13, pass: "trick", fail: "nibFight" },
+          { text: "Throw a handful of flour into the air", check: "Investigation", dc: 10, pass: "flour", fail: "nibFight" }
+        ]
+      },
+      trick: {
+        scene: "A secret",
+        text: "Nib pops back into sight right in front of your nose, eyes shining. \"Tell me! TELL ME!\" You lean in close, and whisper, \"The secret is... you've been caught.\" And you grab him by the tail. Nib shrieks and wriggles, but you hold on tight. \"All right! ALL RIGHT! You can have the letters back!\"",
+        choices: [{ text: "Gather up the letters", go: "won" }]
+      },
+      flour: {
+        scene: "A floury outline",
+        text: "The flour hangs in the air, and there he is: a little invisible shape, coughing and sneezing, completely white. \"Not FAIR!\" Nib squeaks, and swipes at you with his claws.",
+        choices: [{ text: "Fight Nib", fight: { map: "nib-windmill", monsters: [["Quasit", 1]] }, win: "won" }]
+      },
+      nibFight: {
+        scene: "Invisible claws",
+        text: "Something scratches you from the empty air, cackling. Letters fly up around you in a whirlwind.",
+        choices: [{ text: "Fight Nib", fight: { map: "nib-windmill", monsters: [["Quasit", 1]] }, win: "won" }]
+      },
+      won: {
+        scene: "Every letter",
+        text: "Nib squeezes through a crack in the wall and is gone, wailing, \"I'll know your SECRETS one day!\" Under his flour sack, you find all the gold he blackmailed out of the town, and around you, two hundred letters waiting to go home.",
+        gain: { gp: 45 },
+        choices: [{ text: "Take the letters back to Featherby", go: "ending" }]
+      },
+      ending: {
+        scene: "Hundreds of owls",
+        text: "The next morning, every owl in Featherby takes to the sky at once, carrying two weeks of letters home. The mayor laughs about the chickens (bravely). The baker reads her poetry in the square (it's terrible, and everyone claps). Hettie Quill pays you and promises to stop reading postcards. Mostly. And Professor the owl lands on your shoulder, and refuses to leave.",
+        gain: { gp: 70, items: ["Professor, a post owl"] },
+        end: true
+      }
+    }
   }
 };

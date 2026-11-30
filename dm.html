@@ -1669,12 +1669,17 @@
       }
       box.append(row);
       if (joined.length) {
-        const who = document.createElement("p");
-        who.className = "hint";
-        who.textContent = "Players: " + joined.map(function (m) {
+        // Who's who: one line per player, with their hero and their username
+        const who = document.createElement("ul");
+        who.className = "table-who";
+        for (const m of joined) {
           const conn = liveConns.get(m.remoteKey);
-          return (conn && conn.open ? "🟢 " : "⚪ ") + m.name + (m.user ? " (@" + m.user + ")" : "");
-        }).join(" · ");
+          const line = document.createElement("li");
+          line.append(document.createTextNode((conn && conn.open ? "🟢 " : "⚪ ")));
+          line.append(Object.assign(document.createElement("strong"), { textContent: m.user ? "@" + m.user : "(no username)" }));
+          line.append(document.createTextNode(" plays " + m.name + (conn && conn.open ? "" : " (not connected)")));
+          who.append(line);
+        }
         box.append(who);
       }
     }

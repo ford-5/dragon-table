@@ -4093,3 +4093,6 @@ body.book-open {
 /* Campaigns (campaign.html) */
 .next-adventure { border-bottom: 1px solid rgba(201, 162, 39, 0.3); padding: 8px 0; }
 .next-adventure .plain-button { display: inline-block; margin: 4px 4px 0 0; }
+
+.table-who { list-style: none; padding-left: 0; margin: 6px 0; }
+.table-who li { margin: 3px 0; }

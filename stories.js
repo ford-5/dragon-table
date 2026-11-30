@@ -3819,6 +3819,99 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  ghostship: {
+    title: "🏴‍☠️ The Ghost Ship",
+    about: "Level 3–5: Captain Gills found a treasure map. It leads to a ship that sank a hundred years ago, and still sails.",
+    minLevel: 3,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "The full moon",
+        text: "Captain Gilda Marsh, the river pirate, rows you out into the dark sea on the night of the full moon. \"Treasure map,\" she says, tapping her hat. \"The Silver Gull. Sank a hundred years ago, full of the king's gold. And every full moon...\" She points. A bank of fog rolls toward you, and in it, a ship with torn sails and seaweed hanging from the rails. A bell rings by itself.",
+        choices: [
+          { text: "Ask Gills what else she knows", check: "Persuasion", dc: 12, pass: "legend", fail: "deck" },
+          { text: "Climb aboard", go: "deck" }
+        ]
+      },
+      legend: {
+        scene: "The legend",
+        text: "\"Captain Blackwater stole the king's gold,\" Gills whispers. \"The ship sank, and the crew were cursed to sail until the gold is returned. There's a tavern in town with the ship's old figurehead, a silver gull. His daughter carved it.\" She tosses it into the boat: she bought it, just in case. \"I'm not scared. I'm cold.\"",
+        gain: { items: ["The silver gull figurehead"] },
+        choices: [{ text: "Climb aboard", go: "deck" }]
+      },
+      deck: {
+        scene: "The ghost crew",
+        text: "The deck creaks. Out of the fog comes the crew: skeletons in rotting sailor's clothes, shadows that slide along the deck, all singing a sea shanty, very, very slowly.",
+        choices: [
+          { text: "Sing along with the shanty", check: "Performance", dc: 15, pass: "shadowOnly", fail: "crew" },
+          { text: "Fight", go: "crew" }
+        ]
+      },
+      shadowOnly: {
+        scene: "In tune",
+        text: "The skeletons stop. Then they sing along, happily, clapping their bony hands. They step aside. But one shadow slides out of the fog toward you, hungry.",
+        choices: [{ text: "Fight the shadow", fight: { map: "ghost-deck", monsters: [["Shadow", 1]] }, win: "hold" }]
+      },
+      crew: {
+        scene: "The crew attacks",
+        text: "The singing stops. Skeletons draw rusty cutlasses, and a shadow slides along the deck toward you.",
+        choices: [{ text: "Fight!", fight: { map: "ghost-deck", monsters: [["Skeleton", 2], ["Shadow", 1]] }, win: "hold" }]
+      },
+      hold: {
+        scene: "The flooded hold",
+        text: "Below deck, the hold is half flooded with black seawater. Barrels float. Rats swim. Then grey hands reach out of the water: drowned sailors, hungry.",
+        choices: [
+          { text: "Climb across the floating barrels", check: "Acrobatics", dc: 14, pass: "log", fail: "ghouls" },
+          { text: "Wade in and fight", go: "ghouls" }
+        ]
+      },
+      ghouls: {
+        scene: "The drowned",
+        text: "A ghoul surges out of the water, claws first!",
+        choices: [{ text: "Fight!", fight: { map: "ghost-hold", monsters: [["Ghoul", 1]] }, win: "log" }]
+      },
+      log: {
+        scene: "The ship's log",
+        text: "In a dry sea chest you find coins, a potion, and the ship's log. The last entry: \"The gold is behind her portrait. Forgive me, my Gull.\"",
+        gain: { gp: 60, items: ["Potion of Healing"] },
+        choices: [{ text: "Go to the captain's cabin", go: "cabin" }]
+      },
+      cabin: {
+        scene: "Captain Blackwater",
+        text: "The cabin is lit by candles. On the wall hangs a portrait of a smiling girl holding a carved silver gull. At the window stands a tall figure in a captain's coat, with a face that is mostly skull. \"Another crew come for my gold,\" he says. \"Nobody ever comes for me.\" He turns. His eyes are cold blue flames. \"Draw your swords, then.\"",
+        choices: [
+          { text: "Hold out the silver gull figurehead", check: "Insight", dc: 10, pass: "gull", fail: "duel" },
+          { text: "\"We'll return the gold to the king's people.\"", check: "Persuasion", dc: 15, pass: "rest", fail: "duel" },
+          { text: "Draw your sword", go: "duel" }
+        ]
+      },
+      gull: {
+        scene: "My Gull",
+        text: "If you brought the figurehead, Blackwater takes it in his bony hands, and his blue eyes flicker. \"She carved this for me,\" he whispers. \"My Gull.\" He shows you the gold behind the portrait. \"Take it home. Let us rest.\" If you didn't bring it, he only stares at your empty hands, and draws his cutlass.",
+        choices: [
+          { text: "Take the gold home", go: "rest" },
+          { text: "(No figurehead?) Fight", go: "duel" }
+        ]
+      },
+      duel: {
+        scene: "The cursed captain",
+        text: "Captain Blackwater draws a rusted cutlass that glows with cold blue light.",
+        choices: [{ text: "Duel the ghost captain", fight: { map: "captain-cabin", monsters: [["Wight", 1]] }, win: "rest" }]
+      },
+      rest: {
+        scene: "The gold",
+        text: "Behind the portrait: a hundred-year-old chest of the king's gold. You promise to take it home. Blackwater bows, deeply, and for a moment you see a living man's face. \"Thank you.\"",
+        choices: [{ text: "Row away", go: "ending" }]
+      },
+      ending: {
+        scene: "One last song",
+        text: "As you row away, the fog lifts, and the Silver Gull sinks slowly into the moonlit sea, its crew standing on deck, waving, singing their shanty one last time, in tune. The ship's bell rings once. Captain Gills holds her hat over her heart and says nothing at all. The king's descendants, a poor fishing family, cry when you bring them the gold, and give you a reward, and Gills pays you too.",
+        gain: { gp: 400 },
+        end: true
+      }
+    }
   }
 };
 

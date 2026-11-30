@@ -2568,6 +2568,68 @@ const PREMADE_MAPS = [
       "#..................#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Ghost Ship" (adventure.html?story=ghostship), levels 3-5 ----
+  {
+    key: "ghost-deck",
+    name: "⛵ The Ghost Ship's Deck",
+    about: "The deck of a cursed ship in the fog: broken masts, torn sails and a cabin at the back.",
+    level: "The Ghost Ship, scene 1",
+    ground: "wood",
+    time: "night",
+    fog: false,
+    light: [["bright", 16, 3, 1, 3]],
+    monsters: {},
+    rows: [
+      "~~~~~~~~~~~~~~~~~~~~",
+      "~~~..............~~~",
+      "~~....#.....#.....##",
+      "S.....#.....#.....##",
+      "..........::......##",
+      "~~....#.....#.....##",
+      "~~~..............~~~",
+      "~~~~~~~~~~~~~~~~~~~~"
+    ]
+  },
+  {
+    key: "ghost-hold",
+    name: "🛢️ The Flooded Hold",
+    about: "A ship's hold half full of black seawater, with floating barrels and crates.",
+    level: "The Ghost Ship, scene 2",
+    ground: "wood",
+    fog: false,
+    light: [["dark", 1, 1, 18, 7], ["dim", 1, 3, 3, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..T..~~~~~~~~..T..#",
+      "#....~~~~T~~~~~....#",
+      "S...~~~~~~~~~~~~~..#",
+      "#....~~T~~~~~~T....#",
+      "#...~~~~~~~~~~~~...#",
+      "#..T..~~~~~~~~..T..#",
+      "####################"
+    ]
+  },
+  {
+    key: "captain-cabin",
+    name: "🕯️ The Captain's Cabin",
+    about: "A ship's cabin with a chart table, candles and a portrait on the wall.",
+    level: "The Ghost Ship, scene 3",
+    ground: "wood",
+    fog: false,
+    light: [["dim", 1, 1, 16, 6], ["bright", 7, 2, 4, 3]],
+    monsters: {},
+    rows: [
+      "##################",
+      "#..::........::..#",
+      "#................#",
+      "S.......TT.......#",
+      "#.......TT.......#",
+      "#................#",
+      "#..::........::..#",
+      "##################"
+    ]
   }
 ];
 

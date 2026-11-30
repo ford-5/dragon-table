@@ -72,6 +72,7 @@
           <option value="giantfeast">🍖 The Giant&#39;s Feast</option>
           <option value="poisonwood">🐉 The Poison Wood</option>
           <option value="forge">🔥 The Burning Forge</option>
+          <option value="ghostship">🏴‍☠️ The Ghost Ship</option>
           </optgroup>
         </select>
       </label>
@@ -275,7 +276,11 @@
       // The Goblin Prince's Birthday
       gobroad: { title: "Goblins on the Road", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Goblin Warrior", "Wolf", "Goblin Minion"], mode: "round", map: "goblin-road" },
       warren: { title: "The Goblin Warren", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Goblin Warrior", "Giant Rat", "Goblin Minion"], mode: "round", map: "goblin-warren" },
-      party: { title: "The Birthday Party", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Goblin Boss", 1]], core2: [["Goblin Boss", 1], ["Bugbear Warrior", 1]], fillers: ["Goblin Warrior", "Goblin Minion"], mode: "round", map: "goblin-throne" }
+      party: { title: "The Birthday Party", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Goblin Boss", 1]], core2: [["Goblin Boss", 1], ["Bugbear Warrior", 1]], fillers: ["Goblin Warrior", "Goblin Minion"], mode: "round", map: "goblin-throne" },
+      // The Ghost Ship (levels 3-5)
+      fogdeck: { title: "The Deck in the Fog", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Wight", 1]] }, fillers: ["Skeleton", "Shadow", "Specter"], mode: "round", map: "ghost-deck" },
+      hold: { title: "The Flooded Hold", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 4: [["Ghoul", 2]], 5: [["Ghast", 1], ["Ghoul", 2]] }, fillers: ["Ghoul", "Swarm of Rats"], mode: "round", map: "ghost-hold" },
+      captain: { title: "Captain Blackwater", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Wight", 1]], coreByLevel: { 3: [["Wight", 1]], 4: [["Wight", 1], ["Specter", 2]], 5: [["Ghost", 1], ["Wight", 1]] }, fillers: ["Wight", "Specter", "Skeleton"], mode: "round", map: "captain-cabin" }
     };
 
     function findMonster(name) {
@@ -435,7 +440,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -3974,6 +3979,102 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE GHOST SHIP (levels 3-5, written for Dragon Table)
+    // A treasure map leads to a ship that sank a hundred years ago, and still sails.
+    // =====================================================================
+    function buildGhostShip(level, size, root, h) {
+      document.title = "The Ghost Ship: a free adventure for level 3–5";
+      root.append(make("h1", "", "The Ghost Ship"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 3 to 5 · about 3 hours · a cursed ship and its crew · follows The River Pirates (or play it on its own)"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Spooky, not horrible: creaking timbers, a cold fog, a ship's bell ringing by itself, and sailors who sing sea shanties even though they've been dead for a hundred years.",
+        "Captain Gills (from The River Pirates) comes along. She's brave, dramatic, and secretly terrified of ghosts.",
+        "The curse can be broken without the final fight: the ghost captain wants his ship's figurehead back. Clever heroes can find out.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("A hundred years ago, the treasure ship Silver Gull was carrying gold for a king when its captain, Edmund Blackwater, stole the cargo and tried to sail away with it. A storm sank the ship on the Widow's Reef, and the crew were cursed to sail the fog forever, until the stolen gold is returned. Every full moon, the Silver Gull rises from the sea in a bank of fog, crewed by skeletons and shadows, and anyone who comes aboard is never seen again. Captain Gilda Marsh (the pirate from The River Pirates) found a map to the wreck, and she wants the gold. She needs a crew brave enough to board the ghost ship. What the map doesn't say: the curse ends only if the gold goes back to the king's people. Captain Blackwater knows this, and he's terrified of being forgotten. The ship's carved figurehead, a silver gull, was broken off in the storm and now hangs in a tavern in town.");
+      h.para("Reward: a share of the cursed gold (300 gp each, if the heroes keep it, and the curse goes with it) or the reward from the king's descendants for returning it (300 gp total, and no curse). Captain Gills pays 100 gp either way.");
+
+      h.heading("Breaking the curse");
+      h.bullets([
+        "The crew can't rest until the stolen gold is returned. Returning it ends the curse at once: the ship sinks peacefully, and the crew wave goodbye.",
+        "Captain Blackwater also wants his ship's silver gull figurehead back: it was carved by his daughter. If the heroes bring it from the tavern and give it to him, he stops fighting and tells them where the gold is.",
+        "Keeping the gold: whoever keeps it hears ghostly singing every night, until they give it back."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The deck in the fog");
+      h.read("Captain Gills rows you out into the dark sea on the night of the full moon, her feathered hat dripping with spray. \"There,\" she whispers, pointing. A bank of fog is rolling across the water toward you, and in the middle of it, a ship: torn sails, a broken mast, seaweed hanging from the rails like hair. A bell rings, slowly, by itself. You climb aboard up a rope ladder, and the deck creaks. Then, out of the fog, the crew comes to meet you: skeletons in rotting sailor's clothes, shadows that slide along the deck, and they're all singing a sea shanty, very, very slowly.");
+      h.checks([
+        ["Religion (the curse)", "14", "These are cursed dead: they're bound to the ship until something stolen is returned."],
+        ["Perception (the bell)", "13", "Nobody is ringing the bell. But every time it rings, the crew stops singing for a moment and looks toward the captain's cabin."],
+        ["Performance (sing the shanty with them)", "15", "The skeletons stop and stare. Then they sing along, happily, and let the heroes pass (the shadows still attack)."]
+      ]);
+      root.append(encounterCard("fogdeck", level, size, [
+        "Skeletons fight with rusty cutlasses. Shadows drain Strength. Specters pass through the deck and drain life.",
+        "Level 5 heroes also face a Wight, the ship's first mate.",
+        "The # squares are the masts and the cabin. The edges are the sea: falling overboard means swimming in cold water.",
+        "Map: The Ghost Ship's Deck (comes with the fight button). It's 🌘 dim in the fog."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The flooded hold");
+      h.read("A ladder leads down into the hold. It's half flooded with black seawater, and the air smells of salt and rot. Old barrels and crates float in the water. Rats as big as cats swim between them. Captain Gills lights a lantern, and her hand is shaking. \"I'm not scared,\" she says. \"I'm cold.\" Then the barrels start to move. Grey hands reach out of the water: sailors who drowned in the hold, and who are very, very hungry.");
+      h.checks([
+        ["Investigation (the cargo)", "13", "The gold isn't down here. But the ship's log is: Captain Blackwater wrote that he'd hidden the gold behind his daughter's portrait, in his cabin."],
+        ["Athletics (wade through)", "12", "The water is waist-deep and cold: difficult terrain. A failure means a hero slips under (Prone, and soaked)."],
+        ["Stealth (stay above the water)", "15", "The heroes climb across the floating barrels without disturbing the water."]
+      ]);
+      root.append(encounterCard("hold", level, size, [
+        "Ghouls rise out of the water. Their claws can paralyse. Swarms of rats bite at anyone in the water.",
+        "Level 5 heroes face a Ghast too, the ship's cook (it smells terrible).",
+        "The ~ squares are flooded: difficult terrain. The hold is 🌑 dark except for lanterns.",
+        "Map: The Flooded Hold (comes with the fight button)."
+      ]));
+      h.para("Treasure: the ship's log, and a sailor's sea chest with 60 gp and a Potion of Healing.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Captain Blackwater");
+      h.read("The captain's cabin is the only dry room on the ship. Candles burn on a table covered with charts, and on the wall hangs a portrait of a smiling girl holding a carved silver gull. Standing at the window, staring out at the fog, is a tall figure in a captain's coat, with a hat pulled low over a face that is mostly skull. \"Another crew come for my gold,\" says Captain Blackwater, without turning around. \"They all come for the gold. Nobody ever comes for me.\" He turns, and his eyes are cold blue flames. \"Draw your swords, then. Let's get it over with.\"");
+      h.checks([
+        ["Insight (Blackwater)", "13", "He's not angry. He's sad, and tired. He looks at the portrait often."],
+        ["Persuasion (\"we'll return the gold\")", "15", "\"Return it? To the king?\" He laughs, a long, dry laugh. \"Do that, and I can rest.\" He stops fighting and shows them the gold behind the portrait."],
+        ["Give him the silver gull figurehead", "no roll", "If the heroes brought it from the tavern in town, Blackwater takes it in his bony hands, and weeps. The fight ends at once."]
+      ]);
+      root.append(encounterCard("captain", level, size, [
+        "Level 3: Captain Blackwater uses the Wight stat block, with his cutlass. Level 4: two specters (his officers) fight beside him.",
+        "Level 5: he's a Ghost: he passes through walls and can Possess a hero (Charisma save). His first mate, a Wight, fights beside him.",
+        "Big parties also face more of his cursed crew.",
+        "The T square is the chart table; the ☀️ squares are lit by candles. The rest of the cabin is 🌘 dim.",
+        "Map: The Captain's Cabin (comes with the fight button)."
+      ]));
+      h.para("Treasure: behind the portrait, the cursed gold (900 gp in old king's coins). One hero can take a Rare magic item of your choice from the Library, if your table uses them, or two Uncommon ones.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("If the gold goes home, the ending is beautiful: as the heroes row away, the fog lifts, and the Silver Gull sinks slowly and peacefully into the moonlit sea, with all its crew standing on the deck, waving, and singing their shanty one last time, in tune. Captain Blackwater stands at the bow with the silver gull figurehead in his arms. The last thing you hear is the ship's bell, ringing once. Captain Gills takes off her feathered hat and holds it over her heart, and for once she doesn't say anything at all.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "The king's descendants are now a poor fishing family. The gold changes their lives, and they owe the heroes a favour.",
+        "The ship's log mentions other cursed ships in the fog, and a sea witch who cursed them all.",
+        "Captain Gills wants to sail further: she's heard of an island that appears only once every hundred years."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["fogdeck", "hold", "captain"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for laying the crew to rest peacefully). Gold: 100 from Captain Gills, 60 from the sea chest, and the gold (300 gp reward for returning it, or 900 gp and a curse for keeping it).");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Ghost Ship is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -3993,6 +4094,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.ghostship = [3, 4, 5];
     STORY_LEVELS.forge = [3, 4, 5];
     STORY_LEVELS.poisonwood = [3, 4, 5];
     STORY_LEVELS.giantfeast = [3, 4, 5];

@@ -679,6 +679,72 @@ const PREMADE_MAPS = [
       "#..................#",
       "#######......#######"
     ]
+  },
+  // ---- Maps for "The Dragon Egg" (adventure.html?story=egg) ----
+  {
+    key: "river-ford",
+    name: "🌊 The River Ford",
+    about: "A shallow, fast river crossing with bushes on both banks.",
+    level: "The Dragon Egg, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 14, 0, 6, 3]],
+    monsters: {},
+    rows: [
+      "TT......~~~~....TTTT",
+      "T.......~~~~.....TTT",
+      "..S......~~~~.......",
+      ".........~~~~....T..",
+      "..T.......:~~~......",
+      "..........~~~~......",
+      "....T....~~~~...T...",
+      ".........~~~~.......",
+      "TT......~~~~......TT",
+      "TTT.....~~~~.....TTT"
+    ]
+  },
+  {
+    key: "wasp-orchard",
+    name: "🍎 The Wasp Orchard",
+    about: "An old orchard gone wild, with rows of apple trees and huge papery wasp nests.",
+    level: "The Dragon Egg, scene 2",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 7, 3, 5, 4], ["dim", 14, 0, 4, 3]],
+    monsters: {},
+    rows: [
+      "T...T...T...T...T...",
+      "....................",
+      "S.T...T...T...T...T.",
+      "..........:.........",
+      "T...T...T...T...T...",
+      ".......:............",
+      "..T...T...T...T...T.",
+      "....................",
+      "T...T...T...T...T..."
+    ]
+  },
+  {
+    key: "cult-barn",
+    name: "🛖 The Scaled Hand's Barn",
+    about: "A big old barn: a brazier in the middle, a straw nest, and a dim hayloft.",
+    level: "The Dragon Egg, scene 3",
+    ground: "wood",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8], ["bright", 7, 3, 6, 4]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#::....#......#..::#",
+      "#::...............:#",
+      "#........:::.......#",
+      "S........:::.......#",
+      "#........:::.......#",
+      "#..................#",
+      "#::...#.......#..::#",
+      "#::..............::#",
+      "#########..#########"
+    ]
   }
 ];
 

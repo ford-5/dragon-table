@@ -40,6 +40,7 @@
           <option value="harpy">🦅 The Harpy's Song</option>
           <option value="caravan">🐪 The Lost Caravan</option>
           <option value="ratking">🐀 The Rat King</option>
+          <option value="egg">🥚 The Dragon Egg</option>
         </select>
       </label>
       <label>Heroes
@@ -126,7 +127,11 @@
       // The Rat King
       cellar: { title: "Rats in the Bakery Cellar", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Giant Rat", "Swarm of Rats"], mode: "round", map: "bakery-cellar" },
       tunnel: { title: "The Slimy Tunnel", target: "low", fraction: 1, perHeroCap: 1, core: [["Gray Ooze", 1]], fillers: ["Giant Centipede", "Giant Rat"], mode: "round", map: "sewer-tunnels" },
-      throne: { title: "The Rat King's Throne", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Spy", 1]], core2: [["Wererat", 1]], fillers: ["Giant Rat", "Swarm of Rats"], mode: "round", map: "rat-throne" }
+      throne: { title: "The Rat King's Throne", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Spy", 1]], core2: [["Wererat", 1]], fillers: ["Giant Rat", "Swarm of Rats"], mode: "round", map: "rat-throne" },
+      // The Dragon Egg
+      ford: { title: "Ambush at the Ford", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Tough", "Cultist"], mode: "round", map: "river-ford" },
+      orchard: { title: "The Wasp Orchard", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Giant Wasp", "Swarm of Insects"], mode: "round", map: "wasp-orchard" },
+      barn: { title: "The Scaled Hand", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Priest Acolyte", 1], ["Cultist", 1]], core2: [["Cultist Fanatic", 1]], fillers: ["Cultist", "Priest Acolyte"], mode: "round", map: "cult-barn" }
     };
 
     function findMonster(name) {
@@ -278,7 +283,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -1131,6 +1136,101 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE TENTH ADVENTURE: THE DRAGON EGG (written for Dragon Table)
+    // A race against hatching: return a stolen copper dragon egg to its mother.
+    // =====================================================================
+    function buildEgg(level, size, root, h) {
+      document.title = "The Dragon Egg: a free starter adventure";
+      root.append(make("h1", "", "The Dragon Egg"));
+      root.append(make("div", "ps-sub", "A tenth free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · save a dragon egg"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "The egg is a character: it's warm, it wobbles, it hums when it's happy and goes cold when it's scared. Let the players get attached to it.",
+        "The Hatching Clock (below) adds a little pressure. Tick it when the heroes waste time.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("High on Copperpeak lives Brightscale, a copper dragon who loves jokes, riddles and the village of Hollowford below. Three days ago, a cult called the Scaled Hand climbed to her nest while she was out hunting, and stole her only egg. They want to hatch the dragon themselves and raise it to obey them. A girl from Hollowford, Wren Ashby, saw them running down the mountain and followed them as far as she dared. Brightscale is searching the wrong valleys, sick with worry. The egg will hatch very soon, and a dragon always remembers the first face it sees.");
+      h.para("Reward: 75 gp from the village, Brightscale's friendship (a dragon friend is worth more than any gold), and a gift from her hoard.");
+
+      h.heading("The Hatching Clock");
+      h.bullets([
+        "Draw a circle with 6 slices. Tick a slice when the heroes take a long rest, get lost, or waste time arguing. Scene 2 ticks one slice whatever happens (the wasps slow everyone down).",
+        "At 3 slices, the egg starts to crack and wobble. At 5, it hums loudly (Advantage on Perception checks to find it, for everyone).",
+        "At 6, it hatches wherever it is. If the cult is holding it, the baby dragon sees them first, and it takes a DC 13 Persuasion check by a kind hero to win its trust. It's never a disaster: it just makes the ending trickier."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Ambush at the ford");
+      h.read("Hollowford sits in a green valley under a mountain with a shining copper top. A freckled girl with a slingshot runs up to you before you even reach the inn. \"They went that way!\" she says, pointing. \"Men in grey robes with a red hand painted on them. They had a big shiny egg in a basket. I followed them to the river, but then they saw me.\" Wren leads you to the ford, where the river runs shallow over flat stones. Two figures in grey stand up from behind the bushes on the other side, weapons ready. \"Turn back,\" one calls. \"The Scaled Hand doesn't like visitors.\"");
+      h.checks([
+        ["Insight (the guards)", "11", "They're hired thugs, not true believers. They're only paid to slow people down."],
+        ["Intimidation or Persuasion", "14", "One thug decides this isn't worth it and runs off: one fewer enemy."],
+        ["Athletics (crossing the ford)", "10", "The water is waist-deep and fast. A hero who fails ends up Prone in the water, soaked."]
+      ]);
+      root.append(encounterCard("ford", level, size, [
+        "Toughs are hired muscle. When half of them are down, the rest surrender and tell the heroes the cult is hiding at the old Millbrook farm, past the orchard.",
+        "The ~ squares are the river: difficult terrain. The bushes (T) give cover.",
+        "Wren stays back and shoots her slingshot (it doesn't do damage, but it's very annoying).",
+        "Map: The River Ford (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The wasp orchard");
+      h.read("The path to Millbrook farm runs through an old orchard gone wild. Fallen apples rot in the long grass, the air smells of cider, and the buzzing is so loud you can feel it in your teeth. Between the trees hang papery grey nests as big as barrels. A torn piece of grey robe flutters on a branch: the cult came this way, and the wasps didn't like it.");
+      h.checks([
+        ["Stealth (tiptoe through)", "12", "The heroes get past the first nests quietly: the wasps don't attack until the heroes are halfway across."],
+        ["Nature (the wasps)", "11", "Smoke calms wasps down. A hero who lights a smoky fire with damp leaves keeps one wasp (or swarm) out of the fight."],
+        ["Survival (find the way)", "10", "A hero who fails takes the long way round: tick the Hatching Clock again."]
+      ]);
+      root.append(encounterCard("orchard", level, size, [
+        "Giant Wasps fly and sting with poison. They defend their nests and won't follow the heroes out of the orchard.",
+        "The apple trees (T) block movement. The 🌘 squares under the thickest trees are shady.",
+        "Map: The Wasp Orchard (comes with the fight button)."
+      ]));
+      h.para("Treasure: a cultist dropped a pouch here while running from the wasps: 12 gp and a note: \"Keep the egg warm. The Hand rises when it hatches.\"");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The Scaled Hand");
+      h.read("Millbrook farm is long abandoned, its fields full of weeds. Smoke curls from the big red barn. Through a crack in the wall you see grey-robed figures kneeling in a circle around a brazier of hot coals. On a nest of straw in the middle sits the egg: as big as a pumpkin, shining like a new penny, and it's wobbling. A woman in a robe with a red hand on it raises her arms. \"Soon, little one,\" she croons. \"Soon you will open your eyes, and the first thing you will see is us.\"");
+      h.checks([
+        ["Stealth (sneak in)", "13", "The heroes get in through the hayloft unseen and get Surprise."],
+        ["Deception (\"Brightscale is coming!\")", "13", "A loud shout outside panics the cultists: they lose their first turn arguing about whether to run."],
+        ["Sleight of Hand (grab the egg)", "14", "A hero who gets next to the nest can snatch the egg. It's heavy: they move at half speed while carrying it, and need both hands."]
+      ]);
+      root.append(encounterCard("barn", level, size, [
+        "Level 1: the leader, Sister Ember, uses the Priest Acolyte stat block. Level 2: she's a Cultist Fanatic, a real spellcaster.",
+        "The cultists want the egg more than they want to fight. If someone grabs it, they chase that hero.",
+        "The ☀️ squares around the brazier are bright. The 🌘 hayloft corners are dim: good for Hiding.",
+        "If the Hatching Clock is full, the egg hatches during the fight. The baby dragon hides under the straw and cries until it's over.",
+        "Map: The Scaled Hand's Barn (comes with the fight button)."
+      ]));
+      h.para("Treasure: in Sister Ember's chest, 30 gp and a map of Copperpeak with Brightscale's nest marked on it.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("You climb Copperpeak with the egg wrapped in a blanket, taking turns to carry it. It hums all the way up. At the top, the nest is empty, and the wind is cold. Then a shadow falls over you, and a huge copper dragon lands with a crash that shakes the mountain. Her eyes go wide. Very gently, she lowers her great head to the egg, and it cracks. A tiny copper dragon, wet and wobbly, blinks up at you, then at its mother, and sneezes a puff of smoke. Brightscale laughs a laugh like a bell. \"Little friends,\" she rumbles. \"You've given me back my whole world. Now: do you like riddles?\"");
+      h.para("Let the players name the baby dragon. Then pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), and pick a hook:");
+      h.bullets([
+        "Sister Ember escaped. The Scaled Hand has other cells, and they're looking for other eggs.",
+        "Brightscale owes the heroes one favour: one flight anywhere, once. Use it wisely.",
+        "The baby dragon keeps sneaking down the mountain to visit the hero it likes best. With smoke. Lots of smoke."
+      ]);
+      h.para("Gift from the hoard: one hero can take an Uncommon magic item of your choice from the Library: a Cloak of Protection or Boots of Striding and Springing fit this story.");
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["ford", "orchard", "barn"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 75 from Hollowford, 12 from the orchard, 30 from the barn, and Brightscale's gift.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Dragon Egg is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -1145,7 +1245,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

@@ -1504,7 +1504,7 @@
       clock.classList.toggle("hidden", !tale.clock);
       if (tale.clock) {
         clock.textContent = tale.clock.label + ": " + "●".repeat(story.clock) + "○".repeat(tale.clock.max - story.clock) +
-          (story.clock >= tale.clock.max ? "  The eclipse is ending!" : "  (" + (tale.clock.max - story.clock) + " left)");
+          (story.clock >= tale.clock.max ? "  " + (tale.clock.full || "Time's up!") : "  (" + (tale.clock.max - story.clock) + " left)");
       }
 
       const box = el("storyChoices");

@@ -13,6 +13,7 @@
 //   tick: true       arriving ticks the clock (Under the Black Sun's eclipse clock)
 //   gain: { gp, items: [...] }   given to the hero the first time they arrive
 //   ifClockFull: "nodeName"      go there instead if the clock is full
+// A story's clock: { max, label, full: "what it says when it's full" }
 //   end: true        the story is over
 //
 // The stories are original to Dragon Table. Monsters and rules: SRD 5.2.1.
@@ -226,7 +227,7 @@ const STORY_ADVENTURES = {
     title: "🌑 Under the Black Sun",
     about: "A strange eclipse has stolen a girl's shadow. Save her life before the sun returns.",
     start: "start",
-    clock: { max: 6, label: "🌑 Eclipse clock" },
+    clock: { max: 6, label: "🌑 Eclipse clock", full: "The eclipse is ending!" },
     nodes: {
       start: {
         scene: "Noon-dark in Dunmere",
@@ -1048,6 +1049,134 @@ const STORY_ADVENTURES = {
         scene: "Home to Bramble's Bakery",
         text: "You climb out into the morning light, smelling terrible, with Pip on your shoulders and a sack of stolen bread on your back. Mistress Bramble hugs Pip, then you, then Pip again, flour going everywhere. The Bakers' Guild pays you, and from that day on, whenever you walk past a bakery in Millhaven, someone runs out with a warm bun.",
         gain: { gp: 60 },
+        end: true
+      }
+    }
+  },
+  // -------------------------------------------------------------------
+  egg: {
+    title: "🥚 The Dragon Egg",
+    about: "A cult stole a copper dragon's egg. Get it back to its mother before it hatches.",
+    start: "start",
+    clock: { max: 3, label: "🥚 Hatching clock", full: "The egg is hatching!" },
+    nodes: {
+      start: {
+        scene: "Hollowford",
+        text: "Hollowford sits under a mountain with a shining copper top. A freckled girl with a slingshot runs up to you. \"They went that way!\" she gasps. \"Men in grey robes with a red hand painted on them. They had a huge shiny egg in a basket. A DRAGON egg. From the nest on Copperpeak!\" Her name is Wren, and she followed them as far as the river.",
+        choices: [
+          { text: "\"Show us. Quickly!\"", go: "ford" },
+          { text: "Ask what she knows about the dragon", check: "History", dc: 10, pass: "brightscale", fail: "ford" }
+        ]
+      },
+      brightscale: {
+        scene: "Brightscale",
+        text: "\"Brightscale's a copper dragon,\" Wren says proudly. \"She's nice! She tells riddles to the shepherds and once she rescued my uncle from an avalanche. If they've got her egg, she must be searching everywhere. And eggs hatch soon after they're laid. If it hatches with THEM...\" She doesn't finish.",
+        choices: [{ text: "Run to the river", go: "ford" }]
+      },
+      ford: {
+        scene: "The ford",
+        text: "The river runs shallow and fast over flat stones. Two men in grey robes stand up from behind the bushes on the far bank, clubs ready. \"Turn back,\" one calls. \"The Scaled Hand doesn't like visitors.\"",
+        choices: [
+          { text: "\"How much are they paying you? It isn't enough.\"", check: "Persuasion", dc: 13, pass: "oneThug", fail: "thugs", tick: true },
+          { text: "Wade across and fight", go: "thugs" }
+        ]
+      },
+      oneThug: {
+        scene: "One runs",
+        text: "One of them looks at his friend, shrugs, and walks off. \"I'm not getting stabbed for five silver.\" The other one sighs and raises his club.",
+        choices: [{ text: "Fight him", fight: { map: "river-ford", monsters: [["Cultist", 1]] }, win: "talk" }]
+      },
+      thugs: {
+        scene: "Ambush!",
+        text: "They wade into the river to meet you, swinging their clubs.",
+        choices: [{ text: "Fight!", fight: { map: "river-ford", monsters: [["Tough", 1]] }, win: "talk" }]
+      },
+      talk: {
+        scene: "Where's the egg?",
+        text: "The beaten thug holds up his hands. \"Old Millbrook farm! Past the orchard! They're keeping it warm on hot coals till it hatches. That's all I know, I swear!\"",
+        choices: [
+          { text: "Cut straight through the orchard", go: "orchard" },
+          { text: "Go the long way round, avoiding the orchard", go: "longWay" }
+        ]
+      },
+      longWay: {
+        scene: "The long way",
+        text: "The long way is safe, but it's long. The sun moves across the sky, and somewhere ahead, an egg is getting warmer.",
+        tick: true,
+        choices: [{ text: "Hurry on to the farm", go: "farm" }]
+      },
+      orchard: {
+        scene: "The wasp orchard",
+        text: "The orchard has gone wild. Rotten apples lie in the long grass, and the buzzing is so loud you feel it in your teeth. Papery grey nests as big as barrels hang between the trees. A torn scrap of grey robe flutters on a branch: the cult came this way, and the wasps didn't like it.",
+        tick: true,
+        choices: [
+          { text: "Make a smoky fire to calm the wasps", check: "Nature", dc: 12, pass: "smoke", fail: "wasps", tick: true },
+          { text: "Tiptoe between the nests", check: "Stealth", dc: 12, pass: "pouch", fail: "wasps", tick: true }
+        ]
+      },
+      smoke: {
+        scene: "Sleepy wasps",
+        text: "You pile damp leaves on a little fire, and thick smoke drifts through the trees. The buzzing goes slow and sleepy. Only one wasp, angrier than the rest, comes for you.",
+        choices: [{ text: "Fight it", fight: { map: "wasp-orchard", monsters: [["Giant Wasp", 1]] }, win: "pouch" }]
+      },
+      wasps: {
+        scene: "BZZZZZZ",
+        text: "A nest bursts open, and a giant wasp the size of a dog comes at you, stinger first, with a cloud of smaller ones behind it!",
+        choices: [{ text: "Fight!", fight: { map: "wasp-orchard", monsters: [["Giant Wasp", 1], ["Swarm of Insects", 1]] }, win: "pouch" }]
+      },
+      pouch: {
+        scene: "A dropped pouch",
+        text: "At the edge of the orchard lies a pouch a cultist dropped while running from the wasps. Inside: some coins, and a note. \"Keep the egg warm. The Hand rises when it hatches.\"",
+        gain: { gp: 12 },
+        choices: [{ text: "Go on to the farm", go: "farm" }]
+      },
+      farm: {
+        scene: "Millbrook farm",
+        text: "Smoke curls from a big red barn. Through a crack in the wall you see grey-robed figures kneeling around a brazier of hot coals. On a nest of straw sits the egg: as big as a pumpkin, shining like a new penny, and wobbling. A woman with a red hand on her robe croons, \"Soon, little one. Soon you will open your eyes, and the first thing you see will be us.\"",
+        ifClockFull: "hatched",
+        choices: [
+          { text: "Shout outside: \"BRIGHTSCALE IS COMING!\"", check: "Deception", dc: 13, pass: "panic", fail: "barnFight" },
+          { text: "Climb in through the hayloft and grab the egg", check: "Stealth", dc: 13, pass: "grab", fail: "barnFight" },
+          { text: "Kick the door open", go: "barnFight" }
+        ]
+      },
+      hatched: {
+        scene: "Too late?",
+        text: "As you reach the barn, you hear a CRACK and a tiny squeak. The egg has hatched! A baby copper dragon, wet and wobbly, blinks up at the cultists, and the leader laughs with delight. \"It's ours! It saw US first!\" But the baby dragon looks past her, straight at you.",
+        choices: [
+          { text: "Kneel down and hold out your hand gently", check: "Persuasion", dc: 13, pass: "baby", fail: "barnFight" }
+        ]
+      },
+      baby: {
+        scene: "Trust",
+        text: "The baby dragon wobbles across the straw and climbs into your arms, purring. It sneezes a puff of smoke at the cultists. Sister Ember shrieks with rage. \"Give it BACK!\"",
+        choices: [{ text: "Fight Sister Ember", fight: { map: "cult-barn", monsters: [["Priest Acolyte", 1]] }, win: "won" }]
+      },
+      panic: {
+        scene: "Panic in the barn",
+        text: "Inside, the cultists leap up, shouting and bumping into each other. Half of them run out the back door and keep running. Only the leader, Sister Ember, stays, clutching the egg. \"Cowards!\" she screams.",
+        choices: [{ text: "Fight Sister Ember", fight: { map: "cult-barn", monsters: [["Priest Acolyte", 1]] }, win: "won" }]
+      },
+      grab: {
+        scene: "Got it!",
+        text: "You drop silently from the hayloft, scoop up the egg (it's heavy and warm, and it hums) and head for the door. Then Sister Ember turns round. \"THIEF!\"",
+        choices: [{ text: "Fight your way out", fight: { map: "cult-barn", monsters: [["Priest Acolyte", 1]] }, win: "won" }]
+      },
+      barnFight: {
+        scene: "The Scaled Hand",
+        text: "\"Protect the egg!\" shrieks Sister Ember. Her cultists jump up and draw their daggers.",
+        choices: [{ text: "Fight!", fight: { map: "cult-barn", monsters: [["Priest Acolyte", 1], ["Cultist", 1]] }, win: "won" }]
+      },
+      won: {
+        scene: "Safe",
+        text: "Sister Ember flees across the fields, her robe flapping. In her chest you find some coins and a map of Copperpeak, with the dragon's nest marked on it.",
+        gain: { gp: 30 },
+        choices: [{ text: "Climb Copperpeak", go: "ending" }]
+      },
+      ending: {
+        scene: "Copperpeak",
+        text: "You climb the mountain with the dragon wrapped in a blanket. At the top, a shadow falls over you, and a huge copper dragon lands with a crash that shakes the rocks. Brightscale lowers her great head, and her eyes fill with tears. The little one sneezes a puff of smoke and tumbles into her claws. She laughs a laugh like a bell. \"Little friend,\" she rumbles. \"You've given me back my whole world. Now: do you like riddles?\" Hollowford pays you well, and Brightscale gives you a gift from her hoard.",
+        gain: { gp: 75, items: ["A copper dragon scale (a gift from Brightscale)"] },
         end: true
       }
     }

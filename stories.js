@@ -4453,6 +4453,69 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  bakery: {
+    title: "🥐 The Kobold Bakery Raid",
+    about: "Someone raids the village bakery every night. The thieves are kobolds, baking for their tiny 'dragon god'.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Puddingstone's Bakery",
+        text: "Hilda Puddingstone glares at her empty shelves. \"Every night! Last night they took a whole wedding cake. Seven layers! With little sugar swans!\" Tiny clawed footprints in the spilled flour lead to a crack under the oven. At midnight, the oven door creaks open from the inside, and a small scaly face peers out, sniffing for jam.",
+        choices: [
+          { text: "Hold out a bun: \"Hungry?\"", check: "Persuasion", dc: 13, pass: "nibbin", fail: "raid" },
+          { text: "Pounce on the thief", go: "raid" }
+        ]
+      },
+      raid: {
+        scene: "The raid",
+        text: "\"Intruders! Grab the jam!\" Two kobolds tumble out of the oven with sacks, a rat at their heels.",
+        choices: [{ text: "Fight!", fight: { map: "bakery-night", monsters: [["Kobold Warrior", 1], ["Giant Rat", 1]] }, win: "tunnel" }]
+      },
+      nibbin: {
+        scene: "Nibbin",
+        text: "The kobold grabs the bun and stuffs it in his mouth. \"Nibbin is sorry,\" he mumbles. \"But the dragon god wants cake. Always cake. Nibbin shows you?\" He scuttles back into the oven tunnel and waves you after him.",
+        choices: [{ text: "Follow Nibbin", go: "tunnel" }]
+      },
+      tunnel: {
+        scene: "The crumb tunnels",
+        text: "Behind the oven, a tunnel slopes into the hill. It smells of cinnamon. Chalk arrows with little cake pictures point the way, and glowing beetles crawl on the ceiling. Somewhere ahead, voices chant: \"Cake for the god! Cake for the god!\"",
+        choices: [
+          { text: "Watch for traps", check: "Perception", dc: 12, pass: "hall", fail: "honeypit" },
+          { text: "Hurry after the chanting", go: "honeypit" }
+        ]
+      },
+      honeypit: {
+        scene: "The honey pit",
+        text: "SPLOOSH. You step into a pit full of sticky honey. As you climb out, a kobold guard and a giant fire beetle come to see what's making all that noise.",
+        choices: [{ text: "Fight your way out", fight: { map: "crumb-tunnels", monsters: [["Kobold Warrior", 1], ["Giant Fire Beetle", 1]] }, win: "hall" }]
+      },
+      hall: {
+        scene: "The oven hall",
+        text: "The tunnel opens into a kobold temple-kitchen. On a throne of flour sacks sits the dragon god: a cat-sized dragon, very round, wearing a jam-jar lid as a crown, eating the top of a wedding cake. \"Oh, wonderful,\" he says in a small, posh voice. \"More visitors. Have you brought cake? No? Then GUARDS!\"",
+        choices: [
+          { text: "\"You look bored. Want to go on an adventure?\"", check: "Persuasion", dc: 13, pass: "peace", fail: "throne" },
+          { text: "Fight the guards", go: "throne" }
+        ]
+      },
+      throne: {
+        scene: "Sir Sprinkles",
+        text: "Sir Sprinkles flaps into the air, tail-sting ready, and a kobold guard charges with a rolling pin!",
+        choices: [{ text: "Fight!", fight: { map: "oven-hall", monsters: [["Pseudodragon", 1], ["Kobold Warrior", 1]] }, win: "peace" }]
+      },
+      peace: {
+        scene: "A deal",
+        text: "Sir Sprinkles sighs. \"Fine. Being a god is DREADFULLY dull anyway.\" The kobolds hand back everything they haven't eaten, including most of a wedding cake. Nibbin asks, very shyly, whether Mrs Puddingstone might need some helpers who are very good at working nights.",
+        choices: [{ text: "Take them all back to the bakery", go: "ending" }]
+      },
+      ending: {
+        scene: "Fresh every morning",
+        text: "Hilda Puddingstone shouts for a long time. Then she hires the kobolds: they're brilliant at kneading dough. Sir Sprinkles sits on the counter in his jam-jar crown, accepting crumbs from customers like a tiny king. On the window there's a new sign: PUDDINGSTONE & KOBOLDS: DRAGON BUNS, FRESH DAILY.",
+        gain: { gp: 50, items: ["The secret recipe for Dragon Buns"] },
+        end: true
+      }
+    }
   }
 };
 

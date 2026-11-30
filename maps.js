@@ -3009,6 +3009,68 @@ const PREMADE_MAPS = [
       "#T..T..T....T..T..T#",
       "#########..#########"
     ]
+  },
+  // ---- Maps for "The Kobold Bakery Raid" (adventure.html?story=bakery) ----
+  {
+    key: "bakery-night",
+    name: "🥐 The Bakery at Night",
+    about: "A village bakery at midnight: counters, ovens and flour everywhere.",
+    level: "The Kobold Bakery Raid, scene 1",
+    ground: "wood",
+    time: "night",
+    fog: false,
+    light: [["dark", 0, 0, 20, 8], ["bright", 16, 1, 3, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..T.....T.....##..#",
+      "#..T.....T.....##..#",
+      "S..................#",
+      "#....TTTT..........#",
+      "#..............:...#",
+      "#..T...........:...#",
+      "####################"
+    ]
+  },
+  {
+    key: "crumb-tunnels",
+    name: "🕳️ The Crumb Tunnels",
+    about: "Old mine tunnels under the hill, marked with chalk cake drawings.",
+    level: "The Kobold Bakery Raid, scene 2",
+    ground: "stone",
+    fog: true,
+    light: [["dark", 0, 0, 20, 8], ["dim", 6, 2, 2, 2], ["dim", 13, 4, 2, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "S.....####.........#",
+      "#.....####...##....#",
+      "#..........:.##....#",
+      "###...##...........#",
+      "###...##....###....#",
+      "#.........:.###....#",
+      "####################"
+    ]
+  },
+  {
+    key: "oven-hall",
+    name: "🎂 The Oven Hall",
+    about: "A kobold temple-kitchen with a stolen oven and a throne of flour sacks.",
+    level: "The Kobold Bakery Raid, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8], ["bright", 15, 1, 4, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..T...........##..#",
+      "#..............##..#",
+      "S.....T....T.......#",
+      "#........::........#",
+      "#.....T....T.......#",
+      "#..T...........TT..#",
+      "####################"
+    ]
   }
 ];
 

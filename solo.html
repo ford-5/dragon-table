@@ -1365,7 +1365,18 @@
         const about = document.createElement("span");
         about.className = "hint";
         about.textContent = tale.about;
-        card.append(title, about);
+        const levels = document.createElement("span");
+        levels.className = "hint";
+        levels.textContent = tale.minLevel >= 3 ? "⚔️ For a hero of level 3–5" : "⭐ For a hero of level 1–2";
+        card.append(title, levels, about);
+        // Made for stronger heroes than the one picked? Say so (they can still play it).
+        const hero = loadCharacters().find(function (c) { return c.id === Number(el("heroPick").value); });
+        if (hero && tale.minLevel && hero.level < tale.minLevel) {
+          const warn = document.createElement("span");
+          warn.className = "level-badge tough";
+          warn.textContent = "⚠️ Tough for " + hero.name + " (level " + hero.level + ")";
+          card.append(warn);
+        }
         if (saved && saved.key === key) {
           const badge = document.createElement("span");
           badge.className = "level-badge good";
@@ -1737,6 +1748,7 @@
     el("heroPick").addEventListener("change", function () {
       showHeroInfo();
       fillAdventures();   // the level labels follow the hero
+      fillStories();
     });
     // Remember Easy / Normal for next time
     try {

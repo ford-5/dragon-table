@@ -63,7 +63,7 @@
        the read-aloud story on the Solo Adventures page. ===== -->
   <div class="panel game-gear" id="starterAdventures">
     <h2>📜 Free starter adventures</h2>
-    <p class="hint">Ready-to-run adventures for 3 to 6 heroes of level 1 to 2, or play them on your own as a read-aloud story. Always free.</p>
+    <p class="hint">Ready-to-run adventures for 3 to 6 heroes of level 1 to 5, or play them on your own as a read-aloud story. Search "level 3" for the tougher ones. Always free.</p>
     <div id="adventureCards" class="adventure-shop"></div>
   </div>
 
@@ -415,6 +415,9 @@
       const about = document.createElement("span");
       about.className = "hint";
       about.textContent = tale.about;
+      const levels = document.createElement("span");
+      levels.className = "hint";
+      levels.textContent = tale.minLevel >= 3 ? "⚔️ For heroes of level 3–5" : "⭐ For heroes of level 1–2";
       const read = document.createElement("a");
       read.className = "small-button plain-button";
       read.href = "adventure.html?story=" + key;
@@ -426,7 +429,7 @@
       if (embedded) { read.target = "_top"; solo.target = "_top"; }   // inside the GM Screen: open as a whole page
       const buttons = document.createElement("div");
       buttons.append(read, solo);
-      card.append(title, about, buttons);
+      card.append(title, levels, about, buttons);
       // Finished it as a solo story? (Solo Adventures keeps count in "storiesDone")
       let doneCount = 0;
       try { doneCount = Number((JSON.parse(localStorage.getItem("storiesDone") || "{}") || {})[key]) || 0; } catch (error) { doneCount = 0; }

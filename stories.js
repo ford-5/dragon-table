@@ -17,7 +17,8 @@
 //   end: true        the story is over
 //
 // The stories are original to Dragon Table. Monsters and rules: SRD 5.2.1.
-// Fights are sized for ONE hero of level 1 to 2 (Easy mode doubles the hero's HP).
+// Fights are sized for ONE hero of level 1 to 2 (Easy mode doubles the hero's HP),
+// or level 3 to 5 for stories with minLevel: 3.
 // =====================================================================
 const STORY_ADVENTURES = {
   // -------------------------------------------------------------------
@@ -2906,6 +2907,281 @@ const STORY_ADVENTURES = {
         scene: "The sanctuary",
         text: "At dawn, a strange procession leaves Merriwell: an ape riding on a wagon, baboons throwing flowers, a black panther beside Tamsin, and at the back, slow and proud, the old lion. The whole town waves. The sanctuary in the hills is green and quiet, with no cages at all. The last thing you see is Majesty lying in a patch of sunlight, purring like a giant cat. The town and the performers pay you well.",
         gain: { gp: 90 },
+        end: true
+      }
+    }
+  },
+  // -------------------------------------------------------------------
+  fortress: {
+    title: "🏰 The Iron Fist Fortress",
+    about: "Level 3–5: a hobgoblin warlord's army will march in seven days. Get inside her mountain fortress and break the Iron Fist.",
+    minLevel: 3,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Crowsnest Peak",
+        text: "The hobgoblin scout Grask was only the beginning. His master, Warlord Vexa Ironfist, has rebuilt an old dwarven fortress on Crowsnest Peak, and in seven days, when the snow melts, her army will march into the valley. The valley has no army. It has you. The old dwarven road zig-zags up the mountain to a great stone wall with a gate of black iron, and a red banner with a black fist.",
+        choices: [
+          { text: "Search for the dwarves' old drain tunnel", check: "Investigation", dc: 14, pass: "tunnel", fail: "gate" },
+          { text: "\"Open up! Messenger from Captain Grask!\"", check: "Deception", dc: 15, pass: "inside", fail: "gate" },
+          { text: "Storm the gate", go: "gate" }
+        ]
+      },
+      tunnel: {
+        scene: "The drain tunnel",
+        text: "Behind a frozen waterfall you find it: a narrow stone tunnel, old and dripping. You squeeze through the dark, and come up through a grate into the goblin pens, deep inside the fortress.",
+        choices: [{ text: "Look around", go: "pens" }]
+      },
+      inside: {
+        scene: "Through the gate",
+        text: "The hobgoblin sentry squints at you, then waves you through. \"Grask's messengers are always late,\" he grumbles. Inside, a goblin carrying a bucket stares at you, then gestures urgently: follow me.",
+        choices: [{ text: "Follow the goblin", go: "pens" }]
+      },
+      gate: {
+        scene: "The gate",
+        text: "A horn sounds from the battlements, long and low. The black gate grinds open, and hobgoblin soldiers march out in perfect step, with a worg snarling beside them.",
+        choices: [{ text: "Fight!", fight: { map: "fortress-gate", monsters: [["Hobgoblin Warrior", 2], ["Worg", 1]] }, win: "pens" }]
+      },
+      pens: {
+        scene: "The goblin pens",
+        text: "Below the barracks, in damp stone pens, dozens of goblins in chains sleep on straw. An old goblin with one ear sees you and holds a finger to his lips. \"I'm Nikk,\" he whispers. \"You're here to stop Vexa? Then you're my best friends. The armoury's next door. The keys are on the guard's belt. And Vexa always fights challengers one-on-one: it's hobgoblin law.\"",
+        gain: { items: ["Potion of Healing"] },
+        choices: [
+          { text: "Steal the guard's keys and free the goblins", check: "Sleight of Hand", dc: 14, pass: "freed", fail: "guard" },
+          { text: "Sneak into the armoury and set it on fire", check: "Stealth", dc: 14, pass: "armoury", fail: "guard" }
+        ]
+      },
+      guard: {
+        scene: "Caught!",
+        text: "A huge bugbear guard grabs you by the collar. \"What have we here?\"",
+        choices: [{ text: "Fight the bugbear", fight: { map: "fortress-barracks", monsters: [["Bugbear Warrior", 1]] }, win: "freed" }]
+      },
+      freed: {
+        scene: "Free goblins",
+        text: "The chains fall away. Dozens of goblins rub their wrists and grin at you with too many teeth. \"We'll make some noise,\" Nikk promises. Soon the whole fortress is full of crashing, banging and goblin war cries. In the barracks, you grab the soldiers' dice pot.",
+        gain: { gp: 60 },
+        choices: [{ text: "Go to the war hall", go: "hall" }]
+      },
+      armoury: {
+        scene: "The armoury",
+        text: "Barrels of oil, crates of arrows, racks of spears. You knock over a lantern and RUN. Behind you, the armoury goes up with a boom that shakes the mountain. Nikk cackles with joy and starts unlocking chains with a stolen key.",
+        gain: { gp: 60 },
+        choices: [{ text: "Go to the war hall", go: "hall" }]
+      },
+      hall: {
+        scene: "Warlord Vexa",
+        text: "The war hall is the old dwarf king's throne room, with pillars carved like giants. A map of the valley is painted on the floor, every town marked in red. Standing on it, in black armour and a red cloak, is a tall hobgoblin with grey in her hair. \"So,\" says Warlord Vexa Ironfist. \"Grask's little problem. By our law, any warrior may challenge the Warlord. Do you?\"",
+        choices: [
+          { text: "\"I challenge you.\"", go: "duel" },
+          { text: "\"Your army is already broken. Go home.\"", check: "Persuasion", dc: 16, pass: "surrender", fail: "duel" }
+        ]
+      },
+      surrender: {
+        scene: "The warlord yields",
+        text: "Vexa listens to the chaos echoing through her fortress: goblins shrieking, smoke, alarm horns. For a long moment she says nothing. Then she lowers her sword. \"A broken army is no army,\" she says quietly. \"We go north. You have my word.\" She tosses you the key to her war chest.",
+        gain: { gp: 250 },
+        choices: [{ text: "Go down the mountain", go: "ending" }]
+      },
+      duel: {
+        scene: "The duel",
+        text: "The other hobgoblins step back to the pillars. Vexa raises her sword in salute. \"Then let it be fair.\"",
+        choices: [{ text: "Duel the Warlord", fight: { map: "war-hall", monsters: [["Hobgoblin Captain", 1]] }, win: "won" }]
+      },
+      won: {
+        scene: "The Iron Fist breaks",
+        text: "Vexa drops to one knee, her sword clattering on the painted map. \"By our law,\" she says, \"the army is yours to command. Or to send home.\" You send it home. Her war chest is heavy with gold.",
+        gain: { gp: 250, items: ["Vexa's silver warhorn (50 gp)"] },
+        choices: [{ text: "Go down the mountain", go: "ending" }]
+      },
+      ending: {
+        scene: "Bells in the valley",
+        text: "At sunrise, the red banner is gone. Down the mountain road come the goblins, free, singing a terrible goblin song. Behind them, in silent rows, the hobgoblins march north. In the valley, the bells have been ringing all night. The town councils pay you everything they promised, and every village sends its best cook to the feast, and every one of them insists you try their pie.",
+        gain: { gp: 300 },
+        end: true
+      }
+    }
+  },
+  // -------------------------------------------------------------------
+  blacksun: {
+    title: "⚫ The Temple of the Black Sun",
+    about: "Level 3–5: the cult behind every black sun clue wants an eclipse that never ends. Stop the ritual before the sun goes out for good.",
+    minLevel: 3,
+    start: "start",
+    clock: { max: 3, label: "⚫ Eclipse clock", full: "The sun is almost gone!" },
+    nodes: {
+      start: {
+        scene: "Dunmoor Hill",
+        text: "At noon, the sun begins to go dark. A black bite appears in its edge, and the birds fall silent. Rosa, the girl you may have saved from the last eclipse, now a priest's apprentice, grabs your arm. \"I found them. The Cult of the Black Sun. They're under Dunmoor Hill, and they're going to make this eclipse last forever.\" She leads you to a cave where steps carved into the rock spiral down into the earth. On every step is a black sun.",
+        choices: [
+          { text: "Go down carefully", check: "Perception", dc: 13, pass: "stairsReady", fail: "stairs" },
+          { text: "Run down the stairs: there's no time", go: "stairs" }
+        ]
+      },
+      stairsReady: {
+        scene: "Shadows",
+        text: "Your torch shrinks as you go down, as if something is drinking the light. You see it in time: the shadows on the walls are peeling away from the stone, and they don't belong to anyone.",
+        choices: [{ text: "Fight the shadows", fight: { map: "sun-stairs", monsters: [["Shadow", 2]] }, win: "chapel" }]
+      },
+      stairs: {
+        scene: "Ambush in the dark",
+        text: "Halfway down, a cold hand touches the back of your neck. Shadows pour off the walls, and a pale specter rises through the steps!",
+        tick: true,
+        choices: [{ text: "Fight!", fight: { map: "sun-stairs", monsters: [["Shadow", 1], ["Specter", 1]] }, win: "chapel" }]
+      },
+      chapel: {
+        scene: "The chapel",
+        text: "At the bottom is a chapel lit by black candles, with rows of stone benches. Cultists in silver sun masks kneel and chant. Their leader, with a black sun painted on his face, stands. \"Mother Umbra said you would come. Kill them.\"",
+        tick: true,
+        choices: [
+          { text: "\"Some of you are only here for the money. RUN!\"", check: "Intimidation", dc: 14, pass: "scatter", fail: "cultFight" },
+          { text: "Snuff out the black candles as you fight", check: "Acrobatics", dc: 14, pass: "candles", fail: "cultFight" }
+        ]
+      },
+      scatter: {
+        scene: "Most of them run",
+        text: "Half the cultists pull off their masks (scared townsfolk!) and flee up the stairs. Only the fanatic with the painted face stands his ground.",
+        choices: [{ text: "Fight the fanatic", fight: { map: "sun-chapel", monsters: [["Cultist Fanatic", 1]] }, win: "book" }]
+      },
+      candles: {
+        scene: "Candles out",
+        text: "You leap from bench to bench, pinching out black candles. With each one, the chanting falters. The fanatic screams with fury and comes at you.",
+        choices: [{ text: "Fight the fanatic", fight: { map: "sun-chapel", monsters: [["Cultist Fanatic", 1], ["Cultist", 1]] }, win: "book" }]
+      },
+      cultFight: {
+        scene: "The cult attacks",
+        text: "The cultists draw curved daggers, and their leader raises a hand crackling with dark magic.",
+        tick: true,
+        choices: [{ text: "Fight!", fight: { map: "sun-chapel", monsters: [["Cultist Fanatic", 1], ["Cultist", 2]] }, win: "book" }]
+      },
+      book: {
+        scene: "The cult's book",
+        text: "On the fanatic's lectern is the cult's book and an offering box full of gold. The book says the ritual needs three things: the eclipse, the altar, and the coffin of an ancient king, who will rise when the rite begins. You also find a potion in the leader's robes.",
+        gain: { gp: 120, items: ["Potion of Healing"] },
+        choices: [{ text: "Hurry to the altar", go: "altar" }]
+      },
+      altar: {
+        scene: "Mother Umbra",
+        text: "A great round cave with a shaft up to the sky. Through it, the sun is almost black, with just a thin ring of fire. Beneath it stands a black stone altar shaped like a sun, and an open stone coffin. A pale woman in a robe of black feathers raises her arms, and darkness pours down the shaft toward her. Mother Umbra smiles. \"Watch the last sunrise.\" Something sits up in the coffin.",
+        ifClockFull: "late",
+        choices: [
+          { text: "Charge the altar and smash it", check: "Athletics", dc: 15, pass: "broken", fail: "king" },
+          { text: "Read the cult's book backwards at the altar", check: "Arcana", dc: 15, pass: "broken", fail: "king" }
+        ]
+      },
+      late: {
+        scene: "Almost too late",
+        text: "You burst into the cave just as the last ring of fire around the sun goes out. Darkness pours down the shaft. Mother Umbra laughs. The thing in the coffin climbs out: a dead king in a rusted crown, with eyes like cold stars.",
+        choices: [{ text: "Fight the dead king", fight: { map: "black-sun-altar", monsters: [["Wight", 1], ["Shadow", 1]] }, win: "broken" }]
+      },
+      king: {
+        scene: "The dead king",
+        text: "Before you can reach the altar, the thing in the coffin climbs out: a dead king in a rusted crown, with eyes like cold stars. He draws a black sword.",
+        choices: [{ text: "Fight the dead king", fight: { map: "black-sun-altar", monsters: [["Wight", 1]] }, win: "broken" }]
+      },
+      broken: {
+        scene: "Sunlight",
+        text: "CRACK. The black altar splits in two. Sunlight pours down the shaft like a waterfall of gold, and the darkness screams and shrinks and is gone. Mother Umbra shrieks and vanishes down a secret tunnel. The dead king crumbles to dust, leaving only his crown, and the cult's treasury glitters in the corner.",
+        gain: { gp: 200, items: ["An ancient king's crown (100 gp)"] },
+        choices: [{ text: "Climb back up to the light", go: "ending" }]
+      },
+      ending: {
+        scene: "The sun comes back",
+        text: "When you climb out of the cave, the eclipse is over, and the afternoon sun shines on Dunmoor Hill as if nothing ever happened. Except the whole town is standing on the hillside, and when they see you, they cheer so loudly that the birds start singing again. The Temple of the Dawn pays you. Rosa grabs your hand. \"Twice,\" she says. \"That's twice you've saved everyone.\"",
+        gain: { gp: 300 },
+        end: true
+      }
+    }
+  },
+  // -------------------------------------------------------------------
+  werewolf: {
+    title: "🌕 The Werewolf of Moonbrook",
+    about: "Level 3–5: a werewolf stalks Moonbrook every full moon. Find out who it is, and cure them before the night is out.",
+    minLevel: 3,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Moonbrook",
+        text: "Moonbrook is a quiet village of thatched cottages beside a stream. For three months, on every full moon, something has attacked it: sheep torn apart, doors clawed, a shepherd badly hurt. The villagers whisper about a werewolf. Tonight is the full moon. The sun is already low.",
+        choices: [
+          { text: "Examine the claw marks on the doors", check: "Investigation", dc: 12, pass: "claws", fail: "thistle" },
+          { text: "Talk to Hal, the friendly blacksmith", check: "Insight", dc: 14, pass: "hal", fail: "thistle" }
+        ]
+      },
+      claws: {
+        scene: "Claw marks",
+        text: "Huge claws, deeper than any wolf's. And every attack started near the forge, at the edge of the village. The blacksmith, Hal Brennick, a big gentle man with a bandaged arm, watches you from his doorway, looking frightened.",
+        choices: [{ text: "Go and see the herbalist", go: "thistle" }]
+      },
+      hal: {
+        scene: "Hal the blacksmith",
+        text: "Hal is big and kind and very tired, with a bandage on his arm. When you mention wolves, his hands shake. \"Something bit me in the woods,\" he whispers. \"Three months ago. And since then... I wake up with mud on my feet, and I don't know why. Is it me? Is it ME?\"",
+        choices: [{ text: "Take him to the herbalist", go: "thistle" }]
+      },
+      thistle: {
+        scene: "Mother Thistle",
+        text: "Old Mother Thistle, the herbalist, has a cottage full of drying plants. \"It's Hal,\" she says quietly. \"I've known for a month. But there's a cure. Wolfsbane, which I have, and moonpetal, a silver flower that only blooms under the full moon in the old wolf den, deep in the woods. Bring me moonpetal before the moon is high, and I can brew it.\" She gives you a silver dagger. \"Werewolves fear silver. But don't kill him. Please.\"",
+        gain: { items: ["A silver dagger"] },
+        choices: [{ text: "Head into the woods", go: "woods" }]
+      },
+      woods: {
+        scene: "The moonlit woods",
+        text: "The full moon rises, huge and silver. A howl rises with it, answered by another, and another. Shapes move between the trees, keeping pace with you: wolves, drawn to the moon.",
+        choices: [
+          { text: "Wave a burning branch and shout", check: "Intimidation", dc: 15, pass: "direOnly", fail: "pack" },
+          { text: "Find high ground and fight", go: "pack" }
+        ]
+      },
+      direOnly: {
+        scene: "Only the brave ones",
+        text: "The smaller wolves scatter from the fire. Only the biggest, a shaggy dire wolf, keeps coming.",
+        choices: [{ text: "Fight the dire wolf", fight: { map: "moon-woods", monsters: [["Dire Wolf", 1]] }, win: "den" }]
+      },
+      pack: {
+        scene: "The pack",
+        text: "The wolves close in, snarling!",
+        choices: [{ text: "Fight!", fight: { map: "moon-woods", monsters: [["Dire Wolf", 1], ["Wolf", 2]] }, win: "den" }]
+      },
+      den: {
+        scene: "The old den",
+        text: "Under the roots of a fallen oak, the old wolf den. In front of it, the whole hollow glitters with silver flowers: moonpetal, opening under the full moon. But bones lie around the entrance, and something big is breathing in the dark.",
+        choices: [
+          { text: "Pick the moonpetal without a sound", check: "Stealth", dc: 15, pass: "petals", fail: "bear" },
+          { text: "Pick it fast and run", check: "Nature", dc: 12, pass: "petals", fail: "bear" }
+        ]
+      },
+      bear: {
+        scene: "Something wakes",
+        text: "A huge brown bear lumbers out of the den, roaring, furious at being woken!",
+        choices: [{ text: "Fight the bear", fight: { map: "old-den", monsters: [["Brown Bear", 1]] }, win: "petals" }]
+      },
+      petals: {
+        scene: "Moonpetal",
+        text: "You gather a handful of glowing silver moonpetal. Among the bones, you also find an unlucky traveller's purse. Then, from the direction of the village, a terrible howl.",
+        gain: { gp: 75 },
+        choices: [{ text: "Run back to Moonbrook", go: "square" }]
+      },
+      square: {
+        scene: "Under the full moon",
+        text: "Mother Thistle meets you at the edge of the village and brews the cure in seconds. In the square, by the well, a huge grey shape on two legs tears at a door. The head of a wolf. A blacksmith's leather apron tangled in its fur. It turns, and its yellow eyes catch the moonlight. \"Get it to drink this,\" Thistle whispers, pressing the cup into your hands. \"Any way you can.\"",
+        choices: [
+          { text: "\"Hal! It's us! Remember!\"", check: "Persuasion", dc: 15, pass: "cured", fail: "wolfFight" },
+          { text: "Grab the werewolf and pour it in", go: "wolfFight" }
+        ]
+      },
+      wolfFight: {
+        scene: "The werewolf",
+        text: "The werewolf howls and lunges. You'll have to hold it down long enough to give it the cure, without killing Hal.",
+        choices: [{ text: "Fight (to subdue, not to kill)", fight: { map: "moonbrook-square", monsters: [["Werewolf", 1]] }, win: "cured" }]
+      },
+      cured: {
+        scene: "Hal",
+        text: "The werewolf freezes, its yellow eyes flickering, and you tip the cup into its mouth. It shudders, whines, and shrinks, the fur falling away like autumn leaves, until Hal Brennick lies on the cobbles, weak and blinking, himself again. Forever.",
+        choices: [{ text: "Wait for the dawn", go: "ending" }]
+      },
+      ending: {
+        scene: "Dawn in Moonbrook",
+        text: "At sunrise the whole village gathers in the square, where the blacksmith sits on the edge of the well, wrapped in a blanket, staring at his own hands. A small girl walks up and gives him a flower, and the whole village starts to clap, and to cry, and Hal cries hardest of all. Moonbrook pays you, and Hal forges each of you a silvered blade.",
+        gain: { gp: 250, items: ["A silvered weapon from Hal's forge"] },
         end: true
       }
     }

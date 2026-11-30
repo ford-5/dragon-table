@@ -177,3 +177,7 @@ The start-screen flow comes first, then one note per file or feature.
 ## Just talk (Meet in person, 2026-11-30)
 - `talk.js` + the `#talk` section of `in-person.html`: while the page is open you listen on PeerJS as `dndtalk-<username>`. "📞 Call" opens a data line (ring, answer/decline/busy/hangup, text chat) and a voice call to `dndtalk-<their username>`. Nobody there → `DragonInbox.sendTalkRing` rings `dndname-<their username>`: a "📞 X wants to talk" pop-up linking to `in-person.html?talk=<caller>#talk`.
 - No microphone (blocked or refused): text only. Messages cleaned to 300 characters and shown with textContent. Privacy note added to `policies.html`. Voice itself not tested (the browser pane blocks microphones); ringing, answering, text and hang-up tested between two tabs.
+
+## Level 3–5 adventures (2026-11-30)
+- `adventure.html`: the picker is grouped in `<optgroup>`s (level 1–2, and `#lv35` level 3–5). `STORY_LEVELS.<key> = [3, 4, 5]` sets a story's levels; `fitLevelBox()` shows only those in the Level box. Encounters can have `coreByLevel: { 3: [...], 4: [...], 5: [...] }`: the first group always comes, extra bosses only if they fit the budget; strong fillers first so big parties still reach Moderate.
+- Three level 3–5 adventures: The Iron Fist Fortress (sequel to The Worg Riders), The Temple of the Black Sun (pays off the black sun hooks; Eclipse clock), The Werewolf of Moonbrook (mystery with a cure). Stories have `minLevel: 3`; Equipment and Solo cards show "⭐ level 1–2" / "⚔️ level 3–5", and Solo warns when the picked hero is too low.

@@ -31,6 +31,7 @@
     <div class="settings add-form">
       <label>Adventure
         <select id="story">
+          <optgroup label="⭐ For heroes of level 1–2">
           <option value="bell">🔔 The Sunken Bell</option>
           <option value="lantern">🏮 The Thornwood Lantern</option>
           <option value="eclipse">🌑 Under the Black Sun</option>
@@ -59,6 +60,12 @@
           <option value="spider">🕷️ The Spider Queen</option>
           <option value="gargoyle">🗿 The Stone Watchers</option>
           <option value="circus">🦁 The Runaway Circus</option>
+          </optgroup>
+          <optgroup label="⚔️ For heroes of level 3–5" id="lv35">
+          <option value="fortress">🏰 The Iron Fist Fortress</option>
+          <option value="blacksun">⚫ The Temple of the Black Sun</option>
+          <option value="werewolf">🌕 The Werewolf of Moonbrook</option>
+          </optgroup>
         </select>
       </label>
       <label>Heroes
@@ -68,7 +75,7 @@
       </label>
       <label>Level
         <select id="partyLevel">
-          <option value="1" selected>1</option><option value="2">2</option>
+          <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
         </select>
       </label>
       <button class="small-button" id="printBtn">🖨️ Print or save as PDF</button>
@@ -221,7 +228,19 @@
       // The Runaway Circus
       monkeys: { title: "Monkey Business", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Ape", "Baboon"], mode: "round", map: "town-square" },
       park: { title: "The Panther in the Park", target: "low", fraction: 1, perHeroCap: 1, core: [["Panther", 1]], fillers: ["Ape", "Baboon"], mode: "round", map: "town-park" },
-      bigtop: { title: "The Big Top", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Lion", 1]], core2: [["Lion", 1], ["Tough", 2]], fillers: ["Tough", "Mastiff"], mode: "round", map: "big-top" }
+      bigtop: { title: "The Big Top", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Lion", 1]], core2: [["Lion", 1], ["Tough", 2]], fillers: ["Tough", "Mastiff"], mode: "round", map: "big-top" },
+      // The Iron Fist Fortress (levels 3-5)
+      fgate: { title: "The Fortress Gate", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 4: [["Bugbear Warrior", 1]], 5: [["Bugbear Stalker", 1]] }, fillers: ["Hobgoblin Warrior", "Worg"], mode: "round", map: "fortress-gate" },
+      barracks: { title: "The Barracks", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 3: [["Bugbear Warrior", 1]], 4: [["Bugbear Warrior", 2]], 5: [["Bugbear Stalker", 1], ["Bugbear Warrior", 1]] }, fillers: ["Hobgoblin Warrior", "Goblin Boss"], mode: "round", map: "fortress-barracks" },
+      warhall: { title: "Warlord Vexa's War Hall", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Hobgoblin Captain", 1]], coreByLevel: { 3: [["Hobgoblin Captain", 1]], 4: [["Hobgoblin Captain", 1], ["Bugbear Warrior", 1]], 5: [["Hobgoblin Captain", 2], ["Bugbear Stalker", 1]] }, fillers: ["Hobgoblin Captain", "Bugbear Warrior", "Hobgoblin Warrior"], mode: "round", map: "war-hall" },
+      // The Temple of the Black Sun (levels 3-5)
+      sunstairs: { title: "The Stairs of Shadow", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Ghast", 1]] }, fillers: ["Shadow", "Specter"], mode: "round", map: "sun-stairs" },
+      sunchapel: { title: "The Chapel of the Eclipse", target: "low", fraction: 1, perHeroCap: 1, core: [], coreByLevel: { 4: [["Priest", 1]], 5: [["Priest", 1], ["Cultist Fanatic", 1]] }, fillers: ["Cultist Fanatic", "Cultist"], mode: "round", map: "sun-chapel" },
+      sunaltar: { title: "The Black Sun Altar", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Wight", 1]], coreByLevel: { 3: [["Wight", 1], ["Cultist Fanatic", 1]], 4: [["Wight", 1], ["Priest", 1], ["Cultist Fanatic", 1]], 5: [["Wraith", 1], ["Wight", 1]] }, fillers: ["Wight", "Cultist Fanatic", "Shadow"], mode: "round", map: "black-sun-altar" },
+      // The Werewolf of Moonbrook (levels 3-5)
+      moonwoods: { title: "Wolves in the Moonlit Woods", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Dire Wolf", 2]] }, fillers: ["Wolf", "Dire Wolf"], mode: "round", map: "moon-woods" },
+      wolfden: { title: "The Old Den", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 4: [["Brown Bear", 1]], 5: [["Brown Bear", 1], ["Dire Wolf", 1]] }, fillers: ["Dire Wolf", "Worg"], mode: "round", map: "old-den" },
+      fullmoon: { title: "Under the Full Moon", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Werewolf", 1]], coreByLevel: { 3: [["Werewolf", 1]], 4: [["Werewolf", 1], ["Dire Wolf", 2]], 5: [["Werewolf", 2], ["Dire Wolf", 2]] }, fillers: ["Werewolf", "Dire Wolf", "Wolf"], mode: "round", map: "moonbrook-square" }
     };
 
     function findMonster(name) {
@@ -245,10 +264,18 @@
       };
 
       // Level 2 heroes face a second Goblin Boss.
-      const core = key === "boss" && level >= 2 ? [["Goblin Boss", 2]] : (level >= 2 && def.core2 ? def.core2 : def.core);
-      for (const [name, count] of core) {
-        for (let i = 0; i < count; i++) add(name);
-      }
+      // coreByLevel: { 3: [...], 4: [...], 5: [...] } for the level 3-5 adventures
+      const core = def.coreByLevel && def.coreByLevel[level] ? def.coreByLevel[level]
+        : key === "boss" && level >= 2 ? [["Goblin Boss", 2]] : (level >= 2 && def.core2 ? def.core2 : def.core);
+      core.forEach(function (group, index) {
+        const [name, count] = group;
+        for (let i = 0; i < count; i++) {
+          // Level 3-5 adventures: the first group always comes; the extra bosses only if they
+          // still fit the budget (so a small party isn't flattened)
+          if (def.coreByLevel && def.coreByLevel[level] && (index > 0 || i > 0) && xp + findMonster(name).xp > budget) continue;
+          add(name);
+        }
+      });
       if (def.mode === "round") {
         let added = true;
         while (added) {
@@ -373,7 +400,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -2965,10 +2992,296 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE IRON FIST FORTRESS (levels 3-5, written for Dragon Table)
+    // Storm the hobgoblin warlord's fortress before her army marches.
+    // =====================================================================
+    function buildFortress(level, size, root, h) {
+      document.title = "The Iron Fist Fortress: a free adventure for level 3–5";
+      root.append(make("h1", "", "The Iron Fist Fortress"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 3 to 5 · about 3 hours · a fortress assault · follows The Worg Riders (or play it on its own)"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This is a tougher adventure for heroes who have levelled up. The fights hit hard: remind players to use their spells, potions and Short Rests.",
+        "The heroes can storm the fortress head-on, sneak in, or turn the hobgoblins' own rules against them. Let every plan have a chance.",
+        "Hobgoblins are soldiers: they fight in formation, follow orders, and respect courage. Goblins in the fortress are slaves who hate their masters, and might help the heroes.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Captain Grask Ironjaw (from The Worg Riders) was only a scout. His master is Warlord Vexa Ironfist, a brilliant and ruthless hobgoblin general who has rebuilt an old dwarven fortress on Crowsnest Peak. Her army has spent the winter gathering weapons, worgs and horses. In seven days, when the snow melts from the mountain pass, the Iron Fist will march down into the valley and take every town, one by one. The valley has no army. It has the heroes. They must climb Crowsnest Peak, get inside the fortress, and break the Iron Fist before it can march: by defeating Vexa, burning her armoury, or freeing the goblin slaves who do all the work.");
+      h.para("Reward: 300 gp from the valley's town councils (they've all chipped in), the warlord's war chest, and the gratitude of every village in the valley.");
+
+      h.heading("Three ways to break the Iron Fist");
+      h.bullets([
+        "Defeat Vexa: hobgoblins follow their leader. If she falls in a fair fight, the army breaks apart and goes home.",
+        "Burn the armoury: without weapons, the army can't march. The armoury is full of oil and arrows: one torch would do it (and make a very big bang).",
+        "Free the goblins: the goblin slaves carry everything, cook everything and mend everything. If they're freed (and they want to be), the army falls apart within a week."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The fortress gate");
+      h.read("Crowsnest Peak rises out of the clouds like a broken tooth. The old dwarven road zig-zags up its side, past frozen waterfalls and the bones of things that fell. Near the top, carved right into the mountain, is the fortress: a great stone wall with a gate of black iron, and above it a banner of red cloth with a black iron fist. Hobgoblin sentries march along the wall in perfect step. Worgs prowl the courtyard behind the gate. A horn sounds from the battlements, long and low: they've seen you coming.");
+      h.checks([
+        ["Stealth (sneak in)", "15", "The heroes find the dwarves' old drain tunnel and get inside without a fight. Skip to scene 2 (the gate fight can happen on the way out!)."],
+        ["Deception (\"we're messengers from Grask\")", "16", "The gate opens. The heroes get inside, and Surprise in the first fight."],
+        ["Athletics (climb the wall)", "14", "Climbing the icy wall in the dark is dangerous: a failure means a fall (2d6 damage) and the alarm."]
+      ]);
+      root.append(encounterCard("fgate", level, size, [
+        "Hobgoblins fight in formation: they get extra damage when another hobgoblin is next to their target. Split them up!",
+        "Worgs are smart, evil wolves that speak Goblin. Level 4 heroes also face a bugbear gatekeeper; level 5 heroes face a bugbear stalker, who strikes from hiding.",
+        "The # squares are the walls; the gate is the gap in the middle. Archers on the wall have half cover.",
+        "Map: The Fortress Gate (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The barracks and the goblin pens");
+      h.read("Inside, the fortress is a maze of stone halls carved out of the mountain. The barracks are long rooms full of bunks and weapon racks, with hobgoblin soldiers playing dice and polishing armour. Below them, in damp stone pens, dozens of goblins in chains sleep on piles of straw. One of them, an old goblin with one ear, sees you and holds a finger to his lips. \"Shhh,\" he whispers. \"I'm Nikk. You're here to stop Vexa? Then you're my best friends. What do you need?\"");
+      h.checks([
+        ["Persuasion (Nikk the goblin)", "12", "Nikk knows everything: where the armoury is, the secret passage to the war hall, and that Vexa always fights her challengers one-on-one, by hobgoblin law."],
+        ["Sleight of Hand (the keys)", "14", "Stealing the guard's keys lets the heroes free the goblins. They don't fight, but they cause chaos: during scene 3, the hobgoblins have Disadvantage on Perception checks."],
+        ["Investigation (the armoury)", "13", "The armoury is next door: barrels of oil, crates of arrows, racks of spears. Burning it takes one torch and a quick escape (DC 13 Dexterity save or 3d6 fire damage)."]
+      ]);
+      root.append(encounterCard("barracks", level, size, [
+        "The bugbears are Vexa's elite guards: they hit very hard. Goblin Bosses (for bigger parties) are the slave-drivers, with whips.",
+        "If the goblins have been freed, they throw things at the hobgoblins (and get in the way).",
+        "The T squares are bunks and weapon racks. The 🌘 squares are dim corners.",
+        "Map: The Barracks (comes with the fight button)."
+      ]));
+      h.para("Treasure: in the barracks, the soldiers' dice pot (60 gp) and a Potion of Greater Healing in the quartermaster's chest.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Warlord Vexa's war hall");
+      h.read("The war hall is the old dwarf king's throne room: a huge hall with pillars carved like giants holding up the roof. A great map of the valley is painted on the floor, with every town marked in red. Standing on it, in black armour with a red cloak, is a tall hobgoblin with grey in her hair and a sword as long as a child. Warlord Vexa Ironfist looks at you, not angry, but interested. \"So,\" she says. \"Grask's little problem. You've come a long way to die. Or did you come to challenge me? By our law, any warrior may challenge the Warlord. Choose.\"");
+      h.checks([
+        ["Accept the challenge (one hero duels Vexa)", "—", "Vexa fights one hero alone. Her guards don't interfere. If the hero wins (or survives 5 rounds, which earns Vexa's respect), the army is disbanded. Hobgoblins keep their word."],
+        ["Persuasion or Intimidation", "17", "Very hard: Vexa is not easily moved. But if the armoury is already burning or the goblins are free, she has Disadvantage on resisting: her army is already broken, and she knows it."],
+        ["Refuse / attack", "—", "Vexa raises her sword, and her captains and bodyguards step out from behind the pillars."]
+      ]);
+      root.append(encounterCard("warhall", level, size, [
+        "Vexa uses the Hobgoblin Captain stat block, with maximum Hit Points. At level 5 she has a second captain, her son Krull, beside her. Bigger parties also face her other captains, who rush in from the barracks.",
+        "Level 4 and 5 heroes also face her bugbear bodyguards.",
+        "The ## squares are the giant pillars. The ☀️ squares around the floor map are lit by braziers; the rest of the hall is 🌘 dim.",
+        "If the heroes burned the armoury, smoke fills the hall from round 3: all ranged attacks have Disadvantage.",
+        "Map: The War Hall (comes with the fight button)."
+      ]));
+      h.para("Treasure: Vexa's war chest holds 250 gp, a silver warhorn (50 gp) and her sword (a Weapon, +1). One hero can also take a Rare magic item of your choice from the Library, if your table uses them, or two Uncommon ones.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("When the sun rises over Crowsnest Peak, the red banner with the black fist is gone. Down the mountain road come the goblins, free, singing a terrible goblin song, carrying everything they could take from the fortress. Behind them, in silent rows, the hobgoblins march away to the north, their army broken. When you come down into the valley, the bells are ringing in every town. They've been ringing all night, ever since someone saw the smoke on the mountain. Every village sends its best cook to the feast that evening, and every one of them insists you try their pie.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Vexa (if she lived) swore to return with a bigger army. Hobgoblins keep their word.",
+        "Nikk and the freed goblins want to found their own village. They need protecting, and they need a name.",
+        "Deep under the fortress, the dwarves' old mines go down into the dark. Vexa sent scouts down. None came back."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["fgate", "barracks", "warhall"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 300 from the valley, 60 from the barracks, 250 and the warhorn from Vexa's chest.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Iron Fist Fortress is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
+    // =====================================================================
+    // THE TEMPLE OF THE BLACK SUN (levels 3-5, written for Dragon Table)
+    // The cult behind every "black sun" clue wants an eclipse that never ends.
+    // =====================================================================
+    function buildBlackSun(level, size, root, h) {
+      document.title = "The Temple of the Black Sun: a free adventure for level 3–5";
+      root.append(make("h1", "", "The Temple of the Black Sun"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 3 to 5 · about 3 hours · a cult, a ritual and an eclipse that won't end"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This adventure ties the earlier ones together. If your players have seen a black sun before (in Under the Black Sun, The Lost Caravan, The Harpy's Song, The Pearl Thieves, The Fire Portal, The Spider Queen or The Iron Fist Fortress), remind them now. \"You've seen this symbol before…\"",
+        "It's a tougher, spookier adventure with undead and a cult. Keep it exciting rather than horrible, especially for younger players.",
+        "There's a clock: the Eclipse Clock (below). The ritual must be stopped before it fills.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("For years, odd things have happened across the land, and each time someone found a black sun symbol: on a temple altar, a stolen map, a sealed letter, a chest. They were all clues. The Cult of the Black Sun has been gathering pieces of an ancient ritual: the Rite of Endless Night. Their leader, a pale woman called Mother Umbra, believes the world would be better in eternal darkness, ruled by the dead and the shadows who serve her. Tonight there will be a total eclipse of the sun, and in the temple hidden under Dunmoor Hill, Mother Umbra will finish the rite. If she does, the eclipse will never end. Rosa, the girl the heroes may have saved in Under the Black Sun, is now an apprentice to the town's priest, and she has found the temple. She can lead them there.");
+      h.para("Reward: 300 gp from the Temple of the Dawn (the town's priests), the cult's treasury, and the sun coming back up.");
+
+      h.heading("The Eclipse Clock");
+      h.bullets([
+        "Draw a circle with 6 slices. Tick a slice for every long rest, every hour wasted, and once at the end of each fight.",
+        "At 3 slices, the sky goes dark: everything outside is 🌑 darkness. At 5, shadows start crawling out of the walls: add a Shadow to the next fight.",
+        "If it fills before the altar is broken, Mother Umbra completes the rite. The fight still happens, but she has all her Hit Points back once, and the heroes must break the altar (AC 15, 30 HP) to end the eclipse. It's never hopeless, just much harder."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The stairs of shadow");
+      h.read("At noon, the sun begins to go dark. A black bite appears in its edge and grows, slowly, and the birds fall silent. Rosa leads you to a cave on the side of Dunmoor Hill, where steps carved into the rock spiral down into the earth. On every step is painted a black sun. The air is cold, and gets colder, and the light of your torches seems to shrink, as if something were drinking it. Then the shadows on the walls peel away from the stone and come toward you, and they don't belong to anyone.");
+      h.checks([
+        ["Religion (the black suns)", "13", "The symbols are the marks of a forbidden god of darkness. Every step down weakens the light: torches only shed light 10 feet here."],
+        ["Perception (the shadows)", "14", "A hero spots the shadows moving early: no Surprise."],
+        ["Investigation (the stairs)", "12", "Fresh candle wax and footprints of many people: the cult went down recently. And something heavy was dragged: a coffin?"]
+      ]);
+      root.append(encounterCard("sunstairs", level, size, [
+        "Shadows drain Strength with their touch. Specters drain life. Both pass through walls.",
+        "Level 5 heroes also face a Ghast, a cult guard that was once a priest.",
+        "The whole stairway is 🌑 dark except where the heroes carry light.",
+        "Map: The Stairs of Shadow (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The chapel of the eclipse");
+      h.read("At the bottom of the stairs is a chapel, carved long ago by people who worshipped the dark. Black candles burn on every ledge. Rows of stone benches face an empty archway, and through it you hear chanting: many voices, low and slow. Cultists in black robes with silver sun masks kneel in rows. Their leader, a priest with a black sun painted on his face, stands as you enter. \"Mother Umbra said you would come,\" he says. \"She was right about everything. Kill them.\"");
+      h.checks([
+        ["Deception or Intimidation (the cultists)", "15", "Not all the cultists are true believers: a few are scared townsfolk who joined for money. A good speech makes some of them drop their weapons and run."],
+        ["Investigation (the chapel)", "13", "A book of the cult's plans. The ritual needs three things: the eclipse, the altar, and the coffin of an ancient king (who will rise as a Wight or Wraith when the rite begins)."],
+        ["Arcana (the candles)", "14", "Putting out the black candles (an action for 3 candles) weakens the ritual: tick the Eclipse Clock back one slice."]
+      ]);
+      root.append(encounterCard("sunchapel", level, size, [
+        "Cultist Fanatics cast spells (Hold Person is nasty!). Level 4 and 5 heroes also face a Priest who heals the others and calls on the darkness.",
+        "The rows of benches (T) give cover. The ☀️ squares are the black candles, oddly bright; the rest is 🌘 dim.",
+        "Map: The Chapel of the Eclipse (comes with the fight button)."
+      ]));
+      h.para("Treasure: the cult's offering box (120 gp) and a Potion of Greater Healing hidden in the priest's robes.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The Black Sun altar");
+      h.read("The last chamber is a great round cave. In its roof is a shaft that goes all the way up to the sky, and through it you can see the sun, almost completely black now, with just a thin ring of fire around it. Beneath the shaft stands an altar of black stone shaped like a sun, and on it, an open stone coffin. A pale woman in a robe of black feathers stands with her arms raised, and the darkness pours down the shaft toward her like water. Mother Umbra turns and smiles. \"You're just in time,\" she says. \"Watch the last sunrise.\" Then something sits up in the coffin.");
+      h.checks([
+        ["Athletics or Strength (break the altar)", "—", "The altar has AC 15 and 30 Hit Points (it can't be hurt by poison or psychic damage). Breaking it ends the ritual instantly, and the sun returns."],
+        ["Religion or Arcana (reverse the rite)", "15", "A hero who reads the cult's book backwards at the altar (an action) disrupts the ritual: tick the Eclipse Clock back one slice."],
+        ["Persuasion (Mother Umbra)", "20", "Almost impossible. She is certain. But a hero who tells her about the people she's hurting (Rosa, the town, the children) makes her hesitate for one round."]
+      ]);
+      root.append(encounterCard("sunaltar", level, size, [
+        "The ancient king rises from the coffin as a Wight (at level 5, a Wraith, with a Wight servant). Big parties also face his dead knights, rising from the walls as more Wights.",
+        "Level 3 and 4 heroes also face cult leaders (Cultist Fanatics, and at level 4 a Priest): those are Mother Umbra's inner circle. Mother Umbra herself uses the Priest stat block if you want her to fight, or she flees down a secret tunnel when the altar breaks.",
+        "The ☀️ square in the middle is the light shaft: when the altar breaks, sunlight floods down it, and all undead in the room have Disadvantage on attacks.",
+        "Map: The Black Sun Altar (comes with the fight button)."
+      ]));
+      h.para("Treasure: the cult's treasury (200 gp in old gold), the ancient king's crown (100 gp), and the cult's book (which the Temple of the Dawn will want to burn). One hero can take a Rare magic item of your choice from the Library, if your table uses them, or two Uncommon ones.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("A crack. A flash. Then sunlight pours down the shaft like a waterfall of gold, and the darkness screams and shrinks and is gone. When you climb back up the spiral stairs, the eclipse is over, and the afternoon sun is shining on Dunmoor Hill as if nothing had ever happened. Except that the whole town is standing on the hillside, looking up at the sky, and when they see you come out of the cave, they cheer so loudly that the birds start singing again. Rosa grabs your hand. \"Twice,\" she says. \"That's twice you've saved everyone.\"");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Mother Umbra escaped down the secret tunnel. The cult is broken, but she isn't.",
+        "The cult's book mentions other temples, in other lands, each with its own altar.",
+        "The ancient king in the coffin had a crown, a name and a kingdom. Where was his kingdom, and what happened to it?"
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["sunstairs", "sunchapel", "sunaltar"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 300 from the Temple of the Dawn, 120 from the chapel, 200 and the crown from the altar.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Temple of the Black Sun is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
+    // =====================================================================
+    // THE WEREWOLF OF MOONBROOK (levels 3-5, written for Dragon Table)
+    // A werewolf mystery: find out who it is, and cure them.
+    // =====================================================================
+    function buildWerewolf(level, size, root, h) {
+      document.title = "The Werewolf of Moonbrook: a free adventure for level 3–5";
+      root.append(make("h1", "", "The Werewolf of Moonbrook"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 3 to 5 · about 3 hours · a werewolf mystery with a cure"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "It's a mystery first: who is the werewolf? Let the players question the villagers, find clues and make guesses before the full moon rises.",
+        "The werewolf is a good person under a terrible curse. The best ending cures them. Reward players who look for a cure instead of a silver sword.",
+        "Werewolves can only be hurt by magic or silver weapons. Make sure the heroes find out (the blacksmith sells silvered weapons, ironically).",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Moonbrook is a quiet village of thatched cottages beside a stream, surrounded by deep woods. For three months, on every full moon, something has attacked the village: sheep torn apart, doors clawed, and last month, a shepherd badly hurt. The villagers whisper about a werewolf. They're right. The werewolf is Hal Brennick, the village blacksmith: big, kind, and loved by everyone. Three months ago, a wolf bit him in the woods. He doesn't remember anything from the nights he changes; he only knows he wakes up exhausted, with mud on his feet. He's terrified that it might be him. Tonight is the full moon. Old Mother Thistle, the herbalist, knows a cure: a potion of wolfsbane and moonpetal, a silver flower that only blooms in the old wolf den, deep in the woods.");
+      h.para("Reward: 250 gp from the village of Moonbrook, a silvered weapon from Hal's forge for each hero, and Hal's life back.");
+
+      h.heading("Clues around Moonbrook (before the moon rises)");
+      h.bullets([
+        "Investigation DC 12 (the claw marks): very big claws, and each attack started near the forge.",
+        "Insight DC 14 (Hal the blacksmith): he's frightened and exhausted, with bandages on his arm. He changes the subject when wolves are mentioned.",
+        "Medicine DC 13 (Hal's bandage): an old bite mark, three months old, that has never healed properly.",
+        "Persuasion DC 12 (Mother Thistle): she suspects Hal, and she knows the cure: wolfsbane (she has it) and moonpetal (it grows only in the old wolf den)."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Wolves in the moonlit woods");
+      h.read("The sun is setting as you walk into the woods outside Moonbrook, following Mother Thistle's directions to the old wolf den. The trees are old and twisted, and the path is soft with pine needles. As the light fades, the full moon rises, huge and silver, and in the distance, a howl rises with it. It's answered by another, and another, all around you. Shapes move between the trees, keeping pace with you: wolves, drawn to the moon, and to the werewolf's call.");
+      h.checks([
+        ["Survival (find the den)", "13", "The heroes find the den before moonrise. On a failure, they get there late: the werewolf has already gone to the village."],
+        ["Perception (the wolves)", "14", "The heroes see the wolves circling and pick good ground: no Surprise."],
+        ["Intimidation (fire and noise)", "15", "Waving burning branches scares off the ordinary wolves: only the dire wolves attack."]
+      ]);
+      root.append(encounterCard("moonwoods", level, size, [
+        "Wolves and dire wolves hunt in packs (Pack Tactics) and knock heroes Prone.",
+        "Level 5 heroes face two extra dire wolves, the pack leaders.",
+        "The woods are 🌘 dim in the moonlight; the 🌑 squares are deep shadow under the thickest trees.",
+        "Map: The Moonlit Woods (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The old den");
+      h.read("The old wolf den is a cave under the roots of a fallen giant oak, so old that moss covers everything. In the moonlight, the whole hollow in front of it glitters with silver flowers: moonpetal, opening only now, under the full moon. But the den isn't empty. Bones are scattered around the entrance, and something big is breathing in the dark.");
+      h.checks([
+        ["Nature (the moonpetal)", "12", "The heroes pick the flowers correctly (by the stem, with silver or bare hands, never iron). On a failure, the flowers wilt: find another patch (an extra round of fighting)."],
+        ["Stealth (pick the flowers quietly)", "15", "The heroes pick the moonpetal without waking what's in the den."],
+        ["Animal Handling", "16", "The creature in the den is a wolf mother protecting her cubs. Calm her, and she lets the heroes go."]
+      ]);
+      root.append(encounterCard("wolfden", level, size, [
+        "Dire wolves and worgs guard the den. Level 4 and 5 heroes also face a brown bear who has taken over the cave.",
+        "The T squares are the roots of the fallen oak. The ☀️ squares are the moonpetal patches, glowing silver.",
+        "Map: The Old Den (comes with the fight button)."
+      ]));
+      h.para("Treasure: among the bones at the entrance, an unlucky traveller's purse (75 gp) and a silver dagger, perfect for a werewolf.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Under the full moon");
+      h.read("You run back to Moonbrook with the moonpetal in your hands. The village is silent: doors barred, shutters closed, not a light anywhere. In the middle of the square, by the well, a huge shape stands on two legs, covered in grey fur, with the head of a wolf. It's tearing at a door. It turns at the sound of your footsteps, and its yellow eyes catch the moonlight. Around its neck, tangled in the fur, is a blacksmith's leather apron. \"Hal,\" whispers Mother Thistle, behind you. \"Oh, Hal.\" She holds up the cup of wolfsbane. \"Get it to drink this. Any way you can.\"");
+      h.checks([
+        ["Get the cure into the werewolf", "—", "The cup has to be poured into the werewolf's mouth: a hero must grapple it (Athletics vs its Athletics) and another hero (or the same one, on their next turn) pours it in. Or a hero can hit it with a weapon coated in the potion (the potion is used up)."],
+        ["Persuasion (\"Hal, it's us!\")", "16", "Hal's mind surfaces for a moment: the werewolf freezes for one round, and can be given the cure without a grapple."],
+        ["Medicine (afterwards)", "12", "Hal turns back into himself as the potion works. He's weak and hurt, but alive. The curse is broken forever."]
+      ]);
+      root.append(encounterCard("fullmoon", level, size, [
+        "Hal uses the Werewolf stat block. Only silver or magic weapons can really hurt him. He doesn't want to hurt anyone, but the wolf does.",
+        "Level 4 heroes also face dire wolves who answered his howl. Level 5 heroes face a second werewolf: the wolf who bit Hal in the first place, an outsider who doesn't want to be cured. That's the real villain. Big parties face the whole cursed pack: more people that outsider has bitten (they can be cured too, with more moonpetal).",
+        "If Hal drops to 0 Hit Points, he falls unconscious and turns back into a man: the cure can still be given. Nobody needs to die.",
+        "The ~ squares are the village well; the T squares are carts and barrels. The square is 🌘 dim in the moonlight.",
+        "Map: Moonbrook Square (comes with the fight button)."
+      ]));
+      h.para("Treasure: Hal gives every hero a silvered weapon of their choice from his forge (a gift that's worth more than gold against the creatures of the night). One hero can take a Rare magic item of your choice from the Library, if your table uses them, or two Uncommon ones.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("When the sun rises, the whole village gathers in the square, where the blacksmith sits on the edge of the well, wrapped in a blanket, looking at his own hands as if he'd never seen them before. Mother Thistle sits beside him, holding his arm. Nobody says anything for a long time. Then a small girl walks up to Hal and gives him a flower. And the whole village starts to clap, and to cry, and Hal Brennick, the biggest man in Moonbrook, cries hardest of all.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "The wolf who bit Hal came from somewhere. There are other bitten people, in other villages, who don't know what they are yet.",
+        "Mother Thistle wants the heroes to find more moonpetal: she wants to brew the cure for everyone who needs it.",
+        "Hal wants to make the heroes something special at his forge. He needs a very rare metal, from a very dangerous place."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["moonwoods", "wolfden", "fullmoon"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for curing Hal instead of killing him). Gold: 250 from Moonbrook, 75 from the den, and a silvered weapon each.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Werewolf of Moonbrook is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
-      if (saved && [3, 4, 5, 6].includes(saved.size) && [1, 2].includes(saved.level)) {
+      if (saved && [3, 4, 5, 6].includes(saved.size) && [1, 2, 3, 4, 5].includes(saved.level)) {
         el("partySize").value = String(saved.size);
         el("partyLevel").value = String(saved.level);
       }
@@ -2979,8 +3292,24 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley", "ball", "wyrm", "river", "worg", "post", "lazy", "spider", "gargoyle", "circus"].includes(story)) el("story").value = story;
+      if ([...el("story").options].some(function (o) { return o.value === story; })) el("story").value = story;
     }
+    // Which hero levels each adventure is written for (default: 1 and 2).
+    // The level box only offers those levels, and moves into the range when you switch adventures.
+    const STORY_LEVELS = {};
+    STORY_LEVELS.werewolf = [3, 4, 5];
+    STORY_LEVELS.blacksun = [3, 4, 5];
+    STORY_LEVELS.fortress = [3, 4, 5];
+    function storyLevels(key) { return STORY_LEVELS[key] || [1, 2]; }
+    function fitLevelBox() {
+      const levels = storyLevels(el("story").value);
+      const box = el("partyLevel");
+      const wanted = Number(box.value);
+      for (const option of box.options) option.hidden = option.disabled = !levels.includes(Number(option.value));
+      if (!levels.includes(wanted)) box.value = String(wanted > levels[levels.length - 1] ? levels[levels.length - 1] : levels[0]);
+    }
+    fitLevelBox();
+
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {
       el("soloLink").href = "solo.html?story=" + el("story").value;
@@ -2990,6 +3319,7 @@
     el("story").addEventListener("change", updateSoloLink);
     el("story").addEventListener("change", function () {
       try { localStorage.setItem("adventureStory", el("story").value); } catch (error) { /* fine */ }
+      fitLevelBox();
       build();
     });
     for (const id of ["partySize", "partyLevel"]) {

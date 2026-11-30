@@ -1913,6 +1913,203 @@ const PREMADE_MAPS = [
       "#::::::::::::::::::#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Iron Fist Fortress" (adventure.html?story=fortress), levels 3-5 ----
+  {
+    key: "fortress-gate",
+    name: "🏰 The Fortress Gate",
+    about: "A stone wall carved into a mountain, a black iron gate, and a courtyard behind it.",
+    level: "The Iron Fist Fortress, scene 1",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 20, 4]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..T......:.....T..#",
+      "#..................#",
+      "#....:........:....#",
+      "########....########",
+      "....................",
+      "..:..........:......",
+      "S...................",
+      "....T.........T....."
+    ]
+  },
+  {
+    key: "fortress-barracks",
+    name: "🛏️ The Barracks",
+    about: "Long stone barracks with bunks and weapon racks, and goblin pens below.",
+    level: "The Iron Fist Fortress, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8], ["bright", 9, 4, 2, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#TT.TT.TT..TT.TT.TT#",
+      "#..................#",
+      "#..................#",
+      "S.......:..:.......#",
+      "#..................#",
+      "####.###....###.####",
+      "#.:..#........#..:.#",
+      "#....#..::....#....#",
+      "####################"
+    ]
+  },
+  {
+    key: "war-hall",
+    name: "⚔️ The War Hall",
+    about: "An old dwarf king's throne room: giant pillars and a war map painted on the floor.",
+    level: "The Iron Fist Fortress, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 9], ["bright", 6, 3, 8, 4]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..................#",
+      "#..##..........##..#",
+      "#..................#",
+      "S..................#",
+      "#..................#",
+      "#..##..........##..#",
+      "#..................#",
+      "#.......####.......#",
+      "####################"
+    ]
+  },
+  // ---- Maps for "The Temple of the Black Sun" (adventure.html?story=blacksun), levels 3-5 ----
+  {
+    key: "sun-stairs",
+    name: "🌀 The Stairs of Shadow",
+    about: "Spiral steps carved down into a hill, painted with black suns, in deep darkness. Starts in fog.",
+    level: "The Temple of the Black Sun, scene 1",
+    ground: "stone",
+    fog: true,
+    light: [["dark", 1, 1, 18, 8]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S.....#.......:...#",
+      "#......#...........#",
+      "#..:...#...####....#",
+      "#......:...#..#....#",
+      "#..........#..#..:.#",
+      "######.....#..#....#",
+      "#..........#.......#",
+      "#....:.....#.......#",
+      "####################"
+    ]
+  },
+  {
+    key: "sun-chapel",
+    name: "🕯️ The Chapel of the Eclipse",
+    about: "An underground chapel lit by black candles, with rows of stone benches.",
+    level: "The Temple of the Black Sun, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8], ["bright", 1, 1, 2, 2], ["bright", 17, 1, 2, 2], ["bright", 8, 7, 4, 1]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..................#",
+      "#..TTT..TTT..TTT...#",
+      "S..................#",
+      "#..TTT..TTT..TTT...#",
+      "#..................#",
+      "#..TTT..TTT..TTT...#",
+      "#..................#",
+      "#######......#######"
+    ]
+  },
+  {
+    key: "black-sun-altar",
+    name: "⚫ The Black Sun Altar",
+    about: "A great round cave with a black stone altar under a shaft open to the sky.",
+    level: "The Temple of the Black Sun, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dark", 1, 1, 18, 9], ["bright", 9, 4, 2, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "######........######",
+      "###..............###",
+      "#........::........#",
+      "S.......:..:.......#",
+      "#........::........#",
+      "#...T..........T...#",
+      "###..............###",
+      "######........######",
+      "####################"
+    ]
+  },
+  // ---- Maps for "The Werewolf of Moonbrook" (adventure.html?story=werewolf), levels 3-5 ----
+  {
+    key: "moon-woods",
+    name: "🌲 The Moonlit Woods",
+    about: "Old twisted woods under the full moon, with deep shadows between the trees.",
+    level: "The Werewolf of Moonbrook, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 10], ["dark", 0, 0, 5, 4], ["dark", 14, 6, 6, 4]],
+    monsters: {},
+    rows: [
+      "TTTTTT....TTTTTTTTTT",
+      "T....T........T....T",
+      "S.........:........T",
+      "T..T....TT.....T....",
+      "T.......TT..........",
+      "T...:.........:..T.T",
+      "TT.....T...........T",
+      "T..........T....T..T",
+      "T...T..:...........T",
+      "TTTTTTTT.....TTTTTTT"
+    ]
+  },
+  {
+    key: "old-den",
+    name: "🐾 The Old Den",
+    about: "A cave under the roots of a fallen oak, with silver moonpetal flowers glowing in front of it.",
+    level: "The Werewolf of Moonbrook, scene 2",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 9], ["bright", 6, 5, 3, 2], ["bright", 12, 6, 3, 2], ["dark", 7, 0, 6, 3]],
+    monsters: {},
+    rows: [
+      "TTTTTT########TTTTTT",
+      "T....TT......TT....T",
+      "T.....T......T.....T",
+      "S......TT..TT......T",
+      "T..................T",
+      "T..T..............TT",
+      "T.......:......T...T",
+      "TT................TT",
+      "TTTTTTTT....TTTTTTTT"
+    ]
+  },
+  {
+    key: "moonbrook-square",
+    name: "🌕 Moonbrook Square",
+    about: "A small village square by moonlight: a well, cottages, carts and barrels.",
+    level: "The Werewolf of Moonbrook, scene 3",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 10]],
+    monsters: {},
+    rows: [
+      "###.####....####.###",
+      "#..................#",
+      "#..T...........T...#",
+      "S........~~........#",
+      ".........~~.........",
+      "#....:.........:...#",
+      "#..T...........T...#",
+      "#..................#",
+      "###.####....####.###"
+    ]
   }
 ];
 

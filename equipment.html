@@ -365,8 +365,14 @@
     let gearKind = "weapon";
 
     // Creator mode (username "AM", or ?creator=on): everything is free.
-    function gearIsFree() {
-      try { return localStorage.getItem("creatorMode") === "on"; } catch (error) { return false; }
+    // Nothing is free any more, not even in creator mode: the creator's heroes get a huge purse instead
+    function gearIsFree() { return false; }
+    {
+      // Starting kits from each hero's background (once), then the App Master's purse
+      let changed = false;
+      for (const c of gearHeroes) if (applyBackgroundStart(c)) changed = true;
+      if (fillCreatorPurses(gearHeroes)) changed = true;
+      if (changed) saveCharacters(gearHeroes);
     }
 
     function gearHero() {
@@ -375,9 +381,15 @@
 
     function renderGear() {
       const hero = gearHero();
-      el("gearPurse").textContent = gearIsFree()
-        ? "♾️ Infinite copper and gold (creator mode)"
-        : "👛 " + hero.name + "'s purse: " + formatCoins(coinsOf(hero));
+      el("gearPurse").textContent = "👛 " + hero.name + "'s purse: " + formatCoins(coinsOf(hero)) + (creatorModeOn() ? " (App Master purse)" : "");
+      if (creatorModeOn()) {
+        el("gearPurse").append(" ", makeButton("💰 Top up 1,000,000 gp", "small-button", function () {
+          hero.coins = coinsOf(hero) + CREATOR_PURSE_GP * 100;
+          saveCharacters(gearHeroes);
+          el("gearStatus").textContent = "💰 " + hero.name + " found another 1,000,000 gp. (App Master purse.)";
+          renderGear();
+        }));
+      }
 
       el("gearTabs").innerHTML = "";
       for (const tab of GEAR_KINDS) {
@@ -414,6 +426,7 @@
     // ---------- ✨ The Special Item Workshop (rules.js: ITEM_POWERS, priceSpecialItem, recommendSpecialItems) ----------
     let draft = { name: "", type: "Wondrous item", look: "", picks: [] };   // the item being designed
     let draftFor = null;
+    let shelfOpen = false, shelfSearch = "";   // the ready-made shelf: folded, and its search words
 
     function spellNames(level) {
       return SPELLS.filter(function (sp) { return sp.level === level; }).map(function (sp) { return sp.n; }).sort();
@@ -438,7 +451,7 @@
       for (const idea of recommendSpecialItems(hero)) {
         const card = h("div", "workshop-idea");
         card.append(h("strong", "", "✨ " + idea.name), h("span", "hint", idea.type + " · " + idea.rarity), h("p", "", idea.powers), h("p", "hint", "Looks like: " + idea.appearance));
-        card.append(h("p", "shop-price", gearIsFree() ? "♾️ Free (creator mode) · normally " + idea.gp.toLocaleString() + " gp" : "💰 " + idea.gp.toLocaleString() + " gp"));
+        card.append(h("p", "shop-price", "💰 " + idea.gp.toLocaleString() + " gp"));
         card.append(makeButton("🪙 Buy it for " + hero.name, "small-button", function () { buyAndGive(hero, idea); }));
         card.append(makeButton("✏️ Change it first", "small-button", function () {
           draft = { name: idea.name, type: idea.type, look: idea.appearance, picks: idea.picks.map(function (p) { return { key: p.key, choice: p.choice }; }) };
@@ -505,7 +518,7 @@
 
       const preview = makeShopItem(draft.name || "Your item", draft.type, draft.picks, draft.look);
       const priceLine = h("p", "shop-price workshop-total", draft.picks.length
-        ? "💰 Price: " + preview.gp.toLocaleString() + " gp · " + preview.rarity + (gearIsFree() ? " (free for you: creator mode)" : "")
+        ? "💰 Price: " + preview.gp.toLocaleString() + " gp · " + preview.rarity
         : "Tick a power to see the price.");
       form.append(priceLine);
       form.append(makeButton("🪙 Buy it for " + hero.name, "", function () {
@@ -515,7 +528,41 @@
       }));
       box.append(form);
 
-      // 3. What this hero already carries
+      // 3. The ready-made shelf (rules.js ITEM_CATALOG), with a search box
+      box.append(h("h3", "section-label", "🏪 Ready-made special items"));
+      const find = h("input"); find.type = "search"; find.placeholder = "🔎 Find: fire, ring, rogue, healer…"; find.className = "workshop-find";
+      find.value = shelfSearch;
+      box.append(find);
+      const shelf = h("div", "workshop-ideas");
+      const fillShelf = function () {
+        shelf.innerHTML = "";
+        const words = find.value.trim().toLowerCase();
+        const items = readyMadeItems().filter(function (it) {
+          return !words || (it.name + " " + it.powers + " " + it.type + " " + it.suits + " " + it.appearance).toLowerCase().includes(words);
+        });
+        const show = words || shelfOpen ? items : items.slice(0, 6);
+        for (const item of show) {
+          const card = h("div", "workshop-idea");
+          card.append(h("strong", "", "✨ " + item.name), h("span", "hint", item.type + " · " + item.rarity + " · for " + item.suits), h("p", "", item.powers), h("p", "hint", "Looks like: " + item.appearance));
+          card.append(h("p", "shop-price", "💰 " + item.gp.toLocaleString() + " gp"));
+          card.append(makeButton("🪙 Buy it for " + hero.name, "small-button", function () { buyAndGive(hero, item); }));
+          card.append(makeButton("✏️ Change it first", "small-button", function () {
+            draft = { name: item.name, type: item.type, look: item.appearance, picks: item.picks.map(function (p) { return { key: p.key, choice: p.choice }; }) };
+            renderWorkshop(hero);
+            el("draftName").scrollIntoView({ behavior: "smooth", block: "center" });
+          }));
+          shelf.append(card);
+        }
+        if (!show.length) shelf.append(h("p", "hint", "Nothing matches that."));
+        more.classList.toggle("hidden", Boolean(words) || items.length <= 6);
+        more.textContent = shelfOpen ? "▲ Show fewer" : "▼ Show all " + items.length + " ready-made items";
+      };
+      const more = makeButton("", "small-button story-more", function () { shelfOpen = !shelfOpen; fillShelf(); });
+      find.addEventListener("input", function () { shelfSearch = find.value; fillShelf(); });
+      box.append(shelf, more);
+      fillShelf();
+
+      // 4. What this hero already carries
       const mine = getSpecialItems(hero);
       box.append(h("h3", "section-label", "🎒 " + hero.name + "'s special items (" + mine.length + ")"));
       if (!mine.length) box.append(h("p", "hint", "None yet."));

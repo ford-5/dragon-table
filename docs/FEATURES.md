@@ -192,3 +192,8 @@ The start-screen flow comes first, then one note per file or feature.
 - `equipment.html` In-game gear → "✨ Special items": ideas for the chosen hero (buy, or "Change it first"), design-your-own (name, kind, look, up to 4 powers with choices, live price + rarity), and the hero's items (make main, remove). Creator mode buys for free.
 - Shown everywhere: character sheet ("Also carries", make main, remove; Workshop items change in the Workshop), join.html sheet + fight screen + hero info, printable sheet, AI sheet text. Share links send Workshop items as power keys (`k`) and rebuild them from the rules (`mi` = more items).
 - `dm.html` "📊 Your table right now" (App Master title in creator mode): live now, joined this game, waiting, in voice, and who. Only this game: there's no server for app-wide numbers.
+- Ready-made shelf in the Workshop: `ITEM_CATALOG` (24 items) → `readyMadeItems()`, with search and "Show all". New cheap power "trinket" (25 gp) for small magic tricks.
+
+## Creator purse and background starting kits (2026-11-30)
+- Creator mode no longer makes shopping free. `fillCreatorPurses(heroes)` gives each of the creator's heroes 1,000,000 gp once (`creatorPurse`), and the Equipment page has a "💰 Top up 1,000,000 gp" button in creator mode.
+- `BACKGROUND_STARTS` + `applyBackgroundStart(c)` (once, `startKit`): SRD background kit items into the inventory and coins: Criminal 41 gp 4 sp 7 cp (16 gp + a stolen purse), Soldier 20 gp, Acolyte 8 gp 5 sp, Sage 8 gp 3 sp. Runs when a sheet opens and on the Equipment page.

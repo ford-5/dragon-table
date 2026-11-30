@@ -165,6 +165,32 @@ const BACKGROUNDS = [
   { name: "Soldier",  abilities: ["str", "dex", "con"], skills: ["Athletics", "Intimidation"],  feat: "Savage Attacker",         tool: "One kind of Gaming Set (your choice)" }
 ];
 
+// What each background starts with (SRD 5.2.1 background equipment, option A), plus a
+// little extra that fits the story: a criminal has a stolen purse, a soldier their last pay,
+// an acolyte a few coins from the offering box, a sage some coppers between book pages.
+// cp: starting coins in copper. Given once per hero (character.startKit), see applyBackgroundStart.
+const BACKGROUND_STARTS = {
+  Acolyte:  { cp: 850,  note: "8 gp from the temple, and 5 sp from the offering box",
+              items: ["Holy Symbol", "Book (prayers)", "Calligrapher's Supplies", "Parchment (10 sheets)", "Robe"] },
+  Criminal: { cp: 4147, note: "16 gp, and a stolen purse with 25 gp, 4 sp and 7 cp in it (best not to ask whose)",
+              items: ["Dagger", "Dagger", "Thieves' Tools", "Crowbar", "Pouch", "Pouch", "Traveler's Clothes"] },
+  Sage:     { cp: 830,  note: "8 gp, and 3 sp found between the pages of an old book",
+              items: ["Quarterstaff", "Calligrapher's Supplies", "Book (history)", "Parchment (8 sheets)", "Robe"] },
+  Soldier:  { cp: 2000, note: "14 gp, and 6 gp of last month's army pay",
+              items: ["Spear", "Shortbow", "Arrows (20)", "Quiver", "Gaming Set", "Healer's Kit", "Traveler's Clothes"] }
+};
+// Give a hero their background's starting coins and kit, once. Returns a message, or "" if nothing changed.
+function applyBackgroundStart(c) {
+  const start = c && !c.startKit ? BACKGROUND_STARTS[c.background] : null;
+  if (!start) return "";
+  c.startKit = true;
+  c.coins = coinsOf(c) + start.cp;
+  const have = String(c.inventory || "").trim();
+  const missing = start.items.filter(function (item) { return have.toLowerCase().indexOf(item.toLowerCase()) < 0; });
+  if (missing.length) c.inventory = (have ? have + "\n" : "") + missing.join("\n");
+  return "🎒 " + c.name + " starts with their " + c.background + " kit: " + start.note + ".";
+}
+
 // ---------- Special items ----------
 // Magic items from the SRD 5.2.1 "Magic Items A-Z" chapter. These are Common and
 // Uncommon ones (the kind a new adventurer might plausibly own), with the powers
@@ -638,6 +664,7 @@ function getSpecialItems(character) {
 // numbers have "effects"; the others are for the player and GM to run at the table.
 // =====================================================================
 const ITEM_POWERS = [
+  { key: "trinket",    gp: 25,   label: "A small, harmless magic trick (describe it)", pick: "text" },
   { key: "light",      gp: 50,   label: "Glows like a torch whenever you want" },
   { key: "returning",  gp: 300,  label: "Flies back to your hand when thrown" },
   { key: "heal",       gp: 300,  label: "Heals 2d4 + 2 Hit Points, once a day" },
@@ -691,7 +718,7 @@ function rarityForPrice(gp) {
 function describeItemPicks(picks) {
   return cleanItemPicks(picks).map(function (p) {
     const power = ITEM_POWERS.find(function (x) { return x.key === p.key; });
-    if (power.pick === "text") return p.choice || power.label;
+    if (power.pick === "text") return p.choice || power.label;   // "own" and "trinket": the player's own words
     if (power.pick === "skill") return "Advantage on " + p.choice + " checks";
     if (power.pick === "damage") return "Resistance to " + p.choice.toLowerCase() + " damage (take half)";
     if (power.pick === "spell1" || power.pick === "spell2") return "Cast " + (p.choice || "a spell") + " once a day";
@@ -760,6 +787,44 @@ const ITEM_IDEAS = {
   Wizard:    [["{N}'s Star-Map Spellbook", "Wondrous item", [["spell1", "Magic Missile"], ["skill", "Arcana"]], "A spellbook whose pages show the night sky"],
               ["Owl-Eyed Spectacles", "Wondrous item", [["darkvision"], ["skill", "Investigation"]], "Round spectacles with golden owl frames"]]
 };
+// THE READY-MADE SHELF: special items anyone can buy in the Workshop.
+// [name, kind, powers [[key, choice]], how it looks, who it suits]
+const ITEM_CATALOG = [
+  ["Lantern of the Lost", "Wondrous item", [["light"], ["darkvision"]], "A little brass lantern whose flame burns blue near danger", "Explorers"],
+  ["Boots of the Long Road", "Wondrous item", [["stride"]], "Worn leather boots that never get blisters", "Travellers"],
+  ["Frog-Song Amulet", "Wondrous item", [["water"], ["skill", "Athletics"]], "A green stone frog on a string that croaks in the rain", "Sailors and swimmers"],
+  ["The Spider's Gloves", "Wondrous item", [["climb"], ["skill", "Sleight of Hand"]], "Black silk gloves with tiny hooks on the fingertips", "Thieves and climbers"],
+  ["Healer's Satchel", "Wondrous item", [["heal"], ["skill", "Medicine"]], "A leather bag that always has one more bandage", "Anyone who looks after friends"],
+  ["Shield of Many Battles", "Armor or shield", [["ac"]], "A dented old shield covered in scratched names", "Front-line fighters"],
+  ["Ring of Quiet Thoughts", "Ring", [["telepathy"]], "A plain grey ring that feels cool when someone is thinking of you", "Spies and best friends"],
+  ["Flame-Kissed Gauntlets", "Wondrous item", [["resist", "Fire"], ["light"]], "Red leather gauntlets that are always warm", "Dragon hunters"],
+  ["Frostward Cloak", "Wondrous item", [["resist", "Cold"], ["stride"]], "A white fur cloak that sheds snow", "Mountain travellers"],
+  ["Thunderstone Hammer", "Weapon", [["weapon"], ["returning"]], "A stone-headed hammer that rumbles when thrown", "Dwarves and fighters"],
+  ["Wand of Sparks", "Wand", [["spell1", "Burning Hands"]], "A crooked wand that smells of matches", "Young wizards"],
+  ["Staff of the Gentle Healer", "Staff", [["spell1", "Cure Wounds"], ["heal"]], "A white wooden staff with a sprig of mint growing from the top", "Clerics and druids"],
+  ["Mirror of Many Faces", "Wondrous item", [["skill", "Deception"], ["spell1", "Disguise Self"]], "A silver hand mirror that never shows your real face", "Tricksters"],
+  ["Owlfeather Quill", "Wondrous item", [["skill", "Investigation"], ["skill2", ""]], "A grey owl feather that writes by itself when you're asleep", "Scholars"],
+  ["Amulet of the Brave", "Wondrous item", [["saves"]], "A bronze lion's head on a chain", "Anyone who needs courage"],
+  ["Bracers of the Swift Arrow", "Wondrous item", [["weapon"], ["skill", "Perception"]], "Leather bracers stamped with feathers", "Archers and rangers"],
+  ["Cloak of the Mist", "Wondrous item", [["spell2", "Misty Step"], ["skill", "Stealth"]], "A cloak that leaves wisps of fog behind you", "Rogues and escape artists"],
+  ["Sunstone Pendant", "Wondrous item", [["light"], ["resist", "Necrotic"], ["heal"]], "A golden stone that glows like a tiny sunrise", "Monster hunters"],
+  ["Crown of Whispers", "Wondrous item", [["telepathy"], ["spell1", "Charm Person"]], "A thin silver circlet that hums very quietly", "Leaders and bards"],
+  ["Dragonscale Shield", "Armor or shield", [["ac"], ["resist", "Fire"]], "A shield of overlapping red scales, warm to the touch", "Brave knights"],
+  ["Seven-League Sandals", "Wondrous item", [["stride"], ["climb"], ["spell1", "Jump"]], "Sandals with tiny wings stitched on the heels", "Monks and messengers"],
+  ["The Everwarm Mug", "Wondrous item", [["trinket", "Any drink poured into it stays hot (or cold) forever"]], "A chunky clay mug with a smiling face", "Everyone (it's mostly for cocoa)"],
+  ["Stormcaller's Horn", "Wondrous item", [["spell2", "Shatter"], ["resist", "Thunder"]], "A huge curved horn wrapped in copper wire", "Barbarians and storm lovers"],
+  ["Ring of the Deep", "Ring", [["water"], ["resist", "Cold"], ["darkvision"]], "A ring of blue coral that is always a little damp", "Sea adventurers"]
+];
+// The shelf, as items ready to buy (the "skill2" placeholder above is just a second skill pick)
+function readyMadeItems() {
+  return ITEM_CATALOG.map(function (row) {
+    const picks = row[2].filter(function (p) { return p[0] !== "skill2"; }).map(function (p) { return { key: p[0], choice: p[1] || "" }; });
+    const item = makeShopItem(row[0], row[1], picks, row[3]);
+    item.suits = row[4];
+    return item;
+  });
+}
+
 // Three ideas for this hero: two for their class, one for any adventurer
 function recommendSpecialItems(character) {
   const first = String(character.name || "Hero").split(" ")[0];
@@ -1842,6 +1907,27 @@ const ADVENTURING_GEAR = [
 ];
 
 // How many copper pieces a hero has (0 if nothing has been saved yet)
+// THE CREATOR'S PURSE. In creator mode (username "AM") shopping isn't free any more:
+// instead, every one of the creator's heroes is given a huge purse, once (1,000,000 gp),
+// and the shop has a "top up" button. It only happens on the creator's own device.
+const CREATOR_PURSE_GP = 1000000;
+function creatorModeOn() {
+  try { return localStorage.getItem("creatorMode") === "on"; } catch (error) { return false; }
+}
+// Give each hero who hasn't had it yet the creator's purse. Returns true if anything changed (then save).
+function fillCreatorPurses(heroes) {
+  if (!creatorModeOn()) return false;
+  let changed = false;
+  for (const c of heroes || []) {
+    if (c && !c.creatorPurse) {
+      c.coins = coinsOf(c) + CREATOR_PURSE_GP * 100;
+      c.creatorPurse = true;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 function coinsOf(character) {
   const n = Math.round(Number(character && character.coins));
   return n > 0 ? Math.min(n, 1e9) : 0;

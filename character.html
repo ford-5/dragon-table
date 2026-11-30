@@ -1200,6 +1200,11 @@
 
     function buildSheet() {
       const c = currentCharacter;
+      // A hero's background starting coins and kit (once), and the App Master's purse (rules.js)
+      const startNote = applyBackgroundStart(c);
+      const bigPurse = fillCreatorPurses([c]);
+      if (startNote || bigPurse) persist();
+      if (startNote && typeof showToast === "function") showToast(startNote);
       document.getElementById("sheetName").value = c.name;
       document.getElementById("sheetAc").value = c.ac;
       document.getElementById("sheetHp").value = c.hp;
@@ -2636,7 +2641,7 @@
     }
 
     // =====================================================================
-    // CREATOR MODE: an endless purse, for the game's creator to try things out.
+    // CREATOR MODE: a huge purse (1,000,000 gp per hero, rules.js fillCreatorPurses), for the game's creator.
     // It's switched on per browser (localStorage "creatorMode"), by opening
     //   character.html?creator=on    (and ?creator=off to switch it off again)
     // It only changes the shop on THIS device, so it can't give anyone else gold.
@@ -2652,8 +2657,15 @@
     }
 
     function renderShop() {
-      const endless = creatorMode();
-      document.getElementById("purseText").textContent = endless ? "♾️ Infinite copper and gold (creator mode)" : formatCoins(coinsOf(currentCharacter));
+      // Creator mode: no more free shopping. The creator's heroes get a huge purse instead (rules.js)
+      const list = loadCharacters();
+      if (fillCreatorPurses(list)) {
+        saveCharacters(list);
+        const fresh = list.find(function (c) { return c.id === currentCharacter.id; });
+        if (fresh) { currentCharacter.coins = fresh.coins; currentCharacter.creatorPurse = true; }
+      }
+      const endless = false;
+      document.getElementById("purseText").textContent = formatCoins(coinsOf(currentCharacter)) + (creatorMode() ? " (App Master purse)" : "");
       document.getElementById("spendGpBtn").classList.toggle("hidden", endless);
       document.getElementById("addTreasureBtn").classList.toggle("hidden", endless);
       document.getElementById("treasureGp").parentElement.classList.toggle("hidden", endless);
@@ -2692,7 +2704,7 @@
     document.getElementById("buyBtn").addEventListener("click", function () {
       // buyGear (rules.js) checks the price and changes the hero; we save and redraw.
       const result = buyGear(currentCharacter, document.getElementById("shopKind").value,
-        document.getElementById("shopItem").value, creatorMode());
+        document.getElementById("shopItem").value, false);
       if (result.ok) {
         persist();
         buildSheet();

@@ -47,7 +47,7 @@
   function setUsername(text) {
     const name = cleanUsername(text);
     if (!isValidUsername(name)) return "";
-    // Choosing "AM" switches creator mode on: infinite copper and gold in the shop.
+    // Choosing "AM" switches creator mode on: a huge purse (1,000,000 gp) for each of your heroes.
     if (name === CREATOR_USERNAME) {
       try { localStorage.setItem("creatorMode", "on"); } catch (error) { /* can't remember: fine */ }
     }

@@ -4036,3 +4036,5 @@ body.book-open {
   padding: 6px; border: 2px solid #9b7fd1; border-radius: 10px; background-color: #1f1729;
 }
 .table-stat-num { font-size: 20px; font-weight: bold; }
+
+.workshop-find { width: 100%; max-width: 420px; box-sizing: border-box; margin-bottom: 8px; }

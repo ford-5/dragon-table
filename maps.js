@@ -2630,6 +2630,71 @@ const PREMADE_MAPS = [
       "#..::........::..#",
       "##################"
     ]
+  },
+  // ---- Maps for "The Night Without Lamps" (adventure.html?story=lamps) ----
+  {
+    key: "lumen-streets",
+    name: "🏮 Lumen's Dark Streets",
+    about: "Town streets at night, with most of the street lamps gone dark.",
+    level: "The Night Without Lamps, scene 1",
+    ground: "stone",
+    time: "night",
+    fog: false,
+    light: [["bright", 3, 2, 2, 2], ["bright", 15, 5, 2, 2]],
+    monsters: {},
+    rows: [
+      "###.####....####.###",
+      "###.####....####.###",
+      "S...................",
+      "...T.....:.......T..",
+      "....................",
+      "###.####....####.###",
+      "###.####....####.###",
+      "###.####....####.###"
+    ]
+  },
+  {
+    key: "lamp-works",
+    name: "🏭 The Old Lamp Works",
+    about: "An old workshop full of rusty machines and dusty glass, where stolen flames gather.",
+    level: "The Night Without Lamps, scene 2",
+    ground: "wood",
+    time: "night",
+    fog: false,
+    light: [["bright", 8, 3, 3, 2], ["black", 1, 6, 3, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..##....::....##..#",
+      "#..##..........##..#",
+      "S.........::.......#",
+      "#..##..........##..#",
+      "#..##....::....##..#",
+      "#..................#",
+      "#..::..........::..#",
+      "####################"
+    ]
+  },
+  {
+    key: "wisp-marsh",
+    name: "🌾 The Wisp's Marsh",
+    about: "A dark marsh of reeds and black water, with a little island full of floating stolen flames.",
+    level: "The Night Without Lamps, scene 3",
+    ground: "grass",
+    time: "night",
+    fog: false,
+    light: [["bright", 9, 3, 3, 3]],
+    monsters: {},
+    rows: [
+      "TT~~~~..TT..~~~~~~TT",
+      "T~~~......~~~....~~T",
+      "S.....~~~~......~~~T",
+      "..~~.~~.....~~~...~~",
+      "~~..~~...:....~~..~~",
+      "..~~~~.......~~...~T",
+      "T~~......~~~~....~~T",
+      "TT~~~~..TT..~~~~~~TT"
+    ]
   }
 ];
 

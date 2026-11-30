@@ -3912,6 +3912,99 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  lamps: {
+    title: "🏮 The Night Without Lamps",
+    about: "Every night, more lamps go out in the town of Lumen. Find out what's stealing the light.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Lumen at night",
+        text: "Lumen is the town of a thousand lamps, but tonight half its streets are black as ink. Old Grandpa Fennick the lamplighter points up at a lamp. As you watch, its flame shivers, shrinks, and floats out of the glass like a firefly, drifting away over the rooftops. The street goes dark. Something leathery flaps down from the roof above you.",
+        choices: [
+          { text: "Grab Fennick's ladder and relight the lamp", check: "Athletics", dc: 10, pass: "relit", fail: "mantle" },
+          { text: "Fight in the dark", go: "mantle" }
+        ]
+      },
+      relit: {
+        scene: "Light!",
+        text: "You scramble up the ladder and strike a light. The lamp flares, and something on the roof shrieks and flaps away from the glow. Only one giant bat is brave enough to swoop at you.",
+        choices: [{ text: "Fight the bat", fight: { map: "lumen-streets", monsters: [["Giant Bat", 1]] }, win: "follow" }]
+      },
+      mantle: {
+        scene: "In the dark",
+        text: "A darkmantle drops onto your head, and the darkness gets even darker!",
+        choices: [{ text: "Fight!", fight: { map: "lumen-streets", monsters: [["Darkmantle", 1]] }, win: "follow" }]
+      },
+      follow: {
+        scene: "Floating flames",
+        text: "More flames are drifting over the rooftops, all in the same direction: toward the old lamp works at the edge of town. Grandpa Fennick presses a tinderbox into your hand. \"Bring them home,\" he says.",
+        gain: { items: ["Potion of Healing"] },
+        choices: [{ text: "Follow the flames", go: "works" }]
+      },
+      works: {
+        scene: "The old lamp works",
+        text: "Floating flames drift in through the broken windows of the old lamp works and gather in the middle of the floor, like moths. In the corners, the shadows are moving. Not with the light. Against it.",
+        choices: [
+          { text: "Light an old lantern and hold it high", check: "Religion", dc: 12, pass: "bright", fail: "shadow" },
+          { text: "Follow the flames out of the back door", check: "Stealth", dc: 13, pass: "box", fail: "shadow" }
+        ]
+      },
+      bright: {
+        scene: "Bright lantern",
+        text: "You fill an old glass lantern with oil and light it. It blazes twice as bright as a normal one, and the shadows shrink back into the corners, whispering. You find a box of coins in the old foreman's office.",
+        gain: { gp: 25 },
+        choices: [{ text: "Follow the flames to the marsh", go: "marsh" }]
+      },
+      shadow: {
+        scene: "A shadow",
+        text: "A shadow peels away from the wall and reaches for you with cold, grey fingers.",
+        choices: [{ text: "Fight the shadow", fight: { map: "lamp-works", monsters: [["Shadow", 1]] }, win: "box" }]
+      },
+      box: {
+        scene: "The foreman's box",
+        text: "In the old foreman's office you find a box of coins. The flames are drifting out of the back door, toward the marsh.",
+        gain: { gp: 25 },
+        choices: [{ text: "Follow them", go: "marsh" }]
+      },
+      marsh: {
+        scene: "The lantern thief",
+        text: "On a little island in the marsh, hundreds of stolen flames hang in the air like golden fireflies. In the middle floats a ball of pale blue light, giggling. \"So many friends,\" it whispers, like wind chimes. \"So bright. You can't have them. They're MINE.\" Shadows slide out of the reeds behind you.",
+        choices: [
+          { text: "\"You're lonely, aren't you?\"", check: "Persuasion", dc: 14, pass: "friend", fail: "wispFight" },
+          { text: "Blow out your own light and stand in the dark, unafraid", check: "save:wis", dc: 12, pass: "unafraid", fail: "wispFight" },
+          { text: "Attack", go: "wispFight" }
+        ]
+      },
+      friend: {
+        scene: "A friend",
+        text: "The little light flickers. \"Everyone runs from me,\" it whispers. You promise it a home: the lamp on top of the town hall, where it can watch the whole town and the lamplighters will say hello every evening. The wisp thinks about it for a long time. Then it giggles, and lets the flames go.",
+        choices: [{ text: "Watch the flames fly home", go: "ending" }]
+      },
+      unafraid: {
+        scene: "Not afraid",
+        text: "You blow out your light and stand in the dark marsh, and you are not afraid. The wisp flickers, confused. It feeds on fear, and there's none here. The shadows thin and fade like smoke. The little light sinks low. \"...Why aren't you scared?\" it asks, in a very small voice.",
+        choices: [{ text: "\"Because you're not scary. You're lonely.\"", go: "friend" }]
+      },
+      wispFight: {
+        scene: "Shadows",
+        text: "The wisp shrieks, and its shadows rush at you out of the reeds!",
+        choices: [{ text: "Fight!", fight: { map: "wisp-marsh", monsters: [["Shadow", 1], ["Swarm of Bats", 1]] }, win: "freed" }]
+      },
+      freed: {
+        scene: "The flames go free",
+        text: "The last shadow fades. The little wisp shrinks, frightened, and the stolen flames slip out of its grasp. Among the reeds you find coins and a silver ring that frightened travellers dropped.",
+        gain: { gp: 30 },
+        choices: [{ text: "Watch the flames fly home", go: "ending" }]
+      },
+      ending: {
+        scene: "A thousand lamps",
+        text: "The stolen flames rise like a flock of golden birds and stream back over the rooftops into the empty lamps of Lumen, one by one, until the whole town glows like a jewel. The townsfolk cheer in the streets. Grandpa Fennick wipes his eyes and pays you from the Lamplighters' Guild. And if you were kind, there's a small blue light living in the lamp on top of the town hall now, and every evening, it giggles.",
+        gain: { gp: 60 },
+        end: true
+      }
+    }
   }
 };
 

@@ -1371,6 +1371,7 @@
           badge.className = "level-badge good";
           badge.textContent = "▶️ Continue (saved)";
           card.append(badge);
+          card.dataset.keep = "1";   // always shown, even when the list is folded
         } else if (storiesDone()[key]) {
           const badge = document.createElement("span");
           badge.className = "level-badge easy";
@@ -1380,6 +1381,7 @@
         card.addEventListener("click", function () { startStory(key); });
         box.append(card);
       }
+      addStoryListTools(box, 6);   // search box + "Show all" (stories.js)
     }
 
     function startStory(key) {

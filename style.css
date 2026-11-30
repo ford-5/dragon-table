@@ -3896,3 +3896,21 @@ body.book-open {
 .update-bar .small-button {
   margin: 0;
 }
+
+/* Search box and "Show all" for the long lists of adventures */
+.adv-search {
+  margin: 6px 0 10px;
+}
+.adv-search input {
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+}
+.story-more {
+  display: block;
+  margin: 10px auto 0;
+}
+/* A card folded away by the adventure search ("!important": card styles set their own display) */
+.story-folded {
+  display: none !important;
+}

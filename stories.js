@@ -2661,3 +2661,49 @@ const STORY_ADVENTURES = {
     }
   }
 };
+
+
+// ---------------------------------------------------------------------
+// A search box and a "Show all" button for a long list of adventure cards
+// (Equipment page and Solo Adventures). Shows the first few cards, any card
+// marked data-keep="1" (a saved story), and every card that matches the search.
+// ---------------------------------------------------------------------
+function addStoryListTools(listEl, firstCount) {
+  const cards = Array.prototype.slice.call(listEl.children);
+  let tools = listEl.previousElementSibling;
+  if (!tools || !tools.classList.contains("adv-search")) {
+    tools = document.createElement("div");
+    tools.className = "adv-search";
+    const search = document.createElement("input");
+    search.type = "search";
+    search.placeholder = "🔎 Find an adventure: dragon, ghost, pirates…";
+    search.setAttribute("aria-label", "Find an adventure");
+    tools.append(search);
+    listEl.parentNode.insertBefore(tools, listEl);
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "small-button story-more";
+    listEl.parentNode.insertBefore(more, listEl.nextSibling);
+    tools.more = more;
+    tools.search = search;
+    tools.expanded = false;
+    search.addEventListener("input", function () { tools.apply(); });
+    more.addEventListener("click", function () { tools.expanded = !tools.expanded; tools.apply(); });
+  }
+  tools.apply = function () {
+    const words = tools.search.value.trim().toLowerCase();
+    const all = Array.prototype.slice.call(listEl.children);
+    let shown = 0;
+    all.forEach(function (card, i) {
+      const match = !words || card.textContent.toLowerCase().indexOf(words) >= 0;
+      const show = words ? match : (tools.expanded || i < firstCount || card.dataset.keep === "1");
+      card.classList.toggle("story-folded", !show);
+      if (show) shown++;
+    });
+    tools.more.classList.toggle("hidden", Boolean(words) || all.length <= firstCount);
+    tools.more.textContent = tools.expanded ? "▲ Show fewer" : "▼ Show all " + all.length + " adventures";
+    if (words && !shown) tools.more.classList.add("hidden");
+  };
+  tools.apply();
+  return cards.length;
+}

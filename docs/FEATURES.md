@@ -168,3 +168,8 @@ The start-screen flow comes first, then one note per file or feature.
 - `pwa.js` adds a bar at the bottom of every main page (not inside the GM Screen's middle): "📲 Dragon Table vNN · ✅ Up to date · updates itself" + "🔄 Check for updates".
 - It checks by itself (page open, every 15 min, when the app comes back to the front, when back online) by fetching `sw.js` with no-store and comparing the `CACHE_NAME` number with the page's cache.
 - A new version: reloads by itself, except on live pages (dm, join, in-person, ai-dm, solo) or after typing in a box; there a "✨ A new version… tap to update / Later" note shows at the bottom (above the iPhone home bar).
+
+## Auto mode additions (2026-11-30)
+- Adventures 8–25 (Lost Caravan … Lazy Necromancer): each has a party version in `adventure.html` (build function + 3 `ENCOUNTERS`), a solo story in `stories.js`, 3 maps in `maps.js` (with shadows/light), cards in create/in-person, counts in dm-start/index/CLAUDE.md. Story clocks can say their own full-up message (`clock.full`).
+- 17 more ready-made battles in `premade.js`; 5 more Solo dungeons (levels 3–10) in `SOLO_MAPS`.
+- `addStoryListTools(listEl, 6)` in `stories.js`: search box + "Show all N adventures" for the Equipment adventure cards and the Solo story list (`.adv-search`, `.story-folded`; a saved story's card has `data-keep="1"`).

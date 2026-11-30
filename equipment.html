@@ -438,6 +438,7 @@
       }
       el("adventureCards").append(card);
     }
+    addStoryListTools(el("adventureCards"), 6);   // search box + "Show all" (stories.js)
 
     if (gearHeroes.length) {
       for (const c of gearHeroes) el("gearHero").append(new Option(c.name || "Unnamed hero", String(c.id)));

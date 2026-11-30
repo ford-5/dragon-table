@@ -929,5 +929,127 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  ratking: {
+    title: "🐀 The Rat King",
+    about: "A baker's apprentice vanished into the sewers. Follow the rats to their king and bring him home.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Bramble's Bakery",
+        text: "Bramble's Bakery smells of warm bread and cinnamon, but Mistress Hettie Bramble is in tears, covered in flour. \"My apprentice Pip went down to the cellar last night with a candle and a rolling pin,\" she sobs. \"Bread's been vanishing all over Millhaven, and he wanted to catch the thief. He never came back up.\"",
+        choices: [
+          { text: "Take a lantern and go down to the cellar", go: "cellar" },
+          { text: "Ask the other bakers what they've seen", check: "Persuasion", dc: 11, pass: "gossip", fail: "cellar" }
+        ]
+      },
+      gossip: {
+        scene: "Bakers' gossip",
+        text: "The baker next door leans in. \"It's rats,\" she whispers. \"Clever rats. Carrying loaves away in a line, like soldiers. And I've heard a man singing down in the drains at night. Something about a king.\" She gives you a bun for luck.",
+        gain: { items: ["Potion of Healing"] },
+        choices: [{ text: "Go down to the cellar", go: "cellar" }]
+      },
+      cellar: {
+        scene: "The bakery cellar",
+        text: "The cellar stairs creak. Down below, sacks of flour are slashed open, and there's a hole in the brick wall big enough to crawl through. Pip's rolling pin lies on the floor. Then you see them: dozens of tiny red eyes in the dark, and a rustling like dry leaves.",
+        choices: [
+          { text: "Shout: \"Stop! In the name of the King!\"", check: "Intimidation", dc: 13, pass: "frozen", fail: "ratFight" },
+          { text: "Wave your lantern and fight", go: "ratFight" }
+        ]
+      },
+      frozen: {
+        scene: "They freeze",
+        text: "Every rat freezes, ears up, like soldiers hearing an order. Before they realize you're not their king, you've already struck the first blow.",
+        choices: [{ text: "Fight the rats", fight: { map: "bakery-cellar", monsters: [["Giant Rat", 2]] }, win: "hole" }]
+      },
+      ratFight: {
+        scene: "Rats!",
+        text: "The rats pour out of the flour sacks and the walls in a squeaking, biting wave!",
+        choices: [{ text: "Fight!", fight: { map: "bakery-cellar", monsters: [["Giant Rat", 3]] }, win: "hole" }]
+      },
+      hole: {
+        scene: "The hole in the wall",
+        text: "The last rat squeaks away through the hole in the wall. Caught on the broken bricks is a scrap of purple velvet: fancy cloth, the kind a rich person would wear. Not a rat. Beyond the hole, you can hear water dripping, and smell something truly awful.",
+        choices: [{ text: "Crawl through into the sewer", go: "sewer" }]
+      },
+      sewer: {
+        scene: "The sewer",
+        text: "A long brick tunnel with a channel of murky water down the middle. It drips. It echoes. It smells like a hundred years of old socks. Far ahead, someone is singing a tuneless song about how wonderful the King of the Rats is. Above you, a grey damp patch on the ceiling is moving, very slowly.",
+        choices: [
+          { text: "Look up: is that patch moving?", check: "Perception", dc: 12, pass: "oozeSeen", fail: "oozeDrop" },
+          { text: "Hurry along toward the singing", go: "oozeDrop" }
+        ]
+      },
+      oozeSeen: {
+        scene: "A grey ooze",
+        text: "It's not damp: it's a Gray Ooze, a living puddle of slime that eats metal. You step out of the way just as it drops with a wet SPLAT where you were standing.",
+        choices: [
+          { text: "Leave it and tiptoe past", check: "Stealth", dc: 10, pass: "grate", fail: "oozeFight" },
+          { text: "Fight it", go: "oozeFight" }
+        ]
+      },
+      oozeDrop: {
+        scene: "SPLAT",
+        text: "The grey patch drops right onto your shoulders with a wet SPLAT. It's cold, it stings, and it's trying to eat your belt buckle!",
+        choices: [{ text: "Fight the ooze", go: "oozeFight" }]
+      },
+      oozeFight: {
+        scene: "The Gray Ooze",
+        text: "The ooze slides toward you across the bricks, rippling. Wooden things and spells work best on it: it eats metal.",
+        choices: [{ text: "Fight!", fight: { map: "sewer-tunnels", monsters: [["Gray Ooze", 1]] }, win: "grate" }]
+      },
+      grate: {
+        scene: "A lost ring",
+        text: "In an old drain grate, something glitters: a lost gold ring and a soggy purse. Finders keepers. Ahead, the singing is much louder now, and you can see candlelight.",
+        gain: { gp: 18 },
+        choices: [{ text: "Follow the candlelight", go: "throne" }]
+      },
+      throne: {
+        scene: "The Rat King",
+        text: "The tunnel opens into a huge old cistern lit by hundreds of stolen candles. Bread, cheese and sausages are piled everywhere like a dragon's hoard. On a throne of broken barrels sits a skinny man in a purple velvet cape, wearing a bent saucepan as a crown. Next to him, in a giant birdcage, a boy covered in flour is kneading dough and sniffling. \"Kneel before Varga the First,\" cries the man, \"King of the Rats, Lord of the Drains, Emperor of the Underneath!\"",
+        choices: [
+          { text: "Bow deeply: \"Your Majesty!\"", check: "Persuasion", dc: 13, pass: "deal", fail: "throneFight" },
+          { text: "Sneak behind the throne to Pip's cage", check: "Stealth", dc: 13, pass: "freed", fail: "throneFight" },
+          { text: "\"You're not a king. You're a bread thief!\"", go: "throneFight" }
+        ]
+      },
+      deal: {
+        scene: "A royal deal",
+        text: "Varga beams. Nobody has called him Your Majesty before. \"Such manners!\" he says. \"Very well. The baker boy may go, for a gift worthy of a king.\" You hand over a few shiny coins, and he unlocks the cage himself. Pip runs to you. But as you turn to leave, Varga frowns. \"Wait. That sack. Is that MY bread?\" His rats creep closer.",
+        choices: [
+          { text: "Give the bread back and leave", go: "peaceEnd" },
+          { text: "Keep the bread: the bakers need it", fight: { map: "rat-throne", monsters: [["Spy", 1]] }, win: "won" }
+        ]
+      },
+      freed: {
+        scene: "The cage is open",
+        text: "While Varga sings to his rats, you creep behind the throne and lift the cage latch. Pip squeezes out without a sound. Then a rat squeaks, and Varga spins round. \"THIEVES! In MY palace!\"",
+        choices: [{ text: "Fight the Rat King", fight: { map: "rat-throne", monsters: [["Spy", 1]] }, win: "won" }]
+      },
+      throneFight: {
+        scene: "Off with your head!",
+        text: "\"How DARE you!\" shrieks Varga, drawing a thin dagger. \"My loyal subjects: ATTACK!\" Rats pour out from behind the piles of bread.",
+        choices: [{ text: "Fight!", fight: { map: "rat-throne", monsters: [["Spy", 1], ["Giant Rat", 1]] }, win: "won" }]
+      },
+      peaceEnd: {
+        scene: "Home without a fight",
+        text: "You leave the bread and climb back up with Pip, who talks the whole way. Mistress Bramble screams with joy and covers everyone in flour. The bakers get less bread back than they hoped, but they have their apprentice. And Varga? Rumour says he sends Pip a thank-you note every year, signed by \"the King\".",
+        gain: { gp: 60 },
+        end: true
+      },
+      won: {
+        scene: "The king surrenders",
+        text: "Varga drops his dagger and his saucepan crown and runs squealing into a drain far too small for you to follow. His rats scatter to eat the bread. In the throne room you find a sack of stolen coins and a fine silver bread knife.",
+        gain: { gp: 40, items: ["Silver bread knife (15 gp)"] },
+        choices: [{ text: "Take Pip home", go: "ending" }]
+      },
+      ending: {
+        scene: "Home to Bramble's Bakery",
+        text: "You climb out into the morning light, smelling terrible, with Pip on your shoulders and a sack of stolen bread on your back. Mistress Bramble hugs Pip, then you, then Pip again, flour going everywhere. The Bakers' Guild pays you, and from that day on, whenever you walk past a bakery in Millhaven, someone runs out with a warm bun.",
+        gain: { gp: 60 },
+        end: true
+      }
+    }
   }
 };

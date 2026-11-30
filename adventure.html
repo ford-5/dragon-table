@@ -39,6 +39,7 @@
           <option value="fair">🎪 The Vanishing Fair</option>
           <option value="harpy">🦅 The Harpy's Song</option>
           <option value="caravan">🐪 The Lost Caravan</option>
+          <option value="ratking">🐀 The Rat King</option>
         </select>
       </label>
       <label>Heroes
@@ -121,7 +122,11 @@
       // The Lost Caravan
       jackals: { title: "Jackals at the Dry Well", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Jackal", "Giant Lizard"], mode: "round", map: "dry-well" },
       ruins: { title: "The Buried Temple", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Giant Venomous Snake", "Swarm of Insects"], mode: "round", map: "sand-temple" },
-      gnolls: { title: "The Gnoll Camp", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Gnoll Warrior", 1]], core2: [["Gnoll Warrior", 1], ["Giant Hyena", 1]], fillers: ["Gnoll Warrior", "Hyena"], mode: "round", map: "gnoll-camp" }
+      gnolls: { title: "The Gnoll Camp", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Gnoll Warrior", 1]], core2: [["Gnoll Warrior", 1], ["Giant Hyena", 1]], fillers: ["Gnoll Warrior", "Hyena"], mode: "round", map: "gnoll-camp" },
+      // The Rat King
+      cellar: { title: "Rats in the Bakery Cellar", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Giant Rat", "Swarm of Rats"], mode: "round", map: "bakery-cellar" },
+      tunnel: { title: "The Slimy Tunnel", target: "low", fraction: 1, perHeroCap: 1, core: [["Gray Ooze", 1]], fillers: ["Giant Centipede", "Giant Rat"], mode: "round", map: "sewer-tunnels" },
+      throne: { title: "The Rat King's Throne", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Spy", 1]], core2: [["Wererat", 1]], fillers: ["Giant Rat", "Swarm of Rats"], mode: "round", map: "rat-throne" }
     };
 
     function findMonster(name) {
@@ -273,7 +278,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -1038,6 +1043,94 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE NINTH ADVENTURE: THE RAT KING (written for Dragon Table)
+    // A city rescue: a baker's apprentice vanished into the sewers.
+    // =====================================================================
+    function buildRatKing(level, size, root, h) {
+      document.title = "The Rat King: a free starter adventure";
+      root.append(make("h1", "", "The Rat King"));
+      root.append(make("div", "ps-sub", "A ninth free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · a rescue in the sewers"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "The sewers should feel gross and funny, not horrible: squelching boots, the smell, a rat stealing someone's sandwich.",
+        "The villain is the Rat King: at level 1 a sneaky thief (Spy stat block), at level 2 a real wererat. Either way, he's vain and loves a fancy title.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("In the river city of Millhaven, bread is vanishing. Every night, whole trays disappear from the bakeries, and the bakers find nothing but tiny footprints and crumbs. Last night, Pip Crumble, the apprentice at Bramble's Bakery, went down into the cellar to see what was going on, and didn't come back. Under the city, a thief called Varga Nettle has made himself \"King of the Rats\". He can talk to rats (at level 2 he can turn into one), and he's training them to steal food so he can sell it on the black market. Pip saw too much, so Varga's rats dragged him away. Now Pip is locked in a cage next to the Rat King's throne, being made to bake bread for him.");
+      h.para("Reward: 60 gp from the Bakers' Guild, free bread for life (honestly, that's worth more), and whatever the Rat King has hoarded.");
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Rats in the bakery cellar");
+      h.read("Bramble's Bakery smells of warm bread and cinnamon. Mistress Hettie Bramble, a round woman covered in flour, wrings her hands. \"Pip went down to the cellar last night with a candle and a rolling pin,\" she says. \"And he never came back up. Please, find my boy.\" The cellar stairs creak. Down below, sacks of flour are slashed open, and there's a hole in the brick wall, big enough for a person to crawl through. And in the dark, dozens of tiny red eyes look back at you.");
+      h.checks([
+        ["Perception (the eyes)", "10", "The heroes see the rats before they swarm: no Surprise."],
+        ["Investigation (the cellar)", "11", "Pip's rolling pin, a trail of flour footprints, and a scrap of purple velvet caught on the hole in the wall."],
+        ["Persuasion or Intimidation (on the rats)", "15", "Rats don't usually listen. But these are trained: a hero who shouts \"Stop! In the name of the King!\" makes them freeze for a moment (the heroes get Surprise)."]
+      ]);
+      root.append(encounterCard("cellar", level, size, [
+        "Rats are small and fragile. Let the heroes feel strong, and describe rats flying across the room when hit.",
+        "Swarms of Rats (for bigger parties) squeeze through tiny gaps: they can come out of the flour sacks or the walls.",
+        "The 🌘 corners are dark, with only the candle by the stairs giving light (the ☀️ squares).",
+        "Map: The Bakery Cellar (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The slimy tunnel");
+      h.read("Through the hole in the wall is the sewer: a long brick tunnel with a channel of murky water running down the middle. It's dark, it drips, and it smells like a hundred years of old socks. Your footsteps echo. Somewhere ahead, someone is singing a tuneless song about how wonderful the King of the Rats is. And on the ceiling above you, a grey patch of slime slowly, slowly starts to drip.");
+      h.checks([
+        ["Perception (the slime)", "13", "A hero spots the Gray Ooze before it drops on someone."],
+        ["Survival (finding the way)", "11", "The flour footprints have washed away, but the rats all run the same way: toward the old cistern. The heroes don't get lost."],
+        ["Athletics (the slippery ledge)", "10", "A hero who fails slips into the channel: they're soaked, smelly and Prone, but not hurt."]
+      ]);
+      root.append(encounterCard("tunnel", level, size, [
+        "The Gray Ooze looks like a puddle or a damp patch. It corrodes metal: a hero who hits it with a metal weapon might find a nick in the blade. Wooden clubs and spells work fine.",
+        "Giant Centipedes live in the cracks between the bricks.",
+        "The ~ channel is difficult terrain. The 🌑 side tunnels are pitch dark.",
+        "Map: The Sewer Tunnels (comes with the fight button). It starts in fog: reveal it as the heroes explore."
+      ]));
+      h.para("Treasure: in an old drain grate, a lost gold ring (10 gp) and a soggy purse with 8 gp.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The Rat King's throne");
+      h.read("The tunnel opens into a huge old cistern lit by hundreds of stolen candles. Piles of bread, cheese and sausages tower everywhere like a dragon's hoard. On a throne made of broken barrels sits a skinny man with a purple velvet cape and a crown made of a bent saucepan. Rats swarm around his feet. Next to the throne, in a birdcage big enough for a person, a boy covered in flour is kneading dough and sniffling. \"Visitors!\" cries the man. \"Kneel before Varga the First, King of the Rats, Lord of the Drains, Emperor of the Underneath!\"");
+      h.checks([
+        ["Insight (Varga)", "11", "He's lonely and loves being admired. Bowing and calling him \"Your Majesty\" puts him in a good mood."],
+        ["Persuasion (\"let Pip go\")", "15", "With flattery (Advantage if someone bowed), Varga agrees to swap Pip for something shiny worth 25 gp or more. He still won't let the heroes leave with \"his\" bread, and might fight over that."],
+        ["Sleight of Hand (the cage lock)", "13", "A hero who sneaks behind the throne can open Pip's cage."]
+      ]);
+      root.append(encounterCard("throne", level, size, [
+        "Level 1: Varga uses the Spy stat block: he hides, stabs and runs. Level 2: he uses the Wererat stat block, and turns into a huge rat-man halfway through the fight (scary!).",
+        "His rats fight for him. When Varga falls or surrenders, the rats lose interest and scatter to eat the bread.",
+        "The ☀️ squares around the throne are bright with candles. The 🌘 squares are dim.",
+        "Pip stays in his cage and shouts warnings: \"Look out, behind you!\"",
+        "Map: The Rat King's Throne (comes with the fight button)."
+      ]));
+      h.para("Treasure: Varga's saucepan crown (worthless, but funny), 40 gp in a sack of stolen coins, and a fine silver bread knife (15 gp). One hero can take an Uncommon magic item of your choice from the Library: Slippers of Spider Climbing or a Hat of Disguise fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("You climb out of the cellar into the morning light, smelling terrible, with Pip on your shoulders and a sack of stolen bread on your backs. Mistress Bramble screams so loudly that half the street comes running. She hugs Pip, then you, then Pip again, flour going everywhere. By noon, every baker in Millhaven has heard what you did. And from that day on, whenever you walk past a bakery, someone runs out with a warm bun for you.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Varga mentioned he sold the stolen food to \"the people in the lighthouse\". Smugglers again?",
+        "Some of Varga's rats are still loyal to him. A rat leaves a tiny note on a hero's pillow: \"The King will return.\"",
+        "Pip wants to be an adventurer now. He's very bad at it. He's very determined."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["cellar", "tunnel", "throne"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 60 from the Bakers' Guild, 18 from the drain, 40 and the bread knife from the throne room.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Rat King is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -1052,7 +1145,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

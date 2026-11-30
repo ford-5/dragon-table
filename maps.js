@@ -610,6 +610,75 @@ const PREMADE_MAPS = [
       "T..................T",
       "TT....::........TTTT"
     ]
+  },
+  // ---- Maps for "The Rat King" (adventure.html?story=ratking) ----
+  {
+    key: "bakery-cellar",
+    name: "🥖 The Bakery Cellar",
+    about: "A cellar full of flour sacks and barrels, with a hole broken through the wall.",
+    level: "The Rat King, scene 1",
+    ground: "wood",
+    fog: false,
+    light: [["bright", 1, 1, 3, 3], ["dim", 4, 1, 11, 8], ["dark", 14, 5, 5, 4]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S......::......:..#",
+      "#...TT.......TT....#",
+      "#...TT.......TT....#",
+      "#........::........#",
+      "#..::..........::...",
+      "#.......TT.........#",
+      "#..:....TT.....::..#",
+      "#..............:...#",
+      "####################"
+    ]
+  },
+  {
+    key: "sewer-tunnels",
+    name: "🚰 The Sewer Tunnels",
+    about: "Brick tunnels with a murky water channel down the middle and dark side passages. Starts in fog.",
+    level: "The Rat King, scene 2",
+    ground: "stone",
+    fog: true,
+    light: [["dim", 1, 1, 18, 9], ["dark", 6, 1, 3, 2], ["dark", 13, 8, 3, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S...#...#######...#",
+      "#....#...#######...#",
+      "#..................#",
+      "#~~~~~~~~~~~~~~~~~~#",
+      "#~~~~~~~~~~~~~~~~~~#",
+      "#........:.........#",
+      "#####.#######.###..#",
+      "#####.#######...#..#",
+      "#####.#######...#..#",
+      "####################"
+    ]
+  },
+  {
+    key: "rat-throne",
+    name: "👑 The Rat King's Throne",
+    about: "A huge old cistern lit by stolen candles, piled with stolen food, with a throne of barrels.",
+    level: "The Rat King, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 10], ["bright", 7, 1, 6, 4]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#......::TT::......#",
+      "#..::.........::...#",
+      "#..................#",
+      "#.TT....~~~~....TT.#",
+      "#.TT....~~~~....TT.#",
+      "#..................#",
+      "#..::..........::..#",
+      "#........S.........#",
+      "#..................#",
+      "#######......#######"
+    ]
   }
 ];
 

@@ -876,7 +876,20 @@ const ITEM_CATALOG = [
   ["Varga's Saucepan Crown", "Wondrous item", [["skill", "Animal Handling"], ["trinket", "Rats think you're royalty"]], "A bent saucepan with a purple velvet lining", "Heroes of The Rat King"],
   ["The Queen's Gold Honey Jar", "Wondrous item", [["heal"], ["trinket", "Never runs out of honey"]], "A small golden jar of honey with a bee painted on the lid", "Friends of Beeton"],
   ["Jasper's Juggling Balls", "Wondrous item", [["skill", "Performance"], ["skill2", ""], ["trinket", "Always come back to your hands"]], "Three colourful balls with tiny bells inside", "Jesters and show-offs"],
-  ["Skyclaw's Golden Feather", "Wondrous item", [["stride"], ["skill", "Perception"]], "A golden griffon feather as long as your arm", "Friends of The Caged Griffon"]
+  ["Skyclaw's Golden Feather", "Wondrous item", [["stride"], ["skill", "Perception"]], "A golden griffon feather as long as your arm", "Friends of The Caged Griffon"],
+  // Batch 5 (auto mode): animal friends and companions
+  ["Whistle of the Loyal Hound", "Wondrous item", [["trinket", "A friendly ghost-dog appears and fetches small things"], ["skill", "Animal Handling"]], "A bone whistle carved like a dog's head", "Dog lovers"],
+  ["Collar of the Brave Cat", "Wondrous item", [["climb"], ["skill", "Stealth"]], "A tiny velvet collar that fits on your wrist", "Cat people"],
+  ["Saddle of the Swift Pony", "Wondrous item", [["stride"], ["trinket", "Any horse wearing it never gets tired"]], "A small leather saddle stamped with running ponies", "Riders"],
+  ["Owl's Eye Brooch", "Wondrous item", [["darkvision"], ["trinket", "An owl lands on your shoulder at dusk"]], "A brooch with two big amber eyes", "Night-time explorers"],
+  ["Frog Prince's Crown", "Wondrous item", [["water"], ["spell1", "Jump"]], "A tiny golden crown that fits on a frog (or your little finger)", "Swimmers and jumpers"],
+  ["Beekeeper's Veil", "Wondrous item", [["resist", "Poison"], ["trinket", "Bees never sting you"]], "A fine white veil that hums softly", "Gardeners and honey lovers"],
+  ["Bear-Hug Gauntlets", "Wondrous item", [["skill", "Athletics"], ["heal"]], "Furry brown gauntlets with claws", "Strong, kind heroes"],
+  ["Hawk-Wing Cloak", "Wondrous item", [["skill", "Perception"], ["spell1", "Feather Fall"]], "A brown cloak patterned like hawk feathers", "Climbers and cliff-walkers"],
+  ["Snake-Charmer's Flute", "Wondrous item", [["resist", "Poison"], ["skill", "Performance"]], "A reed flute that makes snakes sway and sleep", "Bards and desert travellers"],
+  ["Wolf-Pack Pendant", "Wondrous item", [["telepathy"], ["skill", "Survival"]], "A silver wolf's head on a leather cord", "Rangers and scouts"],
+  ["The Turtle Shield", "Armor or shield", [["ac"], ["water"]], "A round shield made from an old sea turtle's shell", "Careful fighters"],
+  ["Pocket Dragon Egg", "Wondrous item", [["resist", "Fire"], ["trinket", "Hatches into a tiny dragon friend made of light, once a day"]], "A warm copper egg the size of a walnut", "Anyone who wants a dragon (a tiny one)"]
 ];
 // The shelf, as items ready to buy (the "skill2" placeholder above is just a second skill pick)
 function readyMadeItems() {

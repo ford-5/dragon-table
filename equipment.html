@@ -603,7 +603,8 @@
       about.textContent = tale.about;
       const levels = document.createElement("span");
       levels.className = "hint";
-      levels.textContent = tale.minLevel >= 3 ? "⚔️ For heroes of level 3–5" : "⭐ For heroes of level 1–2";
+      const range = storyLevelRange(tale);   // stories.js
+      levels.textContent = (range === "1–2" ? "⭐" : range === "3–5" ? "⚔️" : "🔥") + " For heroes of level " + range;
       const read = document.createElement("a");
       read.className = "small-button plain-button";
       read.href = "adventure.html?story=" + key;

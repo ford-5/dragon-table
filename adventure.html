@@ -84,6 +84,9 @@
           <option value="labyrinth">🐂 The Labyrinth of Lost Things</option>
           <option value="rider">🎃 The Headless Rider of Hollow Lane</option>
           </optgroup>
+          <optgroup label="🔥 For heroes of level 6–8" id="lv68">
+          <option value="frostgiant">❄️ The Frost Giant&#39;s Prisoner</option>
+          </optgroup>
         </select>
       </label>
       <label>Heroes
@@ -93,7 +96,7 @@
       </label>
       <label>Level
         <select id="partyLevel">
-          <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+          <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option>
         </select>
       </label>
       <button class="small-button" id="printBtn">🖨️ Print or save as PDF</button>
@@ -330,7 +333,11 @@
       // The Headless Rider of Hollow Lane (levels 3-5)
       hollowlane: { title: "Hollow Lane at Midnight", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 4: [["Will-o'-Wisp", 1]], 5: [["Will-o'-Wisp", 1], ["Warhorse Skeleton", 1]] }, fillers: ["Skeleton", "Warhorse Skeleton", "Swarm of Bats"], mode: "round", map: "hollow-lane" },
       churchyard: { title: "The Old Churchyard", target: "low", fraction: 1, perHeroCap: 1, core: [["Ghast", 1]], coreByLevel: { 3: [["Ghast", 1]], 4: [["Ghast", 1], ["Ghoul", 1]], 5: [["Wight", 1], ["Ghast", 1]] }, fillers: ["Ghoul", "Skeleton"], mode: "round", map: "old-churchyard" },
-      headless: { title: "The Headless Rider", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Wight", 1], ["Warhorse Skeleton", 1]], coreByLevel: { 3: [["Wight", 1], ["Warhorse Skeleton", 1]], 4: [["Wight", 1], ["Warhorse Skeleton", 1], ["Specter", 1]], 5: [["Wight", 1], ["Nightmare", 1], ["Ghost", 1]] }, fillers: ["Skeleton", "Specter"], mode: "round", map: "pumpkin-field" }
+      headless: { title: "The Headless Rider", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Wight", 1], ["Warhorse Skeleton", 1]], coreByLevel: { 3: [["Wight", 1], ["Warhorse Skeleton", 1]], 4: [["Wight", 1], ["Warhorse Skeleton", 1], ["Specter", 1]], 5: [["Wight", 1], ["Nightmare", 1], ["Ghost", 1]] }, fillers: ["Skeleton", "Specter"], mode: "round", map: "pumpkin-field" },
+      // The Frost Giant's Prisoner (levels 6-8)
+      icypass: { title: "The Icy Pass", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Winter Wolf", 1]], coreByLevel: { 6: [["Winter Wolf", 1]], 7: [["Winter Wolf", 2]], 8: [["Winter Wolf", 2], ["Polar Bear", 1]] }, fillers: ["Polar Bear", "Ice Mephit", "Winter Wolf"], mode: "round", map: "icy-pass" },
+      icegate: { title: "The Ice Gate", target: "low", fraction: 1, perHeroCap: 1, core: [["Mammoth", 1]], coreByLevel: { 6: [["Ettin", 1]], 7: [["Mammoth", 1]], 8: [["Mammoth", 1], ["Ettin", 1]] }, fillers: ["Ogre", "Winter Wolf", "Ice Mephit"], mode: "round", map: "ice-gate" },
+      jarl: { title: "Jarl Hrimgar", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Frost Giant", 1]], coreByLevel: { 6: [["Frost Giant", 1]], 7: [["Frost Giant", 1], ["Winter Wolf", 2]], 8: [["Frost Giant", 2]] }, fillers: ["Winter Wolf", "Ogre"], mode: "round", map: "jarl-hall" }
     };
 
     function findMonster(name) {
@@ -490,7 +497,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -5030,6 +5037,98 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE FROST GIANT'S PRISONER (levels 6-8, written for Dragon Table)
+    // A frost giant jarl has chained a young silver dragon to make winter last forever.
+    // =====================================================================
+    function buildFrostGiant(level, size, root, h) {
+      document.title = "The Frost Giant's Prisoner: a free adventure for level 6–8";
+      root.append(make("h1", "", "The Frost Giant's Prisoner"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 6 to 8 · about 3 to 4 hours · a mountain climb, a giant's hall and a dragon to free"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This is a big, dangerous adventure for experienced heroes: real giants, real cold, and a dragon who's been in chains for a year.",
+        "The cold matters: every hour outdoors on the mountain without warm clothing, each hero makes a DC 10 Constitution saving throw or gains 1 Exhaustion level (the SRD's extreme cold rule). A fire, a warm cloak or the right spell protects them.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("For a whole year, winter hasn't ended in the valley of Brightwater. Crops lie frozen under the snow, the river is solid ice and the villagers are burning their furniture to keep warm. The cause is high on Frostfang Peak: Jarl Hrimgar, a frost giant lord, has captured Aurelith, a young silver dragon, and chained her in his ice hall. Silver dragons are creatures of cold and kindness: Hrimgar uses magic chains to drain her power and keep the storms raging, so his giants can raid the valley every spring that never comes. A herald from the valley, Old Maren, begs the heroes to climb the mountain and end it.");
+      h.para("Reward: 800 gp from the valley towns (they've saved every coin they had), and Aurelith's gratitude: she gives each hero one of her shed scales (worth 100 gp each, or a perfect material for a special item) and promises to help them once, when they truly need it.");
+
+      h.heading("The climb (keep it simple)");
+      h.bullets([
+        "Climbing Frostfang Peak takes a full day. Ask each hero how they're getting ready: warm clothes, rope, food, a plan for the cold.",
+        "Three group checks on the way up: Athletics DC 15 (an ice cliff), Survival DC 14 (finding a path through a blizzard) and Perception DC 15 (spotting an avalanche in time). Each failure costs every hero 1 Exhaustion level OR 10 Hit Points (their choice).",
+        "Halfway up, a frozen giant's camp: a frost giant's diary (in Giant) says the dragon's chains are tied to a rune-stone in the jarl's hall. Break the stone, and the chains fall away."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The icy pass");
+      h.read("The wind on Frostfang Peak screams like a living thing. Snow whips sideways, so thick you can barely see the hero beside you. The path narrows to a pass between two walls of blue ice, and in the howl of the wind you start to hear words: \"Turn back. Turn back.\" Then the words become a growl, and huge white wolves step out of the blizzard, frost steaming from their jaws. Their leader speaks in a voice like cracking ice: \"The jarl's mountain. The jarl's dinner.\"");
+      h.checks([
+        ["Nature (winter wolves)", "13", "Winter wolves breathe freezing cold and are clever enough to talk. They hate fire."],
+        ["Intimidation (the pack leader)", "17", "The pack leader decides the heroes aren't worth it, and leads her wolves away. No fight, but she'll warn the jarl."],
+        ["Survival (the pass)", "15", "The heroes spot a cave above the pass: they can fight from higher ground (advantage on the first round of attacks)."]
+      ]);
+      root.append(encounterCard("icypass", level, size, [
+        "Winter wolves and the beasts of the high mountain: polar bears and ice mephits that ride the blizzard.",
+        "The # squares are ice walls. The : squares are deep snow (difficult terrain). The blizzard makes everything dim.",
+        "Map: The Icy Pass (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The ice gate");
+      h.read("Near the summit, the storm suddenly stops, as if you've stepped through a door. Ahead, carved into the mountain, is Hrimgar's hall: towers of blue ice, a gate a hundred feet high, and frozen banners showing a giant's fist crushing a sun. In front of the gate, chained by a leg the size of a tree trunk, a shaggy woolly mammoth stamps and trumpets. Its guard, a two-headed giant, is arguing with itself about whose turn it is to sleep.");
+      h.checks([
+        ["Deception (\"Gifts for the jarl!\")", "16", "The ettin's heads argue about whether to let the heroes in, and one of them wins. They're inside without a fight."],
+        ["Animal Handling (the mammoth)", "15", "The mammoth hates its chain. If a hero frees it (Athletics DC 18, or one magic attack on the chain), it stampedes away, scattering the guards."],
+        ["Arcana (the hall)", "14", "Magic runs from the hall to the storm clouds above. It comes from somewhere deep inside: the rune-stone."]
+      ]);
+      root.append(encounterCard("icegate", level, size, [
+        "The gate guards: an ettin, the chained mammoth (when its guards make it charge) and ogre servants. At level 8 both the mammoth and the ettin fight.",
+        "The # squares are the gate's ice walls. The ☀️ squares are lit by braziers of blue fire.",
+        "Map: The Ice Gate (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Jarl Hrimgar");
+      h.read("The jarl's great hall is a cathedral of ice. Pillars of frozen waterfalls rise into the dark, and a fire of blue flame burns in a pit long enough to roast a whale. At the far end, coiled on the floor in glowing chains, is a silver dragon: smaller than you expected, her scales dull, her eyes half closed. Above her stands a rune-stone the height of a house, pulsing with cold light. And on a throne of ice sits Jarl Hrimgar: twenty feet tall, his beard frozen into icicles, an axe across his knees. He smiles. \"Little people,\" he rumbles. \"You climbed all this way to die somewhere beautiful. How kind.\"");
+      h.checks([
+        ["Athletics or a spell (the rune-stone)", "—", "The rune-stone has AC 15 and 60 Hit Points. When it breaks, the chains fall away, and Aurelith wakes."],
+        ["Persuasion (Hrimgar)", "20", "Very hard. If it works, Hrimgar agrees to a duel with the heroes' champion instead of a battle."],
+        ["Insight (Aurelith)", "12", "She's weak but awake. Freed, she can breathe once (a cone of cold, 6d8 damage to the giants) and then needs to rest."]
+      ]);
+      root.append(encounterCard("jarl", level, size, [
+        "Jarl Hrimgar (Frost Giant) and his winter wolves. At level 8 his huscarl, a second frost giant, stands with him.",
+        "When the rune-stone breaks, Aurelith joins the fight on the heroes' side for one round (her cone of cold), and the giants' storm magic ends.",
+        "A frost giant is very hard for just three level 6 heroes: give them a good chance to break the rune-stone early, so Aurelith can help.",
+        "The # squares are ice pillars (cover). The ☀️ squares are lit by the blue fire pit.",
+        "Map: Jarl Hrimgar's Hall (comes with the fight button)."
+      ]));
+      h.para("Treasure: the jarl's hoard (1,200 gp in coins and furs, a silver crown worth 400 gp, and the valley's stolen grain), the jarl's axe, and one magic item for each hero: a Rare item from the Library of your choice, if your table uses them.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("The chains fall away with a sound like breaking glass. Aurelith rises, shakes the frost from her wings, and stretches: she's beautiful, silver and blue, shining like the moon on snow. She breathes in, deeply, and the storm clouds over Frostfang Peak begin to break apart. When you climb down the mountain the next morning, the sun is shining on Brightwater for the first time in a year. The river cracks and starts to flow. The snow melts into a thousand little streams. And high above the valley, a silver dragon circles once, twice, three times, and flies away into a blue spring sky.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Jarl Hrimgar was taking orders from someone: a letter in his hall is signed by a fire giant queen.",
+        "Aurelith's mother is missing too. The young dragon asks the heroes to help find her.",
+        "The rune-stone was carved by someone who knew dragon magic very well. Who taught a frost giant how to make it?"
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["icypass", "icegate", "jarl"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for any fight avoided by a clever plan). Gold: 800 from the valley, plus the jarl's hoard and Aurelith's scales.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Frost Giant's Prisoner is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -5049,6 +5148,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.frostgiant = [6, 7, 8];
     STORY_LEVELS.rider = [3, 4, 5];
     STORY_LEVELS.labyrinth = [3, 4, 5];
     STORY_LEVELS.menagerie = [3, 4, 5];

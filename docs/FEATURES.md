@@ -208,3 +208,6 @@ voice.js stops speech on pagehide/hidden and on page open, and wakes speech on t
 
 ### App-wide counters (2026-11-30)
 feedback.js window.DragonCount counts with Abacus (abacus.jasoncameron.dev, free, no account, 30 requests per 10 s): namespace dragon-table-app, keys visits, visits-<day>, devices, devices-<day>, online-<10-min slot>, games (dm.html openGame), joins (join.html accepted). Only on ford-5.github.io. am.html "Players across the whole app" reads them every minute. Described in policies.html.
+
+### Level 6-8 adventures (2026-11-30)
+adventure.html: party level box now goes to 8; optgroup #lv68; STORY_LEVELS.<key> = [6,7,8]. stories.js storyLevelRange(tale) gives "1–2" / "3–5" / "6–8" from minLevel (used by equipment.html and solo.html cards). Story nodes use minLevel: 6.

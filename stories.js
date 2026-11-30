@@ -18,7 +18,7 @@
 //
 // The stories are original to Dragon Table. Monsters and rules: SRD 5.2.1.
 // Fights are sized for ONE hero of level 1 to 2 (Easy mode doubles the hero's HP),
-// or level 3 to 5 for stories with minLevel: 3.
+// or level 3 to 5 for stories with minLevel: 3, or level 6 to 8 for minLevel: 6.
 // =====================================================================
 const STORY_ADVENTURES = {
   // -------------------------------------------------------------------
@@ -4726,6 +4726,83 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  frostgiant: {
+    title: "❄️ The Frost Giant's Prisoner",
+    about: "Level 6–8: a frost giant jarl has chained a young silver dragon in his ice hall, to make winter last forever.",
+    minLevel: 6,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Brightwater",
+        text: "Winter hasn't ended in the valley of Brightwater for a whole year. Old Maren, the valley's herald, points to Frostfang Peak. \"Jarl Hrimgar, the frost giant, has chained a young silver dragon up there. Her power keeps the storms raging. Please. Bring back the spring.\" The climb takes all day, through ice and screaming wind.",
+        choices: [
+          { text: "Climb the ice cliff", check: "Athletics", dc: 15, pass: "pass", fail: "avalanche" },
+          { text: "Find a safer path through the blizzard", check: "Survival", dc: 14, pass: "pass", fail: "avalanche" }
+        ]
+      },
+      avalanche: {
+        scene: "Avalanche!",
+        text: "With a roar, half the mountainside slides toward you. You dive aside just in time, battered and frozen, but alive. The way up is still open.",
+        choices: [{ text: "Keep climbing", go: "pass" }]
+      },
+      pass: {
+        scene: "The icy pass",
+        text: "In a pass between walls of blue ice, the wind starts to whisper: \"Turn back.\" Then huge white wolves step out of the blizzard, frost steaming from their jaws. \"The jarl's mountain,\" growls their leader. \"The jarl's dinner.\"",
+        choices: [
+          { text: "Stare down the pack leader", check: "Intimidation", dc: 17, pass: "gate", fail: "wolves" },
+          { text: "Fight!", go: "wolves" }
+        ]
+      },
+      wolves: {
+        scene: "Winter wolves",
+        text: "The winter wolves breathe freezing cold and leap!",
+        choices: [{ text: "Fight the winter wolves", fight: { map: "icy-pass", monsters: [["Winter Wolf", 2]] }, win: "gate" }]
+      },
+      gate: {
+        scene: "The ice gate",
+        text: "Near the summit, the storm stops. Hrimgar's hall rises ahead, with a gate a hundred feet high. In front of it, a two-headed giant is arguing with itself about whose turn it is to sleep.",
+        choices: [
+          { text: "\"Gifts for the jarl!\"", check: "Deception", dc: 16, pass: "hall", fail: "ettin" },
+          { text: "Sneak past while they argue", check: "Stealth", dc: 16, pass: "hall", fail: "ettin" }
+        ]
+      },
+      ettin: {
+        scene: "The ettin",
+        text: "Both heads stop arguing at once. \"INTRUDERS!\" they bellow together, and raise two huge clubs.",
+        choices: [{ text: "Fight the ettin", fight: { map: "ice-gate", monsters: [["Ettin", 1]] }, win: "hall" }]
+      },
+      hall: {
+        scene: "Jarl Hrimgar",
+        text: "The great hall is a cathedral of ice. At the far end, a young silver dragon lies coiled in glowing chains, tied to a pulsing rune-stone. On a throne of ice sits Jarl Hrimgar, twenty feet tall, an axe across his knees. \"Little people,\" he rumbles. \"You climbed all this way to die somewhere beautiful.\"",
+        choices: [
+          { text: "Break the rune-stone first", check: "Athletics", dc: 17, pass: "freed", fail: "jarl" },
+          { text: "Challenge the jarl", go: "jarl" }
+        ]
+      },
+      freed: {
+        scene: "Aurelith",
+        text: "The rune-stone cracks and shatters. The chains fall away like breaking glass, and the silver dragon rises, eyes blazing. She breathes a storm of cold at the jarl, who staggers back with a roar. \"Now,\" she says. \"Together.\"",
+        choices: [{ text: "Fight beside the dragon", fight: { map: "jarl-hall", monsters: [["Frost Giant", 1]] }, win: "ending" }]
+      },
+      jarl: {
+        scene: "The jarl's axe",
+        text: "Hrimgar rises from his throne, and the whole hall shakes. His axe comes down like an avalanche!",
+        choices: [{ text: "Fight Jarl Hrimgar", fight: { map: "jarl-hall", monsters: [["Frost Giant", 1], ["Winter Wolf", 1]] }, win: "chains" }]
+      },
+      chains: {
+        scene: "The chains",
+        text: "The jarl falls with a crash that cracks the floor. You smash the rune-stone, and the dragon's chains fall away like breaking glass.",
+        choices: [{ text: "Help the dragon up", go: "ending" }]
+      },
+      ending: {
+        scene: "Spring",
+        text: "Aurelith shakes the frost from her wings, shining like the moon on snow, and breathes in deeply. The storm clouds break apart. When you climb down the next morning, the sun is shining on Brightwater for the first time in a year. The river cracks and flows. And high above, a silver dragon circles three times, and flies away into a blue spring sky.",
+        gain: { gp: 800, items: ["A silver dragon scale", "Aurelith's promise of help, once"] },
+        end: true
+      }
+    }
   }
 };
 
@@ -4773,4 +4850,10 @@ function addStoryListTools(listEl, firstCount) {
   };
   tools.apply();
   return cards.length;
+}
+
+// "1–2", "3–5" or "6–8": which heroes a story is made for (from its minLevel)
+function storyLevelRange(tale) {
+  const min = (tale && tale.minLevel) || 1;
+  return min >= 6 ? "6–8" : min >= 3 ? "3–5" : "1–2";
 }

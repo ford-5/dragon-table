@@ -3258,6 +3258,67 @@ const PREMADE_MAPS = [
       "T..T.....T....T....T",
       "TTTTTTTTTTTTTTTTTTTT"
     ]
+  },
+  // ---- Maps for "The Frost Giant's Prisoner" (adventure.html?story=frostgiant), levels 6-8 ----
+  {
+    key: "icy-pass",
+    name: "🌨️ The Icy Pass",
+    about: "A narrow pass between walls of blue ice, in a howling blizzard.",
+    level: "The Frost Giant's Prisoner, scene 1",
+    ground: "sand",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "####################",
+      "####......:...######",
+      "S.....::......:....#",
+      "#...:.......::.....#",
+      "#.......::.........S",
+      "##.....:.....::...##",
+      "#####......:.....###",
+      "####################"
+    ]
+  },
+  {
+    key: "ice-gate",
+    name: "🏔️ The Ice Gate",
+    about: "A gate a hundred feet high, carved into the mountain, with blue fire braziers.",
+    level: "The Frost Giant's Prisoner, scene 2",
+    ground: "sand",
+    fog: false,
+    light: [["bright", 7, 1, 1, 1], ["bright", 12, 1, 1, 1]],
+    monsters: {},
+    rows: [
+      "########....########",
+      "#######......#######",
+      "....................",
+      "S.....:.......:.....",
+      "....................",
+      "...::.........::....",
+      "....................",
+      "...................."
+    ]
+  },
+  {
+    key: "jarl-hall",
+    name: "🧊 Jarl Hrimgar's Hall",
+    about: "A cathedral of ice with frozen-waterfall pillars, a blue fire pit and a chained dragon.",
+    level: "The Frost Giant's Prisoner, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8], ["bright", 8, 3, 4, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..##....##....##..#",
+      "#..................#",
+      "S.......::::.......#",
+      "#.......::::.......#",
+      "#..................#",
+      "#..##....##....##..#",
+      "####################"
+    ]
   }
 ];
 

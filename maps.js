@@ -1172,6 +1172,110 @@ const SOLO_MAPS = [
       "T....%...~~~~.......TT",
       "TTTTTTTTTTTTTTTTTTTTTT"
     ]
+  },
+  // More solo dungeons (2026-11-30)
+  {
+    key: "snake-temple", name: "🐍 The Snake Temple", ground: "stone", fog: true, minLevel: 3, maxLevel: 3,
+    about: "A jungle temple full of snakes, with a giant constrictor coiled around the altar.",
+    level: "Level 3, one hero",
+    monsters: { s: "Giant Venomous Snake", v: "Venomous Snake", C: "Giant Constrictor Snake" },
+    light: [["dim", 1, 1, 18, 10], ["bright", 13, 6, 5, 3]],
+    rows: [
+      "####################",
+      "#S...#.....s.#.....#",
+      "#....#.......#..v..#",
+      "#.+....:.....#.....#",
+      "#....#.......#..v..#",
+      "###.####...######.##",
+      "#.......#.........##",
+      "#..s....#...:.....##",
+      "#.......#....C..+.##",
+      "#...:.............##",
+      "#.......#.........##",
+      "####################"
+    ]
+  },
+  {
+    key: "werewolf-woods", name: "🌕 The Werewolf Woods", ground: "grass", fog: true, minLevel: 4, maxLevel: 5,
+    about: "A moonlit forest where a wolf pack runs with something much worse.",
+    level: "Level 4–5, one hero",
+    monsters: { w: "Wolf", d: "Dire Wolf", W: "Werewolf" },
+    light: [["dim", 0, 0, 20, 12], ["bright", 14, 7, 4, 3]],
+    rows: [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "TS....T.......T....T",
+      "T..........w.......T",
+      "T.+..T....T....w...T",
+      "T.......:.....T....T",
+      "TTT.TTTTT..TTTTT.TTT",
+      "T....T.........T...T",
+      "T..d.......:.......T",
+      "T......T.....W...+.T",
+      "T..:.........T.....T",
+      "T....T.............T",
+      "TTTTTTTTTTTTTTTTTTTT"
+    ]
+  },
+  {
+    key: "mummy-pyramid", name: "🔺 The Mummy's Pyramid", ground: "sand", fog: true, minLevel: 5, maxLevel: 6,
+    about: "Dusty halls under the desert, skeleton guards, and a mummy who wakes when you touch the gold.",
+    level: "Level 5–6, one hero",
+    monsters: { k: "Skeleton", z: "Zombie", g: "Ghoul", M: "Mummy" },
+    light: [["dim", 1, 1, 18, 10], ["dark", 13, 6, 6, 5]],
+    rows: [
+      "####################",
+      "#S...#...k...#.....#",
+      "#....#.......#..g..#",
+      "#.+.....:..........#",
+      "#....#...k...#..z..#",
+      "###.##########.#####",
+      "#.......#..........#",
+      "#..z....#...:....M.#",
+      "#.......#..........#",
+      "#..g.........%.....#",
+      "#.......#..........#",
+      "####################"
+    ]
+  },
+  {
+    key: "wyvern-peak", name: "🐲 Wyvern Peak", ground: "stone", fog: false, minLevel: 8, maxLevel: 9,
+    about: "Climb a windy peak past harpies and gargoyles to the wyvern's nest.",
+    level: "Level 8–9, one hero",
+    monsters: { h: "Harpy", g: "Gargoyle", W: "Wyvern" },
+    light: [["bright", 12, 1, 7, 4]],
+    rows: [
+      "####################",
+      "###.....h.....:..###",
+      "##......#.........##",
+      "#..S...###...W....##",
+      "#.......#.........##",
+      "#..%...........:...#",
+      "##....g....###.....#",
+      "###.......#####..h.#",
+      "####.......###...%##",
+      "####################"
+    ]
+  },
+  {
+    key: "vampire-crypt", name: "🧛 The Vampire's Crypt", ground: "stone", fog: true, minLevel: 10, maxLevel: 10,
+    about: "A noble family's crypt, where wights stand guard and a vampire spawn waits in the dark.",
+    level: "Level 10, one hero",
+    monsters: { w: "Wight", s: "Shadow", V: "Vampire Spawn" },
+    light: [["dark", 1, 1, 18, 10], ["dim", 1, 1, 5, 4]],
+    rows: [
+      "####################",
+      "#S...#.....s.#.....#",
+      "#....#.......#..w..#",
+      "#.%....:...........#",
+      "#....#...s...#.....#",
+      "###.#####.####.#####",
+      "#.......#..........#",
+      "#..w....#...:...V..#",
+      "#..........:.......#",
+      "#...%...#.......%..#",
+      "#.......#..........#",
+      "####################"
+    ]
   }
 ];
 

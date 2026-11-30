@@ -862,13 +862,33 @@ function readyMadeItems() {
   });
 }
 
-// Ideas for this hero: four for their class (and one for a second class), then one for any adventurer
+// One idea that fits each species (used after the class ideas)
+const SPECIES_ITEM_IDEAS = {
+  Dragonborn: ["{N}'s Scale of the Ancestors", "Wondrous item", [["resist", "Fire"], ["saves"]], "A single great scale from an ancestor, polished like a mirror"],
+  Dwarf:      ["{N}'s Rune Hammer", "Weapon", [["weapon"], ["returning"]], "A stout hammer carved with glowing dwarven runes"],
+  Elf:        ["{N}'s Moonleaf Cloak", "Wondrous item", [["skill", "Stealth"], ["climb"]], "A grey-green elven cloak that blends into shadows and smells of rain"],
+  Gnome:      ["{N}'s Clockwork Pocket Watch", "Wondrous item", [["trinket", "Ticks louder when danger is near"], ["skill", "Investigation"]], "A brass watch full of tiny whirring gears"],
+  Goliath:    ["{N}'s Mountain Belt", "Wondrous item", [["stride"], ["resist", "Cold"]], "A wide leather belt with a stone buckle from a mountain peak"],
+  Halfling:   ["{N}'s Lucky Acorn", "Wondrous item", [["saves"], ["trinket", "Always finds a snack in your pocket"]], "A smooth acorn on a string, warm from being held"],
+  Human:      ["{N}'s Heirloom Sword", "Weapon", [["weapon"], ["skill", "Persuasion"]], "An old family sword with a worn leather grip"],
+  Orc:        ["{N}'s Tusk Amulet", "Wondrous item", [["heal"], ["skill", "Intimidation"]], "A carved tusk on a cord, warm as a heartbeat"],
+  Tiefling:   ["{N}'s Ember Locket", "Wondrous item", [["resist", "Fire"], ["spell1", "Burning Hands"]], "A black locket with a flame that never goes out inside"]
+};
+
+// Ideas for this hero: four for their class (and one for a second class), one for their species, then one for any adventurer
 function recommendSpecialItems(character) {
   const first = String(character.name || "Hero").split(" ")[0];
   const ideas = (ITEM_IDEAS[character.className] || ITEM_IDEAS.Fighter).slice(0, 4).concat(
     character.secondClass && ITEM_IDEAS[character.secondClass] ? [ITEM_IDEAS[character.secondClass][0]] : [],
+    SPECIES_ITEM_IDEAS[character.species] ? [SPECIES_ITEM_IDEAS[character.species]] : [],
     [["{N}'s Lucky Charm", "Wondrous item", [["heal"], ["light"]], "A little charm from home that has never let them down"]]);
-  return ideas.slice(0, 5).map(function (idea) {
+  const seen = {};
+  return ideas.filter(function (idea) {   // no doubles (an Elf Rogue already has the Moonleaf Cloak)
+    const key = idea[0].replace("{N}", first);
+    if (seen[key]) return false;
+    seen[key] = true;
+    return true;
+  }).slice(0, 6).map(function (idea) {
     return makeShopItem(idea[0].replace("{N}", first), idea[1], idea[2].map(function (p) { return { key: p[0], choice: p[1] || "" }; }), idea[3]);
   });
 }

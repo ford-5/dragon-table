@@ -78,6 +78,7 @@
           <option value="ghostship">🏴‍☠️ The Ghost Ship</option>
           <option value="ratrevenge">👑 The Rat King&#39;s Revenge</option>
           <option value="winter">🌨️ The Endless Winter</option>
+          <option value="menagerie">🦚 Lord Ashcombe&#39;s Menagerie</option>
           </optgroup>
         </select>
       </label>
@@ -305,7 +306,11 @@
       // The Great Fishing Contest
       reeds: { title: "Trouble in the Reeds", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Giant Frog", "Crocodile", "Piranha"], mode: "round", map: "lake-reeds" },
       boathouse: { title: "The Cheater's Boathouse", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Tough", "Scout"], mode: "round", map: "boathouse" },
-      nessie: { title: "Old Nessie", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Crocodile", 2]], core2: [["Plesiosaurus", 1]], fillers: ["Crocodile", "Giant Frog"], mode: "round", map: "lake-middle" }
+      nessie: { title: "Old Nessie", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Crocodile", 2]], core2: [["Plesiosaurus", 1]], fillers: ["Crocodile", "Giant Frog"], mode: "round", map: "lake-middle" },
+      // Lord Ashcombe's Menagerie (levels 3-5)
+      gardenwall: { title: "The Garden Wall", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Warrior Veteran", 1]] }, fillers: ["Tough", "Mastiff", "Scout"], mode: "round", map: "garden-wall" },
+      cages: { title: "The Cages", target: "low", fraction: 1, perHeroCap: 1, core: [], coreByLevel: { 4: [["Griffon", 1]], 5: [["Griffon", 1], ["Hippogriff", 1]] }, fillers: ["Hippogriff", "Panther", "Ape"], mode: "round", map: "menagerie-cages" },
+      ashcombe: { title: "Lord Ashcombe", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Owlbear", 1]], coreByLevel: { 3: [["Owlbear", 1]], 4: [["Owlbear", 1], ["Manticore", 1]], 5: [["Warrior Veteran", 1], ["Owlbear", 1], ["Manticore", 1]] }, fillers: ["Tough", "Mastiff"], mode: "round", map: "ashcombe-hall" }
     };
 
     function findMonster(name) {
@@ -465,7 +470,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -4568,6 +4573,101 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // LORD ASHCOMBE'S MENAGERIE (levels 3-5, written for Dragon Table)
+    // A rich lord's garden of captured magical beasts. Set them free.
+    // =====================================================================
+    function buildMenagerie(level, size, root, h) {
+      document.title = "Lord Ashcombe's Menagerie: a free adventure for level 3–5";
+      root.append(make("h1", "", "Lord Ashcombe's Menagerie"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 3 to 5 · about 3 hours · a heist to free captured beasts · follows The Caged Griffon (or play it on its own)"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This is a heist: the heroes break into a rich lord's estate at night to free his captured creatures. Planning is half the fun: let the players scout, make a plan, and then watch it go wrong in exciting ways.",
+        "The creatures aren't the enemy: they're frightened and angry after years in cages. Some will fight anyone near them; some will help the heroes once they're free.",
+        "Velvet Harrow, the poacher from The Caged Griffon, sold Ashcombe half these beasts. She's had a change of heart (or says she has), and she offers to help.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Lord Bartholomew Ashcombe is the richest man in the county, and he collects things: paintings, jewels, and above all, magical creatures. Behind the high walls of Ashcombe Hall is his private menagerie: cages and pens full of beasts that his poachers have stolen from the wild. A griffon. A hippogriff. A panther from the southern jungles. An owlbear he raised from a chick, and keeps as a guard. And his prize: a manticore, chained in the cellar, that he plans to show off at his summer party tomorrow night. The animals are miserable. Skyclaw's griffon family (from The Caged Griffon) has seen another young griffon in Ashcombe's cages, and they've come to the heroes for help. Velvet Harrow, the poacher, wants to help free them: she says she's sorry. She also knows the code to the cage keys.");
+      h.para("Reward: 250 gp from the Rangers' Lodge for exposing Ashcombe, a griffon feather cloak (made from moulted feathers, offered freely), and every freed creature's gratitude.");
+
+      h.heading("The heist (keep it simple)");
+      h.bullets([
+        "Ask the players for their plan: over the wall, through the gate disguised as party staff, or down the river and in through the boathouse.",
+        "Each part of the plan is one check (DC 13 to 15). Two failures in a row raise the alarm: guards come running and the next fight is harder.",
+        "Velvet Harrow knows the key code. Is she telling the truth? (Insight DC 14: she is, but she's also planning to steal Ashcombe's jewels while everyone's distracted.)"
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The garden wall");
+      h.read("Ashcombe Hall glitters on its hill like a cake made of windows. Lanterns hang in every tree, and servants are setting up tables for tomorrow's party. Behind the hall, a high wall surrounds the menagerie, and from behind it come sounds that don't belong in a garden: a screech, a roar, and a long, sad hoot. A woman in a velvet coat steps out of the shadows beside you. \"Velvet Harrow,\" she says, with a little bow. \"I sold him half of what's in there. I'd like to un-sell it.\" She hands you a slip of paper with a code on it. Then a dog barks, and a lantern swings toward you along the wall.");
+      h.checks([
+        ["Stealth (over the wall)", "14", "The heroes are over the wall and inside before the guards turn around: no fight."],
+        ["Deception (\"party staff, sir\")", "14", "The guards wave them through the gate. They're inside, but they have to wear the very silly party waiter uniforms."],
+        ["Insight (Velvet)", "14", "Her code is real. But she keeps glancing at the hall's windows: she's after the jewels too."]
+      ]);
+      root.append(encounterCard("gardenwall", level, size, [
+        "Ashcombe's guards are hired toughs, archers and guard dogs. If the alarm is raised, more arrive every two rounds.",
+        "Level 5 heroes also face the captain of the guard, a scarred old soldier (Warrior Veteran).",
+        "The # squares are the wall and gatehouse. It's night: the ☀️ squares are lantern-lit.",
+        "Map: The Garden Wall (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The cages");
+      h.read("The menagerie is beautiful and terrible: a garden of flowering trees and fountains, and between them, iron cages. In one, a young griffon throws itself at the bars, screeching. In another, a hippogriff paces in a tiny circle, its feathers dull. A black panther watches you with green eyes. A big grey ape rattles its chains and hoots. Every cage has a brass plate: CAPTURED FOR LORD ASHCOMBE, with a date. The code opens the master lock, and every cage door swings open at once. Some of the creatures flee into the night. Some of them, too frightened to tell friend from foe, turn on you.");
+      h.checks([
+        ["Animal Handling (calm a creature)", "14", "One calmed creature stops fighting and runs free, or even helps the heroes."],
+        ["Investigation (the cage plates)", "12", "The dates go back twenty years. Ashcombe's ledger is in the hall: proof for the Rangers' Lodge."],
+        ["Athletics (open the gate)", "13", "Forcing open the menagerie's back gate gives the freed animals an escape route: they flee instead of fighting."]
+      ]);
+      root.append(encounterCard("cages", level, size, [
+        "The freed creatures fight because they're terrified, not wicked. They flee when hurt, and never chase anyone who backs off.",
+        "At level 4 and 5, the young griffon's older sister, a full-grown griffon, is too frightened to tell friend from foe at first.",
+        "The T squares are flowering trees and fountains; the # squares are cages.",
+        "Map: The Menagerie (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Lord Ashcombe");
+      h.read("The commotion wakes the whole hall. In the great hall, among cases of stuffed animals and portraits of himself, stands Lord Ashcombe in a silk dressing gown, holding a silver whistle. He's a small, round man with a big, round voice. \"THIEVES!\" he bellows. \"Do you know what those animals COST me?\" He blows the whistle. A massive creature lumbers out of the shadows: half bear, half owl, with a hooked beak and claws like daggers, wearing a jewelled collar. From the cellar below comes a roar, and the clank of a chain being pulled free.");
+      h.checks([
+        ["Persuasion (the owlbear)", "16", "The owlbear was raised in a cage. A hero who breaks its collar (an action, Athletics DC 14) frees it from Ashcombe's whistle: it stops, confused, then lumbers out into the night."],
+        ["Intimidation (Ashcombe)", "13", "Ashcombe is a coward. Faced with angry heroes and no pets, he hides behind a sofa and surrenders."],
+        ["Investigation (the ledger)", "12", "Ashcombe's ledger, listing every poached creature and who sold it to him. The Rangers' Lodge will love this."]
+      ]);
+      root.append(encounterCard("ashcombe", level, size, [
+        "Level 3: Ashcombe's owlbear guard fights (Owlbear stat block). Level 4: the manticore breaks its chain in the cellar and joins in, shooting tail spikes.",
+        "Level 5: Ashcombe's bodyguard, a veteran sword-for-hire, fights too.",
+        "Ashcombe himself doesn't fight. He blows his whistle and shouts orders from behind the furniture.",
+        "The T squares are display cases (cover). The ☀️ squares are lit by the chandelier.",
+        "Map: Ashcombe Hall (comes with the fight button)."
+      ]));
+      h.para("Treasure: Ashcombe's strongbox (200 gp, which the Rangers' Lodge says the heroes have earned), and, if Velvet Harrow was watched closely, the jewels she tried to pocket (worth 300 gp, which belong to the people Ashcombe cheated). One hero can take a Rare magic item of your choice from the Library, if your table uses them, or two Uncommon ones.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("By dawn, the gardens of Ashcombe Hall are empty, its cages open and rusting. The rangers arrive at breakfast and march Lord Ashcombe away in his dressing gown, still shouting about what everything cost. Over the hills, griffons wheel in the sunrise sky, a young one between its parents. A hippogriff gallops across a meadow, its feathers already brighter. And somewhere in the forest, an owlbear in a broken jewelled collar finds a tree to scratch, and hoots happily for the first time in its life.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Ashcombe's ledger lists buyers in other cities. The trade in stolen magical creatures is bigger than one lord.",
+        "Velvet Harrow vanished at dawn, and so did a very valuable painting. She left a note: \"Thanks, partners. See you next time.\"",
+        "The manticore escaped into the hills. It's angry, it's clever, and it remembers being chained."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["gardenwall", "cages", "ashcombe"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for freeing creatures without fighting them). Gold: 250 from the Rangers' Lodge, 200 from the strongbox, and a griffon feather cloak each.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "Lord Ashcombe's Menagerie is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -4587,6 +4687,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.menagerie = [3, 4, 5];
     STORY_LEVELS.winter = [3, 4, 5];
     STORY_LEVELS.ratrevenge = [3, 4, 5];
     STORY_LEVELS.ghostship = [3, 4, 5];

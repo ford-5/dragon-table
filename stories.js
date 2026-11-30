@@ -4383,6 +4383,76 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  menagerie: {
+    title: "🦚 Lord Ashcombe's Menagerie",
+    about: "Level 3–5: a rich lord keeps a garden of captured magical beasts. Break in at night and set them free.",
+    minLevel: 3,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Ashcombe Hall",
+        text: "Ashcombe Hall glitters on its hill. Behind it, a high wall hides Lord Ashcombe's private menagerie, and from behind it come a screech, a roar and a long, sad hoot. A woman in a velvet coat steps out of the shadows: Velvet Harrow, the poacher. \"I sold him half of what's in there,\" she says. \"I'd like to un-sell it.\" She hands you a slip of paper with a code on it. Then a dog barks, and a lantern swings along the wall toward you.",
+        choices: [
+          { text: "Climb the wall in the dark", check: "Stealth", dc: 14, pass: "inside", fail: "guards" },
+          { text: "Walk through the gate: \"Party staff, sir!\"", check: "Deception", dc: 14, pass: "inside", fail: "guards" }
+        ]
+      },
+      guards: {
+        scene: "Guards!",
+        text: "\"Intruders!\" A guard and his dog come running.",
+        choices: [{ text: "Fight!", fight: { map: "garden-wall", monsters: [["Tough", 1], ["Mastiff", 1]] }, win: "inside" }]
+      },
+      inside: {
+        scene: "The menagerie",
+        text: "Inside: flowering trees, fountains, and iron cages. A young griffon throws itself at the bars. A hippogriff paces in a tiny circle. A black panther watches you with green eyes. Every cage has a brass plate: CAPTURED FOR LORD ASHCOMBE. You punch in Velvet's code, and every cage door swings open at once.",
+        choices: [
+          { text: "Throw open the back gate so they can escape", check: "Athletics", dc: 13, pass: "escape", fail: "panther" },
+          { text: "Calm the frightened panther", check: "Animal Handling", dc: 14, pass: "escape", fail: "panther" }
+        ]
+      },
+      escape: {
+        scene: "Free",
+        text: "The creatures pour out into the night: the young griffon leaps into the sky screeching with joy, the hippogriff gallops for the hills, and the panther slips into the dark like smoke. In the commotion, lights come on all over the hall.",
+        choices: [{ text: "Go to the hall", go: "hall" }]
+      },
+      panther: {
+        scene: "Frightened",
+        text: "The panther, too frightened to tell friend from foe, leaps at you!",
+        choices: [{ text: "Hold it off (gently)", fight: { map: "menagerie-cages", monsters: [["Panther", 1]] }, win: "escape" }]
+      },
+      hall: {
+        scene: "Lord Ashcombe",
+        text: "In the great hall, among stuffed animals and portraits of himself, stands Lord Ashcombe in a silk dressing gown. \"THIEVES! Do you know what those animals COST me?\" He blows a silver whistle, and a massive owlbear in a jewelled collar lumbers out of the shadows.",
+        choices: [
+          { text: "Break the owlbear's collar", check: "Athletics", dc: 14, pass: "collar", fail: "owlbear" },
+          { text: "Fight the owlbear", go: "owlbear" }
+        ]
+      },
+      collar: {
+        scene: "A broken collar",
+        text: "You grab the jewelled collar and snap it. The owlbear stops, blinks, shakes its huge head, and looks at Ashcombe's whistle. Then it lumbers out of the open door into the night, hooting. Ashcombe dives behind a sofa. \"I surrender! I surrender!\"",
+        choices: [{ text: "Find his ledger", go: "won" }]
+      },
+      owlbear: {
+        scene: "The owlbear",
+        text: "The owlbear rears up, hooting and roaring, claws like daggers!",
+        choices: [{ text: "Fight the owlbear", fight: { map: "ashcombe-hall", monsters: [["Owlbear", 1]] }, win: "won" }]
+      },
+      won: {
+        scene: "The ledger",
+        text: "Ashcombe surrenders from behind the sofa. In his study you find his ledger, listing every creature he bought and who sold it, and a strongbox of gold. Velvet Harrow is gone. So is a very valuable painting. She left a note: \"Thanks, partners.\"",
+        gain: { gp: 200 },
+        choices: [{ text: "Wait for the rangers", go: "ending" }]
+      },
+      ending: {
+        scene: "Dawn",
+        text: "The rangers arrive at breakfast and march Lord Ashcombe away in his dressing gown. The Rangers' Lodge pays you. Over the hills, griffons wheel in the sunrise, a young one between its parents. And somewhere in the forest, an owlbear in a broken jewelled collar finds a tree to scratch, and hoots happily for the first time in its life.",
+        gain: { gp: 250, items: ["A griffon feather cloak"] },
+        end: true
+      }
+    }
   }
 };
 

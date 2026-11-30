@@ -2946,6 +2946,69 @@ const PREMADE_MAPS = [
       "~~...~~~~~~~~~~...~~",
       "~~~~~~~~~~~~~~~~~~~~"
     ]
+  },
+  // ---- Maps for "Lord Ashcombe's Menagerie" (adventure.html?story=menagerie), levels 3-5 ----
+  {
+    key: "garden-wall",
+    name: "🧱 The Garden Wall",
+    about: "The high wall and gatehouse of a rich lord's estate, at night, with lanterns in the trees.",
+    level: "Lord Ashcombe's Menagerie, scene 1",
+    ground: "grass",
+    time: "night",
+    fog: false,
+    light: [["bright", 4, 1, 2, 2], ["bright", 14, 1, 2, 2], ["bright", 9, 5, 2, 2]],
+    monsters: {},
+    rows: [
+      "T..T.......T.....T.T",
+      "S..................T",
+      "....T.........T.....",
+      "########....########",
+      "#..................#",
+      "#....T.......T.....#",
+      "#..........:.......#",
+      "#..T.............T.#"
+    ]
+  },
+  {
+    key: "menagerie-cages",
+    name: "🦁 The Menagerie",
+    about: "A garden of flowering trees and fountains, lined with iron cages.",
+    level: "Lord Ashcombe's Menagerie, scene 2",
+    ground: "grass",
+    time: "night",
+    fog: false,
+    light: [["bright", 9, 3, 2, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#.##..##..##..##..##",
+      "#..................#",
+      "S...T.....~~....T..#",
+      "#.........~~.......#",
+      "#..T.............T.#",
+      "#.##..##..##..##..##",
+      "####################"
+    ]
+  },
+  {
+    key: "ashcombe-hall",
+    name: "🏛️ Ashcombe Hall",
+    about: "A grand hall full of display cases and portraits, lit by a great chandelier.",
+    level: "Lord Ashcombe's Menagerie, scene 3",
+    ground: "wood",
+    fog: false,
+    light: [["dim", 1, 1, 18, 7], ["bright", 8, 3, 4, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#T..T..T....T..T..T#",
+      "#..................#",
+      "S..................#",
+      "#........::........#",
+      "#..................#",
+      "#T..T..T....T..T..T#",
+      "#########..#########"
+    ]
   }
 ];
 

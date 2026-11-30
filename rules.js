@@ -889,7 +889,20 @@ const ITEM_CATALOG = [
   ["Snake-Charmer's Flute", "Wondrous item", [["resist", "Poison"], ["skill", "Performance"]], "A reed flute that makes snakes sway and sleep", "Bards and desert travellers"],
   ["Wolf-Pack Pendant", "Wondrous item", [["telepathy"], ["skill", "Survival"]], "A silver wolf's head on a leather cord", "Rangers and scouts"],
   ["The Turtle Shield", "Armor or shield", [["ac"], ["water"]], "A round shield made from an old sea turtle's shell", "Careful fighters"],
-  ["Pocket Dragon Egg", "Wondrous item", [["resist", "Fire"], ["trinket", "Hatches into a tiny dragon friend made of light, once a day"]], "A warm copper egg the size of a walnut", "Anyone who wants a dragon (a tiny one)"]
+  ["Pocket Dragon Egg", "Wondrous item", [["resist", "Fire"], ["trinket", "Hatches into a tiny dragon friend made of light, once a day"]], "A warm copper egg the size of a walnut", "Anyone who wants a dragon (a tiny one)"],
+  // Batch 6 (auto mode): cheap Common items a new hero can afford
+  ["Candle of Never-Out", "Wondrous item", [["trinket", "Its flame never goes out in wind or rain"]], "A stubby white candle that never gets shorter", "New adventurers"],
+  ["The Polite Spoon", "Wondrous item", [["trinket", "Tells you if food is poisoned by turning black"]], "A silver teaspoon with a tiny face on the handle", "Careful eaters"],
+  ["Boots of Dry Feet", "Wondrous item", [["trinket", "Your feet stay dry in any weather"]], "Brown leather boots that smell faintly of sunshine", "Travellers"],
+  ["Coin of Heads and Tails", "Wondrous item", [["trinket", "Always lands the way you call it, once a day"]], "An old copper coin with a smiling sun on both sides", "Gamblers and lucky people"],
+  ["Cloak of the Cosy Night", "Wondrous item", [["trinket", "Keeps you warm enough to sleep anywhere"]], "A thick woolly cloak patterned with sleepy moons", "Campers"],
+  ["Pen of Perfect Copies", "Wondrous item", [["trinket", "Copies any page you touch it to, in a minute"]], "A black quill that never needs ink", "Scholars and spies"],
+  ["Bell of Finding", "Wondrous item", [["trinket", "Rings softly when you're close to something you lost"]], "A tiny brass bell on a ribbon", "Forgetful heroes"],
+  ["Ever-Full Waterskin", "Wondrous item", [["trinket", "Refills with fresh water every morning"]], "A battered leather waterskin with a blue stopper", "Desert travellers"],
+  ["Lantern Beetle Jar", "Wondrous item", [["light"]], "A glass jar with a friendly glowing beetle inside", "Cave explorers"],
+  ["Hat of Many Feathers", "Wondrous item", [["trinket", "Grows a different feather every day"]], "A floppy green hat", "Bards and show-offs"],
+  ["The Snack Pouch", "Wondrous item", [["trinket", "Always has one warm biscuit inside"]], "A little cloth pouch that smells of baking", "Halflings and hungry heroes"],
+  ["Thimble of Mending", "Wondrous item", [["trinket", "Mends a small tear or crack when you tap it"]], "A silver thimble with tiny stars on it", "Tailors and clumsy adventurers"]
 ];
 // The shelf, as items ready to buy (the "skill2" placeholder above is just a second skill pick)
 function readyMadeItems() {

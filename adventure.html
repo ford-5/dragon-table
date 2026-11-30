@@ -63,6 +63,7 @@
           <option value="honey">🍯 The Honey Thieves</option>
           <option value="jester">🤡 The Goblin Prince&#39;s Birthday</option>
           <option value="lamps">🏮 The Night Without Lamps</option>
+          <option value="toothache">🦷 The Dragon&#39;s Toothache</option>
           </optgroup>
           <optgroup label="⚔️ For heroes of level 3–5" id="lv35">
           <option value="fortress">🏰 The Iron Fist Fortress</option>
@@ -290,7 +291,11 @@
       // The Rat King's Revenge (levels 3-5)
       ratmarket: { title: "Rats in the Market", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Wererat", 1]] }, fillers: ["Swarm of Rats", "Giant Rat"], mode: "round", map: "rat-market" },
       ratfort: { title: "The Sewer Fortress", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Wererat", 1]], coreByLevel: { 4: [["Wererat", 1], ["Tough", 2]], 5: [["Wererat", 2], ["Tough", 1]] }, fillers: ["Tough", "Swarm of Rats"], mode: "round", map: "sewer-fortress" },
-      coronation: { title: "The Coronation", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Wererat", 1]], coreByLevel: { 3: [["Wererat", 1], ["Swarm of Rats", 2]], 4: [["Wererat", 2], ["Swarm of Rats", 1]], 5: [["Wererat", 2], ["Wereboar", 1]] }, fillers: ["Wereboar", "Wererat", "Swarm of Rats", "Giant Rat"], mode: "round", map: "throne-hall" }
+      coronation: { title: "The Coronation", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Wererat", 1]], coreByLevel: { 3: [["Wererat", 1], ["Swarm of Rats", 2]], 4: [["Wererat", 2], ["Swarm of Rats", 1]], 5: [["Wererat", 2], ["Wereboar", 1]] }, fillers: ["Wereboar", "Wererat", "Swarm of Rats", "Giant Rat"], mode: "round", map: "throne-hall" },
+      // The Dragon's Toothache
+      herbgarden: { title: "Kobolds in the Herb Garden", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Kobold Warrior", "Giant Weasel"], mode: "round", map: "herb-garden" },
+      mintcave: { title: "The Minty Cave", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Violet Fungus", "Giant Centipede", "Shrieker Fungus"], mode: "round", map: "mint-cave" },
+      dragontooth: { title: "The Grumpy Hatchling", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Copper Dragon Wyrmling", 1]], core2: [["Copper Dragon Wyrmling", 1], ["Kobold Warrior", 3]], fillers: ["Kobold Warrior"], mode: "round", map: "copperpeak-nest" }
     };
 
     function findMonster(name) {
@@ -450,7 +455,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -4269,6 +4274,99 @@
 
       const footer = make("footer", "ps-footer");
       footer.append(make("p", "", "The Rat King's Revenge is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
+    // =====================================================================
+    // THE DRAGON'S TOOTHACHE (written for Dragon Table)
+    // The baby copper dragon has a toothache. Its sneezes set roofs on fire.
+    // =====================================================================
+    function buildToothache(level, size, root, h) {
+      document.title = "The Dragon's Toothache: a free starter adventure";
+      root.append(make("h1", "", "The Dragon's Toothache"));
+      root.append(make("div", "ps-sub", "A free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · a very grumpy baby dragon · follows The Dragon Egg (or play it on its own)"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This is a silly, sweet adventure. The baby dragon isn't bad: it hurts! Nobody should be trying to defeat it, just to calm it down long enough to fix its tooth.",
+        "Kobolds are the real troublemakers: they've been feeding the baby rock-candy, hoping to win it as their pet.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("The baby copper dragon from The Dragon Egg, now called Penny by the people of Hollowford, has grown to the size of a pony. She visits the village every day to play, and everyone loves her. But for three days, Penny has been roaring with pain: she has a terrible toothache. Every time she sneezes (and dragons sneeze a lot when they're unhappy), little bursts of flame shoot out, and two thatched roofs have already caught fire. Her mother, Brightscale, is away on a long flight. The village healer, Old Mother Clove, knows a cure: a paste of dragonmint (which grows only in a deep cave), honey and clove oil. But the cause of the toothache is a group of kobolds who've been sneaking Penny rock-candy, hoping to make her their pet. And they're not going to give up easily.");
+      h.para("Reward: 60 gp from Hollowford, a lifetime of free sweets from the bakery (the irony is not lost on anyone), and a copper dragon's undying friendship.");
+
+      h.heading("Fixing a dragon's tooth");
+      h.bullets([
+        "First, Penny has to hold still. Calming her takes a DC 13 Animal Handling check (or a lullaby: Performance DC 13). Or she can be tired out in a fight: a dragon at half Hit Points sits down and sulks, and lets you near.",
+        "Then someone has to put the dragonmint paste on the tooth (Medicine DC 11). On a failure, Penny sneezes: 1d6 fire damage to the dentist, and try again.",
+        "The bad tooth is a baby tooth: it wiggles out with a POP, and Penny is fine. The tooth is a copper dragon tooth, and worth a lot to a wizard."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Kobolds in the herb garden");
+      h.read("Hollowford smells of smoke. Two cottages have scorched roofs, and villagers are carrying buckets. From Copperpeak, above the village, comes a long, wailing roar, then a sneeze, and a puff of fire lights up the clouds. Wren, the freckled girl who helped find the dragon egg, runs up to you. \"Penny's got a toothache!\" she says. \"Mother Clove knows a cure, but someone keeps stealing the honey and herbs from her garden!\" In Mother Clove's herb garden, small scaly figures are pulling up mint plants and filling sacks with honey jars. Kobolds. One of them is eating rock-candy.");
+      h.checks([
+        ["Investigation (the kobolds' sacks)", "11", "Rock-candy, lots of it, and a note in bad handwriting: FEED DRAGUN SWEETS. DRAGUN LOVE US. DRAGUN BE OUR PET."],
+        ["Intimidation (\"drop the honey!\")", "12", "Half the kobolds drop their sacks and run."],
+        ["Persuasion (Mother Clove)", "10", "Mother Clove explains the cure (see above) and gives the heroes the honey and clove oil. Only the dragonmint is missing."]
+      ]);
+      root.append(encounterCard("herbgarden", level, size, [
+        "Kobolds fight in packs and throw things (pots, rocks, rock-candy). Giant weasels are their pets.",
+        "The T squares are bushes and beehives (don't knock those over!). The : squares are vegetable beds.",
+        "Map: Mother Clove's Herb Garden (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The minty cave");
+      h.read("The dragonmint grows in a cave at the foot of Copperpeak, where a cold stream runs out of the mountain. The cave smells wonderful: cool and minty, like toothpaste. Pale green plants with silver leaves grow all over the walls, glowing faintly. But they're not alone. Purple mushrooms with long, whip-like tentacles sway in the dark, and something with too many legs scuttles across the ceiling. A mushroom near the entrance starts to shriek.");
+      h.checks([
+        ["Nature (the dragonmint)", "11", "The heroes pick the right plant (the silver-leaved one, not the pale green one that makes you sneeze for an hour)."],
+        ["Stealth (tiptoe past)", "13", "The heroes pick the mint without waking the fungi."],
+        ["Perception (the ceiling)", "12", "The heroes spot the centipedes before they drop."]
+      ]);
+      root.append(encounterCard("mintcave", level, size, [
+        "Violet fungi lash out with rotting tentacles (they can't move far). Shrieker fungi just scream, which brings the centipedes.",
+        "The cave is 🌘 dim, lit only by the glowing mint.",
+        "Map: The Minty Cave (comes with the fight button)."
+      ]));
+      h.para("Treasure: a lost purse near the stream (12 gp), and enough dragonmint for the cure, plus some extra (it's worth 5 gp a bunch to the herbalist).");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The grumpy hatchling");
+      h.read("Penny's nest is high on Copperpeak, a hollow full of shiny things: spoons, buttons, a doorknob, and a pile of rock-candy wrappers. Penny herself is curled up in the middle, her copper scales dull, one cheek hugely swollen, crying hot tears that sizzle on the rocks. Around her, a group of kobolds are bowing and offering her more rock-candy. \"Eat, great dragun, eat! Then you be OUR dragun!\" Penny sees you, and her eyes flash. She's in pain, she's scared, and she sneezes fire at anyone who comes near.");
+      h.checks([
+        ["Animal Handling or Performance (calm Penny)", "13", "See \"Fixing a dragon's tooth\" above."],
+        ["Intimidation (the kobolds)", "13", "\"Your sweets are what made her sick!\" The kobolds look at each other in horror, and flee."],
+        ["Medicine (the cure)", "11", "Once Penny is calm, put the paste on the tooth. POP!"]
+      ]);
+      root.append(encounterCard("dragontooth", level, size, [
+        "Penny uses the Copper Dragon Wyrmling stat block, but she's not trying to hurt anyone: she bites and breathes acid because she's in pain. When she's at half Hit Points, she sits down, sulks, and lets the heroes near.",
+        "At level 2, the kobolds fight too, trying to keep their \"pet\".",
+        "Nobody should kill Penny. If a hero tries, the others (and Wren) should be horrified.",
+        "The : squares are piles of shiny treasure. The ☀️ squares are where the sun hits the mountaintop.",
+        "Map: Penny's Nest (comes with the fight button)."
+      ]));
+      h.para("Treasure: Penny's baby tooth (a copper dragon tooth, 50 gp to a wizard, or a wonderful keepsake). One hero can take an Uncommon magic item of your choice from the Library: a Ring of Jumping or a Pearl of Power fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("The tooth comes out with a POP, and Penny stops crying at once. She looks at the gap in her teeth, wiggles her tongue in it, and then she sneezes, and this time it's just a puff of copper-coloured sparkles. She knocks you over with the biggest, happiest dragon hug in history. When Brightscale comes home the next day and hears the whole story, she laughs her bell-like laugh until the mountain shakes. \"Sweets!\" she says. \"Kobolds! Of course!\" And from that day on, Hollowford has a new rule: no feeding the dragon sweets. The kobolds have to make do with feeding her carrots.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Penny keeps visiting the heroes, and she's started bringing them gifts. Shiny gifts. Gifts that belong to other people.",
+        "The kobolds still want a dragon. They've heard of another egg, somewhere in the mountains.",
+        "Brightscale offers to teach the heroes a dragon riddle. Whoever answers it gets a ride."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["herbgarden", "mintcave", "dragontooth"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for calming Penny without a fight). Gold: 60 from Hollowford, 12 from the cave, and Penny's tooth (50).");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Dragon's Toothache is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
       root.append(footer);
     }
 

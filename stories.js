@@ -4092,6 +4092,93 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  toothache: {
+    title: "🦷 The Dragon's Toothache",
+    about: "The baby copper dragon from The Dragon Egg has a toothache, and her sneezes are setting roofs on fire. Find the cure.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Hollowford",
+        text: "Hollowford smells of smoke: two roofs are scorched. From Copperpeak comes a wailing roar, a sneeze, and a puff of fire. Wren, the freckled girl, runs up. \"Penny's got a toothache! You know, the baby dragon! Mother Clove knows a cure, but someone keeps stealing the honey and herbs from her garden!\" In the herb garden, small scaly kobolds are stuffing sacks with honey jars, eating rock-candy.",
+        choices: [
+          { text: "\"Drop the honey!\"", check: "Intimidation", dc: 12, pass: "notes", fail: "kobolds" },
+          { text: "Charge", go: "kobolds" }
+        ]
+      },
+      kobolds: {
+        scene: "Kobold raiders",
+        text: "The kobolds hiss and throw rock-candy at you, then charge with tiny spears!",
+        choices: [{ text: "Fight!", fight: { map: "herb-garden", monsters: [["Kobold Warrior", 2]] }, win: "notes" }]
+      },
+      notes: {
+        scene: "A clue",
+        text: "The kobolds flee, dropping a sack. Inside: rock-candy, lots of it, and a note in bad handwriting: FEED DRAGUN SWEETS. DRAGUN LOVE US. DRAGUN BE OUR PET. Mother Clove gasps. \"SWEETS! That's what rotted her tooth!\" She gives you honey and clove oil. \"Now I need dragonmint. It grows in the cave at the foot of the mountain.\"",
+        gain: { items: ["Honey and clove oil"] },
+        choices: [{ text: "Go to the minty cave", go: "cave" }]
+      },
+      cave: {
+        scene: "The minty cave",
+        text: "The cave smells like toothpaste. Silver-leaved plants glow on the walls. But purple mushrooms with long whip-like tentacles sway in the dark, and a mushroom near the entrance starts to SHRIEK.",
+        choices: [
+          { text: "Grab the right mint and run", check: "Nature", dc: 11, pass: "mint", fail: "fungus" },
+          { text: "Tiptoe past the mushrooms", check: "Stealth", dc: 13, pass: "mint", fail: "fungus" }
+        ]
+      },
+      fungus: {
+        scene: "Angry mushrooms",
+        text: "A violet fungus lashes at you with its tentacles, and a giant centipede drops from the ceiling!",
+        choices: [{ text: "Fight!", fight: { map: "mint-cave", monsters: [["Violet Fungus", 1], ["Giant Centipede", 1]] }, win: "mint" }]
+      },
+      mint: {
+        scene: "Dragonmint",
+        text: "You pick a big bunch of silver-leaved dragonmint (not the pale green one, which makes you sneeze for an hour). By the stream, you find a lost purse. Mother Clove mixes the cure, and you climb Copperpeak.",
+        gain: { gp: 12 },
+        choices: [{ text: "Climb to Penny's nest", go: "nest" }]
+      },
+      nest: {
+        scene: "Penny",
+        text: "Penny's nest is full of shiny things and rock-candy wrappers. She's curled up in the middle, the size of a pony, one cheek hugely swollen, crying hot tears that sizzle on the rocks. Kobolds bow around her, offering MORE rock-candy. Penny sees you and sneezes fire. She's in pain, and scared.",
+        choices: [
+          { text: "Sing her a lullaby", check: "Performance", dc: 13, pass: "calm", fail: "grumpy" },
+          { text: "Speak softly and hold out your hand", check: "Animal Handling", dc: 13, pass: "calm", fail: "grumpy" },
+          { text: "\"Your sweets made her sick!\"", check: "Intimidation", dc: 13, pass: "shoo", fail: "grumpy" }
+        ]
+      },
+      shoo: {
+        scene: "Horrified kobolds",
+        text: "The kobolds look at each other in horror. \"We... made dragun sick?\" They drop their rock-candy and run away, wailing. Penny is still in pain, though.",
+        choices: [{ text: "Sing her a lullaby", check: "Performance", dc: 12, pass: "calm", fail: "grumpy" }]
+      },
+      grumpy: {
+        scene: "OW OW OW",
+        text: "Penny roars and snaps at you. She doesn't mean it: it HURTS. You'll have to tire her out without hurting her badly.",
+        choices: [{ text: "Hold her off (gently!)", fight: { map: "copperpeak-nest", monsters: [["Copper Dragon Wyrmling", 1]] }, win: "calm" }]
+      },
+      calm: {
+        scene: "Open wide",
+        text: "Penny sits down, sniffling, and opens her mouth very wide. One tooth is black and wobbly. You dab on the dragonmint paste.",
+        choices: [{ text: "Steady hands", check: "Medicine", dc: 11, pass: "pop", fail: "sneeze" }]
+      },
+      sneeze: {
+        scene: "ACHOO",
+        text: "Penny sneezes. Your eyebrows are now slightly shorter. You try again, and this time the paste goes on perfectly.",
+        choices: [{ text: "Wiggle the tooth", go: "pop" }]
+      },
+      pop: {
+        scene: "POP!",
+        text: "The baby tooth comes out with a POP. Penny stops crying, wiggles her tongue in the gap, then sneezes, and this time it's just a puff of copper sparkles. She knocks you over with the biggest, happiest dragon hug in history, and gives you her tooth to keep.",
+        gain: { items: ["Penny's baby dragon tooth (50 gp)"] },
+        choices: [{ text: "Go back to Hollowford", go: "ending" }]
+      },
+      ending: {
+        scene: "No more sweets",
+        text: "When Brightscale comes home and hears the story, she laughs her bell-like laugh until the mountain shakes. Hollowford pays you, the bakery gives you free sweets for life (everyone finds this very funny), and the village makes a new rule: no feeding the dragon sweets. The kobolds have to make do with feeding her carrots.",
+        gain: { gp: 60 },
+        end: true
+      }
+    }
   }
 };
 

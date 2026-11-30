@@ -2759,6 +2759,69 @@ const PREMADE_MAPS = [
       "#..#............#..#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Dragon's Toothache" (adventure.html?story=toothache) ----
+  {
+    key: "herb-garden",
+    name: "🌿 Mother Clove's Herb Garden",
+    about: "A cottage herb garden with vegetable beds, bushes and beehives.",
+    level: "The Dragon's Toothache, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "########.....TTTTTTT",
+      "########.......T...T",
+      "S......::...::......",
+      "..T....::...::...T..",
+      "...............:....",
+      "..::...::...::...::.",
+      "..::...::...::...::.",
+      "T....T........T....T"
+    ]
+  },
+  {
+    key: "mint-cave",
+    name: "🌱 The Minty Cave",
+    about: "A cool cave by a stream, its walls covered in glowing silver mint.",
+    level: "The Dragon's Toothache, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 7]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S....:.......:....#",
+      "#.....~~~..........#",
+      "#..:...~~~~....:...#",
+      "#........~~~.......#",
+      "#..:........~~~..:.#",
+      "#....:.........~~~.#",
+      "#..............:~~~#",
+      "####################"
+    ]
+  },
+  {
+    key: "copperpeak-nest",
+    name: "🪙 Penny's Nest",
+    about: "A sunny hollow high on a mountain, piled with shiny things a baby dragon collected.",
+    level: "The Dragon's Toothache, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["bright", 6, 2, 8, 4]],
+    monsters: {},
+    rows: [
+      "####################",
+      "###..............###",
+      "##..:..........:..##",
+      "S.......:::........#",
+      "#......::::::......#",
+      "#.......:::........#",
+      "##..:..........:..##",
+      "###..............###",
+      "####################"
+    ]
   }
 ];
 

@@ -334,6 +334,12 @@
     </div>
 
     <div class="panel">
+      <h2>🏆 Achievements</h2>
+      <p class="hint" id="badgeCount"></p>
+      <div id="sheetBadges" class="badge-grid"></div>
+    </div>
+
+    <div class="panel">
       <h2>Features & Traits</h2>
       <div id="sheetFeatures"></div>
       <p class="hint">
@@ -1337,6 +1343,24 @@
     // =====================================================================
     // VIEW 3: SHEET
     // =====================================================================
+    // 🏆 The hero's achievements: earned ones bright, the rest faded with how to get them
+    function renderBadges(c) {
+      const box = document.getElementById("sheetBadges");
+      if (!box) return;
+      box.innerHTML = "";
+      const earned = c.achievements && typeof c.achievements === "object" ? c.achievements : {};
+      const got = ACHIEVEMENTS.filter(function (a) { return earned[a.key]; });
+      document.getElementById("badgeCount").textContent = got.length + " of " + ACHIEVEMENTS.length + " earned.";
+      for (const badge of got.concat(ACHIEVEMENTS.filter(function (a) { return !earned[a.key]; }))) {
+        const card = document.createElement("div");
+        card.className = "badge" + (earned[badge.key] ? "" : " locked");
+        card.append(Object.assign(document.createElement("span"), { className: "badge-icon", textContent: earned[badge.key] ? badge.icon : "🔒" }));
+        card.append(Object.assign(document.createElement("strong"), { textContent: badge.name }));
+        card.append(Object.assign(document.createElement("div"), { className: "hint", textContent: earned[badge.key] ? "Earned " + earned[badge.key] : badge.how }));
+        box.append(card);
+      }
+    }
+
     function openSheet(id) {
       spellEditorClass = null;
       currentCharacter = characters.find(function (c) {
@@ -1352,7 +1376,10 @@
       // A hero's background starting coins and kit (once), and the App Master's purse (rules.js)
       const startNote = applyBackgroundStart(c);
       const bigPurse = fillCreatorPurses([c]);
-      if (startNote || bigPurse) persist();
+      const newBadges = checkAchievements(c);   // level, gold, special items, stories... (rules.js)
+      if (startNote || bigPurse || newBadges.length) persist();
+      renderBadges(c);
+      if (newBadges.length) DragonBadge.show(newBadges);
       if (startNote && typeof showToast === "function") showToast(startNote);
       document.getElementById("sheetName").value = c.name;
       document.getElementById("sheetAc").value = c.ac;
@@ -2508,6 +2535,11 @@
       let message = "🎲 " + label + ": " + shown + " " + formatBonus(bonus) + " = " + (roll + bonus);
       if (roll === 20) message += "  🎉 Natural 20!";
       if (roll === 1)  message += "  💀 Natural 1...";
+      // Achievements for a natural 20 or 1 (rules.js)
+      if (roll === 20 || roll === 1) {
+        const badge = awardAchievement(currentCharacter, roll === 20 ? "nat20" : "nat1");
+        if (badge) { persist(); renderBadges(currentCharacter); DragonBadge.show([badge]); }
+      }
       const outcome = resolveOutcome(label, roll + bonus, roll, currentTarget());   // from play.js
       if (outcome) message += "  " + outcome.text;
       showToast(message);
@@ -2858,8 +2890,13 @@
     document.getElementById("itemSelect").addEventListener("change", showSelectedItemInfo);
     startGuide();
     // Sent here to make a hero (from the AI Game Master's setup)? Go straight to the creator.
+    // character.html?sheet=3 (from the Campaign page's "Ready for level…" button) opens that hero's sheet
+    const sheetId = Number(pageParams.get("sheet"));
     if (guideLevel || returnTo) {
       startCreator();
+    } else if (sheetId && characters.some(function (c) { return c.id === sheetId; })) {
+      showRoster();
+      openSheet(sheetId);
     } else {
       showRoster();
     }

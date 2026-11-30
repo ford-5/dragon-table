@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campaigns</title>
+  <meta name="description" content="Link Dragon Table's adventures into one long campaign: heroes keep their XP and gold, level up, and get the next adventure suggested.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+</head>
+
+<body>
+  <nav class="top-nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+
+  <!-- =====================================================================
+       CAMPAIGNS (campaign.html)
+       A campaign is a group of heroes who play adventure after adventure.
+       Saved in this browser (localStorage "campaigns"):
+         [{ id, name, heroIds: [1, 2], played: [{ key, title, date, xp, gp }], created }]
+       Finishing an adventure gives every hero XP and a share of the gold
+       (on their character sheets), counts it for 🏆 achievements, and writes
+       a page in the Campaign journal.
+       ===================================================================== -->
+  <h1>📈 Campaigns</h1>
+  <p class="lead">Link the adventures into one long story. Your heroes keep their XP and gold, level up, and the next adventure is picked to fit them.</p>
+
+  <!-- The list of campaigns -->
+  <section id="listView">
+    <div class="panel">
+      <h2>Your campaigns</h2>
+      <ul id="campaignList" class="roster-list"></ul>
+      <button id="newCampaignBtn">➕ Start a new campaign</button>
+    </div>
+    <div class="panel hidden" id="newCampaign">
+      <h2>➕ New campaign</h2>
+      <label class="sheet-field">Campaign name <input id="newName" type="text" class="wide-input" maxlength="40" placeholder="e.g. The Heroes of Crumbleford"></label>
+      <h3 class="section-label">Which heroes are in it?</h3>
+      <div id="newHeroes" class="choice-grid"></div>
+      <p class="hint" id="noHeroes"></p>
+      <button id="createCampaign">✅ Start the campaign</button>
+      <button class="small-button" id="cancelNew">Cancel</button>
+      <p id="newError" class="chat-error hidden"></p>
+    </div>
+  </section>
+
+  <!-- One campaign -->
+  <section id="campaignView" class="hidden">
+    <p><button class="small-button" id="backBtn">⬅ All campaigns</button></p>
+    <h2 id="campaignTitle"></h2>
+    <p class="hint" id="campaignSummary"></p>
+
+    <div class="panel">
+      <h2>🧙 The party</h2>
+      <div id="partyCards" class="badge-grid"></div>
+      <p class="hint">XP from the rules: level 2 at 300 XP, level 3 at 900, level 4 at 2,700, level 5 at 6,500, and so on. When a hero has enough, open their sheet and press "Level up ⬆".</p>
+    </div>
+
+    <div class="panel">
+      <h2>📜 What to play next</h2>
+      <div id="nextList"></div>
+    </div>
+
+    <div class="panel">
+      <h2>✅ Finished an adventure?</h2>
+      <label class="sheet-field">Which adventure <select id="doneStory"></select></label>
+      <div class="sheet-grid">
+        <label class="sheet-field">XP for each hero <input id="doneXp" type="number" min="0" max="100000" class="wide-input"></label>
+        <label class="sheet-field">Gold for the whole party (gp) <input id="doneGp" type="number" min="0" max="1000000" class="wide-input"></label>
+      </div>
+      <p class="hint" id="doneHint"></p>
+      <button id="doneBtn">🎉 Give out the rewards</button>
+      <div id="doneResult"></div>
+    </div>
+
+    <div class="panel">
+      <h2>🗺️ Adventures played</h2>
+      <ol id="playedList"></ol>
+      <p><a href="journal.html">📖 Open the Campaign journal</a></p>
+      <button class="small-button" id="deleteCampaign">🗑️ Delete this campaign</button>
+      <p class="hint">Deleting the campaign keeps the heroes, their XP and their gold.</p>
+    </div>
+  </section>
+
+  <script src="dice.js"></script>
+  <script src="rules.js"></script>
+  <script src="spells.js"></script>
+  <script src="stories.js"></script>
+  <script>
+    const camEl = function (id) { return document.getElementById(id); };
+
+    // XP needed for each level (SRD 5.2.1 Character Advancement table): XP_FOR_LEVEL[level]
+    const XP_FOR_LEVEL = [0, 0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000,
+      85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000];
+    function levelForXp(xp) {
+      let level = 1;
+      for (let l = 2; l <= 20; l++) if (xp >= XP_FOR_LEVEL[l]) level = l;
+      return level;
+    }
+
+    // ---------- Saving ----------
+    function loadCampaigns() {
+      try { const list = JSON.parse(localStorage.getItem("campaigns")); return Array.isArray(list) ? list : []; } catch (error) { return []; }
+    }
+    function saveCampaigns(list) {
+      try { localStorage.setItem("campaigns", JSON.stringify(list)); return true; } catch (error) { return false; }
+    }
+    let campaigns = loadCampaigns();
+    let current = null;   // the campaign that's open
+
+    function campaignHeroes(campaign) {
+      const all = loadCharacters();
+      return campaign.heroIds.map(function (id) { return all.find(function (c) { return c.id === id; }); }).filter(Boolean);
+    }
+    function partyLevel(heroes) {
+      if (!heroes.length) return 1;
+      return Math.round(heroes.reduce(function (sum, c) { return sum + (Number(c.level) || 1); }, 0) / heroes.length);
+    }
+    // "1–2" -> [1, 2]; "9–12" -> [9, 12] (stories.js storyLevelRange)
+    function rangeOf(key) {
+      const parts = storyLevelRange(STORY_ADVENTURES[key]).split("–").map(Number);
+      return { min: parts[0], max: parts[1] };
+    }
+    function storyTitle(key) { return STORY_ADVENTURES[key] ? STORY_ADVENTURES[key].title : key; }
+
+    // ---------- The list ----------
+    function renderList() {
+      const list = camEl("campaignList");
+      list.innerHTML = "";
+      if (!campaigns.length) {
+        list.append(Object.assign(document.createElement("li"), { className: "hint", textContent: "No campaigns yet. Start one below!" }));
+      }
+      for (const campaign of campaigns) {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.className = "roster-item";
+        const heroes = campaignHeroes(campaign);
+        button.textContent = "📈 " + campaign.name + " · " + heroes.length + " hero" + (heroes.length === 1 ? "" : "es") +
+          " · level " + partyLevel(heroes) + " · " + campaign.played.length + " adventure" + (campaign.played.length === 1 ? "" : "s") + " played";
+        button.addEventListener("click", function () { openCampaign(campaign.id); });
+        item.append(button);
+        list.append(item);
+      }
+    }
+
+    camEl("newCampaignBtn").addEventListener("click", function () {
+      camEl("newCampaign").classList.remove("hidden");
+      const box = camEl("newHeroes");
+      box.innerHTML = "";
+      const heroes = loadCharacters();
+      camEl("noHeroes").textContent = heroes.length ? "" : "No heroes yet. Make some on the Characters page first (⚡ Quick hero is fastest).";
+      for (const c of heroes) {
+        const label = document.createElement("label");
+        const tick = document.createElement("input");
+        tick.type = "checkbox";
+        tick.value = String(c.id);
+        label.append(tick, " " + c.name + " (level " + (c.level || 1) + " " + (c.species || "") + " " + (c.className || "") + ")");
+        box.append(label);
+      }
+      camEl("newName").focus();
+    });
+    camEl("cancelNew").addEventListener("click", function () { camEl("newCampaign").classList.add("hidden"); });
+    camEl("createCampaign").addEventListener("click", function () {
+      const name = camEl("newName").value.trim().slice(0, 40);
+      const heroIds = Array.from(camEl("newHeroes").querySelectorAll("input:checked")).map(function (t) { return Number(t.value); });
+      const error = camEl("newError");
+      error.classList.add("hidden");
+      if (!name) { error.textContent = "Give your campaign a name."; error.classList.remove("hidden"); return; }
+      if (!heroIds.length) { error.textContent = "Tick at least one hero."; error.classList.remove("hidden"); return; }
+      const campaign = { id: Date.now(), name: name, heroIds: heroIds, played: [], created: new Date().toISOString().slice(0, 10) };
+      campaigns.push(campaign);
+      saveCampaigns(campaigns);
+      camEl("newCampaign").classList.add("hidden");
+      camEl("newName").value = "";
+      openCampaign(campaign.id);
+    });
+
+    // ---------- One campaign ----------
+    function openCampaign(id) {
+      current = campaigns.find(function (c) { return c.id === id; });
+      if (!current) return;
+      camEl("listView").classList.add("hidden");
+      camEl("campaignView").classList.remove("hidden");
+      camEl("doneResult").innerHTML = "";
+      renderCampaign();
+      window.scrollTo(0, 0);
+    }
+    camEl("backBtn").addEventListener("click", function () {
+      current = null;
+      camEl("campaignView").classList.add("hidden");
+      camEl("listView").classList.remove("hidden");
+      renderList();
+    });
+
+    function renderCampaign() {
+      const heroes = campaignHeroes(current);
+      const level = partyLevel(heroes);
+      camEl("campaignTitle").textContent = "📈 " + current.name;
+      camEl("campaignSummary").textContent = "Started " + current.created + " · " + heroes.length + " heroes · party level " + level +
+        " · " + current.played.length + " adventures played";
+
+      // The party, with XP towards the next level
+      const cards = camEl("partyCards");
+      cards.innerHTML = "";
+      for (const c of heroes) {
+        const xp = Number(c.xp) || 0;
+        const level = Number(c.level) || 1;
+        const next = XP_FOR_LEVEL[Math.min(level + 1, 20)];
+        const card = document.createElement("div");
+        card.className = "badge";
+        card.append(Object.assign(document.createElement("strong"), { textContent: c.name }));
+        card.append(Object.assign(document.createElement("div"), { className: "hint", textContent: "Level " + level + " " + (c.species || "") + " " + (c.className || "") }));
+        card.append(Object.assign(document.createElement("div"), { textContent: "⭐ " + xp.toLocaleString() + (level < 20 ? " / " + next.toLocaleString() + " XP" : " XP") }));
+        card.append(Object.assign(document.createElement("div"), { textContent: "👛 " + formatCoins(coinsOf(c)) }));
+        if (level < 20 && levelForXp(xp) > level) {
+          const up = document.createElement("a");
+          up.href = "character.html?sheet=" + c.id;
+          up.className = "plain-button";
+          up.textContent = "🎉 Ready for level " + levelForXp(xp) + "! Open sheet";
+          card.append(up);
+        }
+        cards.append(card);
+      }
+      if (!heroes.length) cards.textContent = "The heroes in this campaign aren't saved in this browser any more.";
+
+      // What to play next: adventures for the party's level that they haven't played
+      const played = current.played.map(function (p) { return p.key; });
+      const fits = Object.keys(STORY_ADVENTURES).filter(function (key) {
+        const r = rangeOf(key);
+        return level >= r.min && level <= r.max && !played.includes(key);
+      });
+      const nextBox = camEl("nextList");
+      nextBox.innerHTML = "";
+      if (!fits.length) nextBox.textContent = "You've played every adventure for level " + level + "! Level up to unlock more, or replay a favourite.";
+      for (const key of fits.slice(0, 4)) {
+        const row = document.createElement("div");
+        row.className = "next-adventure";
+        row.append(Object.assign(document.createElement("strong"), { textContent: storyTitle(key) }));
+        row.append(Object.assign(document.createElement("div"), { className: "hint", textContent: STORY_ADVENTURES[key].about }));
+        const gm = Object.assign(document.createElement("a"), { className: "plain-button", href: "adventure.html?story=" + key, textContent: "🛡️ Run it as GM" });
+        const solo = Object.assign(document.createElement("a"), { className: "plain-button", href: "solo.html?story=" + key, textContent: "🗡️ Play it solo" });
+        row.append(gm, " ", solo);
+        nextBox.append(row);
+      }
+      if (fits.length > 4) nextBox.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "…and " + (fits.length - 4) + " more for this level in the Finished list below." }));
+
+      // The "Finished an adventure?" menu: fitting ones first
+      const select = camEl("doneStory");
+      select.innerHTML = "";
+      const all = Object.keys(STORY_ADVENTURES);
+      const order = fits.concat(all.filter(function (k) { return !fits.includes(k); }));
+      for (const key of order) select.append(new Option(storyTitle(key) + (played.includes(key) ? " (played)" : "") + "  · level " + storyLevelRange(STORY_ADVENTURES[key]), key));
+      suggestRewards();
+
+      // Adventures played
+      const playedList = camEl("playedList");
+      playedList.innerHTML = "";
+      if (!current.played.length) playedList.append(Object.assign(document.createElement("li"), { className: "hint", textContent: "None yet." }));
+      for (const p of current.played) {
+        playedList.append(Object.assign(document.createElement("li"), { textContent: p.date + ": " + p.title + " · " + p.xp.toLocaleString() + " XP each · " + p.gp.toLocaleString() + " gp" }));
+      }
+    }
+
+    // A sensible reward for the chosen adventure: about two easy fights and one medium fight's XP
+    // for each hero (the XP budget table, rules.js), and the gold the story itself gives out.
+    function suggestRewards() {
+      const heroes = campaignHeroes(current);
+      const level = Math.min(Math.max(partyLevel(heroes), 1), 20);
+      const budget = XP_BUDGET[level];
+      camEl("doneXp").value = budget[0] * 2 + budget[1];
+      const tale = STORY_ADVENTURES[camEl("doneStory").value];
+      let gp = 0;
+      if (tale) for (const name in tale.nodes) if (tale.nodes[name].gain && tale.nodes[name].gain.gp) gp += tale.nodes[name].gain.gp;
+      camEl("doneGp").value = gp;
+      camEl("doneHint").textContent = "Suggested for a level " + level + " party. Change the numbers if your game went differently (fights skipped by clever talking still count!).";
+    }
+    camEl("doneStory").addEventListener("change", suggestRewards);
+
+    camEl("doneBtn").addEventListener("click", function () {
+      const key = camEl("doneStory").value;
+      const xp = Math.max(0, Math.min(100000, Math.round(Number(camEl("doneXp").value) || 0)));
+      const gp = Math.max(0, Math.min(1000000, Math.round(Number(camEl("doneGp").value) || 0)));
+      const all = loadCharacters();
+      const heroes = all.filter(function (c) { return current.heroIds.includes(c.id); });
+      if (!heroes.length) return;
+      // Gold is shared out in copper pieces, so nothing is lost when it doesn't divide evenly
+      const share = Math.floor(gp * 100 / heroes.length);
+      const results = [];
+      let badges = [];
+      for (const c of heroes) {
+        const before = levelForXp(Number(c.xp) || 0);
+        c.xp = (Number(c.xp) || 0) + xp;
+        c.coins = coinsOf(c) + share;
+        c.campaignAdventures = (Number(c.campaignAdventures) || 0) + 1;
+        badges = badges.concat(checkAchievements(c));   // rules.js: 🗺️ Adventurer and friends
+        const after = levelForXp(c.xp);
+        results.push(c.name + ": +" + xp.toLocaleString() + " XP, +" + formatCoins(share) +
+          (after > (Number(c.level) || 1) && after > before ? "  🎉 enough XP for level " + after + "!" : ""));
+      }
+      saveCharacters(all);
+      const entry = { key: key, title: storyTitle(key).replace(/^\S+\s/, ""), date: new Date().toISOString().slice(0, 10), xp: xp, gp: gp };
+      current.played.push(entry);
+      saveCampaigns(campaigns);
+      const journaled = writeJournal(entry, heroes);
+      // Show what happened
+      const box = camEl("doneResult");
+      box.innerHTML = "";
+      box.append(Object.assign(document.createElement("h3"), { className: "section-label", textContent: "🎉 Rewards given!" }));
+      const list = document.createElement("ul");
+      for (const line of results) list.append(Object.assign(document.createElement("li"), { textContent: line }));
+      box.append(list);
+      box.append(Object.assign(document.createElement("p"), { className: "hint", textContent: journaled ? "📖 It's written in the Campaign journal too." : "📖 The Campaign journal is full (200 pages), so this one wasn't written there." }));
+      renderCampaign();
+      DragonBadge.show(badges);
+    });
+
+    // A page in the Campaign journal (journal.html, localStorage "campaignJournal")
+    function writeJournal(entry, heroes) {
+      try {
+        const list = JSON.parse(localStorage.getItem("campaignJournal") || "[]");
+        const entries = Array.isArray(list) ? list : [];
+        if (entries.length >= 200) return false;
+        entries.push({
+          key: "campaign-" + current.id + "-" + Date.now(),
+          date: entry.date,
+          title: (entry.title + " (" + current.name + ")").slice(0, 80),
+          happened: (heroes.map(function (c) { return c.name; }).join(", ") + " finished " + entry.title + ".").slice(0, 3000),
+          people: "",
+          loot: entry.gp.toLocaleString() + " gp for the party, " + entry.xp.toLocaleString() + " XP each",
+          next: "Next up: see the Campaign page for what to play next."
+        });
+        localStorage.setItem("campaignJournal", JSON.stringify(entries));
+        return true;
+      } catch (error) { return false; /* storage blocked: the rewards are still given */ }
+    }
+
+    camEl("deleteCampaign").addEventListener("click", function () {
+      if (!confirm("Delete the campaign \"" + current.name + "\"? The heroes keep their XP and gold.")) return;
+      campaigns = campaigns.filter(function (c) { return c.id !== current.id; });
+      saveCampaigns(campaigns);
+      camEl("backBtn").click();
+    });
+
+    renderList();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

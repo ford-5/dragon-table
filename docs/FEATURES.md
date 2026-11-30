@@ -226,3 +226,8 @@ rules.js CLASS_GUIDE (about, likes, difficulty, good species, tip), SPECIES_GUID
 
 ### Player 🎤 sends and is read aloud (2026-11-30)
 voice.js micButton(input, parent, { onDone, explain }): onDone(words) runs when you stop talking; explain shows a 🎤 that explains when the browser has no voice typing. join.html: the 🎤 by "Say something to your GM" now sends the message by itself. dm.html Table talk: "🔊 Read players messages out loud" (on by default, localStorage readPlayers) speaks "<name> says: ...".
+
+### Game night checklist, Achievements, Campaigns (2026-11-30)
+- game-night.html: printable checklist (before / starting / during / after / what to watch for); ticks in localStorage gameNightChecks. Linked from dm-start and Meet in person.
+- Achievements: rules.js ACHIEVEMENTS (22), awardAchievement, checkAchievements (level, gold not counting the App Master purse, special items, storiesFinished, soloWins, campaignAdventures), achievementsForMonsters. Saved on the hero: achievements {key: date}. feedback.js DragonBadge.show pops up "🏆 New achievement". Hooks: character.html rollCheck (nat 20 / nat 1), buildSheet (checks), sheet panel "🏆 Achievements"; solo.html fight won (not practice) and story end (Peacemaker = no fights; story.fights counted in choose).
+- campaign.html: campaigns in localStorage "campaigns"; party cards with XP to next level (SRD table) and a "Ready for level N" link (character.html?sheet=ID opens that sheet); "What to play next" from stories that fit the party level and weren't played; "Finished an adventure?" gives XP to each hero and shares gold (in cp), counts campaignAdventures, writes a journal page.

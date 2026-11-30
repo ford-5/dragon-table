@@ -955,6 +955,83 @@ function readyMadeItems() {
 
 // One idea that fits each species (used after the class ideas)
 // =====================================================================
+// ACHIEVEMENTS: badges a hero earns (character.achievements = { key: "2026-11-30" })
+// Some are earned by doing something (a natural 20, finishing a story, winning a fight),
+// others just by how the hero is (their level, their gold): checkAchievements finds those.
+// =====================================================================
+const ACHIEVEMENTS = [
+  { key: "nat20", icon: "🎉", name: "Natural 20", how: "Roll a natural 20 on the character sheet." },
+  { key: "nat1", icon: "💀", name: "Oops!", how: "Roll a natural 1 (it happens to everyone)." },
+  { key: "firstwin", icon: "⚔️", name: "First Victory", how: "Win a fight in Solo Adventures." },
+  { key: "wins10", icon: "🛡️", name: "Seasoned Fighter", how: "Win 10 Solo fights." },
+  { key: "dragonslayer", icon: "🐉", name: "Dragonslayer", how: "Defeat a dragon in a Solo fight." },
+  { key: "giantslayer", icon: "🏔️", name: "Giant Slayer", how: "Defeat a giant in a Solo fight." },
+  { key: "undead", icon: "🧛", name: "Light in the Dark", how: "Defeat a vampire, mummy, wight or wraith." },
+  { key: "story1", icon: "📖", name: "Storyteller", how: "Finish a Solo story." },
+  { key: "story5", icon: "📚", name: "Bookworm", how: "Finish 5 different Solo stories." },
+  { key: "story10", icon: "🏛️", name: "Living Legend", how: "Finish 10 different Solo stories." },
+  { key: "peacemaker", icon: "🕊️", name: "Peacemaker", how: "Finish a story without a single fight." },
+  { key: "toadqueen", icon: "🐸", name: "Talked the Toad Queen Round", how: "Finish The Frog Wizard's Wedding without a fight." },
+  { key: "campaign1", icon: "🗺️", name: "Adventurer", how: "Finish an adventure in a campaign." },
+  { key: "campaign5", icon: "🧭", name: "Veteran", how: "Finish 5 adventures in a campaign." },
+  { key: "campaign10", icon: "👑", name: "Hero of the Realm", how: "Finish 10 adventures in a campaign." },
+  { key: "level2", icon: "⬆️", name: "Level Up!", how: "Reach level 2." },
+  { key: "level5", icon: "⭐", name: "Rising Star", how: "Reach level 5." },
+  { key: "level10", icon: "🌟", name: "Champion", how: "Reach level 10." },
+  { key: "level20", icon: "💫", name: "Legend", how: "Reach level 20." },
+  { key: "rich", icon: "💰", name: "Treasure Hoarder", how: "Have 1,000 gp at once." },
+  { key: "magic", icon: "✨", name: "Magic Touch", how: "Own a special item." },
+  { key: "collector", icon: "🎒", name: "Collector", how: "Own 3 special items." }
+];
+
+// Give a hero a badge. Returns the badge if it's NEW (so the page can celebrate), otherwise null.
+function awardAchievement(character, key) {
+  const badge = ACHIEVEMENTS.find(function (a) { return a.key === key; });
+  if (!character || !badge) return null;
+  if (!character.achievements || typeof character.achievements !== "object") character.achievements = {};
+  if (character.achievements[key]) return null;
+  character.achievements[key] = new Date().toISOString().slice(0, 10);
+  return badge;
+}
+
+// Badges that come from how the hero is right now. Returns the list of NEW badges.
+function checkAchievements(character) {
+  const fresh = [];
+  const give = function (key, yes) { if (yes) { const b = awardAchievement(character, key); if (b) fresh.push(b); } };
+  const level = Number(character.level) || 1;
+  give("level2", level >= 2);
+  give("level5", level >= 5);
+  give("level10", level >= 10);
+  give("level20", level >= 20);
+  give("rich", typeof coinsOf === "function" && coinsOf(character) >= 100000 && !character.creatorPurse);   // not the App Master's free purse
+  const items = typeof getSpecialItems === "function" ? getSpecialItems(character).length : 0;
+  give("magic", items >= 1);
+  give("collector", items >= 3);
+  const stories = Array.isArray(character.storiesFinished) ? character.storiesFinished.length : 0;
+  give("story1", stories >= 1);
+  give("story5", stories >= 5);
+  give("story10", stories >= 10);
+  const wins = Number(character.soloWins) || 0;
+  give("firstwin", wins >= 1);
+  give("wins10", wins >= 10);
+  const adventures = Number(character.campaignAdventures) || 0;
+  give("campaign1", adventures >= 1);
+  give("campaign5", adventures >= 5);
+  give("campaign10", adventures >= 10);
+  return fresh;
+}
+
+// After a won fight: which badges do these defeated monsters give? (names from monsters.js)
+function achievementsForMonsters(names) {
+  const keys = [];
+  const all = (names || []).join(" | ");
+  if (/Dragon/.test(all)) keys.push("dragonslayer");
+  if (/(Hill|Stone|Frost|Fire|Cloud|Storm) Giant|Ettin/.test(all)) keys.push("giantslayer");   // real giants, not giant rats
+  if (/Vampire|Mummy|Wight|Wraith|Lich|Ghost|Specter/.test(all)) keys.push("undead");
+  return keys.filter(function (k, i) { return keys.indexOf(k) === i; });
+}
+
+// =====================================================================
 // CLASS AND SPECIES GUIDE (written for Dragon Table, in plain words)
 // Shown in the character creator: what each one is like, who will enjoy it,
 // how easy it is to play, and what goes well with it.

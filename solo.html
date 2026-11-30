@@ -620,6 +620,17 @@
       if (!living().length) {
         game.over = "won";
         log("🏆 Victory! Every monster is defeated. You earned " + game.xp + " XP.");
+        // Achievements (rules.js): wins, and special monsters. Practice fights don't count.
+        if (!game.practice && !game.practiceHero) {
+          const defeated = game.monsters.map(function (m) { return m.name; });
+          let fresh = [];
+          updateHeroRecord(function (c) {
+            c.soloWins = (Number(c.soloWins) || 0) + 1;
+            for (const key of achievementsForMonsters(defeated)) { const b = awardAchievement(c, key); if (b) fresh.push(b); }
+            fresh = fresh.concat(checkAchievements(c));
+          });
+          DragonBadge.show(fresh);
+        }
         if (game.tutorial) {
           coach("won", "🎓 Tutorial complete! You can explore, fight, and use your turn like a real player. Next, try the Training arena or a real dungeon.");
           markLessonDone("final");
@@ -1440,6 +1451,18 @@
         if (node.end) {
           markStoryDone(story.key);
           story.journaled = writeStoryJournal(name);
+          // Achievements (rules.js): stories finished, and finishing without a fight
+          let fresh = [];
+          const fights = Number(story.fights) || 0;
+          const key = story.key;
+          changeStoryHero(function (c) {
+            if (!Array.isArray(c.storiesFinished)) c.storiesFinished = [];
+            if (!c.storiesFinished.includes(key)) c.storiesFinished.push(key);
+            if (fights === 0) { const b = awardAchievement(c, "peacemaker"); if (b) fresh.push(b); }
+            if (fights === 0 && key === "frogwedding") { const b = awardAchievement(c, "toadqueen"); if (b) fresh.push(b); }
+            fresh = fresh.concat(checkAchievements(c));
+          });
+          DragonBadge.show(fresh);
         }
       }
       story.node = name;
@@ -1590,6 +1613,7 @@
         return;
       }
       if (choice.fight) {
+        story.fights = (Number(story.fights) || 0) + 1;   // counted for the 🕊️ Peacemaker badge
         story.fight = { fight: choice.fight, win: choice.win, title: STORY_ADVENTURES[story.key].nodes[story.node].scene };
         saveStory();
         startStoryFight();

@@ -148,3 +148,29 @@ window.DragonCount = (function () {
 
   return { hit: hit, get: get, today: today, slot: slot };
 })();
+
+// =====================================================================
+// 🏆 NEW ACHIEVEMENT pop-up (rules.js ACHIEVEMENTS). Any page can call
+//   DragonBadge.show([badge, badge...])
+// =====================================================================
+window.DragonBadge = {
+  show: function (badges) {
+    (badges || []).forEach(function (badge, i) {
+      if (!badge) return;
+      setTimeout(function () {
+        const note = document.createElement("div");
+        note.className = "badge-toast";
+        note.setAttribute("role", "status");
+        const title = document.createElement("strong");
+        title.textContent = "🏆 New achievement!";
+        const what = document.createElement("div");
+        what.textContent = badge.icon + " " + badge.name;
+        note.append(title, what);
+        document.body.append(note);
+        if (window.DiceFx && DiceFx.sound) { try { DiceFx.sound(); } catch (error) { /* quiet */ } }
+        setTimeout(function () { note.classList.add("going"); }, 4000);
+        setTimeout(function () { note.remove(); }, 4800);
+      }, i * 1200);   // one after another, not all at once
+    });
+  }
+};

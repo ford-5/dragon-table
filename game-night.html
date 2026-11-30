@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Night Checklist</title>
+  <meta name="description" content="A simple checklist for your first Dragon Table game night: before, during and after, for in-person or online games.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+</head>
+
+<body>
+  <nav class="top-nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+
+  <!-- =====================================================================
+       GAME NIGHT CHECKLIST (game-night.html)
+       A plain list for the Game Master. The ticks are remembered in this
+       browser (localStorage "gameNightChecks"), and "Start over" clears them.
+       ===================================================================== -->
+  <h1>🎲 Game Night Checklist</h1>
+  <p class="lead">Everything for a great first game night, in order. Tick things off as you go.</p>
+  <p class="no-print">
+    <button class="small-button" onclick="window.print()">🖨️ Print it</button>
+    <button class="small-button" id="resetChecks">🔄 Start over</button>
+  </p>
+
+  <div class="panel checklist">
+    <h2>📅 A day or two before</h2>
+    <label><input type="checkbox"> Pick a time and invite 2 to 5 friends. (<a href="in-person.html">Meet in person</a> can make a calendar invite.)</label>
+    <label><input type="checkbox"> Pick an adventure that fits the heroes' level: for brand-new heroes, a ⭐ level 1–2 one like <a href="adventure.html?story=bell">The Sunken Bell</a>.</label>
+    <label><input type="checkbox"> Read the adventure once, especially "How to run this" and the read-aloud boxes.</label>
+    <label><input type="checkbox"> Every player makes a hero. The fastest way: <a href="character.html">Characters</a> → ⚡ Quick hero (2 questions).</label>
+    <label><input type="checkbox"> Playing online? Every player picks a username (on the home page or the Join page), so you can send them the code.</label>
+    <label><input type="checkbox"> Playing in person? Print the hero sheets (Meet in person → Print sheets).</label>
+    <label><input type="checkbox"> Optional: start a campaign on the <a href="campaign.html">📈 Campaign page</a>, so XP and gold carry on to the next adventure.</label>
+  </div>
+
+  <div class="panel checklist">
+    <h2>🎬 Starting the game (10 minutes)</h2>
+    <label><input type="checkbox"> Open the <a href="dm.html">GM Screen</a>, open the 📣 Game &amp; players drawer and press 🚪 Open a new game.</label>
+    <label><input type="checkbox"> Share the 6-letter code (or 📨 send it to each username). Players go to Player → Live Game Master.</label>
+    <label><input type="checkbox"> Accept each player as they ask to join. Check everyone's in "Your table right now".</label>
+    <label><input type="checkbox"> Online: turn on 🎙️ voice chat. Ask everyone to use headphones, so there's no echo.</label>
+    <label><input type="checkbox"> Open the adventure in the middle of the GM Screen, and the map from its first fight button.</label>
+    <label><input type="checkbox"> Tell the players how a turn works: move, one action, maybe a bonus action. Tap a weapon or spell to use it.</label>
+  </div>
+
+  <div class="panel checklist">
+    <h2>⚔️ During the game</h2>
+    <label><input type="checkbox"> Read the shaded "Read aloud" boxes. Use funny voices: nobody minds.</label>
+    <label><input type="checkbox"> Say "yes, and…" to wild ideas. If you don't know a rule, decide quickly and look it up later.</label>
+    <label><input type="checkbox"> Give everyone a turn to shine, not just the loudest player.</label>
+    <label><input type="checkbox"> Take a snack break about halfway.</label>
+    <label><input type="checkbox"> Watch for anything confusing or broken, and jot it down.</label>
+    <label><input type="checkbox"> Stopping for the night? Press 💾 Save &amp; end session, so you can reopen with the same code.</label>
+  </div>
+
+  <div class="panel checklist">
+    <h2>🌙 After the game</h2>
+    <label><input type="checkbox"> Write what happened in the <a href="journal.html">Campaign journal</a> (or press "Finish adventure" on the Campaign page: it writes it for you).</label>
+    <label><input type="checkbox"> Give out the XP and gold. Did anyone level up? 🎉</label>
+    <label><input type="checkbox"> Ask everyone: what was the best part? What was confusing?</label>
+    <label><input type="checkbox"> Anything broken or confusing? Tap "💬 Report a problem or an idea" at the bottom of any page.</label>
+    <label><input type="checkbox"> Pick a date for the next game night!</label>
+  </div>
+
+  <div class="panel">
+    <h2>👀 What to watch for on a first game night</h2>
+    <ul>
+      <li>Could everyone join with the code? How long did it take?</li>
+      <li>Could players find their weapons and spells on their screen?</li>
+      <li>Did the fights feel too easy, too hard, or about right?</li>
+      <li>Did voice chat, the map and the read-alouds work on everyone's device (phones, iPads, computers)?</li>
+      <li>Where did anyone get stuck, or ask "what do I press?"</li>
+    </ul>
+  </div>
+
+  <script>
+    // Remember the ticks in this browser, so the list survives a refresh
+    (function () {
+      const boxes = Array.from(document.querySelectorAll(".checklist input[type=checkbox]"));
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem("gameNightChecks")) || []; } catch (error) { saved = []; }
+      boxes.forEach(function (box, i) {
+        box.checked = saved[i] === true;
+        box.addEventListener("change", function () {
+          try { localStorage.setItem("gameNightChecks", JSON.stringify(boxes.map(function (b) { return b.checked; }))); } catch (error) { /* fine */ }
+        });
+      });
+      document.getElementById("resetChecks").addEventListener("click", function () {
+        boxes.forEach(function (b) { b.checked = false; });
+        try { localStorage.removeItem("gameNightChecks"); } catch (error) { /* fine */ }
+      });
+    })();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

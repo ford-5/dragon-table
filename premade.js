@@ -204,7 +204,24 @@ const PREMADE_BATTLES = [
   { key: "vampire-crypt", name: "🧛 The Vampire's Crypt", level: 9, about: "Vampire spawn and wights guard their sleeping master.",
     monsters: [{ n: "Vampire Spawn", count: 2 }, { n: "Wight", count: 2 }] },
   { key: "hydra-lake", name: "🐍 Hydra Lake", level: 10, about: "A many-headed hydra and a giant crocodile in a misty lake.",
-    monsters: [{ n: "Hydra", count: 1 }, { n: "Giant Crocodile", count: 1 }] }
+    monsters: [{ n: "Hydra", count: 1 }, { n: "Giant Crocodile", count: 1 }] },
+  // Auto mode, 30 November 2026
+  { key: "kobold-bakery", name: "🥐 Kobold Bakery Raid", level: 1, about: "Kobolds and their rats raid a bakery at midnight. Their tiny dragon god watches.",
+    monsters: [{ n: "Kobold Warrior", count: 3 }, { n: "Giant Rat", count: 2 }, { n: "Pseudodragon", count: 1 }] },
+  { key: "stirge-cave", name: "🦟 The Stirge Cave", level: 1, about: "A dark cave full of bats and blood-sucking stirges.",
+    monsters: [{ n: "Stirge", count: 4 }, { n: "Swarm of Bats", count: 1 }] },
+  { key: "ghoul-graveyard", name: "🪦 The Hungry Graveyard", level: 2, about: "Ghouls dig their way out of fresh graves at midnight.",
+    monsters: [{ n: "Ghoul", count: 2 }, { n: "Zombie", count: 2 }] },
+  { key: "harpy-cliffs", name: "🪶 Harpy Cliffs", level: 3, about: "Harpies sing from the cliffs, luring travellers to the edge.",
+    monsters: [{ n: "Harpy", count: 3 }] },
+  { key: "bugbear-ambush", name: "🐻 Bugbear Ambush", level: 3, about: "Bugbears and goblins wait in the trees above a narrow road.",
+    monsters: [{ n: "Bugbear Warrior", count: 2 }, { n: "Goblin Warrior", count: 3 }] },
+  { key: "spider-forest", name: "🕸️ The Webbed Forest", level: 4, about: "An ettercap and its giant spiders have webbed a whole forest.",
+    monsters: [{ n: "Ettercap", count: 1 }, { n: "Giant Spider", count: 2 }] },
+  { key: "worg-riders", name: "🐺 Worg Riders", level: 4, about: "Goblins on huge, clever wolves charge across a moor.",
+    monsters: [{ n: "Worg", count: 3 }, { n: "Goblin Boss", count: 1 }] },
+  { key: "minotaur-maze", name: "🐂 The Minotaur's Maze", level: 5, about: "A bull-headed minotaur hunts in a stone maze.",
+    monsters: [{ n: "Minotaur of Baphomet", count: 1 }, { n: "Gnoll Warrior", count: 2 }] }
 ];
 
 // Battles the GM saved in the Battle Simulator (localStorage "savedBattles").

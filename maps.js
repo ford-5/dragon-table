@@ -3398,6 +3398,46 @@ const SOLO_MAPS = [
       "#.......#..........#",
       "####################"
     ]
+  },
+  // Auto mode, 30 November 2026
+  {
+    key: "kobold-warren", name: "🥐 The Kobold Warren", ground: "stone", fog: true, minLevel: 1, maxLevel: 1,
+    about: "Twisty kobold tunnels that smell of stolen bread, with a tiny dragon at the end.",
+    level: "Level 1, one hero",
+    monsters: { k: "Kobold Warrior", r: "Giant Rat", P: "Pseudodragon" },
+    light: [["dark", 1, 1, 18, 8], ["dim", 1, 1, 4, 3], ["bright", 15, 6, 4, 3]],
+    rows: [
+      "####################",
+      "#S...#......r......#",
+      "#....#..####...k...#",
+      "#..+....####.......#",
+      "###.#####.....######",
+      "#.........:...#....#",
+      "#..k...####...#..P.#",
+      "#......####.......+#",
+      "#...:..............#",
+      "####################"
+    ]
+  },
+  {
+    key: "owlbear-wood", name: "🦉 The Owlbear Wood", ground: "grass", fog: true, minLevel: 3, maxLevel: 3,
+    about: "A dark wood where an owlbear hunts and wolves follow it for scraps.",
+    level: "Level 3, one hero",
+    monsters: { w: "Wolf", O: "Owlbear" },
+    time: "dusk",
+    light: [["dim", 0, 0, 20, 10]],
+    rows: [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "TS....T.....T....TTT",
+      "T..+.....w.......T.T",
+      "T....TT.....TT.....T",
+      "TT.......:.........T",
+      "T......TTT.........T",
+      "T......TTT.........T",
+      "T.T..........TT..O.T",
+      "T.....:.....TT...*.T",
+      "TTTTTTTTTTTTTTTTTTTT"
+    ]
   }
 ];
 

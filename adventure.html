@@ -66,6 +66,7 @@
           <option value="toothache">🦷 The Dragon&#39;s Toothache</option>
           <option value="fishing">🎣 The Great Fishing Contest</option>
           <option value="bakery">🥐 The Kobold Bakery Raid</option>
+          <option value="frogwedding">🐸 The Frog Wizard&#39;s Wedding</option>
           </optgroup>
           <optgroup label="⚔️ For heroes of level 3–5" id="lv35">
           <option value="fortress">🏰 The Iron Fist Fortress</option>
@@ -320,7 +321,11 @@
       // The Labyrinth of Lost Things (levels 3-5)
       lostgate: { title: "The Gate of Lost Keys", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 4: [["Gnoll Warrior", 1]], 5: [["Gnoll Warrior", 2]] }, fillers: ["Gnoll Warrior", "Giant Hyena", "Hyena"], mode: "round", map: "lost-gate" },
       losthall: { title: "The Hall of Lost Things", target: "low", fraction: 1, perHeroCap: 1, core: [["Mimic", 1]], coreByLevel: { 3: [["Mimic", 1]], 4: [["Mimic", 1], ["Rust Monster", 1]], 5: [["Mimic", 1], ["Rust Monster", 1], ["Gelatinous Cube", 1]] }, fillers: ["Shadow", "Gray Ooze"], mode: "round", map: "lost-hall" },
-      minotaur: { title: "The Keeper of the Maze", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Minotaur of Baphomet", 1]], coreByLevel: { 3: [["Minotaur of Baphomet", 1]], 4: [["Minotaur of Baphomet", 1], ["Gnoll Warrior", 2]], 5: [["Minotaur of Baphomet", 1], ["Minotaur of Baphomet", 1]] }, fillers: ["Gnoll Warrior", "Hyena"], mode: "round", map: "maze-heart" }
+      minotaur: { title: "The Keeper of the Maze", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Minotaur of Baphomet", 1]], coreByLevel: { 3: [["Minotaur of Baphomet", 1]], 4: [["Minotaur of Baphomet", 1], ["Gnoll Warrior", 2]], 5: [["Minotaur of Baphomet", 1], ["Minotaur of Baphomet", 1]] }, fillers: ["Gnoll Warrior", "Hyena"], mode: "round", map: "maze-heart" },
+      // The Frog Wizard's Wedding (levels 1-2)
+      marshpath: { title: "The Marsh Path", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Giant Frog", "Swarm of Insects", "Venomous Snake"], mode: "round", map: "marsh-path" },
+      toadcourt: { title: "The Toad Court", target: "low", fraction: 1, perHeroCap: 1, core: [["Giant Toad", 1]], fillers: ["Giant Frog", "Constrictor Snake"], mode: "round", map: "toad-court" },
+      wedding: { title: "The Swamp Wedding", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Giant Toad", 1]], core2: [["Giant Toad", 2], ["Crocodile", 1]], fillers: ["Crocodile", "Giant Frog"], mode: "round", map: "lily-chapel" }
     };
 
     function findMonster(name) {
@@ -480,7 +485,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -4843,6 +4848,89 @@
 
       const footer = make("footer", "ps-footer");
       footer.append(make("p", "", "The Labyrinth of Lost Things is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
+    // =====================================================================
+    // THE FROG WIZARD'S WEDDING (levels 1-2, written for Dragon Table)
+    // A wizard stuck as a frog, and a toad queen who wants to marry him.
+    // =====================================================================
+    function buildFrogWedding(level, size, root, h) {
+      document.title = "The Frog Wizard's Wedding: a free starter adventure";
+      root.append(make("h1", "", "The Frog Wizard's Wedding"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 1 or 2 · about 2 hours · a silly swamp rescue"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This adventure is meant to be silly. Do frog voices. Make everyone croak. Nobody here is really evil: the Toad Queen just wants to be loved.",
+        "The wizard, Barnaby Quill, can talk (in a squeaky frog voice) and will cast exactly one spell to help the heroes: it goes wrong, every time, in a funny way.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Barnaby Quill, the village wizard of Reedmere, was practising a spell to turn things into frogs, and sneezed. He became a very small green frog with a very small pointy hat. Before anyone could help, he hopped out of the window, into the marsh, and straight into the court of Queen Glorb, the enormous and lonely Toad Queen. She took one look at his little hat and fell in love. The wedding is at sunset tomorrow. Barnaby's apprentice, a nervous boy called Tobias, begs the heroes to rescue him: only Barnaby knows the spell to turn himself back.");
+      h.para("Reward: Tobias offers 50 gp from Barnaby's savings and a potion of healing for each hero. Barnaby, once he's human again, offers to teach one hero a little magic trick (any cantrip of their choice, as a story reward if the GM agrees).");
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The marsh path");
+      h.read("The Reedmere marsh steams in the morning sun. Tobias the apprentice clutches a soggy map and a jar labelled EMERGENCY FLIES. \"The Toad Court is in the middle of the marsh,\" he squeaks. \"Follow the croaking.\" The path is narrow and squelchy, the reeds are taller than you, and every few steps something plops into the water. Then the reeds part, and a frog the size of a pony looks at you, licks its eyeball, and leaps.");
+      h.checks([
+        ["Survival (the path)", "12", "The heroes find the dry path: no one falls in the mud, and they arrive early."],
+        ["Nature (the frogs)", "10", "Giant frogs swallow small things whole. Tobias's jar of flies would distract one for a whole round."],
+        ["Athletics (the mud)", "12", "A hero who falls in climbs out, but loses a boot. Forever."]
+      ]);
+      root.append(encounterCard("marshpath", level, size, [
+        "Giant frogs, biting insects and snakes that live in the marsh. They're hungry, not cruel: throwing them food ends the fight.",
+        "The ~ squares are deep water (swimming). The : squares are sucking mud (difficult terrain).",
+        "Map: The Marsh Path (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The Toad Court");
+      h.read("In the middle of the marsh, on a mossy island, is the Toad Court: a ring of lily pads and mushrooms, decorated with wedding garlands made of pondweed. Frogs of every size are practising a wedding song (it goes \"CROAK, croak, CROAK\"). On a throne made from an upturned rowing boat sits the Toad Queen's bodyguard, a toad as big as a cart. And in a tiny cage made of reeds sits a small green frog in a pointy hat. \"OH THANK GOODNESS,\" he squeaks. \"Get me out of here! She wants me to wear a VEIL!\"");
+      h.checks([
+        ["Stealth (sneak to the cage)", "13", "A hero reaches the cage and frees Barnaby: he hops onto their shoulder. The bodyguard still spots them on the way out."],
+        ["Persuasion (the bodyguard)", "14", "The bodyguard toad agrees that Barnaby looks miserable. It lets the heroes talk to the Queen first."],
+        ["Arcana (Barnaby)", "11", "The spell needs his wand, which is with the Queen: she's wearing it as a hairpin."]
+      ]);
+      root.append(encounterCard("toadcourt", level, size, [
+        "The Queen's bodyguard (a giant toad) and her frog and snake guards. They try to swallow heroes whole and carry them back to the island.",
+        "The ~ squares are pond water. The T squares are giant mushrooms (cover).",
+        "Map: The Toad Court (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The swamp wedding");
+      h.read("At sunset, the whole marsh gathers at the Lily Chapel: a ring of giant lilies glowing pink and gold. Fireflies hang in the air like lanterns. And there, on a lily pad as big as a dining table, is Queen Glorb herself: a toad the size of a carriage, wearing a crown of water lilies and Barnaby's wand in her hair. She sees you and her throat swells up like a balloon. \"WHO DARES INTERRUPT MY WEDDING?\" she bellows. \"Guards! Crocodile! GET THEM!\"");
+      h.checks([
+        ["Persuasion (Queen Glorb)", "14", "The Queen admits Barnaby doesn't love her. She's not angry, just sad and lonely. She gives back the wand, if the heroes promise to find her a toad who loves her back."],
+        ["Sleight of Hand (the wand)", "13", "A hero snatches the wand from the Queen's hair. Barnaby casts his spell: roll a d6. 1 to 5: he's human again. 6: someone ELSE turns into a frog for an hour."],
+        ["Performance (a wedding song)", "12", "The heroes sing so beautifully that the whole marsh stops to listen, including the crocodile, who cries."]
+      ]);
+      root.append(encounterCard("wedding", level, size, [
+        "Queen Glorb (a giant toad). At level 2 her bodyguard (another giant toad) and the crocodile ring-bearer join in; bigger level 1 groups get the crocodile too.",
+        "The fight ends the moment Barnaby has his wand back and casts his spell: everyone stops to watch him turn back into a man.",
+        "The ~ squares are pond water. The ☀️ squares glow with lily light.",
+        "Map: The Lily Chapel (comes with the fight button)."
+      ]));
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("With a POP and a puff of green smoke, Barnaby Quill is a man again: soaking wet, wearing a very small pointy hat, and smelling strongly of pond. Queen Glorb sniffs. But at the back of the chapel, a shy old toad called Bertram has been watching her all evening with his heart in his eyes. Barnaby sees it, and winks at you. The wedding goes ahead after all, with a different groom, a happy queen, and the whole marsh croaking along. You're all invited.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Barnaby's sneeze didn't only change him. Somewhere in Reedmere, a cow is now a very confused frog, and a frog is now a very confused cow.",
+        "Queen Glorb sends a thank-you gift: a magic pearl that lets you breathe underwater. Someone else wants it very badly.",
+        "Tobias the apprentice tries the frog spell himself. It goes worse."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["marshpath", "toadcourt", "wedding"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for talking the Queen round). Gold: 50 from Tobias, and a potion of healing each.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Frog Wizard's Wedding is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
       root.append(footer);
     }
 

@@ -4586,6 +4586,77 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  frogwedding: {
+    title: "🐸 The Frog Wizard's Wedding",
+    about: "A wizard turned himself into a frog by mistake, and now the Toad Queen wants to marry him. Rescue the groom!",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Reedmere",
+        text: "Tobias, the village wizard's nervous apprentice, wrings his hands. \"Master Barnaby sneezed in the middle of a frog spell. Now he's a frog! He hopped into the marsh, and the Toad Queen has fallen in love with him. The wedding is at SUNSET!\" He hands you a soggy map and a jar labelled EMERGENCY FLIES.",
+        choices: [
+          { text: "Find the dry path through the marsh", check: "Survival", dc: 12, pass: "court", fail: "frog" },
+          { text: "Wade straight in", go: "frog" }
+        ]
+      },
+      frog: {
+        scene: "The marsh",
+        text: "SQUELCH. The reeds part and a frog the size of a pony looks at you, licks its own eyeball, and leaps!",
+        choices: [
+          { text: "Throw it the jar of flies", check: "Animal Handling", dc: 11, pass: "court", fail: "frogfight" },
+          { text: "Fight it", go: "frogfight" }
+        ]
+      },
+      frogfight: {
+        scene: "Giant frog!",
+        text: "The giant frog's tongue shoots out like a rope!",
+        choices: [{ text: "Fight!", fight: { map: "marsh-path", monsters: [["Giant Frog", 1]] }, win: "court" }]
+      },
+      court: {
+        scene: "The Toad Court",
+        text: "On a mossy island, frogs practise a wedding song (\"CROAK, croak, CROAK\"). A toad as big as a cart guards a tiny reed cage. Inside sits a small green frog in a pointy hat. \"OH THANK GOODNESS,\" he squeaks. \"She wants me to wear a VEIL!\"",
+        choices: [
+          { text: "Sneak to the cage", check: "Stealth", dc: 13, pass: "freed", fail: "bodyguard" },
+          { text: "Ask the bodyguard nicely", check: "Persuasion", dc: 14, pass: "freed", fail: "bodyguard" }
+        ]
+      },
+      bodyguard: {
+        scene: "The bodyguard",
+        text: "The giant toad lumbers off its rowing-boat throne and opens its enormous mouth!",
+        choices: [{ text: "Fight the bodyguard", fight: { map: "toad-court", monsters: [["Giant Toad", 1]] }, win: "freed" }]
+      },
+      freed: {
+        scene: "Barnaby",
+        text: "Barnaby hops onto your shoulder. \"My wand! I need my wand to turn back! The Queen is wearing it as a HAIRPIN!\" Across the marsh, the Lily Chapel glows pink and gold. The sun is setting.",
+        choices: [{ text: "Hurry to the wedding", go: "chapel" }]
+      },
+      chapel: {
+        scene: "The Lily Chapel",
+        text: "On a lily pad as big as a table sits Queen Glorb: a toad the size of a carriage, crowned with water lilies, Barnaby's wand in her hair. \"WHO DARES INTERRUPT MY WEDDING?\" Her crocodile ring-bearer slides into the water.",
+        choices: [
+          { text: "\"He doesn't love you, Your Majesty. But someone here does.\"", check: "Persuasion", dc: 14, pass: "wand", fail: "queenfight" },
+          { text: "Snatch the wand from her hair", check: "Sleight of Hand", dc: 13, pass: "wand", fail: "queenfight" }
+        ]
+      },
+      queenfight: {
+        scene: "Get them!",
+        text: "\"GUARDS! CROCODILE! GET THEM!\" The crocodile surges out of the pond!",
+        choices: [{ text: "Fight the crocodile", fight: { map: "lily-chapel", monsters: [["Crocodile", 1]] }, win: "wand" }]
+      },
+      wand: {
+        scene: "POP!",
+        text: "Barnaby grabs his wand in his little frog mouth and waves it. With a POP and a puff of green smoke, he's a man again: soaking wet, very small hat, smelling strongly of pond. Queen Glorb sniffs sadly. But at the back of the chapel, a shy old toad called Bertram has been gazing at her all evening.",
+        choices: [{ text: "Introduce the Queen to Bertram", go: "ending" }]
+      },
+      ending: {
+        scene: "A happy wedding",
+        text: "The wedding goes ahead after all, with a different groom, a happy queen, and the whole marsh croaking along. Back in Reedmere, Barnaby pays you from his savings and gives you a potion. \"And if you ever need a frog spell,\" he says, \"please don't ask me.\"",
+        gain: { gp: 50, items: ["Potion of Healing", "A wedding invitation from the Toad Queen"] },
+        end: true
+      }
+    }
   }
 };
 

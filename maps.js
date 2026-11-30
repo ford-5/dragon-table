@@ -3132,6 +3132,68 @@ const PREMADE_MAPS = [
       "#T..T....##....T..T#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Frog Wizard's Wedding" (adventure.html?story=frogwedding) ----
+  {
+    key: "marsh-path",
+    name: "🌾 The Marsh Path",
+    about: "A narrow, squelchy path through tall reeds and deep pools.",
+    level: "The Frog Wizard's Wedding, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "TT~~~TTT....TT~~~TTT",
+      "T~~~~....:...~~~~..T",
+      "S....::......~~....T",
+      "T..:.....~~.....:...",
+      "TT.....~~~~...::...T",
+      "T~~..:..~~.........T",
+      "T~~~......:...TT~~~T",
+      "TTTT~~TTTTT~~TTTTTTT"
+    ]
+  },
+  {
+    key: "toad-court",
+    name: "🍄 The Toad Court",
+    about: "A mossy island ringed with lily pads and giant mushrooms.",
+    level: "The Frog Wizard's Wedding, scene 2",
+    ground: "grass",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "~~~~~~~~~~~~~~~~~~~~",
+      "~~~....T....T...~~~~",
+      "~~..............:.~~",
+      "S.......T..T.......~",
+      "~~..:.............~~",
+      "~~~....T....T....~~~",
+      "~~~~~..........~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~"
+    ]
+  },
+  {
+    key: "lily-chapel",
+    name: "🪷 The Lily Chapel",
+    about: "A ring of giant glowing lilies at sunset, full of fireflies.",
+    level: "The Frog Wizard's Wedding, scene 3",
+    ground: "grass",
+    time: "dusk",
+    fog: false,
+    light: [["bright", 8, 3, 4, 2]],
+    monsters: {},
+    rows: [
+      "~~~~TT~~~~~~~~TT~~~~",
+      "~~......~~~~......~~",
+      "~..T............T..~",
+      "S.......:..:.......~",
+      "~..T............T..~",
+      "~~......~~~~......~~",
+      "~~~~TT~~~~~~~~TT~~~~",
+      "~~~~~~~~~~~~~~~~~~~~"
+    ]
   }
 ];
 

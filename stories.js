@@ -3455,6 +3455,118 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  poisonwood: {
+    title: "🐉 The Poison Wood",
+    about: "Level 3–5: three baby green dragons are poisoning the forest for fun. Stop them, or teach them better.",
+    minLevel: 3,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "The edge of the forest",
+        text: "A crow brings a message from Thorne, the druid: his forest is dying again. When you arrive, the trees are grey and curled, the stream runs green, and a sweet, sickly mist hangs in the hollows. \"Follow the grey,\" Thorne says. \"Something young is breathing poison on my forest. For FUN.\"",
+        choices: [
+          { text: "Tie a wet cloth over your mouth and go in", go: "path" },
+          { text: "Walk straight in", check: "save:con", dc: 12, pass: "path", fail: "sick" }
+        ]
+      },
+      sick: {
+        scene: "The green mist",
+        text: "The mist smells like rotten honey. Your head spins and your stomach churns. You'll be fighting a little queasy.",
+        choices: [{ text: "Push on", go: "path" }]
+      },
+      path: {
+        scene: "The poisoned path",
+        text: "Dead ferns. Grey leaves. No birdsong. Then a buzz: wasps as big as hawks come droning out of a rotting tree, mad from the poison.",
+        choices: [
+          { text: "Back away slowly", check: "Stealth", dc: 14, pass: "tracks", fail: "wasps" },
+          { text: "Fight them", go: "wasps" }
+        ]
+      },
+      wasps: {
+        scene: "Mad wasps",
+        text: "The wasps dive at you, stingers dripping!",
+        choices: [{ text: "Fight!", fight: { map: "poison-path", monsters: [["Giant Wasp", 2]] }, win: "tracks" }]
+      },
+      tracks: {
+        scene: "Three sizes of claw",
+        text: "In the mud: claw prints, three different sizes, all heading toward the old fallen oak at the heart of the forest. The trees ahead are hung with thick grey webs, and something clicks in the branches.",
+        choices: [{ text: "Go on into the webs", go: "grove" }]
+      },
+      grove: {
+        scene: "The ettercap",
+        text: "Bundles hang in the webs: a deer, birds, a very unhappy badger. Down a silk line comes a spider-shaped creature with long grey fingers and eight glittering eyes. \"Go home,\" it whispers. \"The forest belongs to the little dragons now. And to me.\"",
+        choices: [
+          { text: "\"You're using them. They're babies.\"", check: "Intimidation", dc: 16, pass: "fled", fail: "ettercap" },
+          { text: "Cut the badger free first", go: "badger" }
+        ]
+      },
+      badger: {
+        scene: "One angry badger",
+        text: "You slash the badger free. It drops to the ground, sees the ettercap, and charges it, biting its ankles. The ettercap shrieks and comes for you.",
+        choices: [{ text: "Fight the ettercap", fight: { map: "ettercap-grove", monsters: [["Ettercap", 1]] }, win: "nest" }]
+      },
+      fled: {
+        scene: "A coward",
+        text: "The ettercap clicks nervously, then scuttles away up its silk line, hissing, \"The little masters will hear of this!\" It leaves its nest behind.",
+        choices: [{ text: "Search the nest", go: "nest" }]
+      },
+      ettercap: {
+        scene: "Webs",
+        text: "\"Then you'll be dinner,\" the ettercap hisses, and drops from its web, fangs first!",
+        choices: [{ text: "Fight!", fight: { map: "ettercap-grove", monsters: [["Ettercap", 1]] }, win: "nest" }]
+      },
+      nest: {
+        scene: "The ettercap's nest",
+        text: "In the nest you find a traveller's pack with coins, a potion and an antidote kit.",
+        gain: { gp: 80, items: ["Potion of Healing", "Antidote kit"] },
+        choices: [{ text: "Go to the fallen oak", go: "den" }]
+      },
+      den: {
+        scene: "Three hatchlings",
+        text: "Under the roots of a giant fallen oak: broken eggshells as big as shields, piles of stolen buttons, and three green dragons the size of ponies, arguing. \"It's MY turn to breathe on the squirrel!\" \"There aren't any squirrels LEFT!\" They see you. \"Ooh,\" says the biggest. \"Something new to poison.\" The smallest, hiding at the back, is holding a daisy.",
+        choices: [
+          { text: "Offer the little one a flower", go: "bramble" },
+          { text: "\"A queen needs a kingdom that's ALIVE.\"", check: "Persuasion", dc: 15, pass: "queen", fail: "dragonFight" },
+          { text: "Draw your weapon", go: "dragonFight" }
+        ]
+      },
+      bramble: {
+        scene: "Little Bramble",
+        text: "You pick a daisy from your pack and hold it out. The smallest dragon creeps forward, sniffs it, and takes it very carefully in her teeth. \"I'm Little Bramble,\" she whispers. \"I don't LIKE poisoning things. They're just so bossy.\" The biggest dragon, Venom, snarls. \"Traitor!\"",
+        choices: [
+          { text: "\"Your mother's in the Mistfen marshes. Go to her.\"", check: "Persuasion", dc: 13, pass: "leave", fail: "venom" }
+        ]
+      },
+      queen: {
+        scene: "Queen Venom",
+        text: "The biggest dragon tilts her head. \"A queen... of a LIVING kingdom?\" She looks at the grey trees. \"It is rather ugly now.\" The middle one, Sly, says, \"Our mother lives in the Mistfen marshes. Or she doesn't. I lie a lot.\" But you can tell it's true.",
+        choices: [{ text: "\"Go south. Find her. Rule the marsh.\"", go: "leave" }]
+      },
+      venom: {
+        scene: "Venom",
+        text: "\"Nobody tells VENOM what to do!\" The biggest hatchling rears up and breathes a cloud of green poison. Little Bramble hides behind you.",
+        choices: [{ text: "Fight Venom", fight: { map: "dragon-den", monsters: [["Green Dragon Wyrmling", 1]] }, win: "leave" }]
+      },
+      dragonFight: {
+        scene: "Dragon breath",
+        text: "The biggest hatchling rears up and breathes a cloud of green poison at you!",
+        choices: [{ text: "Fight the dragon", fight: { map: "dragon-den", monsters: [["Green Dragon Wyrmling", 1]] }, win: "leave" }]
+      },
+      leave: {
+        scene: "South to the marshes",
+        text: "The three hatchlings take off, squabbling, and flap away south toward the Mistfen marshes. Little Bramble looks back once, with the daisy still in her teeth. In their den, they've left their hoard behind: coins, a silver locket, a jewelled spoon, and a great many buttons.",
+        gain: { gp: 200, items: ["A jewelled spoon (50 gp)"] },
+        choices: [{ text: "Go back to Thorne", go: "ending" }]
+      },
+      ending: {
+        scene: "A green leaf",
+        text: "As the mist thins, the first birds come back. Thorne puts his hand on a grey oak, and a single green leaf unfurls. \"Twice now,\" he says. \"The forest won't forget.\" The villages pay you. A month later, a parcel arrives: a pressed daisy, and a note in very wobbly handwriting. THANK YOU. LOVE, LITTLE BRAMBLE.",
+        gain: { gp: 300 },
+        end: true
+      }
+    }
   }
 };
 

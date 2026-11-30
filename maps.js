@@ -2313,6 +2313,70 @@ const PREMADE_MAPS = [
       "#..:...........:...#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Poison Wood" (adventure.html?story=poisonwood), levels 3-5 ----
+  {
+    key: "poison-path",
+    name: "☠️ The Poisoned Path",
+    about: "A forest path of dead ferns and grey trees, with poison mist in the hollows.",
+    level: "The Poison Wood, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 9]],
+    monsters: {},
+    rows: [
+      "TTTTTTT......TTTTTTT",
+      "T.....T..::.....T..T",
+      "S.........::........",
+      "...T..::......T.....",
+      "......::...........T",
+      "..T.......T...::....",
+      "T.....::......::...T",
+      "TT...........T....TT",
+      "TTTTTTT......TTTTTTT"
+    ]
+  },
+  {
+    key: "ettercap-grove",
+    name: "🕸️ The Ettercap's Grove",
+    about: "A grove of trees hung with thick grey webs and wrapped-up bundles.",
+    level: "The Poison Wood, scene 2",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 9], ["dark", 13, 2, 5, 4]],
+    monsters: {},
+    rows: [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "T..::......::....T.T",
+      "S....T..::....T....T",
+      "T..::......T..::...T",
+      "T......::.........::",
+      "T..T.......::..T...T",
+      "T....::.T......::..T",
+      "T..........::......T",
+      "TTTTTTTT....TTTTTTTT"
+    ]
+  },
+  {
+    key: "dragon-den",
+    name: "🐉 The Hatchlings' Den",
+    about: "A hollow under the roots of a giant fallen oak, full of eggshells and a baby dragon hoard.",
+    level: "The Poison Wood, scene 3",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 9], ["dark", 6, 1, 8, 3]],
+    monsters: {},
+    rows: [
+      "TTTTT##########TTTTT",
+      "TT....##....##....TT",
+      "T........::........T",
+      "S....:.........:...T",
+      "T........::........T",
+      "T...##........##...T",
+      "T..................T",
+      "TT.......TT.......TT",
+      "TTTTTTTT....TTTTTTTT"
+    ]
   }
 ];
 

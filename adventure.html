@@ -68,6 +68,7 @@
           <option value="pyramid">🔺 The Mummy Queen&#39;s Pyramid</option>
           <option value="sisters">🧜 The Three Sisters of the Deep</option>
           <option value="giantfeast">🍖 The Giant&#39;s Feast</option>
+          <option value="poisonwood">🐉 The Poison Wood</option>
           </optgroup>
         </select>
       </label>
@@ -255,7 +256,11 @@
       // The Giant's Feast (levels 3-5)
       giantpath: { title: "The Giant's Hunting Wolves", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Ogre", 1]] }, fillers: ["Worg", "Dire Wolf"], mode: "round", map: "giant-path" },
       giantkitchen: { title: "The Giant's Kitchen", target: "low", fraction: 1, perHeroCap: 1, core: [], coreByLevel: { 4: [["Ogre", 1]], 5: [["Ogre", 2]] }, fillers: ["Ogre", "Bugbear Warrior"], mode: "round", map: "giant-kitchen" },
-      gianthall: { title: "Gorm the Gobbler", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Ogre", 2]], coreByLevel: { 3: [["Ogre", 2]], 4: [["Ettin", 1], ["Ogre", 1]], 5: [["Hill Giant", 1], ["Ettin", 1]] }, fillers: ["Ogre", "Bugbear Warrior"], mode: "round", map: "giant-hall" }
+      gianthall: { title: "Gorm the Gobbler", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Ogre", 2]], coreByLevel: { 3: [["Ogre", 2]], 4: [["Ettin", 1], ["Ogre", 1]], 5: [["Hill Giant", 1], ["Ettin", 1]] }, fillers: ["Ogre", "Bugbear Warrior"], mode: "round", map: "giant-hall" },
+      // The Poison Wood (levels 3-5)
+      poisonpath: { title: "The Poisoned Path", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Swarm of Venomous Snakes", 1]] }, fillers: ["Giant Wasp", "Giant Venomous Snake"], mode: "round", map: "poison-path" },
+      webgrove: { title: "The Ettercap's Grove", target: "low", fraction: 1, perHeroCap: 1, core: [["Ettercap", 1]], coreByLevel: { 4: [["Ettercap", 1], ["Giant Spider", 1]], 5: [["Ettercap", 1], ["Giant Spider", 2]] }, fillers: ["Giant Spider", "Giant Wolf Spider"], mode: "round", map: "ettercap-grove" },
+      hatchery: { title: "The Hatchlings' Den", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Green Dragon Wyrmling", 1]], coreByLevel: { 3: [["Green Dragon Wyrmling", 1]], 4: [["Green Dragon Wyrmling", 2]], 5: [["Green Dragon Wyrmling", 3]] }, fillers: ["Swarm of Venomous Snakes", "Giant Spider", "Giant Venomous Snake"], mode: "round", map: "dragon-den" }
     };
 
     function findMonster(name) {
@@ -415,7 +420,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -3577,6 +3582,102 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE POISON WOOD (levels 3-5, written for Dragon Table)
+    // Three green dragon hatchlings are poisoning the forest.
+    // =====================================================================
+    function buildPoisonWood(level, size, root, h) {
+      document.title = "The Poison Wood: a free adventure for level 3–5";
+      root.append(make("h1", "", "The Poison Wood"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 3 to 5 · about 3 hours · three baby dragons · follows The Withering Grove (or play it on its own)"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Green dragons are liars and tricksters, even as babies. The three hatchlings bicker, boast and tell fibs. They're dangerous, but they're also children.",
+        "The poison is the big danger: green mist, sickly plants, and creatures that bite. A hero who thinks to cover their mouth with a wet cloth should get Advantage on poison saves.",
+        "The heroes can fight the hatchlings, or trick them, or find their mother (who left them) and convince them to leave the forest. The best ending is clever, not bloody.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Thorne, the druid from The Withering Grove, sends a message by crow: his forest is dying again. This time it's not axes. The trees are turning grey, the stream runs green, and a sweet, sickly mist drifts between the trunks. Deep in the forest, under the roots of a fallen tree, three green dragon eggs hatched a month ago. Their mother, an old green dragon, laid them there and flew away, as green dragons do. The three hatchlings, Venom, Sly and Little Bramble, have been breathing poison on everything, because they're bored, and hungry, and because it's fun to watch things wilt. An ettercap (a spider-creature who loves poison) has moved in beside them and is feeding them stories about how they'll rule the whole forest one day. If nobody stops them, the forest will be a poisoned swamp by the end of the summer.");
+      h.para("Reward: 300 gp from the villages around the forest, Thorne's gratitude, and the dragons' hoard (they've already started one: it's mostly shiny buttons, but not all).");
+
+      h.heading("The three hatchlings");
+      h.bullets([
+        "Venom is the biggest and the bossiest. She wants to be queen of the forest. Flatter her and she listens.",
+        "Sly lies about everything, constantly, for fun. Every second thing he says is untrue. He knows where their mother went.",
+        "Little Bramble is the smallest and secretly likes flowers. If she's treated kindly, she'll tell the heroes everything, and might even refuse to fight."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The poisoned path");
+      h.read("Thorne meets you at the edge of the forest, looking ten years older than last time. His bear, Bramble, sniffs at your boots. \"Follow the grey,\" he says, pointing. The path into the forest is lined with dead ferns. The leaves on the trees are grey and curled. A green mist hangs in the hollows, sweet-smelling and sickly, and the birdsong has stopped. Then something buzzes. Wasps as big as hawks come droning out of a rotting tree, and the ground ripples with snakes.");
+      h.checks([
+        ["Constitution save (the mist)", "12", "Heroes who walk through the green mist without covering their mouths are Poisoned until they rest. A wet cloth over the mouth gives Advantage."],
+        ["Nature (the poison)", "13", "This is dragon poison: green dragons breathe it. Something young: the poison is weak and patchy, like it was breathed for fun."],
+        ["Survival (the trail)", "14", "Claw prints, small ones, three different sizes, all heading toward the old fallen oak in the heart of the forest."]
+      ]);
+      root.append(encounterCard("poisonpath", level, size, [
+        "Giant wasps and venomous snakes have gone mad from the poison: they attack anything that moves.",
+        "Level 5 heroes also meet a swarm of venomous snakes pouring out of a hollow log.",
+        "The : squares are poison mist (Constitution save DC 12 on entering, or Poisoned). The forest is 🌘 dim.",
+        "Map: The Poisoned Path (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The ettercap's grove");
+      h.read("The trees close in. Thick grey webs hang between them like curtains, and in the webs are wrapped bundles: deer, birds, a very unhappy badger. A voice clicks and hisses from above: \"Visitors for the little masters? How kind. They do get so hungry.\" Down a silk line comes a creature like a spider with a man's shape: grey, long-fingered, with eight glittering eyes. The ettercap. \"Go home,\" it whispers. \"The forest belongs to the dragons now. And to me.\"");
+      h.checks([
+        ["Insight (the ettercap)", "13", "It's using the hatchlings: it wants a poisoned forest full of webs, and it's telling them lies to keep them breathing poison."],
+        ["Athletics or a blade (free the trapped animals)", "10", "Cutting a bundle free takes an action. The badger is very grateful (and bites the ettercap)."],
+        ["Persuasion or Intimidation", "16", "The ettercap is a coward under all that clicking. A hero who stands up to it makes it flee: it'll warn the dragons, though."]
+      ]);
+      root.append(encounterCard("webgrove", level, size, [
+        "The Ettercap spins webs that Restrain and bites with poison. Giant Spiders hang above, waiting to drop.",
+        "Level 4 and 5 heroes face more giant spiders, the ettercap's pets.",
+        "The : squares are webs (difficult terrain; DC 12 Dexterity save or Restrained). Fire burns them away.",
+        "Map: The Ettercap's Grove (comes with the fight button)."
+      ]));
+      h.para("Treasure: in the ettercap's nest, a traveller's pack (80 gp and a Potion of Healing) and an antidote kit (cures Poisoned once).");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The hatchlings' den");
+      h.read("The old fallen oak is enormous, and under its roots is a hollow full of broken eggshells as big as shields, piles of stolen buttons and spoons, and three green dragons, each the size of a pony. They're arguing. \"It's MY turn to breathe on the squirrel!\" \"You had the last squirrel!\" \"There aren't any squirrels LEFT!\" Then they see you, and three long necks swing round. \"Ooh,\" says the biggest. \"Something new to poison.\" The smallest one, hiding behind the others, is holding a daisy.");
+      h.checks([
+        ["Persuasion (flatter Venom)", "15", "\"A queen needs a kingdom that's ALIVE.\" Venom thinks about it. If the heroes promise to find her a better kingdom, she might lead her siblings away."],
+        ["Insight (Sly)", "14", "Sly lies, but his lies give things away. Catch him in one and he admits their mother lives in the Mistfen marshes, far to the south."],
+        ["Kindness (Little Bramble)", "no roll", "A hero who notices the daisy and offers Little Bramble a flower gets a friend: she won't fight, and she tries to stop the others."]
+      ]);
+      root.append(encounterCard("hatchery", level, size, [
+        "Each hatchling uses the Green Dragon Wyrmling stat block. Their poison breath recharges, so they don't use it every turn.",
+        "At level 3, only Venom fights (the others hide). At level 4, Venom and Sly. At level 5, all three (unless Little Bramble has been befriended: then only two). Bigger parties also face the ettercap's spiders and the snakes that nest in the roots.",
+        "Hatchlings who are badly hurt fly away, crying for their mother. They never fight to the death.",
+        "The ## squares are the giant oak's roots. The 🌑 squares under the roots are dark.",
+        "Map: The Hatchlings' Den (comes with the fight button)."
+      ]));
+      h.para("Treasure: the dragons' baby hoard holds 200 gp in coins, a silver locket, a jewelled spoon (50 gp), and a lot of buttons. One hero can take a Rare magic item of your choice from the Library, if your table uses them, or two Uncommon ones.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("Whether they flew away or were led south to the Mistfen marshes, the hatchlings are gone, and the forest begins to heal. Thorne walks with you through the trees as the green mist thins and the first birds come back. He stops at a grey oak and puts his hand on its bark, and as you watch, a single green leaf unfurls. \"Twice now,\" he says quietly. \"The forest won't forget.\" A month later, a parcel arrives for you. Inside, wrapped in a leaf, is a daisy, pressed flat, and a note in very wobbly handwriting: THANK YOU. LOVE, LITTLE BRAMBLE.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Their mother in the Mistfen marshes is very much NOT a baby. She'll want to know who chased her children away.",
+        "The ettercap escaped, and it knows where other dragon eggs are hidden.",
+        "Little Bramble keeps sending letters. In the last one, she asks if she can come and live with the heroes. She's growing fast."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["poisonpath", "webgrove", "hatchery"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for a clever, peaceful ending too). Gold: 300 from the villages, 80 from the ettercap's nest, 200 and the spoon from the hoard.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Poison Wood is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -3596,6 +3697,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.poisonwood = [3, 4, 5];
     STORY_LEVELS.giantfeast = [3, 4, 5];
     STORY_LEVELS.sisters = [3, 4, 5];
     STORY_LEVELS.pyramid = [3, 4, 5];

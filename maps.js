@@ -2377,6 +2377,68 @@ const PREMADE_MAPS = [
       "TT.......TT.......TT",
       "TTTTTTTT....TTTTTTTT"
     ]
+  },
+  // ---- Maps for "The Honey Thieves" (adventure.html?story=honey) ----
+  {
+    key: "beeton-green",
+    name: "🐝 Beeton Green",
+    about: "A village green with round cottages, beehives and a duck pond.",
+    level: "The Honey Thieves, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "##..##....##....##..",
+      "##..##....##....##..",
+      "S.....T.......T.....",
+      "...T.......~~....T..",
+      "..........~~~~......",
+      "...T.......~~....T..",
+      ".....T.......T......",
+      "##....##....##....##",
+      "##....##....##....##"
+    ]
+  },
+  {
+    key: "bear-cave",
+    name: "🐻 The Bear's Cave",
+    about: "A cave in a hillside, half hidden by brambles, with a sunny clearing in front.",
+    level: "The Honey Thieves, scene 2",
+    ground: "grass",
+    fog: false,
+    light: [["dark", 6, 0, 8, 3]],
+    monsters: {},
+    rows: [
+      "#####........#######",
+      "####..........######",
+      "###............#####",
+      "T..T....:.......T..T",
+      "S...................",
+      "T....T.....:....T...",
+      "TT.......T........TT",
+      "TTT....TT.....T..TTT"
+    ]
+  },
+  {
+    key: "gang-barn",
+    name: "🛖 The Gang's Barn",
+    about: "An old barn by the river, stacked high with stolen honey jars.",
+    level: "The Honey Thieves, scene 3",
+    ground: "wood",
+    fog: false,
+    light: [["dim", 1, 1, 13, 6]],
+    monsters: {},
+    rows: [
+      "###############~~~~~",
+      "#TT....TT....T#~~~~~",
+      "#............T#~~~~~",
+      "S......::......~~~~~",
+      "#.............#.~~~~",
+      "#TT....TT.....#~~~~~",
+      "#TT...........#~~~~~",
+      "###############~~~~~"
+    ]
   }
 ];
 

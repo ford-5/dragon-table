@@ -3567,6 +3567,96 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  honey: {
+    title: "🍯 The Honey Thieves",
+    about: "Every jar of honey vanished before the Honey Fair, and everyone blames a bear. It wasn't the bear.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Beeton",
+        text: "Beeton is a village of beekeepers, and tomorrow is the Honey Fair. But last night, every jar of honey in the village vanished: three hundred jars! The air is full of furious bees, villagers are running about with pots on their heads, and sticky paw prints lead from the empty honey store toward the woods. \"It was Grumpy Gertrude, the old bear!\" shouts a man in a badger-fur hat. \"Get your pitchforks!\"",
+        choices: [
+          { text: "Look closely at the paw prints", check: "Investigation", dc: 11, pass: "fakes", fail: "bees" },
+          { text: "Light a smoky fire to calm the bees", check: "Nature", dc: 12, pass: "calm", fail: "bees" }
+        ]
+      },
+      fakes: {
+        scene: "Fake prints",
+        text: "Every print is exactly the same: left foot and right foot identical. And inside each one is the mark of a boot nail. Somebody was WEARING bear paws. When you look up, the man in the badger-fur hat has vanished. Then the bees find you.",
+        choices: [{ text: "Fight off the bees", fight: { map: "beeton-green", monsters: [["Swarm of Insects", 1]] }, win: "cave" }]
+      },
+      calm: {
+        scene: "Sleepy bees",
+        text: "Damp leaves on a little fire make thick smoke, and the bees drift away, sleepy and calm. A beekeeper thanks you with a little jar of healing honey (it works just like a Potion of Healing). Now: the paw prints.",
+        gain: { items: ["Potion of Healing"] },
+        choices: [{ text: "Follow the prints to the woods", go: "cave" }]
+      },
+      bees: {
+        scene: "BZZZZ",
+        text: "A cloud of furious bees streams toward you, buzzing!",
+        choices: [{ text: "Fight off the bees", fight: { map: "beeton-green", monsters: [["Swarm of Insects", 1]] }, win: "cave" }]
+      },
+      cave: {
+        scene: "Grumpy Gertrude",
+        text: "The prints lead to a cave in a hillside. Outside it, a big black bear with a grey muzzle is eating berries in the sun while two cubs tumble around her feet. She sees you and stands up on her back legs, very tall, and growls: go away.",
+        choices: [
+          { text: "Back away slowly and offer her a fish from your pack", check: "Animal Handling", dc: 13, pass: "friend", fail: "bear" },
+          { text: "Stand your ground", go: "bear" }
+        ]
+      },
+      friend: {
+        scene: "A grumpy friend",
+        text: "Gertrude sniffs the fish, snatches it, and sits back down with a satisfied grunt. You peek past her into the cave: no honey, no jars, no sticky fur. Just berries and bones. And right at the cave mouth, the fake paw prints turn into boot prints, heading for the river.",
+        choices: [{ text: "Follow the boot prints", go: "barn" }]
+      },
+      bear: {
+        scene: "A mother bear",
+        text: "Gertrude charges, roaring, to protect her cubs!",
+        choices: [{ text: "Fight (just until she backs off)", fight: { map: "bear-cave", monsters: [["Black Bear", 1]] }, win: "boots" }]
+      },
+      boots: {
+        scene: "Not the bear",
+        text: "Gertrude backs into her cave with her cubs, growling. You feel terrible. There's no honey in there at all. And at the cave mouth, the paw prints turn into boot prints, heading for the river.",
+        choices: [{ text: "Follow the boot prints", go: "barn" }]
+      },
+      barn: {
+        scene: "The Honey Badger Gang",
+        text: "An old barn leans over the river, a sticky cart outside. Through a crack, you see honey jars stacked to the roof, and four crooks in badger-fur hats eating honey with their fingers. Beside them: boots with wooden bear paws nailed to the soles. Their leader, the man from the village green, grins. \"Tomorrow we sell it all at the fair, double price! And the bear gets the blame!\"",
+        choices: [
+          { text: "Shout: \"THE BEES ARE COMING!\"", check: "Deception", dc: 12, pass: "river", fail: "gang" },
+          { text: "Wedge the barn door shut and fetch the village", check: "Athletics", dc: 12, pass: "trapped", fail: "gang" }
+        ]
+      },
+      river: {
+        scene: "Into the river!",
+        text: "\"BEES?\" The crooks shriek and dive out of the window into the river, all except the leader, who grabs a jar of the Queen's Gold and tries to run past you.",
+        choices: [{ text: "Stop him", fight: { map: "gang-barn", monsters: [["Tough", 1]] }, win: "won" }]
+      },
+      trapped: {
+        scene: "Trapped!",
+        text: "You jam a plank against the barn door. The crooks bang and shout and kick, but it holds. By the time they break through, the whole village is outside with pitchforks, and the bees, for some reason, are with them. The leader takes one look and sits down. \"Fair cop.\"",
+        choices: [{ text: "Take the honey home", go: "won" }]
+      },
+      gang: {
+        scene: "Sticky crooks",
+        text: "\"Who's there?\" Two crooks burst out of the barn, sticky fists raised!",
+        choices: [{ text: "Fight!", fight: { map: "gang-barn", monsters: [["Tough", 2]] }, win: "won" }]
+      },
+      won: {
+        scene: "Three hundred jars",
+        text: "The Honey Badger Gang ends up in the village stocks, with honey on their noses and the bees taking turns to visit them. You cart three hundred jars of honey back to Beeton. The gang's money box has a few coins in it.",
+        gain: { gp: 35 },
+        choices: [{ text: "Go to the Honey Fair", go: "ending" }]
+      },
+      ending: {
+        scene: "The Honey Fair",
+        text: "The Honey Fair is the best one ever. At noon, the whole village walks up to Gertrude's cave with a basket of fish and honeycomb and a note that says SORRY, and a grumpy, happy rumble comes from inside. The Beekeepers' Guild pays you and gives you a jar of the Queen's Gold. And that evening, two bear cubs are seen at the edge of the fair, eating honey cakes that someone left out for them.",
+        gain: { gp: 60, items: ["A jar of the Queen's Gold honey"] },
+        end: true
+      }
+    }
   }
 };
 

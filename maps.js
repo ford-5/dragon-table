@@ -2439,6 +2439,71 @@ const PREMADE_MAPS = [
       "#TT...........#~~~~~",
       "###############~~~~~"
     ]
+  },
+  // ---- Maps for "The Burning Forge" (adventure.html?story=forge), levels 3-5 ----
+  {
+    key: "ash-road",
+    name: "🌫️ The Ash Road",
+    about: "A mountain road grey with ash, with steaming streams of melted snow.",
+    level: "The Burning Forge, scene 1",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 20, 9]],
+    monsters: {},
+    rows: [
+      "####....~~....######",
+      "###.....~~.........#",
+      "S.......~~...:......",
+      "....:....~~.........",
+      ".........~~....T....",
+      "...T......~~........",
+      "......:...~~...:....",
+      "#.........~~.......#",
+      "##........~~......##"
+    ]
+  },
+  {
+    key: "forge-floor",
+    name: "⚒️ The Forge Floor",
+    about: "A huge forge cavern lit by rivers of lava, full of anvils and coal heaps.",
+    level: "The Burning Forge, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8], ["bright", 6, 1, 2, 8], ["bright", 12, 1, 2, 8]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..T...::....::..T.#",
+      "#......::....::....#",
+      "S..T...::....::..T.#",
+      "#..................#",
+      "#..T...::....::..T.#",
+      "#......::....::....#",
+      "#..T...::....::..T.#",
+      "#..................#",
+      "#########..#########"
+    ]
+  },
+  {
+    key: "salamander-hall",
+    name: "🔥 The Salamander's Hall",
+    about: "An old dwarf throne room turned into an oven, with a portal of fire where the throne was.",
+    level: "The Burning Forge, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["bright", 12, 2, 6, 5]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..##..........##..#",
+      "#..................#",
+      "#...........::.....#",
+      "S..........:##:....#",
+      "#...........::.....#",
+      "#..................#",
+      "#..##..........##..#",
+      "####################"
+    ]
   }
 ];
 

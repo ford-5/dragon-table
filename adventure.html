@@ -70,6 +70,7 @@
           <option value="sisters">🧜 The Three Sisters of the Deep</option>
           <option value="giantfeast">🍖 The Giant&#39;s Feast</option>
           <option value="poisonwood">🐉 The Poison Wood</option>
+          <option value="forge">🔥 The Burning Forge</option>
           </optgroup>
         </select>
       </label>
@@ -265,7 +266,11 @@
       // The Honey Thieves
       bees: { title: "Angry Bees", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Swarm of Insects", "Giant Wasp"], mode: "round", map: "beeton-green" },
       bearcave: { title: "The Bear's Cave", target: "low", fraction: 1, perHeroCap: 1, core: [["Black Bear", 1]], fillers: ["Giant Badger"], mode: "round", map: "bear-cave" },
-      gangbarn: { title: "The Honey Badger Gang", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Tough", 2]], core2: [["Tough", 2], ["Giant Badger", 2]], fillers: ["Tough", "Giant Badger"], mode: "round", map: "gang-barn" }
+      gangbarn: { title: "The Honey Badger Gang", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Tough", 2]], core2: [["Tough", 2], ["Giant Badger", 2]], fillers: ["Tough", "Giant Badger"], mode: "round", map: "gang-barn" },
+      // The Burning Forge (levels 3-5)
+      ashroad: { title: "The Ash Road", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Hell Hound", 1]] }, fillers: ["Magma Mephit", "Magmin"], mode: "round", map: "ash-road" },
+      forgefloor: { title: "The Forge Floor", target: "low", fraction: 1, perHeroCap: 1, core: [], coreByLevel: { 4: [["Hell Hound", 1], ["Magmin", 2]], 5: [["Hell Hound", 2]] }, fillers: ["Hell Hound", "Magmin", "Magma Mephit"], mode: "round", map: "forge-floor" },
+      salamander: { title: "The Salamander Lord", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Hell Hound", 1], ["Magma Mephit", 1]], coreByLevel: { 3: [["Hell Hound", 1], ["Magma Mephit", 1]], 4: [["Hell Hound", 2]], 5: [["Salamander", 1]] }, fillers: ["Hell Hound", "Magmin", "Magma Mephit"], mode: "round", map: "salamander-hall" }
     };
 
     function findMonster(name) {
@@ -425,7 +430,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -3776,6 +3781,101 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE BURNING FORGE (levels 3-5, written for Dragon Table)
+    // The fire portal opened again, under the greatest forge in the mountains.
+    // =====================================================================
+    function buildForge(level, size, root, h) {
+      document.title = "The Burning Forge: a free adventure for level 3–5";
+      root.append(make("h1", "", "The Burning Forge"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 3 to 5 · about 3 hours · fire creatures and a salamander lord · follows The Fire Portal (or play it on its own)"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Heat is everywhere: metal armour gets hot, water hisses away, sweat runs into everyone's eyes. Describe it!",
+        "Juniper the apprentice wizard (from The Fire Portal) is back. She feels terrible about this, she's much more careful now, and she knows how to close a portal (she's done it once!).",
+        "Hell hounds breathe fire, and the salamander's tail grabs and burns. Remind the players that fire resistance and cold spells are gold here.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Under the mountain of Ironpeak lies the Great Forge, where the dwarves have made the finest swords and shields for five hundred years. Its furnaces were always heated by a deep, hot spring of lava. But the old scroll that Juniper Wick misread in The Fire Portal had a second page, and a dwarf smith, Brokk Hammerhand, found it and read it out loud to see what would happen. He opened a portal to the Plane of Fire, right inside the Great Forge. Out came hell hounds, magmin, mephits, and worst of all, a salamander named Lord Pyrrhax, a fiery serpent-person who has declared the Great Forge his palace. He's made the dwarves work day and night, forging him a burning crown. Juniper has come to put things right, and she needs bodyguards.");
+      h.para("Reward: 300 gp from the dwarves of Ironpeak, any weapon or shield from the Great Forge for each hero (normal ones, beautifully made), and Juniper's thanks.");
+
+      h.heading("Heat (keep it simple)");
+      h.bullets([
+        "Heroes in heavy metal armour make a DC 10 Constitution save at the end of each fight, or gain 1 level of Exhaustion until they cool off (a Short Rest with water).",
+        "The ☀️ squares on these maps are lava cracks and furnaces: anyone who ends their turn there takes 2d6 fire damage.",
+        "To close the portal, Juniper needs three rounds next to it, reading. Someone has to keep the fire creatures off her."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The ash road");
+      h.read("The road up Ironpeak used to be busy with carts of iron and coal. Now it's grey with ash, and the snow on the mountain has melted into steaming streams. Juniper Wick walks beside you in a new purple robe (fireproof, she says, proudly) clutching a scroll. \"I'm SO sorry,\" she says, for the fifth time. \"I should have burned that scroll. Well. It's sort of burning everything else now.\" Smoke pours from the great gates of the dwarf hall. Then the ash at your feet stirs, and little creatures of fire and lava rise out of it, giggling.");
+      h.checks([
+        ["Arcana (Juniper's scroll)", "13", "The scroll says the portal can be closed by reading it backwards, the same as last time, but it needs three rounds and a quiet place next to the portal."],
+        ["Perception (the ash)", "13", "The heroes spot the creatures stirring before they rise: no Surprise."],
+        ["Survival (the safe path)", "12", "The heroes find a path along the cool streams, where the fire creatures won't follow."]
+      ]);
+      root.append(encounterCard("ashroad", level, size, [
+        "Magma mephits spit lava and magmin burst into flame when beaten. Level 5 heroes also face a hell hound, sniffing for strangers.",
+        "The ~ squares are melted-snow streams: fire creatures won't enter them.",
+        "Map: The Ash Road (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The forge floor");
+      h.read("Inside the mountain, the Great Forge is a cavern as big as a cathedral, lit red by rivers of lava. Dozens of dwarves are working at anvils, hammering, sweating, their beards singed, while magmin waddle among them, setting fire to anything that's not stone. At the far end, guarding the stairs to the upper hall, two huge black dogs with smouldering red eyes pace back and forth. Smoke curls from their noses. A dwarf with a burnt beard and very sad eyes grabs your arm. \"I'm Brokk,\" he whispers. \"This is all my fault.\"");
+      h.checks([
+        ["Persuasion (rally the dwarves)", "14", "\"Put down your hammers!\" The dwarves stop working and join the fight with their tools: one hell hound is kept busy for the whole fight."],
+        ["Investigation (the forge)", "13", "The dwarves are forging a crown of fire for Lord Pyrrhax. If it's finished, it will make him much stronger. Throwing it into a cold water barrel ruins it."],
+        ["Stealth (sneak past the hounds)", "16", "Hell hounds have an excellent nose. Very hard, but a hero who succeeds gets to the stairs unseen."]
+      ]);
+      root.append(encounterCard("forgefloor", level, size, [
+        "Hell Hounds breathe fire (a cone) and bite with burning jaws. They hunt in pairs at level 5.",
+        "Magmin and mephits cause chaos around the anvils.",
+        "The ☀️ squares are lava channels (2d6 fire damage if you end your turn there). The T squares are anvils and coal heaps.",
+        "Map: The Forge Floor (comes with the fight button)."
+      ]));
+      h.para("Treasure: the dwarves press a Potion of Fire Resistance into each hero's hand (resistance to fire damage for 1 hour), and Brokk gives them a pouch of rough gems (100 gp).");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The salamander lord");
+      h.read("The upper hall was the dwarf king's throne room. Now it's an oven. A crackling, spinning portal of fire hangs in the air where the throne used to be, and the walls glow red. Coiled in front of it, on a heap of half-melted gold, is a creature with the upper body of a man and the long, scaled body of a burning serpent. His eyes are white-hot, and he wears a half-finished crown of fire. \"Ahh,\" hisses Lord Pyrrhax. \"More servants. Kneel, and you may keep your skins. Mostly.\" Juniper unrolls her scroll with shaking hands. \"I need three rounds,\" she whispers. \"Keep him off me.\"");
+      h.checks([
+        ["Juniper reads the scroll", "3 rounds", "Juniper must stand next to the portal for three full rounds without taking damage. If she's hit, the round doesn't count. When the third round ends, the portal pulls every fire creature back through."],
+        ["Deception (\"your crown is ready, my lord!\")", "16", "Pyrrhax turns to look. Juniper gets a free round of reading."],
+        ["Athletics (water barrels)", "12", "The dwarves left water barrels by the door. Throwing one at a fire creature deals 2d6 cold damage (and a lot of steam)."]
+      ]);
+      root.append(encounterCard("salamander", level, size, [
+        "Level 3 and 4: Lord Pyrrhax stays by the portal, shouting orders; his hell hounds and mephits fight. When they fall, he retreats through the portal himself.",
+        "Level 5: Pyrrhax fights with the Salamander stat block: his fire spear and burning tail are deadly. When the portal closes, he's pulled back through, screaming.",
+        "Bigger parties face more of his hounds and fire creatures.",
+        "The ☀️ squares are the portal's blazing heat. The ## is the portal itself.",
+        "Map: The Salamander's Hall (comes with the fight button)."
+      ]));
+      h.para("Treasure: the heap of half-melted gold (200 gp once it's cooled, the dwarves let you keep it), and the unfinished fire crown, which Juniper says is far too dangerous to keep and drops in the deepest lava. One hero can take a Rare magic item of your choice from the Library, if your table uses them, or two Uncommon ones.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("The portal shrinks with a roar, a howl and a pop, and the hall goes suddenly, wonderfully cool. Every lava river in the Great Forge dims to a gentle glow. When you come down the stairs, the dwarves are already cheering, banging their hammers on their anvils like a hundred bells. That night, they relight their furnaces the old way, and the first thing they forge is a medal for each of you. Brokk Hammerhand makes Juniper's, and engraves on the back: FOR CLOSING DOORS. And under it, much smaller: AND NEVER READING SCROLLS OUT LOUD AGAIN.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Lord Pyrrhax swore revenge as he was pulled back. Salamanders have long memories, and there may be a third page of that scroll somewhere.",
+        "The dwarves want to forge each hero something special, if the heroes can bring them a piece of a fallen star.",
+        "Juniper's master has decided she should become a proper adventurer. With the heroes. Supervised. Closely."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["ashroad", "forgefloor", "salamander"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 300 from Ironpeak, 100 in gems from Brokk, 200 from the cooled gold, and a dwarf-forged weapon or shield each.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Burning Forge is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -3795,6 +3895,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.forge = [3, 4, 5];
     STORY_LEVELS.poisonwood = [3, 4, 5];
     STORY_LEVELS.giantfeast = [3, 4, 5];
     STORY_LEVELS.sisters = [3, 4, 5];

@@ -3657,6 +3657,82 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  forge: {
+    title: "🔥 The Burning Forge",
+    about: "Level 3–5: the fire portal opened again under a dwarf forge, and a salamander lord wants to stay forever.",
+    minLevel: 3,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "The ash road",
+        text: "Juniper Wick, the apprentice wizard, walks beside you up the mountain in a new fireproof purple robe, clutching a scroll. \"I'm SO sorry,\" she says. \"The scroll had a second page. A dwarf smith read it out loud. Now there's a fire portal in the Great Forge, and a salamander lord who thinks it's his palace.\" Smoke pours from the dwarf gates ahead. Then the ash at your feet stirs, and little creatures of lava rise out of it, giggling.",
+        choices: [
+          { text: "Lead Juniper along the cool streams", check: "Survival", dc: 12, pass: "gates", fail: "ash" },
+          { text: "Fight your way to the gates", go: "ash" }
+        ]
+      },
+      ash: {
+        scene: "Fire creatures",
+        text: "A magma mephit and a magmin come bouncing at you, cackling and spitting sparks!",
+        choices: [{ text: "Fight!", fight: { map: "ash-road", monsters: [["Magma Mephit", 1], ["Magmin", 1]] }, win: "gates" }]
+      },
+      gates: {
+        scene: "The Great Forge",
+        text: "Inside the mountain, the Great Forge glows red with rivers of lava. Dwarves hammer at anvils, beards singed, while magmin waddle among them setting fire to things. Two huge black dogs with smouldering eyes guard the stairs. A dwarf with a burnt beard grabs your arm. \"I'm Brokk. This is all my fault.\"",
+        choices: [
+          { text: "\"Dwarves of Ironpeak! Put down your hammers!\"", check: "Persuasion", dc: 14, pass: "rally", fail: "hounds" },
+          { text: "Sneak past the hounds", check: "Stealth", dc: 16, pass: "gems", fail: "hounds" }
+        ]
+      },
+      rally: {
+        scene: "The dwarves rise",
+        text: "A hundred dwarves drop their work and charge the fire creatures with hammers and tongs. In the chaos, only one hell hound comes for you.",
+        choices: [{ text: "Fight the hell hound", fight: { map: "forge-floor", monsters: [["Hell Hound", 1]] }, win: "gems" }]
+      },
+      hounds: {
+        scene: "Hell hounds",
+        text: "The hounds smell you. They turn, smoke pouring from their noses, and the first one breathes a cone of fire!",
+        choices: [{ text: "Fight!", fight: { map: "forge-floor", monsters: [["Hell Hound", 1], ["Magmin", 1]] }, win: "gems" }]
+      },
+      gems: {
+        scene: "Brokk's gift",
+        text: "Brokk presses a pouch of rough gems and a potion into your hand. \"For fire,\" he says. \"You'll need it upstairs.\"",
+        gain: { gp: 100, items: ["Potion of Healing"] },
+        choices: [{ text: "Climb to the upper hall", go: "hall" }]
+      },
+      hall: {
+        scene: "Lord Pyrrhax",
+        text: "The throne room is an oven. A spinning portal of fire hangs where the throne was. Coiled in front of it on a heap of melted gold is a creature with a man's upper body and a long, burning serpent's tail. \"Ahh,\" hisses Lord Pyrrhax. \"More servants. Kneel.\" Juniper unrolls her scroll. \"Three rounds,\" she whispers. \"Keep him off me.\"",
+        choices: [
+          { text: "\"My lord! Your crown is ready downstairs!\"", check: "Deception", dc: 16, pass: "distracted", fail: "guard" },
+          { text: "Stand in front of Juniper", go: "guard" }
+        ]
+      },
+      distracted: {
+        scene: "A crown?",
+        text: "Pyrrhax's white-hot eyes swing to the door. \"My crown?\" Juniper reads faster than you've ever heard anyone read. The portal begins to shrink. Pyrrhax realises the trick and lunges, but his hell hound gets there first.",
+        choices: [{ text: "Hold off the hound", fight: { map: "salamander-hall", monsters: [["Hell Hound", 1]] }, win: "closed" }]
+      },
+      guard: {
+        scene: "Three rounds",
+        text: "Pyrrhax roars and sends his creatures at Juniper. You stand in the way.",
+        choices: [{ text: "Protect Juniper", fight: { map: "salamander-hall", monsters: [["Hell Hound", 1], ["Magma Mephit", 1]] }, win: "closed" }]
+      },
+      closed: {
+        scene: "POP",
+        text: "Juniper reads the last word. The portal shrinks with a roar and a howl, and every fire creature is sucked back through, Lord Pyrrhax last of all, screaming. The hall goes suddenly, wonderfully cool. The heap of melted gold cools too.",
+        gain: { gp: 200 },
+        choices: [{ text: "Go down to the dwarves", go: "ending" }]
+      },
+      ending: {
+        scene: "Medals",
+        text: "The dwarves bang their hammers on their anvils like a hundred bells. That night they relight their furnaces the old way, and the first thing they forge is a medal for each of you. Juniper's says on the back: FOR CLOSING DOORS. And under it, much smaller: AND NEVER READING SCROLLS OUT LOUD AGAIN. Ironpeak pays you, and each of you may pick a dwarf-forged weapon.",
+        gain: { gp: 300, items: ["A dwarf-forged medal"] },
+        end: true
+      }
+    }
   }
 };
 

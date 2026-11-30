@@ -16,7 +16,7 @@
 // ⚠️ When you add a new page or file to the app, add it to APP_FILES below too,
 //    and change CACHE_NAME (v1 → v2) so phones fetch the new list.
 // =====================================================================
-const CACHE_NAME = "dragon-table-v64";
+const CACHE_NAME = "dragon-table-v65";
 
 const APP_FILES = [
   "./",

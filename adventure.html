@@ -50,6 +50,7 @@
           <option value="tower">🧙 The Muddled Wizard&#39;s Tower</option>
           <option value="delve">💎 The Deep Delve</option>
           <option value="valley">🦖 The Lost Valley</option>
+          <option value="ball">🎭 The Masked Ball</option>
         </select>
       </label>
       <label>Heroes
@@ -176,7 +177,11 @@
       // The Lost Valley
       jungle: { title: "Into the Jungle", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Giant Lizard", "Giant Venomous Snake"], mode: "round", map: "jungle-edge" },
       apes: { title: "The Ape Ruins", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Ape", "Baboon"], mode: "round", map: "ape-ruins" },
-      dino: { title: "The Allosaurus", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Ape", 2]], core2: [["Allosaurus", 1]], fillers: ["Giant Lizard", "Ape"], mode: "round", map: "balloon-clearing" }
+      dino: { title: "The Allosaurus", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Ape", 2]], core2: [["Allosaurus", 1]], fillers: ["Giant Lizard", "Ape"], mode: "round", map: "balloon-clearing" },
+      // The Masked Ball
+      ballroom: { title: "Brawl in the Ballroom", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Tough", "Warrior Infantry"], mode: "round", map: "ballroom" },
+      rooftops: { title: "The Rooftop Chase", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Scout", "Giant Bat"], mode: "round", map: "rooftops" },
+      clocktower: { title: "The Clock Tower", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Spy", 1]], core2: [["Spy", 1], ["Tough", 2]], fillers: ["Tough", "Guard"], mode: "round", map: "clock-tower" }
     };
 
     function findMonster(name) {
@@ -328,7 +333,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -2083,6 +2088,105 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE TWENTIETH ADVENTURE: THE MASKED BALL (written for Dragon Table)
+    // A heist at a party, a chase over the rooftops, and a thief with a reason.
+    // =====================================================================
+    function buildBall(level, size, root, h) {
+      document.title = "The Masked Ball: a free starter adventure";
+      root.append(make("h1", "", "The Masked Ball"));
+      root.append(make("div", "ps-sub", "A twentieth free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · a heist and a mystery"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Let the heroes dress up! Ask each player what mask their hero wears to the ball. It's a great way to start.",
+        "This is a mystery: the thief isn't who anyone expects, and she has a good reason. The ending is the players' choice.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Countess Isadora Vane is the richest person in the city of Silverport. Every year she throws a masked ball, and every year she wears the Starfall Necklace: seven sapphires as blue as the night sky. This year, she's hired the heroes as secret guards, disguised as guests, because she's received a note: \"The stars will fall tonight.\" At midnight, the lights go out, a fight breaks out, and when the candles are lit again, the necklace is gone. The thief is the Countess's own niece, Lady Wren Vane, who wears a black cat mask and climbs like a cat too. She knows a secret: the Countess's grandfather stole the sapphires from the miners of Bluehollow, who've been poor ever since. Wren wants to give them back.");
+      h.para("Reward: 80 gp from the Countess (if the necklace is returned to her), or the miners' everlasting thanks and a small fortune in friendship (if it goes to Bluehollow). Either way, the heroes get the reward for catching the thief.");
+
+      h.heading("Clues at the ball");
+      h.bullets([
+        "Investigation DC 11: a single black cat whisker (fake, from a mask) by the fuse box for the lamps.",
+        "Insight DC 12: Lady Wren Vane, the Countess's niece, keeps glancing at the necklace and frowning, not admiring it.",
+        "History DC 13: the Starfall sapphires came from the Bluehollow mines, sixty years ago. The Vane family got rich very suddenly after that.",
+        "Perception DC 12: a cat-masked guest slips out onto the balcony a minute before midnight."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Brawl in the ballroom");
+      h.read("The ballroom of Vane Manor glitters with a thousand candles and three huge crystal chandeliers. Guests in silks and feathers and glittering masks dance to a string quartet. Countess Isadora Vane, in a golden mask, wears the Starfall Necklace, and every time she turns, its seven sapphires flash like blue stars. You mingle, you watch, you try not to eat too many little cakes. Then the great clock begins to strike midnight. On the twelfth stroke, every light in the room goes out at once. Someone screams. Glass smashes. And in the dark, a group of very large \"guests\" start throwing punches.");
+      h.checks([
+        ["Perception (in the dark)", "13", "A hero sees a slim shape in a cat mask leap from the balcony rail into the night."],
+        ["Investigation (the fuse box)", "11", "The lamps were put out from one place, by someone who knew the house well. A fake cat whisker is caught in the lever."],
+        ["Persuasion (calm the guests)", "12", "The panicked guests stop running into each other: the heroes can move freely."]
+      ]);
+      root.append(encounterCard("ballroom", level, size, [
+        "The brawlers are Toughs and hired soldiers, paid to cause chaos. They don't know who hired them: someone in a cat mask paid them in silver.",
+        "The fight starts in the dark. When someone relights the chandeliers (an action, Athletics DC 10 to reach one), the room turns ☀️ bright.",
+        "The T squares are banquet tables and the band's platform.",
+        "Map: The Ballroom (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The rooftop chase");
+      h.read("You burst out onto the balcony. The night is cool and full of stars. Across the rooftops of Silverport, a slim figure in a black cat mask runs, leaps and swings from chimney to chimney, the necklace flashing in her hand. She turns, gives you a little bow, and runs on. You climb after her, onto the slippery slate roofs, with the cobbles of the street far below. Then her lookouts, on the next roof, raise their bows.");
+      h.checks([
+        ["Acrobatics or Athletics (the chase)", "12", "Three successes before three failures: the heroes keep up with the thief. Three failures: they lose her, but find her trail later."],
+        ["Perception (where she's going)", "11", "She's heading for the old clock tower by the harbour, where a lamp is burning in the window."],
+        ["Intimidation (the lookouts)", "13", "The lookouts are street kids hired with silver. Shouting makes them flee: one fewer enemy."]
+      ]);
+      root.append(encounterCard("rooftops", level, size, [
+        "Scouts shoot from the next roof. Giant Bats (for bigger parties) live under the eaves and flap out, startled by the noise.",
+        "The # squares are the gaps between houses: a long drop. Jumping a gap is an Athletics check (DC 10).",
+        "The rooftops are 🌘 dim in the starlight. Chimneys (T) give cover.",
+        "Map: The Rooftops (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The clock tower");
+      h.read("The old clock tower ticks and clanks around you. Huge brass gears turn slowly in the gloom, and the pendulum swings like a giant's sword. At the very top, under the clock face, a lamp burns on a little table, next to a map of the Bluehollow mines and a stack of letters. The thief stands by the window, the necklace in her hand, and pulls off her cat mask. It's the Countess's niece, Lady Wren Vane. \"Before you do anything,\" she says, \"read those letters. Then decide who the real thief is.\"");
+      h.checks([
+        ["Investigation (the letters)", "10", "Sixty-year-old letters prove the Countess's grandfather stole the sapphires from the Bluehollow miners and had their mine shut down."],
+        ["Persuasion (talk to Wren)", "12", "Wren agrees to give herself up if the heroes promise to tell the Countess the truth. Or the heroes can let her go."],
+        ["Intimidation or attacking", "—", "Wren sighs, draws a thin sword, and whistles: her hired help climbs up from below."]
+      ]);
+      root.append(encounterCard("clocktower", level, size, [
+        "Level 1: Wren uses the Spy stat block. She's quick, clever, and doesn't want to hurt anyone: she surrenders when badly hurt.",
+        "Level 2: her two big bodyguards (Toughs) climb up from the gears below.",
+        "The giant gears (#) block movement; the : squares are piles of spare cogs. The ☀️ square by the lamp is bright; the rest is 🌘 dim.",
+        "Map: The Clock Tower (comes with the fight button)."
+      ]));
+      h.para("Treasure: Wren's purse (35 gp) and the letters, which might be worth more than any jewel. One hero can take an Uncommon magic item of your choice from the Library: a Hat of Disguise or Slippers of Spider Climbing fit this story perfectly.");
+
+      // ---------- Ending ----------
+      h.heading("Ending: the heroes decide");
+      h.bullets([
+        "Return the necklace to the Countess: she pays the full reward, and Wren goes to prison for a while (or is quietly sent away to the country, the Countess is family after all).",
+        "Give the necklace to the miners of Bluehollow: the Countess is furious, but when the letters are made public, she can't do anything about it. The miners name their new mine after the heroes.",
+        "Show the Countess the letters: she's shocked. She didn't know. After a long night, she rides to Bluehollow herself to return the sapphires. This is the best ending, and it takes a DC 14 Persuasion check, with Advantage if Wren is there to help."
+      ]);
+      h.read("Dawn breaks over Silverport. Whatever you decided, the city is buzzing with the story by breakfast: the masked ball, the leap from the balcony, the chase across the rooftops. Lady Wren Vane catches your eye one last time, and grins under her cat mask. \"Not bad,\" she says. \"For guards.\"");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Wren knows about other stolen treasures in Silverport's richest houses. She wants partners.",
+        "The miners of Bluehollow reopen their mine with the money, and dig straight into something ancient.",
+        "Someone else at the ball was a thief too. A second necklace went missing that night, and nobody's talking about it."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["ballroom", "rooftops", "clocktower"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for talking Wren down, too). Gold: 80 from the Countess (or the miners' gratitude and a share of the first silver: 60 gp), and 35 from Wren's purse.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Masked Ball is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -2097,7 +2201,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley", "ball"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

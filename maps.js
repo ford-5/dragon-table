@@ -1337,6 +1337,70 @@ const PREMADE_MAPS = [
       "TT................TT",
       "TTTTTT........TTTTTT"
     ]
+  },
+  // ---- Maps for "The Masked Ball" (adventure.html?story=ball) ----
+  {
+    key: "ballroom",
+    name: "💃 The Ballroom",
+    about: "A grand ballroom with banquet tables, a band platform and three chandeliers.",
+    level: "The Masked Ball, scene 1",
+    ground: "wood",
+    fog: false,
+    light: [["dark", 1, 1, 18, 8], ["bright", 4, 3, 2, 2], ["bright", 9, 3, 2, 2], ["bright", 14, 3, 2, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#TTT............TTT#",
+      "#..................#",
+      "#..................#",
+      "S..................#",
+      "#..................#",
+      "#..TT....TT....TT..#",
+      "#..................#",
+      "#........TTT.......#",
+      "##########..########"
+    ]
+  },
+  {
+    key: "rooftops",
+    name: "🏠 The Rooftops",
+    about: "Slate rooftops at night, with chimneys and long drops between the houses.",
+    level: "The Masked Ball, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "......#.......#.....",
+      "S..T..#...T...#..T..",
+      "......#.......#.....",
+      "....................",
+      "..T...#...:...#.....",
+      "......#.......#..T..",
+      "......#...T...#.....",
+      "......#.......#....."
+    ]
+  },
+  {
+    key: "clock-tower",
+    name: "🕰️ The Clock Tower",
+    about: "The top of an old clock tower, full of turning brass gears and a swinging pendulum.",
+    level: "The Masked Ball, scene 3",
+    ground: "wood",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8], ["bright", 15, 1, 3, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#.....::.......T...#",
+      "#..##......##......#",
+      "#..##......##..:...#",
+      "S..................#",
+      "#......##......##..#",
+      "#..:...##......##..#",
+      "#.............::...#",
+      "####################"
+    ]
   }
 ];
 

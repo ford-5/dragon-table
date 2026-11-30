@@ -2110,5 +2110,107 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  ball: {
+    title: "🎭 The Masked Ball",
+    about: "Jewels vanish at a grand masked party. Chase the thief over the rooftops, and find out why she did it.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Vane Manor",
+        text: "Countess Isadora Vane has hired you as a secret guard at her masked ball, disguised as a guest, because she got a note: \"The stars will fall tonight.\" The ballroom glitters with a thousand candles. The Countess wears the Starfall Necklace, seven sapphires as blue as the night sky. A young woman in a black cat mask keeps glancing at it, and frowning.",
+        choices: [
+          { text: "Watch the woman in the cat mask", check: "Insight", dc: 12, pass: "suspect", fail: "midnight" },
+          { text: "Ask the Countess where the sapphires came from", check: "History", dc: 13, pass: "history", fail: "midnight" }
+        ]
+      },
+      suspect: {
+        scene: "The cat mask",
+        text: "She's not admiring the necklace. She looks angry, and sad. A servant curtsies to her: \"Lady Wren.\" The Countess's own niece. A minute before midnight, she slips out onto the balcony.",
+        choices: [{ text: "Wait for midnight", go: "midnight" }]
+      },
+      history: {
+        scene: "An old story",
+        text: "\"Oh, my grandfather found them,\" the Countess says airily, \"in some old mine in Bluehollow.\" An old servant behind her looks at the floor, and his jaw goes tight.",
+        choices: [{ text: "Wait for midnight", go: "midnight" }]
+      },
+      midnight: {
+        scene: "Midnight",
+        text: "The great clock strikes midnight. On the twelfth stroke, every light goes out. Someone screams. Glass smashes. In the dark, two very large \"guests\" start throwing punches at you!",
+        choices: [
+          { text: "Find the lamp lever in the dark", check: "Investigation", dc: 12, pass: "lights", fail: "brawl" },
+          { text: "Fight in the dark", go: "brawl" }
+        ]
+      },
+      lights: {
+        scene: "Let there be light",
+        text: "You find the lamp lever by the door and throw it. The chandeliers blaze back to life. One brawler blinks, sees you, and decides he's not paid enough. The other one swings.",
+        choices: [{ text: "Fight him", fight: { map: "ballroom", monsters: [["Tough", 1]] }, win: "gone" }]
+      },
+      brawl: {
+        scene: "Brawl in the dark",
+        text: "Fists fly in the darkness. You can barely see who you're hitting!",
+        choices: [{ text: "Fight!", fight: { map: "ballroom", monsters: [["Tough", 1], ["Warrior Infantry", 1]] }, win: "gone" }]
+      },
+      gone: {
+        scene: "The stars have fallen",
+        text: "The brawlers flee. The Countess clutches her bare throat and shrieks: the necklace is gone! On the balcony, you see a slim shape in a cat mask running across the rooftops, something flashing blue in her hand.",
+        choices: [{ text: "Chase her over the rooftops", go: "roofs" }]
+      },
+      roofs: {
+        scene: "The rooftop chase",
+        text: "The slate roofs are slippery, and the street is a long way down. The thief runs, leaps and swings from chimney to chimney, then turns and gives you a little bow. Ahead is a gap between two houses, much too wide for comfort.",
+        choices: [
+          { text: "Leap the gap", check: "Athletics", dc: 12, pass: "tower", fail: "lookouts" },
+          { text: "Run along the gutter and swing round the chimney", check: "Acrobatics", dc: 12, pass: "tower", fail: "lookouts" }
+        ]
+      },
+      lookouts: {
+        scene: "Lookouts",
+        text: "You land badly, and while you're catching your breath, the thief's lookout on the next roof raises a bow.",
+        choices: [{ text: "Fight the lookout", fight: { map: "rooftops", monsters: [["Scout", 1]] }, win: "tower" }]
+      },
+      tower: {
+        scene: "The clock tower",
+        text: "The thief leads you to the old clock tower by the harbour. Inside, brass gears turn slowly and the pendulum swings like a giant's sword. At the top, by a lamp, she stands waiting, the necklace in her hand. She pulls off her mask: Lady Wren Vane. \"Before you do anything,\" she says, \"read those letters on the table. Then decide who the real thief is.\"",
+        choices: [
+          { text: "Read the letters", go: "letters" },
+          { text: "\"Hand it over.\"", go: "towerFight" }
+        ]
+      },
+      letters: {
+        scene: "The letters",
+        text: "The letters are sixty years old. They prove the Countess's grandfather stole the sapphires from the miners of Bluehollow, then had their mine shut down so nobody could complain. The miners have been poor ever since. Wren looks at you. \"So. What now?\"",
+        choices: [
+          { text: "\"We'll show the Countess the truth, together.\"", check: "Persuasion", dc: 13, pass: "truth", fail: "towerFight" },
+          { text: "Let Wren take the necklace to Bluehollow", go: "miners" },
+          { text: "Take the necklace back to the Countess anyway", go: "towerFight" }
+        ]
+      },
+      towerFight: {
+        scene: "Swords in the tower",
+        text: "Wren sighs and draws a thin sword. \"I hoped you'd be different.\" She moves like a cat between the turning gears.",
+        choices: [{ text: "Fight Wren", fight: { map: "clock-tower", monsters: [["Spy", 1]] }, win: "returned" }]
+      },
+      returned: {
+        scene: "The necklace returned",
+        text: "Wren yields, panting, and hands over the necklace. The Countess pays you handsomely. But as Wren is led away, she presses the letters into your hand. \"Somebody should know,\" she whispers.",
+        gain: { gp: 80, items: ["Wren's letters"] },
+        end: true
+      },
+      miners: {
+        scene: "Bluehollow",
+        text: "Wren grins and slips out of the window into the night. A week later, a cart rolls into Silverport with a letter for you, from the miners of Bluehollow: they've reopened their mine with the sapphire money, and named it the Hero's Hope. Inside the letter is a share of their first silver. The Countess is furious, but with those letters in the world, there's nothing she can do.",
+        gain: { gp: 60 },
+        end: true
+      },
+      truth: {
+        scene: "The truth",
+        text: "Together you show the Countess the letters. She reads them twice, and goes very pale, then very quiet. \"I didn't know,\" she whispers. \"I truly didn't.\" At dawn she rides to Bluehollow herself, with the necklace and her niece beside her. She pays you the full reward, and Wren winks at you from the carriage window. \"Not bad,\" she says. \"For guards.\"",
+        gain: { gp: 80 },
+        end: true
+      }
+    }
   }
 };

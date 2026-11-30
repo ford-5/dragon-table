@@ -5315,6 +5315,83 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  dragonqueen: {
+    title: "🐲 The Dragon Queen's Hoard",
+    about: "Level 13–20: a red dragon who calls herself Queen of the South is coming for the last free city. Get its stolen heart-stone back.",
+    minLevel: 13,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Lastlight",
+        text: "Lastlight is the last free city in the south, protected by a magic shield. But a fire giant spy has stolen its heart, the Tidestone, and carried it to Pyraxis, the red dragon who calls herself Queen of the South. In seven days the shield falls. \"Bring it home,\" begs Lady Seraphine. Between you and the dragon's mountain lies the fire giants' war camp.",
+        choices: [
+          { text: "Sneak in and sabotage the siege engines", check: "Stealth", dc: 19, pass: "chief", fail: "camp" },
+          { text: "\"Messengers from the Queen!\"", check: "Deception", dc: 20, pass: "chief", fail: "camp" }
+        ]
+      },
+      camp: {
+        scene: "The war camp",
+        text: "\"SPIES!\" Fire giants the height of towers turn toward you, swords glowing red-hot.",
+        choices: [{ text: "Fight the fire giants", fight: { map: "war-camp", monsters: [["Fire Giant", 2]] }, win: "burrows" }]
+      },
+      chief: {
+        scene: "The war-chief",
+        text: "You reach the war-chief's tent. Fire giants respect strength: you challenge him to single combat for command of the camp.",
+        choices: [
+          { text: "Wrestle the war-chief", check: "Athletics", dc: 20, pass: "burrows", fail: "duel" },
+          { text: "Fight him with everything you've got", go: "duel" }
+        ]
+      },
+      duel: {
+        scene: "Single combat",
+        text: "The war-chief laughs and draws a sword as long as a tree.",
+        choices: [{ text: "Fight the war-chief", fight: { map: "war-camp", monsters: [["Fire Giant", 1]] }, win: "burrows" }]
+      },
+      burrows: {
+        scene: "The burning burrows",
+        text: "The camp falls quiet behind you. The way into the mountain is through tunnels melted in the rock, still glowing red. Then the floor shakes, and young red dragons screech from the dark: the Queen's own children, guarding her door.",
+        choices: [
+          { text: "\"Help us, and you'll be free of her.\"", check: "Persuasion", dc: 22, pass: "children", fail: "young" },
+          { text: "Fight your way through", go: "young" }
+        ]
+      },
+      young: {
+        scene: "The Queen's children",
+        text: "The young dragons dive at you, breathing fire!",
+        choices: [{ text: "Fight the young dragons", fight: { map: "burning-burrows", monsters: [["Young Red Dragon", 2]] }, win: "hoard" }]
+      },
+      children: {
+        scene: "Frightened children",
+        text: "The young dragons look at each other. \"Mother keeps it under her left claw,\" whispers one. \"She never moves it. Never.\" They slip away into the tunnels.",
+        choices: [{ text: "Go to the hoard", go: "hoard" }]
+      },
+      hoard: {
+        scene: "Queen Pyraxis",
+        text: "A cavern the size of a cathedral, full of gold. On the highest hill lies the Dragon Queen, as long as a ship, the Tidestone glowing blue at her feet. \"Lastlight sends its little champions,\" she purrs. \"Bow, and you may watch your city burn from my side.\"",
+        choices: [
+          { text: "Insult her pride, while a friend grabs the stone", check: "Sleight of Hand", dc: 20, pass: "stone", fail: "queen" },
+          { text: "Draw your weapons", go: "queen" }
+        ]
+      },
+      queen: {
+        scene: "The Dragon Queen",
+        text: "Pyraxis rises, wings filling the cavern, and the gold melts where her fire touches it!",
+        choices: [{ text: "Fight Queen Pyraxis", fight: { map: "queen-throne", monsters: [["Adult Red Dragon", 1]] }, win: "ending" }]
+      },
+      stone: {
+        scene: "The Tidestone",
+        text: "While Pyraxis roars at the insult, your friend's hand closes around the Tidestone. It's cool and humming. You run, through the tunnels, through the camp, and the dragon's furious scream follows you all the way to Lastlight's shining shield.",
+        choices: [{ text: "Home", go: "ending" }]
+      },
+      ending: {
+        scene: "Lastlight shines",
+        text: "With the Tidestone back in its tower, Lastlight's shield blazes into a dome of pale blue light. Across the south, the burned cities begin to rebuild, and their crowns come home. In the harbour square, Lastlight builds a statue: a group of heroes, standing together.",
+        gain: { gp: 15000, items: ["A crown from the Dragon Queen's hoard (to return to its city)"] },
+        end: true
+      }
+    }
   }
 };
 

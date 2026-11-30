@@ -3752,6 +3752,68 @@ const PREMADE_MAPS = [
       "#..................#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Dragon Queen's Hoard" (adventure.html?story=dragonqueen), levels 13-20 ----
+  {
+    key: "war-camp",
+    name: "⛺ The War Camp",
+    about: "A fire giant war camp of iron tents, roaring forges and siege engines.",
+    level: "The Dragon Queen's Hoard, scene 1",
+    ground: "stone",
+    time: "dusk",
+    fog: false,
+    light: [["bright", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "....##.......##.....",
+      "....##...~~..##.....",
+      "S........~~.........",
+      ".........~~....##...",
+      "...##....~~....##...",
+      "...##...............",
+      ".........:..........",
+      "...................."
+    ]
+  },
+  {
+    key: "burning-burrows",
+    name: "🔥 The Burning Burrows",
+    about: "Tunnels melted through the rock, still glowing red, littered with old bones.",
+    level: "The Dragon Queen's Hoard, scene 2",
+    ground: "stone",
+    fog: true,
+    light: [["dim", 0, 0, 20, 8], ["bright", 5, 3, 2, 1], ["bright", 13, 5, 2, 1]],
+    monsters: {},
+    rows: [
+      "####################",
+      "S.....###......#####",
+      "#.....###..........#",
+      "#..........###.....#",
+      "###........###.....#",
+      "#.....:............#",
+      "#...####.....:.....#",
+      "####################"
+    ]
+  },
+  {
+    key: "queen-throne",
+    name: "👑 The Dragon Queen's Hoard",
+    about: "A cavern as big as a cathedral, full of hills of gold around a lava pool.",
+    level: "The Dragon Queen's Hoard, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["bright", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#.TT.....~~.....TT.#",
+      "#.......~~~~.......#",
+      "S..T....~~~~....T..#",
+      "#.......~~~~.......#",
+      "#.TT.....~~.....TT.#",
+      "#..................#",
+      "####################"
+    ]
   }
 ];
 

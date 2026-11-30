@@ -163,3 +163,8 @@ The start-screen flow comes first, then one note per file or feature.
 - `battle.html` step 5 "Practice it on a map": every map (your saved maps, `PREMADE_MAPS`, `SOLO_MAPS`) with a tiny canvas picture, a search box and a hero picker. "⚔️ Practice here" saves `practiceFight` { source, key, name, monsters } and opens `solo.html?practice=1&hero=id`; the step-2 monsters go on the map (or the map's own monsters if step 2 is empty). Battle cards get "⚔️ Practice it". "✏️ Change it" opens the map on the Battle Map (via `battleMapImport` { premade, solo } or { saved }).
 - Step 6 "Create your own": new empty map (`battleMapImport` { blank: true }), new battle, Mini Maker.
 - `solo.html` practice mode: `startPractice` uses a rested COPY of the hero (`game.practiceHero`), so the real sheet never changes; end buttons "🔁 Practice again" and "⚔️ Back to the Battle Simulator". Monster placement shared with story fights (`placeMonsters`).
+
+## Update bar on every page (2026-11-30)
+- `pwa.js` adds a bar at the bottom of every main page (not inside the GM Screen's middle): "📲 Dragon Table vNN · ✅ Up to date · updates itself" + "🔄 Check for updates".
+- It checks by itself (page open, every 15 min, when the app comes back to the front, when back online) by fetching `sw.js` with no-store and comparing the `CACHE_NAME` number with the page's cache.
+- A new version: reloads by itself, except on live pages (dm, join, in-person, ai-dm, solo) or after typing in a box; there a "✨ A new version… tap to update / Later" note shows at the bottom (above the iPhone home bar).

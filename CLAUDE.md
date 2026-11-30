@@ -21,7 +21,7 @@ The person building it is a beginner who is learning to code through this projec
 
 ## The Dragon Table app on the Dock/Desktop
 - As of 2026-11-26, `~/Applications/Dragon Table.app` (shortcut `~/Desktop/Dragon Table`) is a **Safari web app** ("Add to Dock") of the LIVE site, not the old Ruby-launcher snapshot from 2026-11-25. It updates with the live site; no rebuild needed. (No local AI from it: the AI Game Master still needs `ruby server.rb` with the user's key typed in Terminal.)
-- Updates reaching users: `sw.js` asks the website with `cache: "no-cache"` (GitHub Pages lets browsers keep files 10 min, which made updates look missing) and installs with `cache: "reload"`; `pwa.js` shows a "🔄 A new version is ready" button when a new helper takes over (never reloads by itself, so a live game isn't cut off). Always bump `CACHE_NAME` when publishing.
+- Updates reaching users: `sw.js` asks the website with `cache: "no-cache"` (GitHub Pages lets browsers keep files 10 min, which made updates look missing) and installs with `cache: "reload"`; `pwa.js` has an update bar at the bottom of every page that checks by itself and reloads to the new version, except on live-game pages or after typing (then it asks). Always bump `CACHE_NAME` when publishing.
 
 ## Running the app
 - Just the pages (no AI): open `index.html` from Finder, or `ruby server.rb` and go to http://localhost:8787 (recommended: all pages then share saved data).

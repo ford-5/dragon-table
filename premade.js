@@ -221,7 +221,24 @@ const PREMADE_BATTLES = [
   { key: "worg-riders", name: "🐺 Worg Riders", level: 4, about: "Goblins on huge, clever wolves charge across a moor.",
     monsters: [{ n: "Worg", count: 3 }, { n: "Goblin Boss", count: 1 }] },
   { key: "minotaur-maze", name: "🐂 The Minotaur's Maze", level: 5, about: "A bull-headed minotaur hunts in a stone maze.",
-    monsters: [{ n: "Minotaur of Baphomet", count: 1 }, { n: "Gnoll Warrior", count: 2 }] }
+    monsters: [{ n: "Minotaur of Baphomet", count: 1 }, { n: "Gnoll Warrior", count: 2 }] },
+  // Auto mode: high-level battles (30 November 2026)
+  { key: "two-trolls", name: "🌉 Two Trolls and a Bridge", level: 6, about: "Two trolls guard a mossy bridge. Bring fire.",
+    monsters: [{ n: "Troll", count: 2 }] },
+  { key: "wraith-host", name: "👻 The Wraith Host", level: 7, about: "Wraiths and the shadows of their victims sweep across a battlefield at midnight.",
+    monsters: [{ n: "Wraith", count: 2 }, { n: "Shadow", count: 4 }] },
+  { key: "frost-giant", name: "❄️ The Frost Giant's Hall", level: 8, about: "A frost giant and his winter wolves in a hall of ice.",
+    monsters: [{ n: "Frost Giant", count: 1 }, { n: "Winter Wolf", count: 2 }] },
+  { key: "fire-giant-forge", name: "⚒️ The Fire Giant's Forge", level: 9, about: "A fire giant smith and her salamanders over a river of lava.",
+    monsters: [{ n: "Fire Giant", count: 1 }, { n: "Salamander", count: 2 }] },
+  { key: "stone-golem", name: "🗿 The Golem Gate", level: 9, about: "Two stone golems guard a wizard's tower door.",
+    monsters: [{ n: "Stone Golem", count: 2 }] },
+  { key: "young-red-dragon", name: "🌋 The Young Red Dragon", level: 10, about: "A young red dragon on a hill of melted gold, with hell hounds.",
+    monsters: [{ n: "Young Red Dragon", count: 1 }, { n: "Hell Hound", count: 2 }] },
+  { key: "cloud-giant", name: "☁️ The Cloud Giant's Hall", level: 11, about: "A cloud giant and his djinni servant, a mile up in the sky.",
+    monsters: [{ n: "Cloud Giant", count: 1 }, { n: "Djinni", count: 1 }] },
+  { key: "vampire-count", name: "🧛 The Vampire Count", level: 12, about: "A vampire lord and his spawn in a tower throne room.",
+    monsters: [{ n: "Vampire", count: 1 }, { n: "Vampire Spawn", count: 2 }] }
 ];
 
 // Battles the GM saved in the Battle Simulator (localStorage "savedBattles").

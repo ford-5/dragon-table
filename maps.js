@@ -3995,6 +3995,64 @@ const SOLO_MAPS = [
       "T.....:.....TT...*.T",
       "TTTTTTTTTTTTTTTTTTTT"
     ]
+  },
+  {
+    key: "ettin-cave", name: "👹 The Ettin's Cave", ground: "stone", fog: true, minLevel: 6, maxLevel: 6,
+    about: "A two-headed giant's cave, full of bones and arguing.",
+    level: "Level 6, one hero",
+    monsters: { E: "Ettin", d: "Dire Wolf" },
+    light: [["dark", 1, 1, 18, 8], ["dim", 14, 5, 5, 4]],
+    rows: [
+      "####################",
+      "#S....#.......######",
+      "#..+..#..:.........#",
+      "#.........###..d...#",
+      "###..:....###......#",
+      "#.....##.......:...#",
+      "#..*..##........E..#",
+      "#..........:.......#",
+      "#...:..............#",
+      "####################"
+    ]
+  },
+  {
+    key: "medusa-lair", name: "🗿 The Medusa's Garden", ground: "grass", fog: true, minLevel: 8, maxLevel: 8,
+    about: "A ruined garden full of statues of heroes who looked the wrong way.",
+    level: "Level 8, one hero",
+    monsters: { M: "Medusa", c: "Cockatrice" },
+    time: "dusk",
+    light: [["dim", 0, 0, 20, 10]],
+    rows: [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "TS..T....T....T....T",
+      "T..+...........c...T",
+      "T....T....T........T",
+      "T.......:.....T....T",
+      "TT..T.........:..T.T",
+      "T......T...........T",
+      "T..%......T....M...T",
+      "T....:.........T...T",
+      "TTTTTTTTTTTTTTTTTTTT"
+    ]
+  },
+  {
+    key: "fire-giant-solo", name: "⚒️ The Fire Giant's Forge", ground: "stone", fog: true, minLevel: 12, maxLevel: 12,
+    about: "A fire giant smith's forge inside a volcano, over a river of lava.",
+    level: "Level 12, one hero",
+    monsters: { F: "Fire Giant" },
+    light: [["bright", 0, 0, 20, 10]],
+    rows: [
+      "####################",
+      "#S.....~~......##..#",
+      "#..%...~~..........#",
+      "#......~~..........#",
+      "##.....~~......##..#",
+      "#..........:.......#",
+      "#..##..~~..........#",
+      "#......~~......F...#",
+      "#..%...~~..........#",
+      "####################"
+    ]
   }
 ];
 

@@ -928,7 +928,20 @@ const ITEM_CATALOG = [
   ["Lantern of True Shadows", "Wondrous item", [["light"], ["skill", "Investigation"]], "An iron lantern whose light shows footprints and fingerprints", "Detectives"],
   ["Rope of the Patient Climber", "Wondrous item", [["climb"], ["trinket", "Ties and unties itself when you ask"]], "Fifty feet of silky rope with a brass hook", "Climbers"],
   ["Cloak of the Sea Wind", "Wondrous item", [["water"], ["resist", "Cold"]], "A grey-green cloak that smells of salt", "Sailors and swimmers"],
-  ["Shield of the Brave Baker", "Armor or shield", [["ac"], ["trinket", "Can be used as a tray (it never spills)"]], "A round shield shaped like a pie, with a crust pattern", "Defenders with a sense of humour"]
+  ["Shield of the Brave Baker", "Armor or shield", [["ac"], ["trinket", "Can be used as a tray (it never spills)"]], "A round shield shaped like a pie, with a crust pattern", "Defenders with a sense of humour"],
+  // Batch 9 (auto mode): treasures for high-level heroes (from the level 6-12 adventures)
+  ["Aurelith's Silver Scale", "Wondrous item", [["resist", "Cold"], ["saves"], ["telepathy"]], "A silver dragon scale as big as a dinner plate, cool to the touch", "Friends of dragons"],
+  ["The Jarl's Frost Axe", "Weapon", [["weapon"], ["resist", "Cold"], ["skill", "Intimidation"]], "A giant's axe reforged for human hands, rimed with frost", "Mighty warriors"],
+  ["Mirror Shield of Goldmere", "Armor or shield", [["ac"], ["resist", "Psychic"], ["trinket", "Shows a medusa her own reflection"]], "A polished silver shield that never fogs", "Monster hunters"],
+  ["Stone-to-Flesh Flask", "Wondrous item", [["heal"], ["spell2", "Lesser Restoration"]], "A small silver flask that is never quite empty", "Healers"],
+  ["Verdaxis's Jade Crown", "Wondrous item", [["resist", "Poison"], ["skill", "Deception"], ["skill2", "Insight"]], "A crown of green jade carved like coiled dragons", "Clever talkers"],
+  ["Dragonslayer's Cloak of Embers", "Wondrous item", [["resist", "Fire"], ["ac"], ["saves"]], "A cloak of red dragon leather that glows faintly at the hem", "Dragonslayers"],
+  ["Surtha's Forge Hammer", "Weapon", [["weapon"], ["resist", "Fire"], ["skill", "Athletics"]], "A smith's hammer forged in a volcano, always warm", "Smiths and warriors"],
+  ["Cloud-Walking Boots", "Wondrous item", [["stride"], ["spell1", "Feather Fall"], ["trinket", "You can walk on clouds as if they were solid ground"]], "Soft white boots that weigh almost nothing", "Sky explorers"],
+  ["Storm in a Bottle", "Wondrous item", [["spell2", "Gust of Wind"], ["resist", "Lightning"]], "A glass bottle with a tiny thundercloud trapped inside", "Weather wizards"],
+  ["Sister Aveline's Holy Symbol", "Wondrous item", [["resist", "Necrotic"], ["saves"], ["light"]], "A golden sun on a chain, warm even in the dark", "Vampire hunters"],
+  ["The Count's Velvet Cloak", "Wondrous item", [["ac"], ["saves"], ["skill", "Persuasion"]], "A midnight-blue velvet cloak with a raven clasp", "Charming heroes with nerves of steel"],
+  ["Ring of Two Hundred Years", "Ring", [["resist", "Necrotic"], ["darkvision"], ["trinket", "You never need to sleep more than 4 hours"]], "A plain silver ring with a tiny ruby, found in a vampire's crypt", "Night watchers"]
 ];
 // The shelf, as items ready to buy (the "skill2" placeholder above is just a second skill pick)
 function readyMadeItems() {

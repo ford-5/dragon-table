@@ -1180,5 +1180,122 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  manor: {
+    title: "👻 The Ghost of Greywater Manor",
+    about: "A sad ghost haunts the old manor on the hill. Find out what she lost, and help her rest.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Lowmere",
+        text: "The town of Lowmere sits by the sea, and above it on a hill stands Greywater Manor, dark and empty for fifty years. Lately its windows glow at night and a piano plays sad songs. The mayor, a nervous man named Cuthbert Plum, offers you a bag of gold. \"Nobody will go near it,\" he says. \"Find out what's going on up there. Please.\"",
+        choices: [
+          { text: "Ask about the manor's history", check: "History", dc: 11, pass: "history", fail: "gate" },
+          { text: "Walk straight up the hill", go: "gate" }
+        ]
+      },
+      history: {
+        scene: "Lady Rosalind",
+        text: "The mayor's grandmother remembers. \"Lady Rosalind Greywater loved music, and parties. But she argued with her daughter Elsie, and Elsie ran away to sea. She never came back. Lady Rosalind waited at that round attic window every day for the rest of her life.\" You make a note: Elsie.",
+        choices: [{ text: "Walk up the hill", go: "gate" }]
+      },
+      gate: {
+        scene: "The wild garden",
+        text: "The rusty gate squeals open. The garden has gone wild: roses as tall as you, statues covered in ivy, and a pond that has turned into a swamp. Then the croaking starts, deep and loud, from something much bigger than a normal frog.",
+        choices: [
+          { text: "Creep around the edge of the garden", check: "Stealth", dc: 11, pass: "statue", fail: "frogs" },
+          { text: "Throw a stone into the pond to see what's there", go: "frogs" }
+        ]
+      },
+      frogs: {
+        scene: "Big frogs",
+        text: "The pond bubbles, and a frog as big as a pony heaves itself out of the water, tongue first!",
+        choices: [{ text: "Fight!", fight: { map: "manor-garden", monsters: [["Giant Frog", 2]] }, win: "statue" }]
+      },
+      statue: {
+        scene: "A little statue",
+        text: "Among the roses stands a little statue of a girl holding a locket. The name carved below it is ELSIE. The locket on the statue is stone, but someone has carved a tiny heart on it. Up at the house, the front door slowly creaks open by itself.",
+        choices: [{ text: "Go inside", go: "hall" }]
+      },
+      hall: {
+        scene: "The dusty hall",
+        text: "Everything is covered in dust and white sheets. Portraits line the walls, and their eyes seem to follow you. Upstairs, a piano plays one sad note, again and again. To the left is the music room. Above you, on the ceiling, something black and leathery is unfolding itself.",
+        choices: [
+          { text: "Hold up your light and look at the ceiling", check: "Perception", dc: 12, pass: "dodged", fail: "darkmantle" },
+          { text: "Hurry into the music room", go: "darkmantle" }
+        ]
+      },
+      dodged: {
+        scene: "Not today",
+        text: "You spot it just in time: a darkmantle, like a squid made of leather. It drops where you were standing a moment ago and flaps angrily.",
+        choices: [{ text: "Fight it", fight: { map: "manor-halls", monsters: [["Darkmantle", 1]] }, win: "music" }]
+      },
+      darkmantle: {
+        scene: "Darkness!",
+        text: "Something drops onto your head with a wet slap, and all the light goes out. Bats burst from the chandelier, squeaking!",
+        choices: [{ text: "Fight!", fight: { map: "manor-halls", monsters: [["Darkmantle", 1], ["Swarm of Bats", 1]] }, win: "music" }]
+      },
+      music: {
+        scene: "The music room",
+        text: "The music room is cold. A grand piano stands in the middle, and one of its keys is broken. The sad note seems to come from right here. Silver candlesticks stand on a dusty table.",
+        gain: { gp: 20 },
+        choices: [
+          { text: "Search around the piano", check: "Investigation", dc: 12, pass: "locket", fail: "attic" },
+          { text: "Go up to the attic", go: "attic" }
+        ]
+      },
+      locket: {
+        scene: "The locket",
+        text: "Beneath the broken key, a floorboard is loose. Under it lies a silver locket. Inside is a tiny painting of a smiling girl with freckles. On the back: \"Elsie, my heart.\" The piano stops playing.",
+        gain: { items: ["Elsie's silver locket"] },
+        choices: [{ text: "Go up to the attic", go: "atticLocket" }]
+      },
+      atticLocket: {
+        scene: "The ghost",
+        text: "At the top of the attic stairs, a cold blue glow. By the round window floats a woman in an old gown, pale and see-through. \"Have you seen my Elsie?\" she whispers. \"I lost her picture. I can't remember her face.\" The locket feels warm in your hand.",
+        choices: [
+          { text: "Hold out the locket", go: "peace" },
+          { text: "Attack the ghost", go: "ghostFight" }
+        ]
+      },
+      attic: {
+        scene: "The ghost",
+        text: "At the top of the attic stairs, a cold blue glow. By the round window floats a woman in an old gown, pale and see-through. \"Have you seen my Elsie?\" she whispers. \"I lost her picture. I can't remember her face.\" Then her eyes narrow. \"Or are you thieves, like all the others?\"",
+        choices: [
+          { text: "\"We're not thieves. We'll find it for you.\"", check: "Persuasion", dc: 13, pass: "oneChance", fail: "ghostFight" },
+          { text: "Attack the ghost", go: "ghostFight" }
+        ]
+      },
+      oneChance: {
+        scene: "One chance",
+        text: "She tilts her head. \"One chance,\" she whispers, and points down through the floor. You run back to the music room and search it inch by inch. Under the broken piano key, a floorboard is loose, and beneath it lies a silver locket.",
+        gain: { items: ["Elsie's silver locket"] },
+        choices: [{ text: "Run back up and give it to her", go: "peace" }]
+      },
+      ghostFight: {
+        scene: "The ghost screams",
+        text: "She screams, and the round window shatters. The cold glow turns icy, and she sweeps toward you with her hands outstretched.",
+        choices: [{ text: "Fight the ghost", fight: { map: "manor-attic", monsters: [["Specter", 1]] }, win: "faded" }]
+      },
+      faded: {
+        scene: "Gone, for now",
+        text: "The ghost wails and fades into the walls. The house goes quiet. But it doesn't feel peaceful: it feels like it's waiting. Searching the attic, you find an old music box, and a loose floorboard with a silver locket under it, though she's no longer there to give it to. You leave it on the windowsill, just in case.",
+        gain: { gp: 25 },
+        choices: [{ text: "Go back to Lowmere", go: "ending" }]
+      },
+      peace: {
+        scene: "Elsie",
+        text: "She takes the locket in her see-through hands and opens it. Silver tears roll down her cheeks. \"Elsie,\" she whispers. \"There you are.\" She smiles, and the cold glow turns warm and golden. \"Thank you.\" Then, like mist in the morning sun, she's gone. In an old trunk you find a music box, and a letter from Elsie, never opened. It says sorry, and I love you.",
+        gain: { gp: 25, items: ["Lady Rosalind's music box"] },
+        choices: [{ text: "Go back to Lowmere", go: "ending" }]
+      },
+      ending: {
+        scene: "Dawn over Greywater",
+        text: "Down in Lowmere, Mayor Plum can hardly believe it, and pays you with shaking hands. That evening, when the town goes up to the manor to see for themselves, they find the windows open, the dust gone, and on the piano, a single fresh rose.",
+        gain: { gp: 70 },
+        end: true
+      }
+    }
   }
 };

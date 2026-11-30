@@ -745,6 +745,73 @@ const PREMADE_MAPS = [
       "#::..............::#",
       "#########..#########"
     ]
+  },
+  // ---- Maps for "The Ghost of Greywater Manor" (adventure.html?story=manor) ----
+  {
+    key: "manor-garden",
+    name: "🌹 The Manor Garden",
+    about: "A wild garden: tall hedges, ivy-covered statues and a pond gone swampy.",
+    level: "The Ghost of Greywater Manor, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 2], ["dim", 15, 6, 5, 4]],
+    monsters: {},
+    rows: [
+      "TTTTTTTT....TTTTTTTT",
+      "T..................T",
+      "T..T....~~~~....T..T",
+      "T......~~~~~~......T",
+      "S.....~~~~~~~~.....T",
+      "T......~~~~~~......T",
+      "T..T....~~~~....T..T",
+      "T...:...........:..T",
+      "T..................T",
+      "TTTTTTTTT..TTTTTTTTT"
+    ]
+  },
+  {
+    key: "manor-halls",
+    name: "🕯️ The Manor Halls",
+    about: "A dusty hallway, a dining room and a music room, with dark corners everywhere. Starts in fog.",
+    level: "The Ghost of Greywater Manor, scene 2",
+    ground: "wood",
+    fog: true,
+    light: [["dim", 1, 1, 18, 9], ["dark", 13, 1, 6, 4], ["dark", 1, 7, 5, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S......#....#.....#",
+      "#.......#....#..T..#",
+      "#..::...........T..#",
+      "#.......#....#.....#",
+      "####.####....###.###",
+      "#.........:........#",
+      "#..TT.......:...TT.#",
+      "#..TT..............#",
+      "#.......#....#.....#",
+      "####################"
+    ]
+  },
+  {
+    key: "manor-attic",
+    name: "🪟 The Manor Attic",
+    about: "A long attic full of old trunks and a rocking horse, with a round window over the sea.",
+    level: "The Ghost of Greywater Manor, scene 3",
+    ground: "wood",
+    fog: false,
+    light: [["dim", 1, 1, 18, 7], ["bright", 15, 2, 4, 4]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#::..T.......T..:..#",
+      "#..................#",
+      "S.........::.......#",
+      "#..................#",
+      "#..T.....::....T...#",
+      "#::..............::#",
+      "#..................#",
+      "####################"
+    ]
   }
 ];
 

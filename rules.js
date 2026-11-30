@@ -850,7 +850,20 @@ const ITEM_CATALOG = [
   ["Quickstep Anklet", "Wondrous item", [["stride"], ["skill", "Acrobatics"]], "A chain of tiny silver bells that never jingle", "Dancers and acrobats"],
   ["Storm-Iron Spear", "Weapon", [["weapon"], ["resist", "Lightning"]], "A black iron spear that crackles before a storm", "Warriors who like the weather"],
   ["Book of a Thousand Recipes", "Wondrous item", [["trinket", "Turns any plain food into a delicious meal"], ["skill", "Persuasion"]], "A gravy-stained cookbook that smells of cinnamon", "Cooks, and anyone who has to make friends with an ogre"],
-  ["Shield of the Sunrise", "Armor or shield", [["ac"], ["light"], ["resist", "Radiant"]], "A gold shield painted with a rising sun", "Paladins and clerics"]
+  ["Shield of the Sunrise", "Armor or shield", [["ac"], ["light"], ["resist", "Radiant"]], "A gold shield painted with a rising sun", "Paladins and clerics"],
+  // Batch 3 (auto mode): the big treasures, for heroes who've saved up
+  ["Crown of the Dragon King", "Wondrous item", [["saves"], ["resist", "Fire"], ["telepathy"], ["skill", "Intimidation"]], "A crown of red-gold dragon scales with ruby eyes", "Rulers and very brave heroes"],
+  ["Armor of the Last Knight", "Armor or shield", [["ac"], ["saves"], ["resist", "Slashing"]], "Silver plate armour with a knight's crest that glows faintly", "Knights who never give up"],
+  ["Staff of the Four Winds", "Staff", [["spell2", "Gust of Wind"], ["resist", "Lightning"], ["stride"]], "A twisted grey staff that whistles in still air", "Wizards and druids"],
+  ["Blade of the Endless Night", "Weapon", [["weapon"], ["spell2", "Darkness"], ["darkvision"], ["skill", "Stealth"]], "A black sword that drinks the light around it", "Rogues and warlocks"],
+  ["Heart of the Mountain", "Wondrous item", [["ac"], ["resist", "Bludgeoning"], ["saves"]], "A fist-sized stone that beats very, very slowly", "Dwarves and goliaths"],
+  ["Wings of the Phoenix Cloak", "Wondrous item", [["resist", "Fire"], ["heal"], ["spell2", "Misty Step"]], "A cloak of red and gold feathers that warms like a hearth", "Anyone who gets knocked down a lot"],
+  ["Trident of the Deep King", "Weapon", [["weapon"], ["water"], ["resist", "Cold"], ["telepathy"]], "A coral trident set with pearls that glow under water", "Sea heroes and merfolk friends"],
+  ["The Starlight Lute", "Wondrous item", [["spell1", "Sleep"], ["spell2", "Invisibility"], ["skill", "Performance"]], "A lute strung with threads of starlight", "Bards"],
+  ["Gauntlets of the Storm Giant", "Wondrous item", [["weapon"], ["resist", "Thunder"], ["skill", "Athletics"]], "Huge blue gauntlets that crackle with tiny lightning", "Barbarians and fighters"],
+  ["Mirror of the Moon", "Wondrous item", [["spell1", "Faerie Fire"], ["darkvision"], ["resist", "Necrotic"]], "A silver mirror that shows only moonlight", "Night watchers and ghost hunters"],
+  ["Boots of the Wind Walker", "Wondrous item", [["stride"], ["climb"], ["spell2", "Misty Step"], ["skill", "Acrobatics"]], "Feather-light boots that leave no footprints", "Monks and scouts"],
+  ["Amulet of the Hundred Lives", "Wondrous item", [["saves"], ["heal"], ["resist", "Poison"]], "A gold amulet with a hundred tiny hearts engraved on it", "Heroes who want to come home"]
 ];
 // The shelf, as items ready to buy (the "skill2" placeholder above is just a second skill pick)
 function readyMadeItems() {

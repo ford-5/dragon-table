@@ -1206,6 +1206,73 @@ const PREMADE_MAPS = [
       "####............####",
       "####################"
     ]
+  },
+  // ---- Maps for "The Deep Delve" (adventure.html?story=delve) ----
+  {
+    key: "dwarf-mine",
+    name: "⛏️ The Dwarf Mine",
+    about: "Dark mine tunnels with rails and pillars, every lamp smashed. Starts in fog.",
+    level: "The Deep Delve, scene 1",
+    ground: "stone",
+    fog: true,
+    light: [["dark", 1, 1, 18, 8], ["dim", 1, 1, 3, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S......#......#...#",
+      "#.......#..:...#...#",
+      "#..T.......T.......#",
+      "#.......#......#..:#",
+      "##.######.######.###",
+      "#......:...........#",
+      "#..T......T.....T..#",
+      "#..................#",
+      "####################"
+    ]
+  },
+  {
+    key: "slime-cavern",
+    name: "🫧 The Slime Cavern",
+    about: "A huge dark cave with stalactites, slime pools and a glittering vein of blue gems.",
+    level: "The Deep Delve, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["dark", 1, 1, 18, 9], ["bright", 8, 4, 5, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S....T......T.....#",
+      "#.....~~.........T.#",
+      "#..T..~~~....:.....#",
+      "#.......::::::.....#",
+      "#......:::::::..~~.#",
+      "#..~~..........~~~.#",
+      "#..~~...T.....T....#",
+      "#.....T............#",
+      "#..................#",
+      "####################"
+    ]
+  },
+  {
+    key: "grimlock-den",
+    name: "🦴 The Grimlock Den",
+    about: "A cavern of moss beds and bone carvings, with the miners' barricade on one side.",
+    level: "The Deep Delve, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dark", 1, 1, 18, 8], ["dim", 1, 3, 4, 4]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#######......::....#",
+      "#####..............#",
+      "#..::......T.......#",
+      "#S.::......:...::..#",
+      "#..::.......T......#",
+      "#####..............#",
+      "#######.......::...#",
+      "####################"
+    ]
   }
 ];
 

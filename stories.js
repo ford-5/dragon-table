@@ -1907,5 +1907,100 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  delve: {
+    title: "💎 The Deep Delve",
+    about: "Dwarf miners are trapped deep under the mountain, in the caves of the blind grimlocks. Bring them home.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Stonebeard",
+        text: "At the mine entrance of Stonebeard, a crowd of worried dwarves stands around a mine cart that rattled up the rails this morning, empty except for a slate: TRAPPED. DEEP LEVEL. LAMPS LOW. SEND HELP. DAGNA. The guild master, a dwarf with a magnificent red beard, gives you a lamp. \"Five of our best are down there,\" he says. \"And something else, too.\"",
+        choices: [
+          { text: "Ask what's down there", check: "History", dc: 11, pass: "lore", fail: "lift" },
+          { text: "Take the lift down", go: "lift" }
+        ]
+      },
+      lore: {
+        scene: "Grimlocks",
+        text: "An old dwarf spits. \"Grimlocks. Blind as stones, but they hear a mouse sneeze a mile away. Light means nothing to 'em. Noise brings 'em running.\" She gives you a pair of soft cloth boot-covers. \"For sneaking.\"",
+        choices: [{ text: "Take the lift down", go: "lift" }]
+      },
+      lift: {
+        scene: "The deep mine",
+        text: "The lift takes you down, down, down. At the bottom, every lamp in the mine has been smashed. Your one lamp makes a small circle of light in a world of black. Then you hear it: clicking, sniffing, coming closer. Grey shapes with no eyes, holding stone clubs.",
+        choices: [
+          { text: "Freeze, and don't make a sound", check: "Stealth", dc: 12, pass: "past", fail: "grimlocks" },
+          { text: "Fight", go: "grimlocks" }
+        ]
+      },
+      past: {
+        scene: "Silent as stone",
+        text: "You hold your breath. A grimlock walks so close you could touch it, sniffing the air. Its ears twitch. Then it moves on into the dark, and the others follow.",
+        choices: [{ text: "Go deeper", go: "cavern" }]
+      },
+      grimlocks: {
+        scene: "Grimlocks!",
+        text: "A grimlock's head snaps toward you, and it shrieks. They come at you out of the dark, swinging stone clubs!",
+        choices: [{ text: "Fight!", fight: { map: "dwarf-mine", monsters: [["Grimlock", 2]] }, win: "cavern" }]
+      },
+      cavern: {
+        scene: "The slime cavern",
+        text: "The tunnel opens into a cave so big your lamplight doesn't reach the ceiling. The floor is wet and slippery. In the middle, a vein of blue gems sparkles in the rock like a river of stars. Somewhere ahead: three taps, a pause, three taps. Dwarf code for \"we're alive\". Then one of the puddles on the floor starts to move.",
+        choices: [
+          { text: "Jump back from the puddle", check: "Acrobatics", dc: 11, pass: "gems", fail: "ooze" },
+          { text: "Stab the puddle", go: "ooze" }
+        ]
+      },
+      ooze: {
+        scene: "A living puddle",
+        text: "The puddle rises up, grey and glistening: a Gray Ooze! It slides toward you, and your belt buckle starts to fizz.",
+        choices: [{ text: "Fight!", fight: { map: "slime-cavern", monsters: [["Gray Ooze", 1]] }, win: "gems" }]
+      },
+      gems: {
+        scene: "Blue gems",
+        text: "You chip a few blue gems out of the rock. They're cold and glittering, and worth a small fortune. The tapping is coming from a narrow crack on the far side of the cavern.",
+        gain: { gp: 30 },
+        choices: [{ text: "Squeeze through the crack", go: "miners" }]
+      },
+      miners: {
+        scene: "The miners",
+        text: "Behind an overturned mine cart, five dirty, exhausted dwarves huddle around one last flickering lamp. Old Dagna Ironfist grips your hand. \"Took you long enough.\" But the way out leads through the grimlock den: a cavern of moss beds and bone carvings, where grimlocks sniff the air, and at the back, something huge and see-through glistens.",
+        choices: [
+          { text: "Tap out a friendly rhythm on the rock", check: "Performance", dc: 13, pass: "peace", fail: "den" },
+          { text: "Sneak the miners past", check: "Stealth", dc: 14, pass: "sneak", fail: "den" },
+          { text: "Charge through", go: "den" }
+        ]
+      },
+      peace: {
+        scene: "Rhythm",
+        text: "You tap: three beats, a pause, three beats. The grimlocks go still. Then their chief, an old grimlock with bone beads, taps back. Back and forth you go, until the chief makes a sound like laughing. Dagna promises, solemnly, that the dwarves will never dig into the deep caves again. The chief taps once, steps aside, and presses a pouch of blue gems into your hand.",
+        gain: { gp: 40 },
+        choices: [{ text: "Lead the miners home", go: "ending" }]
+      },
+      sneak: {
+        scene: "Tiptoe",
+        text: "Five dwarves in heavy boots tiptoe through the den behind you, holding their breath, beards tucked into their belts. A grimlock sniffs. Another turns its head. And then you're through, into the tunnel, and running for the lift.",
+        choices: [{ text: "Run for the lift", go: "ending" }]
+      },
+      den: {
+        scene: "The den wakes",
+        text: "A dwarf's boot scrapes on stone, and every grimlock's head snaps round. They charge, and something leathery drops from the ceiling!",
+        choices: [{ text: "Fight!", fight: { map: "grimlock-den", monsters: [["Grimlock", 1], ["Darkmantle", 1]] }, win: "denWon" }]
+      },
+      denWon: {
+        scene: "The way is clear",
+        text: "The grimlocks scatter into side tunnels, shrieking. In the moss beds you find some old coins the grimlocks collected, and the way to the lift is clear. Behind you, the huge see-through cube slides slowly after you, but it's far too slow to catch you.",
+        gain: { gp: 25 },
+        choices: [{ text: "Run for the lift", go: "ending" }]
+      },
+      ending: {
+        scene: "Daylight",
+        text: "The lift creaks up into the daylight, and when Dagna Ironfist steps out blinking into the sun, the cheer is so loud it echoes off the mountain three times. There's hugging and beard-pulling and crying. That night the guild throws a feast in the great hall, and Dagna raises her tankard to you: \"To the heroes who came down into the dark for us.\"",
+        gain: { gp: 80 },
+        end: true
+      }
+    }
   }
 };

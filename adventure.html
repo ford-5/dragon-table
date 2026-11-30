@@ -48,6 +48,7 @@
           <option value="grove">🍂 The Withering Grove</option>
           <option value="griffon">🪶 The Caged Griffon</option>
           <option value="tower">🧙 The Muddled Wizard&#39;s Tower</option>
+          <option value="delve">💎 The Deep Delve</option>
         </select>
       </label>
       <label>Heroes
@@ -166,7 +167,11 @@
       // The Muddled Wizard's Tower
       towergate: { title: "The Tower Garden", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Rust Monster", "Flying Snake"], mode: "round", map: "tower-garden" },
       library: { title: "The Hungry Library", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Swarm of Insects", "Homunculus"], mode: "round", map: "tower-library" },
-      lab: { title: "The Laboratory", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Imp", 1]], core2: [["Mimic", 1]], fillers: ["Homunculus", "Flying Snake"], mode: "round", map: "tower-lab" }
+      lab: { title: "The Laboratory", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Imp", 1]], core2: [["Mimic", 1]], fillers: ["Homunculus", "Flying Snake"], mode: "round", map: "tower-lab" },
+      // The Deep Delve
+      shaft: { title: "Grimlocks in the Mine", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Grimlock", "Giant Bat"], mode: "round", map: "dwarf-mine" },
+      slime: { title: "The Slime Cavern", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Gray Ooze", "Darkmantle"], mode: "round", map: "slime-cavern" },
+      cube: { title: "The Grimlock Den", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Grimlock", 2], ["Darkmantle", 1]], core2: [["Gelatinous Cube", 1]], fillers: ["Grimlock", "Darkmantle"], mode: "round", map: "grimlock-den" }
     };
 
     function findMonster(name) {
@@ -318,7 +323,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -1895,6 +1900,92 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE EIGHTEENTH ADVENTURE: THE DEEP DELVE (written for Dragon Table)
+    // A dwarf mine broke into the deep caves. Rescue the trapped miners.
+    // =====================================================================
+    function buildDelve(level, size, root, h) {
+      document.title = "The Deep Delve: a free starter adventure";
+      root.append(make("h1", "", "The Deep Delve"));
+      root.append(make("div", "ps-sub", "An eighteenth free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · a rescue in the dark"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Darkness is the star of this adventure. Ask the players who's carrying a light, and describe only what that light shows.",
+        "Grimlocks are blind: they can't see at all, but they hear and smell everything. Light doesn't bother them, but noise brings them running. Quiet, clever heroes can sneak past.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map. Most squares are 🌑 dark."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Under the mountain town of Stonebeard, the dwarves have mined silver for three hundred years. Last week, the miners dug a tunnel deeper than ever before, and broke through into a huge natural cave. They found a vein of glittering blue gems, and then the lights went out. Grimlocks, grey and eyeless, poured out of the dark. Five miners are trapped in the deep tunnels, led by the old foreman Dagna Ironfist. They've barricaded themselves in a side cave, but their food and lamp oil are running out. The grimlocks aren't evil: the dwarves broke into their home, and the grimlocks are defending it. Their \"god\" is a gelatinous cube they feed with scraps, which keeps their tunnels clean.");
+      h.para("Reward: 80 gp from the Stonebeard Miners' Guild, plus a share of the blue gems if the heroes can make peace with the grimlocks (or drive them off).");
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Grimlocks in the mine");
+      h.read("Stonebeard is carved right into the side of the mountain: houses, shops and halls, all of stone, with chimneys poking out of the rock. At the mine entrance, a crowd of worried dwarves stands around a mine cart that came rattling up the rails this morning, empty except for a note scratched on a slate: TRAPPED. DEEP LEVEL. LAMPS LOW. SEND HELP. DAGNA. The guild master, a dwarf with a magnificent red beard, gives you lamps and a map. \"Five of our best are down there,\" he says. \"And something else, too.\" The lift takes you down, down, down into the dark. At the bottom, the lamps of the mine have all been smashed, and you hear a clicking, sniffing sound coming toward you.");
+      h.checks([
+        ["Stealth (the whole party)", "12", "If the heroes stay still and silent, the grimlocks walk right past. Grimlocks hunt by sound!"],
+        ["Investigation (the smashed lamps)", "11", "They were carefully broken, one by one. The dwarves' oil lamps hiss as they burn, and the grimlocks, who hunt by sound, thought they were snakes. Light doesn't bother them at all."],
+        ["History (grimlocks)", "12", "Grimlocks are blind cave-dwellers. They're fierce defenders of their caves, but they trade with anyone who respects them."]
+      ]);
+      root.append(encounterCard("shaft", level, size, [
+        "Grimlocks are blind but hear everything: a hero who Hides AND stays silent is truly hidden from them, even in the open.",
+        "Giant Bats (for bigger parties) live in the high ceiling and swoop down at noise.",
+        "The 🌑 squares are pitch dark. Only the heroes' lamps show anything.",
+        "Map: The Dwarf Mine (comes with the fight button). It starts in fog."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The slime cavern");
+      h.read("The deep tunnel opens into a cave so big that your lamplight doesn't reach the ceiling. Stalactites hang like stone teeth. The floor is wet and slippery, and the walls glisten with slime. In the middle, a vein of blue gems sparkles in the rock like a river of stars. Faint tapping comes from somewhere ahead: three taps, a pause, three taps. Dwarf mining code for \"we're alive\". Then one of the puddles on the floor starts to move.");
+      h.checks([
+        ["Perception (the puddle)", "12", "It's a Gray Ooze. A hero who spots it can warn the others before it reaches them."],
+        ["Survival (the tapping)", "10", "The tapping comes from the far side of the cavern, through a narrow crack: the miners!"],
+        ["Investigation (the gems)", "13", "These blue gems are worth a fortune. A hero who chips out a few gets 30 gp worth (it takes 10 minutes and makes noise: grimlocks come)."]
+      ]);
+      root.append(encounterCard("slime", level, size, [
+        "Gray Oozes corrode metal: describe swords pitting and armour fizzing. Darkmantles drop from the stalactites and create magical darkness.",
+        "The ~ squares are slime pools: difficult terrain, and slippery (DC 10 Dexterity save or fall Prone).",
+        "The ☀️ squares are the glittering gem vein, which shines faintly in lamplight.",
+        "Map: The Slime Cavern (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The grimlock den");
+      h.read("You squeeze through the crack, and find the trapped miners barricaded behind an overturned mine cart, five dirty, exhausted dwarves with one lamp left between them. Old Dagna Ironfist grips your hand. \"Took you long enough.\" But between you and the way out is the grimlock den: a cavern full of moss beds and bone carvings, where a dozen grimlocks sniff the air. And at the back, something glistens. A huge, see-through cube, taller than a dwarf, slides slowly across the floor, with a helmet, three swords and a skeleton floating inside it. The grimlocks bow to it.");
+      h.checks([
+        ["Persuasion or Performance (the grimlocks)", "14", "Grimlocks love music and rhythm. A hero who taps out a friendly rhythm on the rock (or sings) gets their chief to listen. Promising that the dwarves will never dig into the deep caves again makes peace."],
+        ["Deception (\"we're feeding the god!\")", "13", "The heroes pretend to bring food for the cube. The grimlocks step aside and let them past. (At level 2, the cube still wants to eat them.)"],
+        ["Stealth (sneak the miners out)", "14", "Five tired dwarves trying to tiptoe in heavy boots. One failure, and the whole den wakes up."]
+      ]);
+      root.append(encounterCard("cube", level, size, [
+        "Level 1: the grimlock guards and a darkmantle defend the den. If their chief is beaten, the rest back off and let everyone leave.",
+        "Level 2: the Gelatinous Cube wakes up and slides toward the heroes, engulfing anything in its path. It's slow, so clever heroes can run.",
+        "The grimlocks don't care about light at all. The heroes do: if their lamps go out, everything goes 🌑 dark.",
+        "Map: The Grimlock Den (comes with the fight button)."
+      ]));
+      h.para("Treasure: floating inside the gelatinous cube (if it's beaten): 40 gp in old coins, a silver dwarf helmet (25 gp) and a key with no lock. If peace is made with the grimlocks, their chief gives the heroes a pouch of blue gems (40 gp). One hero can take an Uncommon magic item of your choice from the Library: Gauntlets of Ogre Power or a Periapt of Health fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("The lift creaks up into the daylight, and the whole of Stonebeard is waiting. When Dagna Ironfist steps out, blinking in the sun, the cheer is so loud that it echoes off the mountain three times. The miners' families rush forward, and there's a lot of hugging and beard-pulling and crying. That night, the guild throws a feast in the great hall, with roasted mushrooms, stone-baked bread and dwarven songs so deep they make your bones hum. Dagna raises her tankard to you. \"To the heroes,\" she rumbles, \"who came down into the dark for us.\"");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "The key from the cube fits a door deep in the grimlock caves. The grimlocks say nobody has opened it in a thousand years.",
+        "If peace was made, the grimlocks want to trade: mushrooms and blind cave fish for dwarf-made tools. They need someone to help them negotiate.",
+        "The blue gems glow in the dark when they're near something magic. A gem-cutter in town wants to know where they came from."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["shaft", "slime", "cube"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for making peace too). Gold: 80 from the guild, 30 from the gem vein, and 40 from the cube or the grimlock chief's gems.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Deep Delve is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -1909,7 +2000,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

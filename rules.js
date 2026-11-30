@@ -915,7 +915,20 @@ const ITEM_CATALOG = [
   ["Honeycomb Amulet", "Wondrous item", [["heal"], ["trinket", "Tastes of honey when you lick it"]], "A golden amulet shaped like six-sided cells", "Kind healers"],
   ["Toothache Charm", "Wondrous item", [["resist", "Fire"], ["skill", "Medicine"]], "A huge dragon's tooth on a chain, thankfully not painful", "Brave dentists"],
   ["Rat King's Crown", "Wondrous item", [["skill", "Stealth"], ["trinket", "Rats bow and leave you alone"]], "A tiny crooked crown of copper wire", "Sewer explorers"],
-  ["The Birthday Goblet", "Wondrous item", [["trinket", "Fills with any drink you name, once a day"], ["skill", "Persuasion"]], "A goblin-sized gold goblet covered in candles", "Party lovers"]
+  ["The Birthday Goblet", "Wondrous item", [["trinket", "Fills with any drink you name, once a day"], ["skill", "Persuasion"]], "A goblin-sized gold goblet covered in candles", "Party lovers"],
+  // Batch 8 (auto mode): kitchen magic and travelling gear
+  ["Sir Sprinkles' Jam-Jar Crown", "Wondrous item", [["skill", "Persuasion"], ["trinket", "Small dragons think you're royalty"]], "A jam-jar lid bent into a crown, still a bit sticky", "Friends of tiny dragons"],
+  ["Dragon Bun Basket", "Wondrous item", [["heal"], ["trinket", "Smells of warm bread whenever it's opened"]], "A wicker basket with a red cloth and a dragon stitched on it", "Hungry parties"],
+  ["The Rolling Pin of Justice", "Weapon", [["weapon"], ["skill", "Intimidation"]], "A heavy oak rolling pin with iron ends", "Bakers who have had ENOUGH"],
+  ["Apron of a Hundred Pockets", "Wondrous item", [["trinket", "Whatever small thing you need is in one of the pockets (your GM decides)"], ["skill", "Sleight of Hand"]], "A flour-dusted apron covered in pockets", "Rogues and cooks"],
+  ["Kettle of Calm", "Wondrous item", [["spell2", "Calm Emotions"], ["trinket", "Makes a perfect cup of tea in one minute"]], "A copper kettle that whistles a lullaby", "Peacemakers"],
+  ["Pathfinder's Boots", "Wondrous item", [["stride"], ["skill", "Survival"]], "Mud-coloured boots with compass roses on the heels", "Rangers and long walkers"],
+  ["The Never-Lost Map Case", "Wondrous item", [["skill", "Survival"], ["trinket", "Draws a map of everywhere you've walked today"]], "A leather tube that hums when you're near home", "Explorers"],
+  ["Tent of the Starry Sky", "Wondrous item", [["trinket", "Its roof shows the night sky, even indoors"], ["heal"]], "A small blue tent that packs into a pouch", "Campers who need a good night's sleep"],
+  ["Lantern of True Shadows", "Wondrous item", [["light"], ["skill", "Investigation"]], "An iron lantern whose light shows footprints and fingerprints", "Detectives"],
+  ["Rope of the Patient Climber", "Wondrous item", [["climb"], ["trinket", "Ties and unties itself when you ask"]], "Fifty feet of silky rope with a brass hook", "Climbers"],
+  ["Cloak of the Sea Wind", "Wondrous item", [["water"], ["resist", "Cold"]], "A grey-green cloak that smells of salt", "Sailors and swimmers"],
+  ["Shield of the Brave Baker", "Armor or shield", [["ac"], ["trinket", "Can be used as a tray (it never spills)"]], "A round shield shaped like a pie, with a crust pattern", "Defenders with a sense of humour"]
 ];
 // The shelf, as items ready to buy (the "skill2" placeholder above is just a second skill pick)
 function readyMadeItems() {

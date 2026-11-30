@@ -5234,6 +5234,87 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  lich: {
+    title: "💀 The Lich-King's Last Spell",
+    about: "Level 13–20: a thousand-year-old lich is casting a spell to turn the whole kingdom into his undead servants.",
+    minLevel: 13,
+    clock: { max: 2, label: "Nights lost", full: "The Night Unending is almost complete!" },
+    start: "start",
+    nodes: {
+      start: {
+        scene: "The Queen's summons",
+        text: "Queen Elenna of Valoria looks very tired. \"The lich Malgrath is free. In three nights his spell, the Night Unending, will kill every living thing in my kingdom and raise it as his servant. Every soldier I send against him joins his army. You're all we have left.\" On the first night you ride toward the Ashen Mountains, and meet a silent army of the dead marching on the capital.",
+        choices: [
+          { text: "Strike at the army's commanders", go: "march" },
+          { text: "Slip past them in the dark", check: "Stealth", dc: 20, pass: "vault", fail: "march", tick: true }
+        ]
+      },
+      march: {
+        scene: "The dead march",
+        text: "Shadowy shapes float at the front of the army, empty faces turning toward you. Destroy the commanders, and the army falls still.",
+        choices: [{ text: "Fight the commanders", fight: { map: "dead-march", monsters: [["Wraith", 2]] }, win: "knight" }]
+      },
+      knight: {
+        scene: "An old knight",
+        text: "As the army falls still, one old knight in thousand-year-old armour grabs your arm. \"The king's crown,\" he whispers. \"The cold crown…\" Then the light goes out of his eyes.",
+        choices: [{ text: "Ride on to the tomb", go: "vault" }]
+      },
+      vault: {
+        scene: "The bone vault",
+        text: "On the second night, you reach Malgrath's old tomb: a vault whose walls are carved bones. The pictures show a young king being crowned, a wizard at his shoulder, and in the crown a small dark light. At the far end, a giant figure of metal and stone stands up, runes glowing green.",
+        choices: [
+          { text: "Study the bone pictures while dodging", check: "Investigation", dc: 18, pass: "golemclue", fail: "golem", tick: true },
+          { text: "Fight the guardian", go: "golem" }
+        ]
+      },
+      golemclue: {
+        scene: "The secret",
+        text: "You understand it: the lich's soul is hidden in the first king's crown. The crown Queen Elenna wears today. But first, the guardian.",
+        choices: [{ text: "Fight the guardian", go: "golem" }]
+      },
+      golem: {
+        scene: "The guardian",
+        text: "The golem's fist crashes down where you were standing a moment ago!",
+        choices: [{ text: "Fight the golem", fight: { map: "bone-vault", monsters: [["Stone Golem", 1]] }, win: "crown" }]
+      },
+      crown: {
+        scene: "The crown",
+        text: "You ride back to the capital through the night. The Queen's crown is ice-cold in your hands. \"Take it,\" says Queen Elenna. \"A kingdom is its people, not its crown.\"",
+        choices: [{ text: "Climb Malgrath's tower", go: "tower" }]
+      },
+      tower: {
+        scene: "Malgrath the Undying",
+        text: "On the third night, the stars go out one by one. At the top of a ruined tower, in a circle of black fire, a figure with a skull for a face turns toward you. \"The heroes,\" says Malgrath. \"In one minute, my spell is finished, and you'll serve me forever.\"",
+        ifClockFull: "late",
+        choices: [
+          { text: "Shatter the crown in front of him", check: "Athletics", dc: 18, pass: "dust", fail: "lich" },
+          { text: "Disrupt the spell circle", check: "Arcana", dc: 20, pass: "lich", fail: "lich" }
+        ]
+      },
+      late: {
+        scene: "Almost too late",
+        text: "You've lost too many nights. The sky is black, the spell nearly done, and the dead are rising all around the tower. You'll have to fight your way to him!",
+        choices: [{ text: "Fight Malgrath", fight: { map: "lich-throne", monsters: [["Archmage", 1], ["Wraith", 1]] }, win: "dust" }]
+      },
+      lich: {
+        scene: "The lich",
+        text: "Malgrath raises his hands, and death magic pours across the tower top!",
+        choices: [{ text: "Fight Malgrath", fight: { map: "lich-throne", monsters: [["Archmage", 1]] }, win: "dust" }]
+      },
+      dust: {
+        scene: "Dust",
+        text: "The crown breaks with a sound like a far-away scream. Malgrath freezes, turns toward it, and crumbles into grey dust that blows away on a warm wind. Above you, the stars come back one at a time.",
+        choices: [{ text: "Watch the sunrise", go: "ending" }]
+      },
+      ending: {
+        scene: "Valoria lives",
+        text: "Across the kingdom, the dead lie down in the fields and are still. In the capital, Queen Elenna, bare-headed, watches the sun rise on a Valoria that will go on living. That evening, she names you Defenders of Valoria.",
+        gain: { gp: 20000, items: ["The title: Defender of Valoria", "A castle (slightly haunted)"] },
+        end: true
+      }
+    }
   }
 };
 
@@ -5286,5 +5367,5 @@ function addStoryListTools(listEl, firstCount) {
 // "1–2", "3–5" or "6–8": which heroes a story is made for (from its minLevel)
 function storyLevelRange(tale) {
   const min = (tale && tale.minLevel) || 1;
-  return min >= 9 ? "9–12" : min >= 6 ? "6–8" : min >= 3 ? "3–5" : "1–2";
+  return min >= 13 ? "13–20" : min >= 9 ? "9–12" : min >= 6 ? "6–8" : min >= 3 ? "3–5" : "1–2";
 }

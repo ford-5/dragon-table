@@ -3689,6 +3689,69 @@ const PREMADE_MAPS = [
       "~..................~",
       "~~~~~~~~~~~~~~~~~~~~"
     ]
+  },
+  // ---- Maps for "The Lich-King's Last Spell" (adventure.html?story=lich), levels 13-20 ----
+  {
+    key: "dead-march",
+    name: "💀 The Dead March",
+    about: "A muddy road at night, with a silent army of the dead marching along it.",
+    level: "The Lich-King's Last Spell, scene 1",
+    ground: "grass",
+    time: "night",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "TTT.....TTTT.....TTT",
+      "T..................T",
+      "S.....::::::::.....T",
+      "......::::::::......",
+      "......::::::::......",
+      "T.....::::::::.....T",
+      "T..................T",
+      "TTT.....TTTT.....TTT"
+    ]
+  },
+  {
+    key: "bone-vault",
+    name: "🦴 The Bone Vault",
+    about: "A vault whose walls are built from carved bones, lit by green runes.",
+    level: "The Lich-King's Last Spell, scene 2",
+    ground: "stone",
+    fog: true,
+    light: [["black", 0, 0, 20, 8], ["bright", 15, 2, 3, 4]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#...##....##....#..#",
+      "#..................#",
+      "S.....##.....##....#",
+      "#.....##.....##....#",
+      "#..................#",
+      "#...##....##....#..#",
+      "####################"
+    ]
+  },
+  {
+    key: "lich-throne",
+    name: "🌑 The Lich's Tower",
+    about: "The top of a ruined tower under a starless sky, around a circle of black fire.",
+    level: "The Lich-King's Last Spell, scene 3",
+    ground: "stone",
+    time: "night",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..................#",
+      "#.......####.......#",
+      "S......#....#......#",
+      "#......#....#......#",
+      "#.......####.......#",
+      "#..................#",
+      "####################"
+    ]
   }
 ];
 

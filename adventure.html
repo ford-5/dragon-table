@@ -95,6 +95,9 @@
           <option value="cloudcastle">☁️ The Cloud Giant&#39;s Castle</option>
           <option value="vampire">🧛 The Vampire Count of Ravenmoor</option>
           </optgroup>
+          <optgroup label="🌌 For heroes of level 13–20" id="lv1320">
+          <option value="lich">💀 The Lich-King&#39;s Last Spell</option>
+          </optgroup>
         </select>
       </label>
       <label>Heroes
@@ -104,7 +107,7 @@
       </label>
       <label>Level
         <select id="partyLevel">
-          <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
+          <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option>
         </select>
       </label>
       <button class="small-button" id="printBtn">🖨️ Print or save as PDF</button>
@@ -369,7 +372,11 @@
       // The Drowned Cathedral (levels 6-8)
       tideflats: { title: "The Tide Flats", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Merrow", 2]], coreByLevel: { 6: [["Merrow", 2]], 7: [["Merrow", 2], ["Hunter Shark", 1]], 8: [["Merrow", 3], ["Giant Shark", 1]] }, fillers: ["Merrow", "Hunter Shark", "Merfolk Skirmisher"], mode: "round", map: "tide-flats" },
       nave: { title: "The Flooded Nave", target: "low", fraction: 1, perHeroCap: 1, core: [["Chuul", 1]], coreByLevel: { 6: [["Chuul", 1]], 7: [["Chuul", 2]], 8: [["Chuul", 2], ["Water Elemental", 1]] }, fillers: ["Merrow", "Ghoul"], mode: "round", map: "flooded-nave" },
-      bellchoir: { title: "The Drowned Priestess", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Spirit Naga", 1]], coreByLevel: { 6: [["Spirit Naga", 1]], 7: [["Spirit Naga", 1], ["Water Elemental", 1]], 8: [["Spirit Naga", 1], ["Water Elemental", 1], ["Chuul", 1]] }, fillers: ["Merrow", "Specter"], mode: "round", map: "bell-tower" }
+      bellchoir: { title: "The Drowned Priestess", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Spirit Naga", 1]], coreByLevel: { 6: [["Spirit Naga", 1]], 7: [["Spirit Naga", 1], ["Water Elemental", 1]], 8: [["Spirit Naga", 1], ["Water Elemental", 1], ["Chuul", 1]] }, fillers: ["Merrow", "Specter"], mode: "round", map: "bell-tower" },
+      // The Lich-King's Last Spell (levels 13-20)
+      deadmarch: { title: "The Dead March", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Wraith", 2]], coreByLevel: { 13: [["Wraith", 2]], 15: [["Wraith", 3]], 17: [["Mummy Lord", 1]], 19: [["Mummy Lord", 1], ["Wraith", 2]] }, fillers: ["Wraith", "Wight", "Mummy", "Ghost"], mode: "round", map: "dead-march" },
+      bonevault: { title: "The Bone Vault", target: "low", fraction: 1, perHeroCap: 1, core: [["Stone Golem", 1]], coreByLevel: { 13: [["Stone Golem", 1]], 15: [["Stone Golem", 1], ["Clay Golem", 1]], 17: [["Iron Golem", 1]], 19: [["Iron Golem", 1], ["Horned Devil", 1]] }, fillers: ["Horned Devil", "Wraith", "Clay Golem"], mode: "round", map: "bone-vault" },
+      malgrath: { title: "Malgrath the Undying", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Archmage", 1]], coreByLevel: { 13: [["Archmage", 1], ["Wraith", 2]], 15: [["Archmage", 1], ["Mummy Lord", 1]], 17: [["Lich", 1]], 19: [["Lich", 1], ["Mummy Lord", 1]] }, fillers: ["Wraith", "Vampire Spawn"], mode: "round", map: "lich-throne" }
     };
 
     function findMonster(name) {
@@ -394,14 +401,17 @@
 
       // Level 2 heroes face a second Goblin Boss.
       // coreByLevel: { 3: [...], 4: [...], 5: [...] } for the level 3-5 adventures
-      const core = def.coreByLevel && def.coreByLevel[level] ? def.coreByLevel[level]
+      // coreByLevel: the setting for this level, or the nearest LOWER level that has one
+      // (so the level 13-20 adventures can say 13, 15, 17, 19 instead of every level)
+      const levelKey = def.coreByLevel ? Object.keys(def.coreByLevel).map(Number).filter(function (k) { return k <= level; }).sort(function (a, b) { return b - a; })[0] : undefined;
+      const core = levelKey !== undefined ? def.coreByLevel[levelKey]
         : key === "boss" && level >= 2 ? [["Goblin Boss", 2]] : (level >= 2 && def.core2 ? def.core2 : def.core);
       core.forEach(function (group, index) {
         const [name, count] = group;
         for (let i = 0; i < count; i++) {
           // Level 3-5 adventures: the first group always comes; the extra bosses only if they
           // still fit the budget (so a small party isn't flattened)
-          if (def.coreByLevel && def.coreByLevel[level] && (index > 0 || i > 0) && xp + findMonster(name).xp > budget) continue;
+          if (levelKey !== undefined && (index > 0 || i > 0) && xp + findMonster(name).xp > budget) continue;
           add(name);
         }
       });
@@ -529,7 +539,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant, gallery: buildGallery, greendragon: buildGreenDragon, reddragon: buildRedDragon, cloudcastle: buildCloudCastle, vampire: buildVampire, cathedral: buildCathedral };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant, gallery: buildGallery, greendragon: buildGreenDragon, reddragon: buildRedDragon, cloudcastle: buildCloudCastle, vampire: buildVampire, cathedral: buildCathedral, lich: buildLich };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -5698,6 +5708,100 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE LICH-KING'S LAST SPELL (levels 13-20, written for Dragon Table)
+    // A thousand-year-old wizard casts a spell to make the whole kingdom undead.
+    // =====================================================================
+    function buildLich(level, size, root, h) {
+      document.title = "The Lich-King's Last Spell: a free adventure for level 13–20";
+      root.append(make("h1", "", "The Lich-King's Last Spell"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 13 to 20 · about 4 hours · an army of the dead, a hidden soul and a final battle for the kingdom"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This is an epic, end-of-campaign adventure. The heroes are the most powerful people in the kingdom now: kings ask them for help, and the villain knows their names.",
+        "THE SPELL is the clock: Malgrath's great spell finishes at midnight on the third night. Each scene takes one night. If the heroes waste a night, the dead rise across the kingdom, and the last fight gets harder (add a Wraith).",
+        "A lich can't truly die while its phylactery (the jar holding its soul) exists. Finding and destroying it is the heart of this adventure.",
+        "How strong is Malgrath? At levels 13 to 16 his transformation isn't finished: he's an Archmage, still alive (just). At 17 and up, he's a full Lich (the fight button handles this).",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("A thousand years ago, the wizard Malgrath was the court magician of the first king of Valoria. Afraid of dying, he tore his own soul out and hid it in a phylactery, becoming a lich: a wizard who cannot die. The first king's champions defeated him, but they never found the phylactery, so they sealed him in a tomb under the Ashen Mountains. Last month, an earthquake cracked the tomb. Malgrath is free, and he's begun his last and greatest spell: the Night Unending. When it's finished, every living creature in Valoria will die at once, and rise again as his servant. Queen Elenna summons the heroes: \"Every soldier I send against him joins his army. You're all we have left.\"");
+      h.para("Reward: the Queen offers 20,000 gp, lands and a castle, and the title Defenders of Valoria. And the lich's own treasure: a thousand years of collected magic.");
+
+      h.heading("Where's the phylactery? (the big secret)");
+      h.bullets([
+        "Malgrath hid his soul somewhere no one would ever look: inside the crown of the first king of Valoria, which is now worn by Queen Elenna herself.",
+        "Clues: the old tomb's walls show the first king being crowned, with a dark light in the crown (Investigation DC 18). Undead never attack the Queen (Insight DC 16). The crown is cold to the touch, always (anyone who holds it).",
+        "Destroying the crown (AC 20, 60 HP, only damaged by magic, or by a Disintegrate spell) destroys Malgrath forever. The Queen must agree to give it up: Persuasion DC 15, or DC 10 if the heroes show her the proof."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The dead march");
+      h.read("On the first night, you ride out from the capital toward the Ashen Mountains. The road is empty. The villages are empty. Then, on the hill above the road, you see why: an army is marching toward the capital in perfect silence. Thousands of figures: farmers, soldiers, knights in rusted armour from a thousand years ago, all with the same blank, burning eyes. At the front, floating above the ground in tattered black robes, shadowy shapes lead the march, and turn their empty faces toward you.");
+      h.checks([
+        ["Religion (the army)", "18", "The army is held together by the commanders at the front. Destroy them, and the rest fall still, for one night."],
+        ["Stealth (slip past)", "20", "The heroes slip past the army in the dark, but the army keeps marching, and reaches the capital a night earlier (one night of the clock is lost)."],
+        ["Persuasion (the dead knights)", "19", "One of the old knights remembers: \"The king's crown… the cold crown…\" before the darkness takes him again."]
+      ]);
+      root.append(encounterCard("deadmarch", level, size, [
+        "The army's commanders: wraiths and, at level 17 and up, a mummy lord. Wights, mummies and ghosts march with them.",
+        "The T squares are trees; the : squares are a trampled, muddy road (difficult terrain). It's night: everything is dim.",
+        "Map: The Dead March (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The bone vault");
+      h.read("On the second night, you reach Malgrath's old tomb under the Ashen Mountains: a cracked door of black stone, and beyond it, a vault whose walls are built entirely from bones, stacked and carved into pictures. The pictures tell a story: a young king being crowned, a wizard standing at his shoulder, and in the crown, a small dark light. At the far end of the vault, something enormous stands up from where it was kneeling: a giant figure of metal and stone, carved with runes that glow green, built to guard this place for a thousand years.");
+      h.checks([
+        ["Investigation (the bone pictures)", "18", "The dark light in the crown. The wizard's soul is hidden in the first king's crown, which the Queen wears today."],
+        ["Arcana (the golem)", "17", "A golem made by Malgrath himself: magic can barely touch it. Look for the glowing rune on its back: hitting it (AC 22) shuts the golem down for a round."],
+        ["History (the first king)", "15", "The first king's crown has been passed down for a thousand years. It has never left the royal family."]
+      ]);
+      root.append(encounterCard("bonevault", level, size, [
+        "Malgrath's guardians: stone and clay golems at levels 13 to 16, and an iron golem from level 17. Bigger groups also face a horned devil bound to the vault.",
+        "The # squares are bone walls. The ☀️ squares glow with green rune-light; the rest is pitch black.",
+        "Map: The Bone Vault (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Malgrath the Undying");
+      h.read("On the third night, you find him at the top of the tallest tower of the ruined castle above the tomb. The sky is wrong: the stars have gone out, one by one, and the moon is the colour of a bruise. In the middle of a circle of black fire, a figure in a robe of shadows raises his hands, and the spell pours out of him into the sky. He turns. His face is a skull, and in its eyes burn two cold points of light. \"Ah,\" says Malgrath, and his voice is a thousand years old. \"The heroes. I wondered if you'd find it. The crown, yes? Clever. But it doesn't matter. In one minute, my spell is finished, and you'll serve me forever.\"");
+      h.checks([
+        ["The crown", "—", "If the heroes brought the crown, destroying it during the fight (see above) makes Malgrath scream and crumble to dust at the end of his next turn."],
+        ["Arcana (break the spell)", "20", "A hero next to the circle of black fire can spend an action to disrupt the spell. Three successes stop the Night Unending (even if Malgrath survives)."],
+        ["Intimidation (Malgrath)", "25", "Nearly impossible. A lich fears only one thing: its phylactery. Show him the crown, and the DC drops to 15: he hesitates for one round."]
+      ]);
+      root.append(encounterCard("malgrath", level, size, [
+        "Malgrath. At levels 13 to 16 he's an Archmage in the middle of becoming a lich, with wraiths or a mummy lord at his side. From level 17 he's a full Lich, and bigger groups face his mummy lord too.",
+        "A full lich is very hard for just three heroes: make sure they have the chance to find the crown first, because destroying it ends the fight.",
+        "Without the crown destroyed, a defeated lich re-forms in 1d10 days. The heroes have bought time, not victory.",
+        "The # squares are the circle of black fire. The tower top is open to the strange sky: everything is dim.",
+        "Map: The Lich's Tower (comes with the fight button)."
+      ]));
+      h.para("Treasure: Malgrath's thousand-year hoard: 25,000 gp in ancient coins and gems, a spellbook of the most powerful spells in the SRD, and two Legendary or three Very Rare magic items of your choice from the Library, if your table uses them.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("When the crown breaks, it doesn't sound like metal. It sounds like a scream, very far away, that goes on and on and then stops. On the tower, Malgrath freezes, and his skull face turns slowly toward the sound, and then he falls apart: robes, bones and shadows, crumbling into grey dust that blows away on a sudden warm wind. Above you, the stars come back, one at a time. Across the kingdom, the dead army lies down in the fields and is still. And in the capital, Queen Elenna, bare-headed, stands on her balcony and watches the sun rise on a Valoria that will go on living.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel). This is a great place to end a campaign, but if the story goes on:");
+      h.bullets([
+        "Malgrath had an apprentice, a thousand years ago. She also wanted to live forever.",
+        "The Queen has no crown. The kingdom's nobles are already arguing about who should make the new one, and what it means.",
+        "The dead army's commanders were famous heroes once. Their families want them properly buried, and one of them isn't in the fields."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["deadmarch", "bonevault", "malgrath"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 20,000 from the Queen, plus Malgrath's hoard.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Lich-King's Last Spell is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -5717,6 +5821,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.lich = [13, 14, 15, 16, 17, 18, 19, 20];
     STORY_LEVELS.cathedral = [6, 7, 8];
     STORY_LEVELS.vampire = [9, 10, 11, 12];
     STORY_LEVELS.cloudcastle = [9, 10, 11, 12];

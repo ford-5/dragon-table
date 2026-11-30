@@ -2739,6 +2739,92 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  gargoyle: {
+    title: "🗿 The Stone Watchers",
+    about: "Silver vanishes from the city every night. The thief is on the cathedral roof, and he's lonely.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "The night market",
+        text: "Greyspire's night market smells of roasted chestnuts and spiced cider. The great cathedral towers over it, its roof bristling with stone gargoyles. Silversmith Ivy Harlow wrings her hands: \"Forty silver spoons! Gone! Every night, something new.\" Then the lanterns sway. A cloud of bats bursts out of the cathedral's bell tower, and with them, stirges, diving at anything that moves!",
+        choices: [
+          { text: "Duck under a stall and look for clues", check: "Investigation", dc: 11, pass: "clue", fail: "stirges" },
+          { text: "Fight the stirges", go: "stirges" }
+        ]
+      },
+      clue: {
+        scene: "Stone chips",
+        text: "On Ivy's counter: tiny chips of grey stone, and deep claw marks. Something heavy, with claws, made of stone. When the bats are gone, an old woman tells you about the cathedral's famous twin gargoyles, and the one that fell in the winter storm.",
+        choices: [{ text: "Go to the cathedral", go: "amos" }]
+      },
+      stirges: {
+        scene: "Stirges!",
+        text: "Two stirges dive at you, long noses first!",
+        choices: [{ text: "Fight!", fight: { map: "night-market", monsters: [["Stirge", 2]] }, win: "amos" }]
+      },
+      amos: {
+        scene: "Brother Amos",
+        text: "Brother Amos, the ancient bell-ringer, lets you into the cathedral. \"I hear something crying on the roof at night,\" he whispers. \"Stone doesn't cry. Does it?\" He points you up a spiral staircase of three hundred and twelve steps.",
+        choices: [{ text: "Climb to the bell loft", go: "loft" }]
+      },
+      loft: {
+        scene: "The bell loft",
+        text: "The bell loft is cold and dark, with great bronze bells hanging from the beams. The shadows in the corners are too dark. They move when nothing else does. One slides across the floor toward you, reaching out with fingers like smoke.",
+        choices: [
+          { text: "Ring the great bell", check: "Athletics", dc: 11, pass: "bong", fail: "shadow" },
+          { text: "Hold up your light and step forward", go: "shadow" }
+        ]
+      },
+      bong: {
+        scene: "BONG",
+        text: "The great bell booms so loudly the whole tower shakes. The shadows flinch and shrink back into the corners, and stay there, trembling. On the stairs up to the roof, someone has dropped a trail of silver spoons.",
+        choices: [{ text: "Follow the spoons to the roof", go: "roof" }]
+      },
+      shadow: {
+        scene: "A shadow",
+        text: "The shadow touches you, and a terrible cold sinks into your bones.",
+        choices: [{ text: "Fight it", fight: { map: "bell-loft", monsters: [["Shadow", 1]] }, win: "roof" }]
+      },
+      roof: {
+        scene: "The cathedral roof",
+        text: "On the roof, high above the city, rows of stone gargoyles grin at the stars. In the middle is a great glittering pile of silver, stuck together with tar into the rough shape of a creature with wings. Kneeling beside it, pressing a spoon into place, is a gargoyle with a face like a grumpy frog. His stone eyes are wet. \"Go away,\" he rumbles. \"He's nearly finished. He's nearly my friend again.\"",
+        choices: [
+          { text: "Sit down and ask him what happened", check: "Insight", dc: 11, pass: "grimble", fail: "roofFight" },
+          { text: "\"Give back the silver, thief!\"", go: "roofFight" }
+        ]
+      },
+      grimble: {
+        scene: "Grimble",
+        text: "\"I'm Grimble,\" he says. \"Gristle sat next to me for five hundred years. Then the storm came, and he fell, and broke. I've been alone ever since.\" He touches the silver statue. \"This isn't him. I know it isn't him. But it's all I've got.\"",
+        choices: [
+          { text: "\"What if the stonemasons rebuilt Gristle from his real pieces?\"", check: "Persuasion", dc: 12, pass: "promise", fail: "sad" }
+        ]
+      },
+      sad: {
+        scene: "He doesn't believe you",
+        text: "Grimble shakes his heavy head. \"Nobody cares about an old broken gargoyle.\" His sadness grows, and the shadows on the roof gather around him, rising up toward you.",
+        choices: [{ text: "Fight the shadows", fight: { map: "cathedral-roof", monsters: [["Shadow", 1]] }, win: "promise" }]
+      },
+      roofFight: {
+        scene: "Grief turns to fury",
+        text: "Grimble roars like a rockslide. A shadow rises up from the roof to protect him, and a giant bat swoops down from the spire!",
+        choices: [{ text: "Fight!", fight: { map: "cathedral-roof", monsters: [["Shadow", 1], ["Giant Bat", 1]] }, win: "promise" }]
+      },
+      promise: {
+        scene: "A promise",
+        text: "Grimble sits down heavily beside his silver statue. \"You'd really do that? Bring him back?\" You promise. Slowly, carefully, he starts pulling the spoons out of the tar, one by one, to give them back. Some of the owners give you a little thank-you when you return them.",
+        gain: { gp: 40 },
+        choices: [{ text: "Visit the stonemasons", go: "ending" }]
+      },
+      ending: {
+        scene: "Side by side",
+        text: "It takes the stonemasons a whole week to fit Gristle's pieces back together. When they lift him onto the roof, half the city comes to watch. They set him down next to Grimble. Then Gristle's stone eyelids open, and he yawns an enormous stone yawn, and Grimble grabs him in a hug so hard that dust flies everywhere. The Silversmiths' Guild pays you. And every night after that, two gargoyles sit side by side on the cathedral roof, grinning.",
+        gain: { gp: 75, items: ["A silver spoon from Grimble"] },
+        end: true
+      }
+    }
   }
 };
 

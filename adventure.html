@@ -57,6 +57,7 @@
           <option value="post">📮 The Stolen Letters</option>
           <option value="lazy">🧟 The Lazy Necromancer</option>
           <option value="spider">🕷️ The Spider Queen</option>
+          <option value="gargoyle">🗿 The Stone Watchers</option>
         </select>
       </label>
       <label>Heroes
@@ -211,7 +212,11 @@
       // The Spider Queen
       webpath: { title: "The Webbed Path", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Giant Wolf Spider", "Spider"], mode: "round", map: "web-path" },
       cocoons: { title: "The Cocoon Grove", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Giant Wolf Spider", "Swarm of Insects"], mode: "round", map: "cocoon-grove" },
-      queen: { title: "The Spider Queen's Lair", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Giant Spider", 1]], core2: [["Ettercap", 1]], fillers: ["Giant Wolf Spider", "Spider"], mode: "round", map: "queen-lair" }
+      queen: { title: "The Spider Queen's Lair", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Giant Spider", 1]], core2: [["Ettercap", 1]], fillers: ["Giant Wolf Spider", "Spider"], mode: "round", map: "queen-lair" },
+      // The Stone Watchers
+      market2: { title: "The Night Market", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Swarm of Bats", "Stirge"], mode: "round", map: "night-market" },
+      loft: { title: "The Bell Loft", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Shadow", "Giant Bat"], mode: "round", map: "bell-loft" },
+      roof: { title: "The Cathedral Roof", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Shadow", 2]], core2: [["Gargoyle", 1]], fillers: ["Giant Bat", "Swarm of Bats"], mode: "round", map: "cathedral-roof" }
     };
 
     function findMonster(name) {
@@ -363,7 +368,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -2770,6 +2775,99 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE TWENTY-SEVENTH ADVENTURE: THE STONE WATCHERS (written for Dragon Table)
+    // A lonely gargoyle steals silver to build himself a new friend.
+    // =====================================================================
+    function buildGargoyle(level, size, root, h) {
+      document.title = "The Stone Watchers: a free starter adventure";
+      root.append(make("h1", "", "The Stone Watchers"));
+      root.append(make("div", "ps-sub", "A twenty-seventh free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · a lonely gargoyle"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "It starts as a mystery (who's stealing the silver?) and ends as a sad, sweet story. Grimble the gargoyle isn't wicked: he's lonely.",
+        "The best ending needs kindness and a stonemason, not swords. Reward heroes who find out WHY.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("The great cathedral of Greyspire has watched over the city for five hundred years. On its roof sit dozens of stone gargoyles, and two of them were carved by the same master mason as a pair: Grimble and Gristle, two grinning stone creatures who sat side by side for centuries. Last winter, a storm knocked Gristle off the roof, and he smashed to pieces in the square below. Grimble, who had secretly been alive all along (gargoyles are like that), was heartbroken. Now every night, he climbs down and steals silver: spoons, candlesticks, coins, bells. He's piling it up on the roof, trying to build a new friend out of it. The shadows that gather around him at night (and the bats and stirges in the bell tower) protect him.");
+      h.para("Reward: 75 gp from the Silversmiths' Guild, plus all the silver returned to its owners (some of them will add a little thank-you).");
+
+      h.heading("Clues around the city");
+      h.bullets([
+        "Investigation DC 11: tiny chips of grey stone left at every robbery, and deep claw marks on the windowsills.",
+        "History DC 12: the cathedral had two famous twin gargoyles, and one of them fell in the winter storm. The pieces are in the stonemasons' yard.",
+        "Perception DC 13 (at night): a winged shape gliding down from the cathedral roof, carrying something shiny.",
+        "Insight DC 12 (the old bell-ringer): Brother Amos says he hears something crying on the roof at night. \"Stone doesn't cry,\" he says. \"Does it?\""
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The night market");
+      h.read("Greyspire's night market is lit by paper lanterns, and smells of roasted chestnuts and spiced cider. The great cathedral towers over it, its roof bristling with stone gargoyles, black against the stars. Silversmith Ivy Harlow wrings her hands at her stall: \"Forty silver spoons! Gone! Every night, something new.\" Then the lanterns sway. A cloud of bats bursts out of the cathedral's bell tower and swoops over the market, and with them come stirges, little blood-drinking pests, diving at anything that moves. People scream and duck under their stalls.");
+      h.checks([
+        ["Investigation (Ivy's stall)", "11", "Grey stone chips and claw marks on the counter. Something heavy, with claws, and made of stone."],
+        ["Perception (the bats)", "12", "The bats came from the bell tower. They were disturbed by something moving up there."],
+        ["Persuasion (calm the crowd)", "10", "People stop panicking and stay under cover: no bystanders get hurt."]
+      ]);
+      root.append(encounterCard("market2", level, size, [
+        "Swarms of Bats are noisy and confusing. Stirges latch on and drink blood (pull one off with an action, Athletics DC 10).",
+        "The T squares are market stalls (cover). Lanterns make the ☀️ squares bright; the rest is 🌘 dim.",
+        "Map: The Night Market (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The bell loft");
+      h.read("Brother Amos, the ancient bell-ringer, lets you into the cathedral and points you up a spiral staircase of three hundred and twelve steps. At the top is the bell loft: a dusty wooden room with great bronze bells hanging from beams, and open arches looking out over the whole city. It's cold, and dark, and the shadows in the corners are too dark. They move when nothing else does. One of them slides across the floor toward you, reaching out with fingers like smoke.");
+      h.checks([
+        ["Religion (the shadows)", "12", "Shadows are made of sadness and darkness. Bright light weakens them: a hero with a bright light has Advantage against them."],
+        ["Athletics (ring the great bell)", "11", "The deafening BONG makes the shadows flinch and the bats flee: the heroes get the first turn."],
+        ["Investigation (the loft)", "11", "A trail of silver spoons dropped on the stairs to the roof, like a trail of breadcrumbs."]
+      ]);
+      root.append(encounterCard("loft", level, size, [
+        "Shadows drain Strength with their touch: describe the hero feeling weak and cold. The Strength comes back after a rest.",
+        "Giant Bats (for bigger parties) roost in the beams.",
+        "The # squares are the bells hanging low and the stairwell. The loft is 🌑 dark except where moonlight comes through the arches (🌘).",
+        "Map: The Bell Loft (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The cathedral roof");
+      h.read("A little door leads out onto the cathedral roof, high above the city, with the wind tugging at your clothes. Rows of stone gargoyles grin at the stars. And in the middle of the roof is a great glittering pile of silver: spoons, forks, candlesticks, bells, coins, all stuck together with tar into the rough shape of a creature with wings. Kneeling beside it, carefully pressing a silver spoon into place, is a gargoyle. He's grey and lumpy and has a face like a grumpy frog. He looks up at you, and his stone eyes are wet. \"Go away,\" he rumbles. \"He's nearly finished. He's nearly my friend again.\"");
+      h.checks([
+        ["Insight (Grimble)", "11", "He's not angry, he's heartbroken. He's been alone on this roof for a whole year."],
+        ["Persuasion (\"we can help bring Gristle back\")", "13", "If the heroes promise to get the stonemasons to rebuild Gristle from his real pieces, Grimble agrees to give back the silver. No fight."],
+        ["Intimidation or attacking", "—", "Grimble's sadness turns into fury. The shadows on the roof rise up to protect him."]
+      ]);
+      root.append(encounterCard("roof", level, size, [
+        "Level 1: Grimble's grief has called up shadows. They fight while Grimble sobs beside his silver friend. When they're gone, he gives up.",
+        "Level 2: Grimble fights himself, with the Gargoyle stat block. He's made of stone: ordinary weapons have a hard time hurting him. When badly hurt, he curls up and refuses to fight any more.",
+        "The # squares are the cathedral spires and the silver pile. The edges are a VERY long drop.",
+        "Map: The Cathedral Roof (comes with the fight button)."
+      ]));
+      h.para("Treasure: the silver pile is worth over 300 gp, but it all belongs to the people of Greyspire. Returning it earns rewards from grateful owners: 40 gp in thank-yous. One hero can take an Uncommon magic item of your choice from the Library: a Brooch of Shielding or a Cloak of Protection fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("It takes the stonemasons of Greyspire a whole week, working day and night, to fit Gristle's broken pieces back together. When they finally lift him back onto the cathedral roof, half the city comes to watch. They set him down next to Grimble. For a long moment, nothing happens. Then Gristle's stone eyelids slowly open, and he yawns an enormous stone yawn, and Grimble makes a sound like a rockslide, and grabs him in a hug so hard that dust flies everywhere. And every night after that, if you look up at the cathedral roof, you can see two gargoyles sitting side by side, watching over the city, and grinning.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "The storm that knocked Gristle off the roof wasn't natural. Someone wanted the cathedral's gargoyles gone. Why?",
+        "Grimble and Gristle are the cathedral's guardians. They tell the heroes something is stirring in the catacombs underneath.",
+        "Grimble keeps one silver spoon, and leaves it on a hero's windowsill as a present. Every week. Forever."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["market2", "loft", "roof"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for the kind ending too). Gold: 75 from the Silversmiths' Guild, and 40 in thank-yous.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Stone Watchers is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -2784,7 +2882,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley", "ball", "wyrm", "river", "worg", "post", "lazy", "spider"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley", "ball", "wyrm", "river", "worg", "post", "lazy", "spider", "gargoyle"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

@@ -1785,6 +1785,69 @@ const PREMADE_MAPS = [
       "#::..............::#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Stone Watchers" (adventure.html?story=gargoyle) ----
+  {
+    key: "night-market",
+    name: "🏮 The Night Market",
+    about: "A market square at night, full of stalls and paper lanterns, under the cathedral.",
+    level: "The Stone Watchers, scene 1",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 20, 9], ["bright", 3, 2, 2, 2], ["bright", 10, 4, 2, 2], ["bright", 15, 1, 2, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "S...T....T....T....#",
+      "....................",
+      "..T....T....T....T..",
+      "....................",
+      "..T....T....T....T..",
+      "....................",
+      "#...T....T....T....#",
+      "####################"
+    ]
+  },
+  {
+    key: "bell-loft",
+    name: "🔔 The Bell Loft",
+    about: "A dusty wooden loft with great bronze bells hanging from beams and arches open to the night.",
+    level: "The Stone Watchers, scene 2",
+    ground: "wood",
+    fog: false,
+    light: [["dark", 1, 1, 18, 7], ["dim", 1, 1, 2, 7], ["dim", 17, 1, 2, 7]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..................#",
+      "#....##......##....#",
+      "S....##......##....#",
+      "#........::........#",
+      "#....##......##....#",
+      "#..................#",
+      "####################"
+    ]
+  },
+  {
+    key: "cathedral-roof",
+    name: "⛪ The Cathedral Roof",
+    about: "The high roof of a cathedral: spires, grinning gargoyles, and a pile of silver in the middle.",
+    level: "The Stone Watchers, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 20, 9], ["bright", 8, 3, 4, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#T....T......T....T#",
+      "#..................#",
+      "S..##....::....##..#",
+      "#.......####.......#",
+      "#..##....::....##..#",
+      "#..................#",
+      "#T....T......T....T#",
+      "####################"
+    ]
   }
 ];
 

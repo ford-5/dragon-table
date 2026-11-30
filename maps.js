@@ -1140,6 +1140,72 @@ const PREMADE_MAPS = [
       "..:.....:...........",
       "...................."
     ]
+  },
+  // ---- Maps for "The Muddled Wizard's Tower" (adventure.html?story=tower) ----
+  {
+    key: "tower-garden",
+    name: "🌸 The Tower Garden",
+    about: "An overgrown wizard's garden with glowing flowers, dragon-shaped bushes and an iron gate.",
+    level: "The Muddled Wizard's Tower, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [["bright", 8, 6, 4, 2]],
+    monsters: {},
+    rows: [
+      "TTTTTTTT####TTTTTTTT",
+      "T.......####.......T",
+      "T..TT..........TT..T",
+      "T..TT...::.....TT..T",
+      "T..........:.......T",
+      "T...T..........T...T",
+      "T......:....:......T",
+      "T..TT..........TT..T",
+      "T..................T",
+      "TTTTTTTTT.STTTTTTTTT"
+    ]
+  },
+  {
+    key: "tower-library",
+    name: "📚 The Hungry Library",
+    about: "A round library with tall shelves, wheeled ladders and books flying everywhere.",
+    level: "The Muddled Wizard's Tower, scene 2",
+    ground: "wood",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8], ["bright", 8, 4, 4, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..TTTT......TTTT..#",
+      "#..................#",
+      "#.TT....:....:..TT.#",
+      "S.TT............TT.#",
+      "#.TT....::......TT.#",
+      "#..................#",
+      "#..TTTT......TTTT..#",
+      "#..................#",
+      "####################"
+    ]
+  },
+  {
+    key: "tower-lab",
+    name: "⚗️ The Laboratory",
+    about: "A round room at the top of the tower: bubbling bottles, a big table and star charts.",
+    level: "The Muddled Wizard's Tower, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8], ["bright", 7, 3, 6, 4]],
+    monsters: {},
+    rows: [
+      "####################",
+      "####..::....::..####",
+      "##..............:.##",
+      "#........TT........#",
+      "S........TT........#",
+      "#..................#",
+      "##..:...........:.##",
+      "####............####",
+      "####################"
+    ]
   }
 ];
 

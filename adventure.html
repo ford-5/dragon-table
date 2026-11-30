@@ -47,6 +47,7 @@
           <option value="ogre">🧌 The Hungry Ogre</option>
           <option value="grove">🍂 The Withering Grove</option>
           <option value="griffon">🪶 The Caged Griffon</option>
+          <option value="tower">🧙 The Muddled Wizard&#39;s Tower</option>
         </select>
       </label>
       <label>Heroes
@@ -161,7 +162,11 @@
       // The Caged Griffon
       poachers: { title: "The Poachers' Camp", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Mastiff", "Scout"], mode: "round", map: "poacher-camp" },
       vultures: { title: "Vulture Cliffs", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Giant Vulture", "Blood Hawk", "Vulture"], mode: "round", map: "vulture-cliffs" },
-      wagon: { title: "The Cage Wagon", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Scout", 1], ["Tough", 1]], core2: [["Spy", 1], ["Scout", 1]], fillers: ["Tough", "Mastiff"], mode: "round", map: "cage-wagon" }
+      wagon: { title: "The Cage Wagon", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Scout", 1], ["Tough", 1]], core2: [["Spy", 1], ["Scout", 1]], fillers: ["Tough", "Mastiff"], mode: "round", map: "cage-wagon" },
+      // The Muddled Wizard's Tower
+      towergate: { title: "The Tower Garden", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Rust Monster", "Flying Snake"], mode: "round", map: "tower-garden" },
+      library: { title: "The Hungry Library", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Swarm of Insects", "Homunculus"], mode: "round", map: "tower-library" },
+      lab: { title: "The Laboratory", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Imp", 1]], core2: [["Mimic", 1]], fillers: ["Homunculus", "Flying Snake"], mode: "round", map: "tower-lab" }
     };
 
     function findMonster(name) {
@@ -313,7 +318,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -1803,6 +1808,93 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE SEVENTEENTH ADVENTURE: THE MUDDLED WIZARD'S TOWER (written for Dragon Table)
+    // A wizard turned himself into a frog. His tower has gone wild.
+    // =====================================================================
+    function buildTower(level, size, root, h) {
+      document.title = "The Muddled Wizard's Tower: a free starter adventure";
+      root.append(make("h1", "", "The Muddled Wizard's Tower"));
+      root.append(make("div", "ps-sub", "A seventeenth free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · a silly magical mess"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This one is silly on purpose: talking frogs, flying books, a chest with teeth. Play it for laughs.",
+        "Mortimer the wizard (now a frog) comes along in a hero's pocket and gives terrible advice. Give him a croaky, fussy old voice.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Mortimer the Muddled is the oldest, kindest and most forgetful wizard in the town of Thistledown. Three days ago, he was making a potion to cure his hiccups, got the bottles mixed up, and turned himself into a frog. Without him, his tower has gone haywire: the garden's guard beasts are loose, his books have woken up, and his imp assistant, Grizzle, has decided he's the wizard now. The cure (a blue potion called Unfrogging Draught) is in the laboratory at the top of the tower. Mortimer hopped all the way to the town square and croaked until someone noticed him. The heroes must carry him back up through his own tower, find the right potion, and turn him back, before Grizzle sells everything in the tower.");
+      h.para("Reward: 80 gp from Mortimer (once he has hands again), one useful potion each, and a wizard who owes the heroes a favour.");
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The tower garden");
+      h.read("In the town square of Thistledown, a small green frog in a tiny pointed hat is sitting on the edge of the fountain, croaking furiously at everyone who walks past. When you get close, it speaks. \"FINALLY! Somebody who LISTENS! I'm Mortimer! The wizard! Of the tower! I've been frogged! Pick me up, pick me up, we haven't got all day!\" He directs you, from a hero's pocket, to a crooked purple tower on the hill. Its garden is overgrown with glowing flowers. Something rusty-red with long feelers is munching on the iron gate.");
+      h.checks([
+        ["Arcana (the frog)", "10", "It really is a person under a transformation spell. A potion could undo it."],
+        ["Nature (the rusty creature)", "11", "A rust monster! It eats metal. Heroes with metal weapons and armour should keep their distance."],
+        ["Persuasion (Mortimer)", "10", "Mortimer remembers (eventually) that the rust monster LOVES iron nails. Throwing a handful far away distracts it for a round."]
+      ]);
+      root.append(encounterCard("towergate", level, size, [
+        "The rust monster turns metal to rust with its antennae: describe a sword crumbling into flakes. (Use the stat block's rules. Wooden clubs and spells are safe.)",
+        "Flying snakes are Mortimer's garden guards. They're small, fast and very annoyed.",
+        "The T squares are the overgrown flower beds and topiary bushes shaped like dragons.",
+        "Map: The Tower Garden (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The hungry library");
+      h.read("The tower's ground floor is one enormous library: shelves up to the ceiling, ladders on wheels, and books, books, books. Some of the books are flapping around the room like birds. A cloud of tiny bookworms is munching through a shelf with a noise like rain. And a little winged creature made of clay, no bigger than a cat, is sorting the books into piles, muttering. \"Master's not here, master's not here, Grizzle says sell it all...\" Mortimer pokes his head out of the pocket. \"Pip! My homunculus! Pip, it's ME!\" The homunculus looks at the frog, and screams.");
+      h.checks([
+        ["Persuasion (the homunculus)", "13", "Pip believes it's Mortimer. He stops fighting and shows the heroes the secret stairs. (With Mortimer's help, Advantage on this check.)"],
+        ["Investigation (the shelves)", "11", "A book called Advanced Unfrogging, open at the right page: \"The Unfrogging Draught is BLUE. Do NOT drink the green one.\""],
+        ["Arcana (the flying books)", "12", "The books are under a wake-up spell. Shouting \"Quiet in the library!\" puts them back to sleep."]
+      ]);
+      root.append(encounterCard("library", level, size, [
+        "Swarms of Insects here are swarms of magical bookworms. They hate light: a burning torch scares one away.",
+        "Homunculi are Mortimer's helpers, confused and taking orders from Grizzle. Their bite can put heroes to sleep.",
+        "The shelves (T) block movement. The 🌘 corners are dim and dusty.",
+        "Map: The Hungry Library (comes with the fight button)."
+      ]));
+      h.para("Treasure: a jar of 20 gp hidden in a hollow book called \"Not Money\", and two Potions of Healing on a reading desk.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The laboratory");
+      h.read("At the top of the tower is Mortimer's laboratory: a round room full of bubbling bottles, star charts and stuffed crocodiles hanging from the ceiling. In the middle, standing on a stack of books so he can reach the table, is a little red creature with horns, bat wings and a wizard's hat far too big for him. He's packing potions into a big wooden chest. \"Grizzle is the wizard now!\" he squeaks. \"Grizzle owns the tower! Grizzle will sell all the potions and buy a CASTLE!\" Then he sees the frog. \"Oh. You.\"");
+      h.checks([
+        ["Insight (Grizzle)", "11", "He's not really evil, just greedy and tired of doing the washing-up. He wants to be appreciated."],
+        ["Persuasion (\"make him a deal\")", "14", "If Mortimer promises Grizzle a day off every week and a hat that fits, Grizzle hands over the blue potion. No fight!"],
+        ["Investigation (the potions)", "12", "There are three blue potions. Only one is the Unfrogging Draught. A failed check means the hero picks the wrong one: Mortimer turns purple, then a duck, then back to a frog. Try again!"]
+      ]);
+      root.append(encounterCard("lab", level, size, [
+        "Level 1: Grizzle uses the Imp stat block. He turns invisible, stings, and cackles.",
+        "Level 2: the big wooden chest he's packing is a Mimic! It was Mortimer's pet. It wakes up hungry. Grizzle hides and cheers it on.",
+        "The ☀️ squares are the bright magic lamps around the table. The rest of the lab is 🌘 dim.",
+        "Map: The Laboratory (comes with the fight button)."
+      ]));
+      h.para("Treasure: when Mortimer is himself again, he pays 80 gp, gives each hero a Potion of Healing, and lets one hero pick an Uncommon magic item of your choice from the Library: a Pearl of Power, a Headband of Intellect or a Hat of Disguise fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("Mortimer gulps down the blue potion. There's a POP, a puff of green smoke, and a loud hiccup. When the smoke clears, a tiny old man with a long white beard is sitting on the table where the frog was, still wearing the little pointed hat. He looks at his hands. He wiggles his fingers. \"HANDS!\" he shouts. \"Glorious HANDS!\" Then he hiccups again, and looks very worried, and makes everyone promise never to let him make potions on his own again. That evening he throws a party in the garden, where the books fly around like happy birds, and even Grizzle gets a slice of cake.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Mortimer's hiccup potion is still missing. Whoever drinks it will hiccup bubbles for a week. Somebody in town has been hiccupping bubbles.",
+        "Grizzle sold three potions before the heroes arrived. One of them was very, very dangerous.",
+        "Mortimer offers to teach one hero a spell, in exchange for a favour: he needs someone to fetch a feather from a griffon's nest."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["towergate", "library", "lab"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for the deal with Grizzle too). Gold: 80 from Mortimer, 20 from the hollow book, and a Potion of Healing for every hero.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Muddled Wizard's Tower is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -1817,7 +1909,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

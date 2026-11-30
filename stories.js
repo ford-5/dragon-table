@@ -1797,5 +1797,115 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  tower: {
+    title: "🧙 The Muddled Wizard's Tower",
+    about: "A wizard turned himself into a frog by mistake. Climb his wild tower and find the cure.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Thistledown",
+        text: "In the town square of Thistledown, a small green frog in a tiny pointed hat sits on the fountain, croaking furiously at everyone who walks past. When you get close, it speaks. \"FINALLY! Somebody who LISTENS! I'm Mortimer! The wizard! Of the tower! I've been FROGGED! Pick me up! We haven't got all day!\"",
+        choices: [
+          { text: "Pick him up gently", go: "pocket" },
+          { text: "\"Prove you're a wizard.\"", check: "Arcana", dc: 10, pass: "proof", fail: "pocket" }
+        ]
+      },
+      proof: {
+        scene: "Proof",
+        text: "You look closely. There's a faint shimmer of magic around the frog: a transformation spell, a messy one. \"Hiccup potion,\" Mortimer mutters. \"Wrong bottle. Don't ask.\"",
+        choices: [{ text: "Put him in your pocket and go", go: "pocket" }]
+      },
+      pocket: {
+        scene: "To the tower",
+        text: "From your pocket, Mortimer directs you to a crooked purple tower on the hill. \"The cure's at the top. Blue potion. Unfrogging Draught. But my tower's gone a bit wild without me.\" In the overgrown garden, something rusty-red with long feelers is munching on the iron gate.",
+        choices: [
+          { text: "Throw a handful of nails far away", check: "Athletics", dc: 10, pass: "garden", fail: "rust" },
+          { text: "Sneak past it along the bushes", check: "Stealth", dc: 12, pass: "garden", fail: "rust" }
+        ]
+      },
+      rust: {
+        scene: "The rust monster",
+        text: "It smells your metal and scuttles toward you, feelers waving hungrily! \"Don't let it touch your sword!\" squeaks Mortimer.",
+        choices: [{ text: "Fight it (carefully!)", fight: { map: "tower-garden", monsters: [["Rust Monster", 1]] }, win: "garden" }]
+      },
+      garden: {
+        scene: "The garden",
+        text: "You make it through the garden. A flying snake hisses at you from a dragon-shaped bush, then loses interest. The tower door creaks open.",
+        choices: [{ text: "Go inside", go: "library" }]
+      },
+      library: {
+        scene: "The hungry library",
+        text: "The ground floor is one enormous library. Books flap around the room like birds. A little clay creature with wings, no bigger than a cat, is sorting books into piles, muttering, \"Grizzle says sell it all, sell it all...\" Mortimer pokes his head out. \"Pip! It's ME!\" The homunculus looks at the frog, and screams.",
+        choices: [
+          { text: "\"Quiet in the library!\"", check: "Intimidation", dc: 12, pass: "quiet", fail: "books" },
+          { text: "Help Mortimer convince Pip", check: "Persuasion", dc: 12, pass: "pip", fail: "books" }
+        ]
+      },
+      quiet: {
+        scene: "Shhh",
+        text: "Every flying book stops in mid-air and drops neatly back onto its shelf. Pip the homunculus stares at you, then bows. \"Yes, librarian. Sorry, librarian.\" He shows you the secret stairs.",
+        choices: [{ text: "Climb the stairs", go: "desk" }]
+      },
+      pip: {
+        scene: "Pip believes",
+        text: "Mortimer recites Pip's birthday, his favourite food (ink) and the name of his teddy bear. Pip bursts into tears and hugs the frog. \"Master! Grizzle's gone mad! He's upstairs!\" He shows you the secret stairs.",
+        choices: [{ text: "Climb the stairs", go: "desk" }]
+      },
+      books: {
+        scene: "Bookworms!",
+        text: "Pip shrieks for help, and a cloud of tiny magical bookworms rises from the shelves, buzzing and biting!",
+        choices: [{ text: "Fight!", fight: { map: "tower-library", monsters: [["Swarm of Insects", 1]] }, win: "desk" }]
+      },
+      desk: {
+        scene: "A reading desk",
+        text: "On a reading desk by the stairs, you find a hollow book called NOT MONEY, which is full of money, and a potion. Mortimer coughs. \"That's, er, for emergencies.\"",
+        gain: { gp: 20, items: ["Potion of Healing"] },
+        choices: [{ text: "Climb to the laboratory", go: "lab" }]
+      },
+      lab: {
+        scene: "Grizzle",
+        text: "The laboratory is full of bubbling bottles and stuffed crocodiles hanging from the ceiling. Standing on a stack of books, a little red imp in a wizard's hat far too big for him is packing potions into a wooden chest. \"Grizzle is the wizard now! Grizzle will sell the potions and buy a CASTLE!\" Then he sees the frog. \"Oh. You.\"",
+        choices: [
+          { text: "Offer Grizzle a deal: a day off a week and a hat that fits", check: "Persuasion", dc: 13, pass: "deal", fail: "labFight" },
+          { text: "Grab the blue potions while he's talking", check: "Sleight of Hand", dc: 13, pass: "potions", fail: "labFight" },
+          { text: "Attack!", go: "labFight" }
+        ]
+      },
+      deal: {
+        scene: "A deal",
+        text: "Grizzle's tail stops twitching. \"A day off? Every week? And... a hat that FITS?\" He looks at Mortimer. Mortimer sighs and nods. Grizzle hops down and hands you a tray with three blue potions. \"One of them's the right one,\" he says. \"Grizzle doesn't know which.\"",
+        choices: [{ text: "Pick the right blue potion", go: "potions" }]
+      },
+      labFight: {
+        scene: "Grizzle fights",
+        text: "\"Grizzle will NOT be un-wizarded!\" The imp vanishes, and something stings you from the empty air!",
+        choices: [{ text: "Fight the imp", fight: { map: "tower-lab", monsters: [["Imp", 1]] }, win: "potions" }]
+      },
+      potions: {
+        scene: "Three blue potions",
+        text: "Three blue potions in a row. Mortimer squints at them. \"It's, er... one of those.\"",
+        choices: [
+          { text: "Study them carefully", check: "Investigation", dc: 12, pass: "unfrog", fail: "duck" }
+        ]
+      },
+      duck: {
+        scene: "QUACK",
+        text: "Mortimer drinks it. There's a POP, and he turns purple. Another POP, and he's a duck. A third POP, and he's a frog again, very cross. \"Wrong one,\" he croaks. You try the next bottle.",
+        choices: [{ text: "Try the next one", go: "unfrog" }]
+      },
+      unfrog: {
+        scene: "POP",
+        text: "Mortimer gulps it down. POP! A puff of green smoke, and a loud hiccup. When the smoke clears, a tiny old man with a long white beard sits on the table, still wearing the pointed hat. He wiggles his fingers. \"HANDS!\" he shouts. \"Glorious HANDS!\" Then he hiccups, and looks very worried.",
+        choices: [{ text: "Celebrate", go: "ending" }]
+      },
+      ending: {
+        scene: "A party in the garden",
+        text: "Mortimer pays you with a heavy purse and a potion each, and makes you promise never to let him make potions on his own again. That evening he throws a party in the garden, where the books fly around like happy birds, Pip serves ink-flavoured cake (nobody eats it), and even Grizzle gets a hat that fits.",
+        gain: { gp: 80, items: ["Potion of Healing"] },
+        end: true
+      }
+    }
   }
 };

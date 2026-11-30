@@ -1595,5 +1595,114 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  grove: {
+    title: "🍂 The Withering Grove",
+    about: "An angry druid is turning the forest's animals against a village. Stop him, or change his mind.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Oakhollow",
+        text: "As you walk into the village of Oakhollow, you notice the trees nearest the houses have brown, curling leaves, though it's the middle of spring. At the woodcutters' camp, a man with a gold chain and very clean boots is shouting. \"I don't care what's in the woods! Get back to work!\" Then the ground starts to shake. Out of the trees comes a stampede of snorting wild boars!",
+        choices: [
+          { text: "Wave your arms and steer them aside", check: "Animal Handling", dc: 12, pass: "scared", fail: "boars" },
+          { text: "Stand and fight", go: "boars" }
+        ]
+      },
+      scared: {
+        scene: "Frightened, not angry",
+        text: "Up close, you can see it in their eyes: the boars are terrified, not angry. Most of them swerve around you. One big boar is too panicked to turn.",
+        choices: [{ text: "Stop it", fight: { map: "woodcutter-camp", monsters: [["Boar", 1]] }, win: "pike" }]
+      },
+      boars: {
+        scene: "Stampede!",
+        text: "A boar charges straight at you, tusks down, and a badger bursts out of the ground beside it!",
+        choices: [{ text: "Fight!", fight: { map: "woodcutter-camp", monsters: [["Boar", 1], ["Giant Badger", 1]] }, win: "pike" }]
+      },
+      pike: {
+        scene: "Garrick Pike",
+        text: "The animals are gone. The man with the gold chain dusts himself off. \"Garrick Pike, foreman. That's the third attack this week! It's that wild man in the woods. He's sending them!\" Behind him, an old woodcutter mutters, \"I TOLD you we shouldn't have cut the Elder Oak.\"",
+        choices: [
+          { text: "\"What did you do to the Elder Oak?\"", check: "Intimidation", dc: 12, pass: "confess", fail: "forest" },
+          { text: "Head into the forest to find the wild man", go: "forest" }
+        ]
+      },
+      confess: {
+        scene: "The truth",
+        text: "Garrick goes pale. \"The Elder Oak is the biggest tree in the forest! Its wood is worth a fortune! We only got halfway through it before dark...\" The old woodcutter shakes her head sadly. \"You don't cut the Elder Oak. Everybody knows that.\"",
+        choices: [{ text: "Go into the forest", go: "forest" }]
+      },
+      forest: {
+        scene: "The dark hollow",
+        text: "The path gets darker as the trees grow close and their branches lace together overhead. You come to a hollow where an old river once ran, full of ferns, fallen trees and long cool shadows. Something long moves along a branch above you. And in the darkest corner, two yellow eyes are watching.",
+        choices: [
+          { text: "Hold up your light and look carefully", check: "Perception", dc: 12, pass: "clay", fail: "hollowFight" },
+          { text: "Walk on quietly", check: "Stealth", dc: 13, pass: "clay", fail: "hollowFight" }
+        ]
+      },
+      hollowFight: {
+        scene: "Ambush",
+        text: "A snake drops from the branch and wraps around you, squeezing!",
+        choices: [{ text: "Fight!", fight: { map: "dark-hollow", monsters: [["Constrictor Snake", 1]] }, win: "clay" }]
+      },
+      clay: {
+        scene: "River clay",
+        text: "In the old riverbed you find soft grey clay, the kind that's good for healing hurt trees, and in a hollow log, a lost traveller's pack with some coins and a potion. Bare footprints lead on, and wherever they step, a tiny flower has sprouted.",
+        gain: { gp: 20, items: ["Potion of Healing", "A bag of river clay"] },
+        choices: [{ text: "Follow the flowers", go: "oak" }]
+      },
+      oak: {
+        scene: "The Elder Oak",
+        text: "In the heart of the forest stands the Elder Oak, so huge that ten people couldn't reach around it. A terrible axe wound cuts halfway through its trunk, and sap runs down it like tears. A wild-haired man in a cloak of leaves stands before it with a great brown bear. \"You come from the village,\" he says quietly. \"The village that did THIS.\"",
+        choices: [
+          { text: "Show him the river clay: \"We came to heal it.\"", check: "Persuasion", dc: 12, pass: "heal", fail: "bear" },
+          { text: "\"Call off your animals, or else.\"", go: "bear" }
+        ]
+      },
+      heal: {
+        scene: "Healing the oak",
+        text: "Thorne stares at the clay. Then, slowly, he nods. Together you pack the wound with clay and moss and bind it with rope. You pour a little healing potion on the roots.",
+        choices: [
+          { text: "Do your very best work", check: "Nature", dc: 11, pass: "healed", fail: "almost" }
+        ]
+      },
+      almost: {
+        scene: "Not quite",
+        text: "It's not quite right: the clay keeps slipping. Thorne kneels beside you and shows you how, his hands gentle. \"Like this. Slowly.\" The second time, it holds.",
+        choices: [{ text: "Watch the oak", go: "healed" }]
+      },
+      healed: {
+        scene: "Green again",
+        text: "For a long moment, nothing happens. Then a single brown leaf turns green. Then another. Then the whole tree shivers, and new leaves burst out all over it like green fireworks. Thorne laughs, and his bear rolls on her back in the moss. \"I'll call off the animals,\" he says. \"But the man who ordered this must come and say sorry. To the tree.\" He gives you an acorn from the Elder Oak.",
+        gain: { items: ["An acorn from the Elder Oak"] },
+        choices: [{ text: "Go back to Oakhollow", go: "ending" }]
+      },
+      bear: {
+        scene: "Bramble",
+        text: "\"Bramble,\" says Thorne. The great bear rises onto her back legs, twice as tall as you, and roars so loudly that leaves fall from the trees.",
+        choices: [{ text: "Fight the bear", fight: { map: "elder-oak", monsters: [["Black Bear", 1]] }, win: "surrender" }]
+      },
+      surrender: {
+        scene: "Enough",
+        text: "\"Enough! Bramble, stop!\" Thorne runs to his bear and puts his arms around her neck. \"Don't hurt her. I'll stop. I'll call them off.\" He looks up at the dying oak, and his face crumples. \"It doesn't matter now anyway.\"",
+        choices: [
+          { text: "\"Maybe it does. Let's try to save it together.\"", go: "heal" },
+          { text: "Leave him and go back to the village", go: "sadEnd" }
+        ]
+      },
+      sadEnd: {
+        scene: "An uneasy peace",
+        text: "The animals stop attacking Oakhollow, and the village pays you. But the Elder Oak never turns green again, and on quiet nights, the woodcutters say they can hear the forest grieving.",
+        gain: { gp: 70 },
+        end: true
+      },
+      ending: {
+        scene: "Peace in Oakhollow",
+        text: "By the time you reach Oakhollow, every brown leaf has turned green again. You march Garrick Pike into the forest to apologize to the oak, which he does, red-faced, while the woodcutters try not to laugh. Thorne steps out of the trees, and the oldest woodcutter takes off her hat and bows to him. One by one, the others do the same. The village pays you, and that night, the forest is full of birdsong.",
+        gain: { gp: 70 },
+        end: true
+      }
+    }
   }
 };

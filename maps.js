@@ -1012,6 +1012,72 @@ const PREMADE_MAPS = [
       "TT.......~~~......TT",
       "TTT......~~~.....TTT"
     ]
+  },
+  // ---- Maps for "The Withering Grove" (adventure.html?story=grove) ----
+  {
+    key: "woodcutter-camp",
+    name: "🪓 The Woodcutters' Camp",
+    about: "A clearing full of tents, sawhorses and stacked logs, at the edge of the forest.",
+    level: "The Withering Grove, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 2]],
+    monsters: {},
+    rows: [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "TTT..T.....TT...TTTT",
+      "T.....:............T",
+      "...TT.....TT....:...",
+      "S...........T.......",
+      "...TT....:.....TT...",
+      "......TT............",
+      "..:...........:.....",
+      "...................."
+    ]
+  },
+  {
+    key: "dark-hollow",
+    name: "🌿 The Dark Hollow",
+    about: "An old riverbed under thick trees: ferns, fallen logs and deep shadows.",
+    level: "The Withering Grove, scene 2",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 10], ["dark", 14, 6, 6, 4], ["dark", 0, 0, 4, 3]],
+    monsters: {},
+    rows: [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "T....T.......T.....T",
+      "S.......:.........TT",
+      "T..T.....::....T...T",
+      "T......:::::.......T",
+      "T...T...:::.....T..T",
+      "T.........:........T",
+      "TT...T.........T...T",
+      "T.......T..........T",
+      "TTTTTTTTTTTTTTTTTTTT"
+    ]
+  },
+  {
+    key: "elder-oak",
+    name: "🌳 The Elder Oak",
+    about: "A huge ancient oak in a circle of mossy standing stones.",
+    level: "The Withering Grove, scene 3",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 5, 2, 10, 6]],
+    monsters: {},
+    rows: [
+      "TTTTTTTT....TTTTTTTT",
+      "T..................T",
+      "T....T........T....T",
+      "T........##........T",
+      "S.......####.......T",
+      "T.......####.......T",
+      "T........##........T",
+      "T....T........T....T",
+      "T..................T",
+      "TTTTTTTTTTTTTTTTTTTT"
+    ]
   }
 ];
 

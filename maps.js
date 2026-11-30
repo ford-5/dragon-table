@@ -1529,6 +1529,71 @@ const PREMADE_MAPS = [
       "~~................~~",
       "~~~~~~~~~~~~~~~~~~~~"
     ]
+  },
+  // ---- Maps for "The Worg Riders" (adventure.html?story=worg) ----
+  {
+    key: "haybright-farm",
+    name: "🐴 Haybright Farm",
+    about: "A farm at night: paddocks, white fences, hay bales and a red barn.",
+    level: "The Worg Riders, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 9], ["bright", 1, 1, 3, 2]],
+    monsters: {},
+    rows: [
+      "....................",
+      ".S..TTT.............",
+      "....TTT....#########",
+      "...........#.......#",
+      "..:..T.....#.......#",
+      "...........#.......#",
+      "....:......#########",
+      "..T....:............",
+      "...................."
+    ]
+  },
+  {
+    key: "old-watchtower",
+    name: "🗼 The Old Watchtower",
+    about: "A crumbling stone watchtower on a bare ridge, flying a hobgoblin flag.",
+    level: "The Worg Riders, scene 2",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 8, 2, 4, 4]],
+    monsters: {},
+    rows: [
+      "TT..................",
+      "T.......####........",
+      "S......#....#....:..",
+      ".......#....#.......",
+      "..:....#.....:......",
+      ".......#....#.......",
+      "........####.....T..",
+      "T.....:.............",
+      "TT...............TTT"
+    ]
+  },
+  {
+    key: "war-camp",
+    name: "⛺ The War Camp",
+    about: "Neat rows of red tents, a campfire and a fenced paddock of stolen horses.",
+    level: "The Worg Riders, scene 3",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 10], ["bright", 8, 4, 4, 3]],
+    monsters: {},
+    rows: [
+      "TTTTTTTT....TTTTTTTT",
+      "T..TT...TT......####",
+      "S.................:#",
+      "...TT...TT.......:.#",
+      "....................",
+      "..........::.......#",
+      "...TT...TT.........#",
+      "T...............####",
+      "T..TT...TT........TT",
+      "TTTTTTTT....TTTTTTTT"
+    ]
   }
 ];
 

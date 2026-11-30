@@ -53,6 +53,7 @@
           <option value="ball">🎭 The Masked Ball</option>
           <option value="wyrm">🧊 The Frozen Dragon</option>
           <option value="river">⛵ The River Pirates</option>
+          <option value="worg">🐺 The Worg Riders</option>
         </select>
       </label>
       <label>Heroes
@@ -191,7 +192,11 @@
       // The River Pirates
       barge: { title: "Ambush on the River", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Crocodile", "Piranha"], mode: "round", map: "river-barge" },
       stilts: { title: "The Stilt Village", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Tough", "Scout"], mode: "round", map: "stilt-village" },
-      riverboat: { title: "Captain Gills' Riverboat", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Pirate", 1]], core2: [["Pirate", 1], ["Tough", 2]], fillers: ["Tough", "Scout"], mode: "round", map: "pirate-riverboat" }
+      riverboat: { title: "Captain Gills' Riverboat", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Pirate", 1]], core2: [["Pirate", 1], ["Tough", 2]], fillers: ["Tough", "Scout"], mode: "round", map: "pirate-riverboat" },
+      // The Worg Riders
+      farm: { title: "Raid on Haybright Farm", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Worg", "Goblin Warrior"], mode: "round", map: "haybright-farm" },
+      watchtower: { title: "The Old Watchtower", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Hobgoblin Warrior", "Goblin Minion"], mode: "round", map: "old-watchtower" },
+      warcamp: { title: "Captain Grask's War Camp", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Hobgoblin Warrior", 2]], core2: [["Bugbear Warrior", 1], ["Hobgoblin Warrior", 2]], fillers: ["Goblin Warrior", "Worg"], mode: "round", map: "war-camp" }
     };
 
     function findMonster(name) {
@@ -343,7 +348,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -2381,6 +2386,93 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE TWENTY-THIRD ADVENTURE: THE WORG RIDERS (written for Dragon Table)
+    // Goblin worg riders steal horses for a hobgoblin war band.
+    // =====================================================================
+    function buildWorg(level, size, root, h) {
+      document.title = "The Worg Riders: a free starter adventure";
+      root.append(make("h1", "", "The Worg Riders"));
+      root.append(make("div", "ps-sub", "A twenty-third free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · worgs, hobgoblins and stolen horses"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This is a straightforward action adventure: a raid, a scouting mission and a camp to break into. Good for players who want to fight.",
+        "Hobgoblins are disciplined soldiers, not wild raiders. They march in step, follow orders and fight in formation. Make them feel different from goblins.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("The farming village of Haybright breeds the finest horses in the valley. Three nights in a row, goblins riding huge wolves called worgs have raided the paddocks and driven off dozens of horses. The goblins work for a hobgoblin war band led by Captain Grask Ironjaw, who is gathering horses for an army. With enough horses, the hobgoblins can raid every village from here to the coast. Grask's camp is in the hills, past an old watchtower the hobgoblins use as a lookout. The heroes must stop the raids, get the horses back, and send Grask's war band packing before it grows any bigger.");
+      h.para("Reward: 80 gp from the horse breeders of Haybright, and the pick of a fine riding horse each (if they bring the herd home).");
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Raid on Haybright Farm");
+      h.read("Haybright is all green paddocks, white fences and red barns, and the sound of whinnying everywhere. Old Martha Hayes, who runs the biggest farm, shows you the broken fences and huge paw prints in the mud. \"Wolves as big as ponies,\" she says, \"with goblins on their backs. They come every night at moonrise.\" She gives you supper and a hayloft to sleep in. And at moonrise, right on time, you hear howling, and the thunder of hooves as the horses panic in their paddock.");
+      h.checks([
+        ["Perception (the raiders)", "10", "The heroes hear the worgs coming and are ready: no Surprise."],
+        ["Animal Handling (the horses)", "12", "A hero calms the panicking horses so they don't trample anyone, and keep them in the paddock."],
+        ["Survival (tracks)", "11", "After the fight: worg tracks lead into the hills, toward the old watchtower on the ridge."]
+      ]);
+      root.append(encounterCard("farm", level, size, [
+        "Worgs are big, smart, evil wolves that can talk (in Goblin and Worg). A goblin riding a worg moves with the worg. If the worg is killed, the goblin tumbles off.",
+        "The goblins try to grab a horse and ride away. Each round, one goblin who isn't fighting can lead a horse off the map.",
+        "The T squares are hay bales and the barn; the : squares are muddy ground.",
+        "Map: Haybright Farm (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The old watchtower");
+      h.read("The old watchtower stands on a bare ridge, a crumbling stone tower left from some forgotten war. A new red flag with a black iron fist flies from its top. From here, the hobgoblins can see the whole valley. As you creep up the ridge, you hear marching footsteps: a patrol of hobgoblins in red armour, moving in perfect step, with a few small goblins scurrying behind them carrying their packs.");
+      h.checks([
+        ["Stealth (sneak up)", "13", "The heroes reach the tower unseen and can ambush the patrol."],
+        ["Investigation (the tower)", "11", "Grask's orders, nailed to the wall: \"Fifty horses by the new moon. Then we ride.\" And a map of the camp."],
+        ["Intimidation (the goblins)", "10", "The goblin porters drop their packs and run: they're not paid enough for this."]
+      ]);
+      root.append(encounterCard("watchtower", level, size, [
+        "Hobgoblins fight in formation: they get a bonus when they stand next to each other (read the stat block). Try to split them up!",
+        "The goblin minions carry packs and spears. They're weak and run when the hobgoblins fall.",
+        "The ## squares are the tower walls; the tower's inside is 🌘 dim.",
+        "Map: The Old Watchtower (comes with the fight button)."
+      ]));
+      h.para("Treasure: in the tower, the hobgoblins' pay chest: 25 gp, and the map of Grask's camp.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Captain Grask's war camp");
+      h.read("In a valley among the hills, the war camp is all neat rows of red tents, a fenced paddock full of stolen horses, and a big fire with a cauldron. Hobgoblins sharpen swords. Worgs sleep curled up by the fire. In the middle, a hobgoblin with an iron jaw (a real one, made of iron, strapped to his face) shouts orders. \"Thirty-two horses! Not enough! I want FIFTY!\" That's Captain Grask Ironjaw. The stolen horses whinny nervously in their paddock.");
+      h.checks([
+        ["Stealth (open the paddock)", "13", "A hero who sneaks to the paddock and opens the gate stampedes the horses straight through the camp. Every enemy makes a DC 12 Dexterity save or takes 1d6 damage and falls Prone."],
+        ["Deception (\"the army's coming!\")", "14", "A fake alarm sends half the camp running the wrong way: fewer enemies for the first two rounds."],
+        ["Persuasion (challenge Grask to a duel)", "13", "Hobgoblins respect a fair challenge. If a hero beats Grask one-on-one, the war band packs up and leaves."]
+      ]);
+      root.append(encounterCard("warcamp", level, size, [
+        "Level 1: Grask's two hobgoblin guards fight (Grask himself stays back shouting orders, and flees when they fall).",
+        "Level 2: Grask is a Bugbear Warrior (a big one, with an iron jaw) and fights with his guards.",
+        "The ☀️ squares are the campfire. The T squares are the tents; the paddock is the fenced area in the corner.",
+        "Map: The War Camp (comes with the fight button)."
+      ]));
+      h.para("Treasure: Grask's war chest holds 50 gp and his iron jaw (a trophy, worthless but impressive). One hero can take an Uncommon magic item of your choice from the Library: a Shield, +1 or a Weapon, +1 fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("You ride back into Haybright at dawn, at the head of a long line of horses, thirty-two of them, every one of them home. The villagers come running out of their houses in their nightclothes. Old Martha Hayes walks along the line, touching each horse's nose and saying its name. When she gets to the end, she turns to you with tears in her eyes. \"Pick one,\" she says. \"Each of you. Any horse you like. You've earned it.\"");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Grask's orders mentioned \"the army\". Whose army? Grask was only a captain.",
+        "A worg that lost its rider follows the heroes at a distance. It's hungry, and it remembers them.",
+        "The best horse in Haybright, a black mare called Midnight, was sold to the hobgoblins by someone in the village. Who?"
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["farm", "watchtower", "warcamp"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 80 from Haybright, 25 from the watchtower, 50 from Grask's chest, and a riding horse each (worth 75 gp).");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Worg Riders is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -2395,7 +2487,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley", "ball", "wyrm", "river"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley", "ball", "wyrm", "river", "worg"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

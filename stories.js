@@ -2394,5 +2394,95 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  worg: {
+    title: "🐺 The Worg Riders",
+    about: "Goblins on giant wolves are stealing horses for a hobgoblin war band. Get the horses back.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Haybright",
+        text: "Haybright is all green paddocks, white fences and red barns. Old Martha Hayes shows you broken fences and huge paw prints in the mud. \"Wolves as big as ponies,\" she says, \"with goblins on their backs. They come every night at moonrise.\" She gives you supper and a hayloft to sleep in. At moonrise, right on time, you hear howling.",
+        choices: [
+          { text: "Hide in the paddock and wait", check: "Stealth", dc: 11, pass: "ambush", fail: "raid" },
+          { text: "Run out and meet them", go: "raid" }
+        ]
+      },
+      ambush: {
+        scene: "Ambush!",
+        text: "A goblin on a huge wolf leaps the fence right in front of you, grinning, reaching for a horse. It never sees you coming.",
+        choices: [{ text: "Leap out and attack", fight: { map: "haybright-farm", monsters: [["Worg", 1]] }, win: "tracks" }]
+      },
+      raid: {
+        scene: "The raid",
+        text: "A huge wolf with a goblin on its back crashes through the fence, howling, and the horses scream and bolt!",
+        choices: [{ text: "Fight!", fight: { map: "haybright-farm", monsters: [["Worg", 1], ["Goblin Warrior", 1]] }, win: "tracks" }]
+      },
+      tracks: {
+        scene: "Tracks in the mud",
+        text: "The raiders flee into the night. The horses are safe, for tonight. Worg tracks lead up into the hills, toward an old stone watchtower on a ridge, flying a red flag with a black iron fist.",
+        choices: [{ text: "Head for the watchtower", go: "tower" }]
+      },
+      tower: {
+        scene: "The watchtower",
+        text: "As you creep up the ridge, you hear marching: a hobgoblin in red armour, moving in perfect step, with a little goblin scurrying behind carrying his pack. They're heading for the tower.",
+        choices: [
+          { text: "Wait for them to pass, then sneak in", check: "Stealth", dc: 13, pass: "orders", fail: "patrol" },
+          { text: "Shout at the goblin to drop the pack and run", check: "Intimidation", dc: 10, pass: "alone", fail: "patrol" }
+        ]
+      },
+      alone: {
+        scene: "Abandoned",
+        text: "The goblin squeaks, drops the pack and runs. The hobgoblin turns, draws his sword, and salutes you. \"Then let it be a fair fight.\"",
+        choices: [{ text: "Fight the hobgoblin", fight: { map: "old-watchtower", monsters: [["Hobgoblin Warrior", 1]] }, win: "orders" }]
+      },
+      patrol: {
+        scene: "The patrol",
+        text: "The hobgoblin spots you. \"Intruders!\" He draws his sword, and his goblin porter grabs a spear.",
+        choices: [{ text: "Fight!", fight: { map: "old-watchtower", monsters: [["Hobgoblin Warrior", 1], ["Goblin Minion", 1]] }, win: "orders" }]
+      },
+      orders: {
+        scene: "Orders",
+        text: "Inside the tower, nailed to the wall, are orders: \"Fifty horses by the new moon. Then we ride. Captain Grask Ironjaw.\" There's a map of the hobgoblin camp, and a little chest of coins.",
+        gain: { gp: 25 },
+        choices: [{ text: "Go to the war camp", go: "camp" }]
+      },
+      camp: {
+        scene: "The war camp",
+        text: "In a valley among the hills: neat rows of red tents, a big fire, and a fenced paddock full of stolen horses. In the middle, a hobgoblin with an iron jaw (a real one, strapped to his face) shouts, \"Thirty-two horses! Not ENOUGH! I want FIFTY!\"",
+        choices: [
+          { text: "Sneak to the paddock and open the gate", check: "Stealth", dc: 13, pass: "stampede", fail: "campFight" },
+          { text: "Challenge Captain Grask to a duel", check: "Persuasion", dc: 12, pass: "duel", fail: "campFight" }
+        ]
+      },
+      stampede: {
+        scene: "Stampede!",
+        text: "You lift the latch and give the nearest horse a slap. Thirty-two horses thunder through the camp, trampling tents and scattering hobgoblins! When the dust settles, only Captain Grask is still standing, furious.",
+        choices: [{ text: "Fight Grask", fight: { map: "war-camp", monsters: [["Hobgoblin Warrior", 1]] }, win: "won" }]
+      },
+      duel: {
+        scene: "A duel",
+        text: "Grask's iron jaw clanks into a grin. \"A duel! Hobgoblins never refuse a fair challenge.\" His soldiers form a ring around you. \"If you win, we leave. If I win... I get your boots.\"",
+        choices: [{ text: "Duel Grask", fight: { map: "war-camp", monsters: [["Hobgoblin Warrior", 1]] }, win: "won" }]
+      },
+      campFight: {
+        scene: "Alarm!",
+        text: "A horn blows. \"INTRUDERS!\" Grask and a guard come at you, swords drawn.",
+        choices: [{ text: "Fight!", fight: { map: "war-camp", monsters: [["Hobgoblin Warrior", 2]] }, win: "won" }]
+      },
+      won: {
+        scene: "The war band breaks",
+        text: "Grask goes down on one knee. \"Enough! The horses are yours.\" The hobgoblins pack up their tents in perfect silence and march away over the hills. You find Grask's war chest, and lead the horses out of the paddock.",
+        gain: { gp: 50 },
+        choices: [{ text: "Ride home to Haybright", go: "ending" }]
+      },
+      ending: {
+        scene: "Home at dawn",
+        text: "You ride into Haybright at dawn at the head of a long line of horses, thirty-two of them, every one home. Old Martha Hayes walks along the line, touching each horse's nose and saying its name. Then she turns to you with tears in her eyes. \"Pick one. Any horse you like. You've earned it.\"",
+        gain: { gp: 80, items: ["A fine riding horse"] },
+        end: true
+      }
+    }
   }
 };

@@ -376,6 +376,8 @@ function makeSharedCharacter(c) {
   return {
     key: getClientId() + ":" + c.id,
     name: c.name,
+    // The player's Dragon Table username (inbox.js), so the GM knows who's who online
+    user: typeof DragonInbox !== "undefined" ? DragonInbox.getUsername() : "",
     className: classSummary(c),   // "Fighter" or "Fighter 2 / Rogue 1"
     species: c.species,
     level: c.level,
@@ -421,6 +423,8 @@ function cleanSharedCharacter(raw) {
   return {
     key: cleanText(raw.key, 80),
     name: cleanText(raw.name, 40) || "Unnamed adventurer",
+    // a username: only letters, numbers, - and _ (2 to 20), lowercase
+    user: /^[a-z0-9][a-z0-9_-]{0,18}[a-z0-9]$/.test(String(raw.user || "")) ? String(raw.user) : "",
     className: cleanText(raw.className, 40),
     species: cleanText(raw.species, 30),
     level: cleanNumber(raw.level, 1, 20, 1),

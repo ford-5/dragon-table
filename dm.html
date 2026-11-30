@@ -1640,7 +1640,7 @@
       const joined = party.filter(function (m) { return m.remoteKey; });
       shareTableStats({
         game: openGameName, live: live, joined: joined.length, waiting: pendingRequests.length, voice: voice.players.size,
-        players: joined.map(function (m) { const conn = liveConns.get(m.remoteKey); return { name: m.name, on: Boolean(conn && conn.open) }; })
+        players: joined.map(function (m) { const conn = liveConns.get(m.remoteKey); return { name: m.name, user: m.user || "", on: Boolean(conn && conn.open) }; })
       });
       const stats = [
         ["🟢", live, "live now"],
@@ -1672,7 +1672,7 @@
         who.className = "hint";
         who.textContent = "Players: " + joined.map(function (m) {
           const conn = liveConns.get(m.remoteKey);
-          return (conn && conn.open ? "🟢 " : "⚪ ") + m.name;
+          return (conn && conn.open ? "🟢 " : "⚪ ") + m.name + (m.user ? " (@" + m.user + ")" : "");
         }).join(" · ");
         box.append(who);
       }
@@ -2131,13 +2131,15 @@
     // Copy a shared character's details onto a party member. The GM's tracked HP is kept.
     function applyCharacterToMember(member, character) {
       member.name = character.name;
+      member.user = character.user || "";   // their Dragon Table username
       member.ac = character.ac;
       member.maxHp = character.maxHp;
       member.hp = clampHp(member.hp, character.maxHp);
       member.passive = character.passive;
       member.init = character.init;
       member.combat = character.combat;   // their attacks, spells and slots (checked by cleanCombatProfile)
-      member.summary = "Lv " + character.level + " " + character.species + " " + character.className;
+      member.summary = "Lv " + character.level + " " + character.species + " " + character.className +
+        (character.user ? " · @" + character.user : "");   // who's playing them
       member.item = character.item;
 
       // If this player is in the initiative tracker, keep their name and max HP current there too.
@@ -2241,7 +2243,7 @@
 
         const text = document.createElement("div");
         const title = document.createElement("strong");
-        title.textContent = c.name;
+        title.textContent = c.name + (c.user ? "  · @" + c.user : "  · (no username)");
         const details = document.createElement("div");
         details.className = "hint";
         details.textContent = "Lv " + c.level + " " + c.species + " " + c.className +

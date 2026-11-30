@@ -173,7 +173,8 @@
         const who = document.createElement("p");
         who.className = "hint";
         who.textContent = "Players: " + stats.players.slice(0, 20).map(function (p) {
-          return (p && p.on ? "🟢 " : "⚪ ") + String(p && p.name || "?").slice(0, 40);
+          const user = p && /^[a-z0-9_-]{2,20}$/.test(String(p.user || "")) ? " (@" + p.user + ")" : "";
+          return (p && p.on ? "🟢 " : "⚪ ") + String(p && p.name || "?").slice(0, 40) + user;
         }).join(" · ");
         box.append(who);
       }

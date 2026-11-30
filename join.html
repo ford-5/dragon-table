@@ -32,7 +32,18 @@
     <p class="hint">Your GM gives you a 6-letter code. If they haven't opened the game yet, you'll wait in the waiting room until they show up.</p>
     <input id="codeInput" type="text" class="code-input" maxlength="10" placeholder="K7M4QX" autocomplete="off" autocapitalize="characters">
 
-    <h2>2. Choose your hero</h2>
+    <h2>2. Your username</h2>
+    <div id="joinUserBox">
+      <p class="hint" id="joinUserText"></p>
+      <div id="joinUserPick" class="hidden">
+        <p class="hint">Online players need a username, so your GM knows who you are (and can send you game codes).</p>
+        <input id="joinUserInput" type="text" class="wide-input" maxlength="20" placeholder="e.g. brave_otter" autocomplete="off" autocapitalize="none">
+        <button class="small-button" id="joinUserSave">✅ Save</button>
+        <p class="hint">2 to 20 letters or numbers (- and _ are fine). Don't use your full real name.</p>
+      </div>
+    </div>
+
+    <h2>3. Choose your hero</h2>
     <select id="heroSelect"></select>
     <div id="heroInfo" class="info-box"></div>
 
@@ -350,6 +361,11 @@
       }
       if (!hero) {
         showError("Choose a hero first.");
+        return;
+      }
+      if (!DragonInbox.getUsername()) {
+        showError("Pick a username first (step 2), so your GM knows who you are.");
+        el("joinUserInput").focus();
         return;
       }
       if (typeof Peer === "undefined") {
@@ -1912,7 +1928,33 @@
   </script>
   <!-- The "Send feedback" link at the bottom of the page -->
   <script src="inbox.js"></script>
-  <script>DragonInbox.listen();</script>
+  <script>
+    DragonInbox.listen();
+    // ---------- Step 2: the player's username (saved by inbox.js, shared with the home page) ----------
+    function renderJoinUser() {
+      const name = DragonInbox.getUsername();
+      document.getElementById("joinUserText").textContent = name
+        ? "👤 You're playing as @" + name + (DragonInbox.isCreator() ? " (App Master)" : "") + ". Your GM sees this name."
+        : "";
+      document.getElementById("joinUserPick").classList.toggle("hidden", Boolean(name));
+    }
+    document.getElementById("joinUserSave").addEventListener("click", function () {
+      const input = document.getElementById("joinUserInput");
+      const name = DragonInbox.setUsername(input.value);
+      if (!name) {
+        document.getElementById("joinUserText").textContent = DragonInbox.isReservedName(input.value)
+          ? "That name is taken. Pick another one."
+          : "Usernames are 2 to 20 letters or numbers (- and _ are fine), starting and ending with a letter or number.";
+        return;
+      }
+      renderJoinUser();
+      DragonInbox.listen();   // now the GM can also send codes to this username
+    });
+    document.getElementById("joinUserInput").addEventListener("keydown", function (event) {
+      if (event.key === "Enter") document.getElementById("joinUserSave").click();
+    });
+    renderJoinUser();
+  </script>
   <script src="pwa.js"></script>
   <script src="feedback.js"></script>
 </body>

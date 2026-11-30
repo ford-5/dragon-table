@@ -214,3 +214,6 @@ adventure.html: party level box now goes to 8; optgroup #lv68; STORY_LEVELS.<key
 
 ### Level 9-12 adventures (2026-11-30)
 Party level box goes to 12; optgroup #lv912 ("👑 For heroes of level 9–12"); STORY_LEVELS.<key> = [9,10,11,12]; story minLevel: 9; storyLevelRange gives "9–12".
+
+### Usernames for online players (2026-11-30)
+join.html step 2 "Your username": required before joining (DragonInbox.setUsername, reserved names refused). makeSharedCharacter sends `user`; cleanSharedCharacter keeps only a valid username. dm.html shows "@user" on join requests, party summaries, table stats and in amTableStats (am.html shows it too).

@@ -3185,6 +3185,276 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  pyramid: {
+    title: "🔺 The Mummy Queen's Pyramid",
+    about: "Level 3–5: a sandstorm uncovered a buried pyramid, and a boy went inside. Rescue him from the Mummy Queen.",
+    minLevel: 3,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Palmrest",
+        text: "After a three-day sandstorm, a black pyramid with a golden cap stands where there were only dunes. Hadiya Sorn, the merchant you may remember from the lost caravan, grips your arm. \"My nephew Tariq rode out to see it. He went inside. He hasn't come out. And last night, Palmrest heard a voice on the wind, calling for her servants.\" She has two camels ready.",
+        choices: [
+          { text: "Ride along the hard ridges of the dunes", check: "Survival", dc: 14, pass: "ridge", fail: "dunes" },
+          { text: "Ride straight at the pyramid", go: "dunes" }
+        ]
+      },
+      ridge: {
+        scene: "The ridge path",
+        text: "You find the firm sand along the dune ridges and make good time. Only one creature notices you: a giant hyena that comes cackling over the sand.",
+        choices: [{ text: "Fight the hyena", fight: { map: "dune-sea", monsters: [["Giant Hyena", 1]] }, win: "door" }]
+      },
+      dunes: {
+        scene: "The dune sea",
+        text: "The sand starts whirling into shapes with grinning faces: dust mephits! And from behind a dune comes high, mad laughter: a hyena as big as a horse.",
+        choices: [{ text: "Fight!", fight: { map: "dune-sea", monsters: [["Giant Hyena", 1], ["Dust Mephit", 1]] }, win: "door" }]
+      },
+      door: {
+        scene: "The pyramid door",
+        text: "The pyramid's door stands open. Inside, torches flare to life on their own as you pass. The walls are painted with a queen raising a glowing gem to the sky. Small footprints, a boy's, lead deeper. A stone door blocks the way, carved with words: \"I have a face and two hands, but no arms or legs. What am I?\"",
+        choices: [
+          { text: "\"A clock.\"", go: "halls" },
+          { text: "\"A statue.\"", go: "pit" },
+          { text: "Think about it", check: "save:int", dc: 13, pass: "halls", fail: "pit" }
+        ]
+      },
+      pit: {
+        scene: "Wrong!",
+        text: "The floor tilts, and you slide down a long stone chute into a dark room full of rustling, clicking things. Scarab beetles, thousands of them, and a grey shape with long claws rising from a stone shelf.",
+        choices: [{ text: "Fight your way out", fight: { map: "pyramid-halls", monsters: [["Ghoul", 1], ["Swarm of Insects", 1]] }, win: "jars" }]
+      },
+      halls: {
+        scene: "The halls of the dead",
+        text: "The door grinds open. The halls beyond are painted with the queen's story. The last painting shows a child lying on an altar, and the gem glowing above him. Then the painted walls start to crack, and something with long claws pushes through.",
+        choices: [
+          { text: "Hold up a holy symbol or a blazing torch", check: "Religion", dc: 14, pass: "jars", fail: "ghoul" },
+          { text: "Fight", go: "ghoul" }
+        ]
+      },
+      ghoul: {
+        scene: "Ghouls!",
+        text: "A ghoul, one of the queen's buried servants, lunges out of the wall, claws first!",
+        choices: [{ text: "Fight!", fight: { map: "pyramid-halls", monsters: [["Ghoul", 1]] }, win: "jars" }]
+      },
+      jars: {
+        scene: "The handmaidens' room",
+        text: "In a side chamber you find jewellery boxes full of old gold and two alabaster jars of healing potion. Ahead, a boy's voice echoes: \"Let me GO!\"",
+        gain: { gp: 120, items: ["Potion of Healing", "Potion of Healing"] },
+        choices: [{ text: "Run toward the voice", go: "queen" }]
+      },
+      queen: {
+        scene: "The Mummy Queen",
+        text: "The burial chamber is gold, under a ceiling painted with stars. Tariq is tied to a stone altar. Over him stands a tall figure in ancient bandages and a golden crown, holding a gem that glows like a little sun. \"The Sunstone shall have its heart,\" says Queen Ashara, in a voice like wind through sand, \"and I shall have my life.\" She turns her dead eyes on you. \"Kneel.\"",
+        choices: [
+          { text: "Leap for the Sunstone", check: "Acrobatics", dc: 15, pass: "sunstone", fail: "queenFight" },
+          { text: "Attack!", go: "queenFight" }
+        ]
+      },
+      sunstone: {
+        scene: "The Sunstone",
+        text: "You snatch the glowing gem right out of her bandaged hand! It's warm, and it hums. The queen shrieks, and her bandages start to unravel. Weakened, furious, she comes at you anyway.",
+        choices: [{ text: "Fight the weakened queen", fight: { map: "burial-chamber", monsters: [["Ghoul", 1]] }, win: "won" }]
+      },
+      queenFight: {
+        scene: "The queen's glare",
+        text: "Queen Ashara's eyes blaze, and a cold terror runs through you. She raises her bandaged hands and comes for you.",
+        choices: [{ text: "Fight the Mummy Queen", fight: { map: "burial-chamber", monsters: [["Mummy", 1]] }, win: "won" }]
+      },
+      won: {
+        scene: "Dust",
+        text: "With a long sigh like the desert wind, Queen Ashara crumbles into dust, and her golden crown rolls across the floor. You cut Tariq free. \"I knew someone would come,\" he says, trying very hard not to cry. Around you, the tomb's treasures glitter.",
+        gain: { gp: 250, items: ["The Sunstone", "A golden scarab brooch (75 gp)"] },
+        choices: [{ text: "Run! The pyramid is shaking!", go: "ending" }]
+      },
+      ending: {
+        scene: "Sinking sands",
+        text: "You burst out into the sunset as the black stones slide and settle, and the whole pyramid sinks back into the sand until even its golden cap is gone. Hadiya leaps off her camel and hugs Tariq so hard he squeaks. Then she hugs you. \"You will never pay for anything in my shop again. Ever.\" She pays you anyway, generously.",
+        gain: { gp: 300 },
+        end: true
+      }
+    }
+  },
+  // -------------------------------------------------------------------
+  sisters: {
+    title: "🧜 The Three Sisters of the Deep",
+    about: "Level 3–5: Granny Brine is back, with her two sisters, and they've taken the merfolk queen prisoner.",
+    minLevel: 3,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Shellby harbour",
+        text: "Coral, the young merfolk scout, swims into Shellby harbour half-drowned with exhaustion. \"Granny Brine came back,\" she gasps. \"With her SISTERS. Three sea hags. They've taken our queen to the sunken palace under the Shipwreck Reef. Please. You helped us once.\" She gives you a Kelp Charm, a woven bracelet of seaweed. \"Wear it, and you can breathe underwater.\"",
+        choices: [{ text: "Row out to the Shipwreck Reef", go: "reef" }]
+      },
+      reef: {
+        scene: "The Shipwreck Reef",
+        text: "The bones of a hundred old ships stick up out of the waves. Before you can dive, fins cut through the water. Sahuagin raiders climb out onto the broken decks, spears ready.",
+        choices: [
+          { text: "Stand tall on the wreck and roar at them", check: "Intimidation", dc: 14, pass: "oneRaider", fail: "raiders" },
+          { text: "Fight on the wrecks", go: "raiders" }
+        ]
+      },
+      oneRaider: {
+        scene: "Not worth it",
+        text: "Most of the raiders decide the hags don't pay them enough for this, and dive away. One stubborn sahuagin with a shark-tooth necklace stays.",
+        choices: [{ text: "Fight him", fight: { map: "wreck-reef", monsters: [["Sahuagin Warrior", 1]] }, win: "dive" }]
+      },
+      raiders: {
+        scene: "Raiders!",
+        text: "The sahuagin leap from wreck to wreck, and a reef shark circles in the water beneath you!",
+        choices: [{ text: "Fight!", fight: { map: "wreck-reef", monsters: [["Sahuagin Warrior", 2], ["Reef Shark", 1]] }, win: "dive" }]
+      },
+      dive: {
+        scene: "Into the deep",
+        text: "You dive. The Kelp Charm tingles, and you're breathing water, cold and salty and strange. Coral leads you down through a forest of swaying kelp to a drowned city of coral-covered towers. The way in is through the dark kelp caves beneath the palace.",
+        choices: [
+          { text: "Search for a hidden way in", check: "Investigation", dc: 14, pass: "chest", fail: "octopus" },
+          { text: "Swim silently through the caves", check: "Stealth", dc: 15, pass: "chest", fail: "octopus" }
+        ]
+      },
+      octopus: {
+        scene: "Eight arms",
+        text: "In the darkness between the kelp stems, eight long arms uncurl and wrap around you!",
+        choices: [{ text: "Fight the giant octopus", fight: { map: "kelp-caves", monsters: [["Giant Octopus", 1]] }, win: "chest" }]
+      },
+      chest: {
+        scene: "A drowned chest",
+        text: "In the ruins you find a drowned noble's chest full of old silver, and carvings that show three hags who drowned this city once before, centuries ago, driven away by a queen with a crown of light.",
+        gain: { gp: 150, items: ["Potion of Healing"] },
+        choices: [{ text: "Swim into the palace", go: "throne" }]
+      },
+      throne: {
+        scene: "The three sisters",
+        text: "In the green throne room, Queen Coralyn, silver-tailed and silver-haired, is chained to the old throne. Three hags float around her, arguing. \"The crown is MINE!\" shrieks Granny Brine. \"You found nothing, fool,\" snaps Auntie Gall. \"Quiet, both of you,\" says Old Mother Murk, softly, turning her milky eyes on you. Granny Brine grins. \"Remember ME?\"",
+        choices: [
+          { text: "\"Brine told us SHE gets the crown, and you two get nothing.\"", check: "Deception", dc: 15, pass: "bicker", fail: "covenFight" },
+          { text: "Swim for the queen's chains", check: "Athletics", dc: 15, pass: "queenFree", fail: "covenFight" }
+        ]
+      },
+      bicker: {
+        scene: "Sisters!",
+        text: "\"SHE said WHAT?\" Auntie Gall flies at Granny Brine, clawing. Old Mother Murk tries to stop them, and gets clawed too. In a moment, all three hags are screeching and fighting each other. Two of them flee in a fury, leaving only Granny Brine, bruised and furious.",
+        choices: [{ text: "Fight Granny Brine", fight: { map: "coven-lair", monsters: [["Sea Hag", 1]] }, win: "won" }]
+      },
+      queenFree: {
+        scene: "A crown of light",
+        text: "You wrench the silver chains apart. Queen Coralyn rises from the throne, and her crown blazes with light so bright the hags shriek and cover their eyes. \"Sisters,\" she says. \"Not again.\" Two hags flee from the light. Granny Brine doesn't.",
+        choices: [{ text: "Fight beside the queen", fight: { map: "coven-lair", monsters: [["Sea Hag", 1]] }, win: "won" }]
+      },
+      covenFight: {
+        scene: "The coven",
+        text: "The three hags join hands and chant. Lightning crackles through the water toward you, and Granny Brine swims at you, cackling, with a huge merrow bodyguard behind her.",
+        choices: [{ text: "Fight!", fight: { map: "coven-lair", monsters: [["Sea Hag", 1], ["Merrow", 1]] }, win: "won" }]
+      },
+      won: {
+        scene: "The coven breaks",
+        text: "Granny Brine flees into the deep, wailing, and her sisters are long gone. Queen Coralyn's chains fall away, and her crown blazes. In the hags' hoard you find pearls and drowned gold, and the queen presses a coral crown into your hands. \"My spare,\" she says. \"Keep it.\"",
+        gain: { gp: 200, items: ["A coral crown (100 gp)"] },
+        choices: [{ text: "Rise back to the surface", go: "ending" }]
+      },
+      ending: {
+        scene: "The queen returns",
+        text: "Queen Coralyn rises out of the sea at Shellby harbour with her crown of light blazing, and behind her come hundreds of merfolk, leaping and singing. Every fisher in the village drops what they're holding. The queen pays you in pearls from her treasury and bows her head. \"Twice you have saved my people. Whenever you come to the sea, you will be among friends.\"",
+        gain: { gp: 300 },
+        end: true
+      }
+    }
+  },
+  // -------------------------------------------------------------------
+  giantfeast: {
+    title: "🍖 The Giant's Feast",
+    about: "Level 3–5: Grumblegut the ogre needs help. A hill giant stole his cave, and Fairbrook market is on the birthday menu.",
+    minLevel: 3,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Fairbrook market",
+        text: "An ogre walks into Fairbrook market, and everyone screams. But Grumblegut, the riddle-loving ogre you may remember, is holding his hat in his huge hands. \"Grumblegut is sorry about the cabbages,\" he rumbles. \"Grumblegut needs help. A giant took Grumblegut's cave. Gorm the Gobbler. He eats EVERYTHING. And for his birthday, he wants to eat this market.\"",
+        choices: [
+          { text: "\"Tell us everything about Gorm.\"", check: "Persuasion", dc: 11, pass: "secrets", fail: "path" },
+          { text: "\"Lead the way.\"", go: "path" }
+        ]
+      },
+      secrets: {
+        scene: "Gorm's weaknesses",
+        text: "Grumblegut counts on his fingers. \"Gorm can't count past ten. Gorm is scared of mice. And Gorm never played riddles. He says riddles are for LITTLE ogres.\" He looks offended about that last one.",
+        choices: [{ text: "Climb the mountain", go: "path" }]
+      },
+      path: {
+        scene: "The mountain path",
+        text: "The path up the mountain is steep, and there are no birds, no goats, no deer: Gorm has eaten them all. Grumblegut stops and sniffs. \"Wolves. Gorm's hunting wolves.\" Howls echo off the rocks, and shapes come racing down the slope.",
+        choices: [
+          { text: "Find a narrow gully to fight from", check: "Survival", dc: 13, pass: "gully", fail: "wolves" },
+          { text: "Fight in the open, beside Grumblegut", go: "wolves" }
+        ]
+      },
+      gully: {
+        scene: "The gully",
+        text: "In the narrow gully, the wolves can only come at you one at a time. Grumblegut throws rocks (badly). Only the biggest worg makes it to you.",
+        choices: [{ text: "Fight the worg", fight: { map: "giant-path", monsters: [["Worg", 1]] }, win: "cave" }]
+      },
+      wolves: {
+        scene: "The pack",
+        text: "A worg and a dire wolf leap at you, snarling!",
+        choices: [{ text: "Fight!", fight: { map: "giant-path", monsters: [["Worg", 1], ["Dire Wolf", 1]] }, win: "cave" }]
+      },
+      cave: {
+        scene: "The giant's kitchen",
+        text: "The cave's doorway is as tall as a house. Inside, the kitchen is a mess: a cauldron the size of a pond, piles of bones, sacks of stolen flour. An ogre cook stirs the cauldron, shouting \"More GOAT!\" A sack in the corner is squeaking.",
+        choices: [
+          { text: "\"We're the birthday entertainment!\"", check: "Deception", dc: 14, pass: "mice", fail: "cook" },
+          { text: "Sneak past to the squeaking sack", check: "Stealth", dc: 15, pass: "mice", fail: "cook" }
+        ]
+      },
+      cook: {
+        scene: "The cook",
+        text: "The ogre cook turns round, sees you, and swings a frying pan the size of a cartwheel!",
+        choices: [{ text: "Fight the cook", fight: { map: "giant-kitchen", monsters: [["Ogre", 1]] }, win: "mice" }]
+      },
+      mice: {
+        scene: "A sack of mice",
+        text: "The squeaking sack is full of very angry mice. Grumblegut grins. \"Gorm is scared of mice.\" You also find a farmer's lost purse among the stolen food.",
+        gain: { gp: 80, items: ["A sack of angry mice"] },
+        choices: [{ text: "Go into the great hall", go: "hall" }]
+      },
+      hall: {
+        scene: "Gorm the Gobbler",
+        text: "On a boulder throne, wearing a cartwheel as a birthday crown, sits a giant three times Grumblegut's size, gnawing on a whole roast goat. \"LITTLE OGRE!\" roars Gorm the Gobbler. \"You came back! And you brought SNACKS!\" He licks his lips and reaches for his club.",
+        choices: [
+          { text: "Open the sack of mice", go: "mouse" },
+          { text: "\"A big giant like you is too scared to play riddles!\"", check: "Persuasion", dc: 14, pass: "riddles", fail: "giantFight" }
+        ]
+      },
+      mouse: {
+        scene: "EEEK!",
+        text: "A hundred mice pour across the floor. Gorm shrieks like a kettle and leaps onto his throne, clutching his beard. \"GET THEM AWAY! GET THEM AWAY!\" While he's dancing on the throne, you challenge him: play riddles, or the mice stay forever.",
+        choices: [{ text: "Play riddles", go: "riddles" }]
+      },
+      riddles: {
+        scene: "The riddle game",
+        text: "\"Fine!\" bellows Gorm. \"Gorm will win!\" You ask: \"What has to be broken before you can use it?\" Gorm thinks so hard steam comes out of his ears. \"Is it... a GOAT?\" It is not a goat. You ask two more, and both times he says \"goat\". Grumblegut rolls on the floor laughing. Gorm goes bright red. \"Giants... keep their word,\" he mutters.",
+        choices: [{ text: "Watch him go", go: "won" }]
+      },
+      giantFight: {
+        scene: "Snacks fight back",
+        text: "\"Riddles are for LITTLE OGRES!\" Gorm swings his club, and his ogre guard charges at you while Grumblegut roars, \"GET OUT OF GRUMBLEGUT'S CAVE!\"",
+        choices: [{ text: "Fight the guard while Grumblegut holds off Gorm", fight: { map: "giant-hall", monsters: [["Ogre", 1]] }, win: "mouse" }]
+      },
+      won: {
+        scene: "Gorm goes",
+        text: "Gorm stomps away over the mountains with his cartwheel crown on his head, grumbling about \"tricky little people\", which Grumblegut finds very funny. Gorm's hoard is full of coins, stolen boots, and a golden goblet as big as a bucket.",
+        gain: { gp: 250, items: ["A golden goblet (100 gp)"] },
+        choices: [{ text: "Celebrate", go: "ending" }]
+      },
+      ending: {
+        scene: "A party in the cave",
+        text: "Grumblegut sits down on his favourite rock with a happy sigh. That evening, the whole of Fairbrook market climbs the mountain for a party in the cave, with fiddles and fireworks. Farmer Maddox brings Duchess the pig. The farmers pay you. And Grumblegut, for the first time in his life, shares his dinner.",
+        gain: { gp: 300 },
+        end: true
+      }
+    }
   }
 };
 

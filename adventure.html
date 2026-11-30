@@ -65,6 +65,9 @@
           <option value="fortress">🏰 The Iron Fist Fortress</option>
           <option value="blacksun">⚫ The Temple of the Black Sun</option>
           <option value="werewolf">🌕 The Werewolf of Moonbrook</option>
+          <option value="pyramid">🔺 The Mummy Queen&#39;s Pyramid</option>
+          <option value="sisters">🧜 The Three Sisters of the Deep</option>
+          <option value="giantfeast">🍖 The Giant&#39;s Feast</option>
           </optgroup>
         </select>
       </label>
@@ -240,7 +243,19 @@
       // The Werewolf of Moonbrook (levels 3-5)
       moonwoods: { title: "Wolves in the Moonlit Woods", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Dire Wolf", 2]] }, fillers: ["Wolf", "Dire Wolf"], mode: "round", map: "moon-woods" },
       wolfden: { title: "The Old Den", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 4: [["Brown Bear", 1]], 5: [["Brown Bear", 1], ["Dire Wolf", 1]] }, fillers: ["Dire Wolf", "Worg"], mode: "round", map: "old-den" },
-      fullmoon: { title: "Under the Full Moon", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Werewolf", 1]], coreByLevel: { 3: [["Werewolf", 1]], 4: [["Werewolf", 1], ["Dire Wolf", 2]], 5: [["Werewolf", 2], ["Dire Wolf", 2]] }, fillers: ["Werewolf", "Dire Wolf", "Wolf"], mode: "round", map: "moonbrook-square" }
+      fullmoon: { title: "Under the Full Moon", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Werewolf", 1]], coreByLevel: { 3: [["Werewolf", 1]], 4: [["Werewolf", 1], ["Dire Wolf", 2]], 5: [["Werewolf", 2], ["Dire Wolf", 2]] }, fillers: ["Werewolf", "Dire Wolf", "Wolf"], mode: "round", map: "moonbrook-square" },
+      // The Mummy Queen's Pyramid (levels 3-5)
+      dunes: { title: "The Dune Sea", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Giant Scorpion", 1]] }, fillers: ["Giant Hyena", "Dust Mephit"], mode: "round", map: "dune-sea" },
+      tombhalls: { title: "The Halls of the Dead", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 4: [["Ghoul", 2]], 5: [["Ghast", 1], ["Ghoul", 1]] }, fillers: ["Ghoul", "Swarm of Insects"], mode: "round", map: "pyramid-halls" },
+      burial: { title: "The Mummy Queen", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Mummy", 1]], coreByLevel: { 3: [["Mummy", 1]], 4: [["Mummy", 1], ["Giant Scorpion", 1]], 5: [["Mummy", 2], ["Giant Scorpion", 1]] }, fillers: ["Mummy", "Ghoul", "Swarm of Insects"], mode: "round", map: "burial-chamber" },
+      // The Three Sisters of the Deep (levels 3-5)
+      wreck: { title: "The Shipwreck Reef", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Hunter Shark", 1]] }, fillers: ["Sahuagin Warrior", "Reef Shark"], mode: "round", map: "wreck-reef" },
+      kelp: { title: "The Kelp Caves", target: "low", fraction: 1, perHeroCap: 1, core: [], coreByLevel: { 4: [["Merrow", 1]], 5: [["Merrow", 2]] }, fillers: ["Giant Octopus", "Sahuagin Warrior"], mode: "round", map: "kelp-caves" },
+      coven: { title: "The Sea Hag Coven", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Sea Hag", 1]], coreByLevel: { 3: [["Sea Hag", 1], ["Merrow", 1]], 4: [["Sea Hag", 2], ["Merrow", 1]], 5: [["Sea Hag", 3], ["Merrow", 1]] }, fillers: ["Hunter Shark", "Merrow", "Sahuagin Warrior"], mode: "round", map: "coven-lair" },
+      // The Giant's Feast (levels 3-5)
+      giantpath: { title: "The Giant's Hunting Wolves", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Ogre", 1]] }, fillers: ["Worg", "Dire Wolf"], mode: "round", map: "giant-path" },
+      giantkitchen: { title: "The Giant's Kitchen", target: "low", fraction: 1, perHeroCap: 1, core: [], coreByLevel: { 4: [["Ogre", 1]], 5: [["Ogre", 2]] }, fillers: ["Ogre", "Bugbear Warrior"], mode: "round", map: "giant-kitchen" },
+      gianthall: { title: "Gorm the Gobbler", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Ogre", 2]], coreByLevel: { 3: [["Ogre", 2]], 4: [["Ettin", 1], ["Ogre", 1]], 5: [["Hill Giant", 1], ["Ettin", 1]] }, fillers: ["Ogre", "Bugbear Warrior"], mode: "round", map: "giant-hall" }
     };
 
     function findMonster(name) {
@@ -400,7 +415,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -3278,6 +3293,290 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE MUMMY QUEEN'S PYRAMID (levels 3-5, written for Dragon Table)
+    // A pyramid rises from the sand. A boy went in. The Mummy Queen wakes.
+    // =====================================================================
+    function buildPyramid(level, size, root, h) {
+      document.title = "The Mummy Queen's Pyramid: a free adventure for level 3–5";
+      root.append(make("h1", "", "The Mummy Queen's Pyramid"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 3 to 5 · about 3 hours · a desert tomb · follows The Lost Caravan (or play it on its own)"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Pyramids are full of traps, riddles and tired old curses. Give clever players chances to spot the traps before the traps spot them.",
+        "Mummies are slow but terrifying: their glare can freeze heroes with fear, and their touch carries a curse (Mummy Rot, read the stat block). A Lesser Restoration spell or the queen's own Sunstone cures it.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("A great sandstorm blew across the desert for three days. When it stopped, a pyramid stood where there had only been dunes: black stone, with a golden cap that blazes in the sun. It is the tomb of Queen Ashara, who ruled the desert three thousand years ago and was buried with the Sunstone, a gem that holds the light of a thousand days. Tariq, the twelve-year-old nephew of the merchant Hadiya Sorn (from The Lost Caravan), rode out to see it, went inside, and didn't come out. That night, the oasis town of Palmrest saw a light in the pyramid's peak, and heard a voice on the wind, calling for her servants. The Mummy Queen is awake. She wants the Sunstone to give her a living body again, and the Sunstone needs a living heart to work. Tariq's.");
+      h.para("Reward: 300 gp from Hadiya Sorn (and her caravans' everlasting free passage), plus treasures from a queen's tomb.");
+
+      h.heading("Pyramid traps (use one or two per room)");
+      h.bullets([
+        "Pressure plate: Perception DC 14 to spot. A stone block falls (DC 14 Dexterity save or 3d6 bludgeoning).",
+        "Sand-flood: the doors slam and sand pours in. Athletics DC 13 to force the door open before it fills (two rounds).",
+        "The riddle door: \"I have a face and two hands, but no arms or legs. What am I?\" (A clock.) A wrong answer: the floor tilts and everyone slides into the next room's pit (2d6 damage)."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The dune sea");
+      h.read("Hadiya Sorn rides beside you on a camel, her face hidden by a scarf against the wind. \"Tariq is a good boy,\" she says, for the tenth time. \"Foolish. Brave. Like me at twelve.\" On the horizon, the pyramid rises out of the dunes like a black tooth, its golden cap flashing in the sun. Between you and it lies a sea of sand dunes, rolling like waves. As you cross it, the sand starts moving on its own, whirling into shapes with grinning faces. And from behind the next dune comes a high, mad laughter: hyenas, as big as horses.");
+      h.checks([
+        ["Survival (cross the dunes)", "14", "The heroes find a path along the hard ridges of the dunes. On a failure, everyone gets a level of Exhaustion from the heat."],
+        ["Perception (the ambush)", "13", "The heroes see the dust devils and hyenas coming: no Surprise."],
+        ["Nature (the scorpion)", "15", "Level 5 heroes: a hero notices the sand moving in a circle: a giant scorpion is waiting underneath. Nobody steps on it."]
+      ]);
+      root.append(encounterCard("dunes", level, size, [
+        "Giant Hyenas laugh and bite and try to knock heroes down. Dust Mephits whirl around, blinding heroes with sand.",
+        "Level 5 heroes also face a Giant Scorpion buried in the sand.",
+        "The : squares are soft sand (difficult terrain); the T squares are rock outcrops.",
+        "Map: The Dune Sea (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The halls of the dead");
+      h.read("The pyramid's door stands open, a dark mouth in the black stone. Inside, the air is cool and dry and smells of spices and old dust. Torches flare to life on their own as you walk past them. The walls are painted with pictures of the queen: on her throne, in her chariot, raising a glowing gem to the sky. Fresh footprints in the dust, small, a boy's, lead deeper. Then you hear scratching, from behind the painted walls, as though something is waking up, and wants out.");
+      h.checks([
+        ["Investigation (the paintings)", "13", "The paintings tell the queen's story: she wanted to live forever, and the Sunstone was her plan. The last painting shows a child on an altar. The Sunstone needs a living heart."],
+        ["Perception (traps)", "14", "See the pyramid traps above."],
+        ["Religion (the tomb's guardians)", "14", "The servants buried with the queen became ghouls. They hate light and holy symbols: a hero holding one up makes them hesitate."]
+      ]);
+      root.append(encounterCard("tombhalls", level, size, [
+        "Ghouls burst out of the walls. Their claws can paralyse (Constitution save). Swarms of scarab beetles pour out of the cracks.",
+        "Level 5 heroes face a Ghast, the queen's old high priest.",
+        "The halls start in 🌑 darkness: torches light up as the heroes pass (that's how the fight starts).",
+        "Map: The Halls of the Dead (comes with the fight button). It starts in fog."
+      ]));
+      h.para("Treasure: in a side chamber, the queen's handmaidens' jewellery boxes (120 gp) and two Potions of Healing in alabaster jars.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The Mummy Queen");
+      h.read("The burial chamber is at the very heart of the pyramid: a room of gold, with a ceiling painted with stars. In the middle stands a sarcophagus, open, its lid on the floor. Beside it, on a stone altar, a boy is tied up, struggling and shouting. That's Tariq. And standing over him is a tall figure wrapped in ancient bandages, wearing a golden crown, holding up a gem that glows like a little sun. \"The Sunstone shall have its heart,\" says Queen Ashara, in a voice like wind through sand. \"And I shall have my life.\" She turns her dead eyes toward you. \"Kneel to your queen.\"");
+      h.checks([
+        ["Snatch the Sunstone", "Athletics or Sleight of Hand 15", "If a hero takes the Sunstone from the queen, she loses all her power to raise her servants: her mummies crumble at the end of the next round. The Sunstone also cures Mummy Rot."],
+        ["Persuasion (\"you had your life, Your Majesty\")", "18", "Very hard. But a hero who reminds her of the people she ruled, and the children in the paintings, makes her hesitate for one round."],
+        ["Free Tariq", "an action", "Cutting the ropes frees Tariq. He hides behind the sarcophagus and throws things (helpfully, mostly)."]
+      ]);
+      root.append(encounterCard("burial", level, size, [
+        "Queen Ashara uses the Mummy stat block, with maximum Hit Points and a crown. Her Dreadful Glare can freeze heroes with fear.",
+        "Level 4 heroes also face her sacred scorpion. Level 5 heroes face her royal guard too: a second mummy, the queen's champion. Big parties wake more of her mummified guards from the wall niches.",
+        "Mummies are vulnerable to fire. Burning torches are everywhere in this room.",
+        "The ☀️ squares around the altar are lit by the Sunstone. The ## is the sarcophagus.",
+        "Map: The Burial Chamber (comes with the fight button)."
+      ]));
+      h.para("Treasure: the queen's tomb holds 250 gp in old gold coins, a golden scarab brooch (75 gp) and the Sunstone itself (priceless: Hadiya wants it returned to the desert people's temple). One hero can take a Rare magic item of your choice from the Library, if your table uses them, or two Uncommon ones.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("As you carry Tariq out of the pyramid, the ground begins to shake. Behind you, the black stones slide and settle, and the whole pyramid slowly sinks back into the sand, until only its golden cap is left, glinting in the sunset, and then even that is gone. Hadiya Sorn gallops toward you on her camel, leaps off before it has even stopped, and hugs her nephew so hard that he squeaks. Then she hugs you. \"You,\" she says, \"will never pay for anything in my shop again. Ever.\"");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "The paintings showed other tombs: Queen Ashara had brothers and sisters. Their pyramids are still under the sand.",
+        "Tariq kept one thing from the tomb: a little golden key. It doesn't fit anything in the pyramid.",
+        "The Sunstone glows brighter every day. The desert priests say it wants to go home, to a place called the City of Noon."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["dunes", "tombhalls", "burial"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 300 from Hadiya, 120 from the handmaidens' boxes, 250 and the scarab from the tomb.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Mummy Queen's Pyramid is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
+    // =====================================================================
+    // THE THREE SISTERS OF THE DEEP (levels 3-5, written for Dragon Table)
+    // Granny Brine returns with her sisters, and the merfolk queen is their prisoner.
+    // =====================================================================
+    function buildSisters(level, size, root, h) {
+      document.title = "The Three Sisters of the Deep: a free adventure for level 3–5";
+      root.append(make("h1", "", "The Three Sisters of the Deep"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 3 to 5 · about 3 hours · sea hags and a sunken palace · follows The Pearl Thieves (or play it on its own)"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "The sea hags are three sisters: Granny Brine (vain), Auntie Gall (greedy) and Old Mother Murk (clever, and the most dangerous). They bicker constantly. Use it: heroes who play them against each other can win without a fight.",
+        "Parts of this adventure are underwater. The merfolk give each hero a Kelp Charm: they can breathe water for 6 hours. Swimming is difficult terrain, and most weapons except spears, daggers, crossbows and nets have Disadvantage underwater.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Granny Brine, the sea hag the heroes beat in The Pearl Thieves, never forgave them. She swam to the bottom of the sea and found her two sisters, Auntie Gall and Old Mother Murk. Together the three hags are a coven, far more powerful than any one of them. Last week, they ambushed the merfolk queen, Coralyn, and dragged her to their lair in the sunken palace of a drowned kingdom. Without their queen, the merfolk are scattered, the sahuagin raiders are back, and the hags plan to use the queen's crown to rule the whole coast. Coral, the young merfolk scout, swims into Shellby harbour again, half-drowned with exhaustion: \"They've got our queen. Please. You helped us once.\"");
+      h.para("Reward: 300 gp in pearls from the merfolk treasury, plus whatever the hags have hoarded in the sunken palace, and a merfolk friend in every sea.");
+
+      h.heading("The coven (keep it simple)");
+      h.bullets([
+        "While all three hags are alive and within 30 feet of each other, they share coven magic: once per round, one of them can cast a spell like Lightning Bolt (8d6, Dexterity save DC 13 for half) or Hold Person (Wisdom DC 13). Describe the three of them chanting together.",
+        "Kill or chase off one sister, and the coven breaks: no more coven spells.",
+        "At level 3, only Granny Brine fights (her sisters watch, cackling, and flee if she falls). At level 4, two sisters fight. At level 5, all three."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The shipwreck reef");
+      h.read("Coral leads you out of Shellby harbour in a little rowing boat to the Shipwreck Reef, where the bones of a hundred old ships stick up out of the waves: masts like dead trees, hulls broken open like eggshells. The merfolk give each of you a Kelp Charm, a little woven bracelet of green seaweed. \"Put it on,\" Coral says, \"and you can breathe underwater for six hours. The palace is down there.\" But before you can dive, fins cut through the water around the wrecks. Sahuagin raiders climb out onto the broken decks, and something much bigger circles beneath the boat.");
+      h.checks([
+        ["Perception (the fins)", "13", "The heroes spot the raiders before they're surrounded: no Surprise."],
+        ["Athletics (fight on the wrecks)", "12", "A hero can leap from wreck to wreck. On a failure, they fall into the water (Prone, and next to a shark)."],
+        ["Intimidation (the raiders)", "15", "The sahuagin are only here because the hags pay them. A show of strength sends some fleeing."]
+      ]);
+      root.append(encounterCard("wreck", level, size, [
+        "Sahuagin fight in the water and on the wrecks. Reef Sharks attack anyone in the water.",
+        "Level 5 heroes also face a Hunter Shark, the hags' pet.",
+        "The . squares are wreck decks and rocks; the ~ squares are open water (swimming).",
+        "Map: The Shipwreck Reef (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The kelp caves");
+      h.read("You dive. The Kelp Charms tingle, and then you're breathing water, cold and salty and strange. Coral leads you down, down, through a forest of kelp that sways like a slow green dance, toward the ruins of a drowned city: towers, arches and statues covered in coral and anemones. The way into the palace is through the kelp caves beneath it. In the darkness between the kelp stems, eight long arms uncurl, and something with yellow eyes and a fishy grin swims up behind it.");
+      h.checks([
+        ["Survival or Nature (find the way)", "13", "The heroes find the palace's old drain tunnel and come out right behind the coven's guards."],
+        ["Stealth (swim quietly)", "15", "The heroes slip past the octopus without waking it."],
+        ["Investigation (the ruins)", "13", "Carvings in the ruins show three hags who drowned this city once before, centuries ago, and were driven away by a queen with a crown of light."]
+      ]);
+      root.append(encounterCard("kelp", level, size, [
+        "Giant Octopuses grab and hold, and squirt ink to escape. Merrow (at levels 4 and 5) are huge, ugly sea brutes that serve the hags, armed with harpoons.",
+        "The T squares are thick kelp (it blocks sight); the cave is 🌑 dark except where Coral glows.",
+        "Map: The Kelp Caves (comes with the fight button)."
+      ]));
+      h.para("Treasure: among the ruins, a drowned noble's chest (150 gp in old silver) and a Potion of Water Breathing (a spare, in case a Kelp Charm runs out).");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The sea hag coven");
+      h.read("The sunken palace's throne room is huge and green and full of drifting shapes. In the middle, chained to the old throne with silver chains, is a woman with a long silver tail and long silver hair: Queen Coralyn. Around her, three hags float in a circle, arguing. \"The crown is MINE, I found her!\" shrieks Granny Brine. \"You found nothing, you fool, I planned it all,\" snaps Auntie Gall. \"Be quiet, both of you,\" says Old Mother Murk, softly, and turns her milky eyes toward you. \"We have guests. How lovely. Granny Brine has told us so much about you.\" Granny Brine grins with all her terrible teeth. \"Remember me?\"");
+      h.checks([
+        ["Deception or Persuasion (turn the sisters against each other)", "15", "\"Brine told us SHE gets the crown.\" A good lie makes two sisters start fighting each other: the coven breaks, and one sister flees in a rage."],
+        ["Sleight of Hand or Athletics (free the queen)", "15", "The silver chains are strong. A hero who breaks them frees Queen Coralyn, who fights with the heroes, blazing with light (all hags have Disadvantage on attacks against heroes within 10 feet of her)."],
+        ["Insight (Old Mother Murk)", "14", "She's the real leader. If she's beaten or flees, the other two give up."]
+      ]);
+      root.append(encounterCard("coven", level, size, [
+        "Each sister uses the Sea Hag stat block. Their Horrific Visage can Frighten heroes. Remember the coven rules above.",
+        "A Merrow bodyguard protects the hags. Bigger parties also face the hags' sharks and sahuagin raiders.",
+        "The ☀️ squares glow around the chained queen. The rest of the throne room is 🌘 dim and green.",
+        "Map: The Coven's Lair (comes with the fight button)."
+      ]));
+      h.para("Treasure: the hags' hoard holds 200 gp in pearls and drowned gold, a coral crown (Queen Coralyn's spare, 100 gp, she insists you keep it) and the hags' cauldron (worthless, and it smells). One hero can take a Rare magic item of your choice from the Library, if your table uses them, or two Uncommon ones.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("When Queen Coralyn rises out of the sea at Shellby harbour, with her crown of light blazing on her silver hair, every fisher in the village drops what they're holding. Behind her come the merfolk, hundreds of them, leaping and splashing and singing, and the sea is calmer than anyone has ever seen it. Coral swims circles around your boat, laughing. The queen bows her head to you. \"Twice you have saved my people,\" she says. \"Whenever you come to the sea, you will be among friends.\"");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "One of the sisters escaped (probably Granny Brine, she always does). She'll be back. With cousins.",
+        "The drowned city under the palace had a name, and a king, and a library. Its books are still down there, waterlogged but readable, with Kelp Charms.",
+        "Queen Coralyn asks the heroes to carry a message to the land-kings: the sahuagin are gathering a war fleet."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["wreck", "kelp", "coven"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 300 in merfolk pearls, 150 from the drowned chest, 200 and the coral crown from the hags' hoard.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Three Sisters of the Deep is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
+    // =====================================================================
+    // THE GIANT'S FEAST (levels 3-5, written for Dragon Table)
+    // Grumblegut the ogre asks for help: a hill giant has stolen his cave.
+    // =====================================================================
+    function buildGiantFeast(level, size, root, h) {
+      document.title = "The Giant's Feast: a free adventure for level 3–5";
+      root.append(make("h1", "", "The Giant's Feast"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 3 to 5 · about 3 hours · giants, riddles and a very big dinner · follows The Hungry Ogre (or play it on its own)"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Grumblegut the ogre (from The Hungry Ogre) is back, and this time he's on the heroes' side. He's huge, grumpy, honest and still loves riddles. He comes along and helps (badly).",
+        "Giants are big, loud and hungry, and not very clever. Brains beat brawn here: tricks, riddles and clever plans should work.",
+        "At level 3 the giant is too big to fight: it's a heist and a trick. At level 4 the heroes face a two-headed ettin. At level 5, the hill giant himself.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("\"Never ask Grumblegut about the mountain.\" Now the heroes find out why. Grumblegut's cave on the mountain used to be his. Then Gorm the Gobbler moved in: a hill giant three times his size, who threw Grumblegut out with one hand. Gorm has been eating everything on the mountain: every goat, every deer, every berry bush. And now he's planning his birthday: the Feast of Feasts, and he wants to raid Fairbrook market for it. All of it. The carts, the cheeses, the cabbages, and maybe a farmer or two for pudding. Grumblegut has come down the mountain to the very people he once robbed, holding his hat in his hands. \"Grumblegut is sorry about the cabbages,\" he says. \"Grumblegut needs help.\"");
+      h.para("Reward: 300 gp from the farmers of the valley (who can hardly believe they're paying to help an ogre), Gorm's hoard of stolen things, and Grumblegut's cave back (he says the heroes can visit any time).");
+
+      h.heading("Gorm's weaknesses (Grumblegut knows them all)");
+      h.bullets([
+        "Gorm can't count past ten. Tricks with numbers confuse him completely.",
+        "He's scared of mice. Terrified. One squeaking mouse sends him up on a chair.",
+        "He's never lost a riddle game, because he's never played one. He thinks riddles are \"for little ogres\". If someone challenges him and he loses, giants keep their word, just like ogres."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The giant's hunting wolves");
+      h.read("Grumblegut leads you up the mountain path, stomping along with a sack over his shoulder and grumbling about \"rude giants\" and \"stolen caves\" and \"Grumblegut's favourite rock\". The path is steep and stony, and there are no birds, no goats, no deer: Gorm has eaten them all. Bones lie beside the path, picked clean. Then Grumblegut stops and sniffs. \"Wolves,\" he rumbles. \"Gorm's wolves. He sends them to hunt for him.\" Howls echo off the rocks, and shapes come racing down the slope toward you.");
+      h.checks([
+        ["Survival (the path)", "13", "The heroes find a narrow gully where the wolves can only come at them one or two at a time."],
+        ["Perception (the wolves)", "14", "The heroes see them coming: no Surprise."],
+        ["Persuasion (Grumblegut)", "12", "Grumblegut helps in the fight: once per round, he throws a rock at a wolf (1d10 damage). He's not very accurate."]
+      ]);
+      root.append(encounterCard("giantpath", level, size, [
+        "Worgs and dire wolves hunt in packs. Worgs can speak, and they taunt the heroes in Goblin.",
+        "Level 5 heroes also face one of Gorm's ogre servants, leading the hunt.",
+        "The # squares are cliffs; the : squares are scree (loose stones, difficult terrain).",
+        "Map: The Mountain Path (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The giant's kitchen");
+      h.read("Gorm's cave (Grumblegut's cave, Grumblegut says, loudly) is enormous: a cavern in the mountainside with a doorway as tall as a house. Smoke pours out of it. Inside, the first cave is Gorm's kitchen, and it's a mess: a cauldron the size of a pond bubbling over a bonfire, piles of bones, sacks of stolen flour, and a pile of stolen cheese wheels as tall as a tree. Gorm's cooks are stirring the cauldron and arguing about the recipe. \"More salt!\" \"More goat!\" \"More EVERYTHING!\"");
+      h.checks([
+        ["Stealth (sneak through the kitchen)", "15", "The heroes slip past the cooks: skip this fight (but the cooks come running in scene 3)."],
+        ["Deception (\"we're the birthday entertainment!\")", "14", "The cooks believe them and send them straight through to the hall. They also give the heroes a cake to carry in."],
+        ["Investigation (the larder)", "13", "Among the stolen food: a sack of very angry mice. Gorm keeps them to feed to his wolves. Very useful in scene 3."]
+      ]);
+      root.append(encounterCard("giantkitchen", level, size, [
+        "Gorm's cooks are ogres and bugbears. They fight with ladles, cleavers and a frying pan the size of a cartwheel.",
+        "The ~ squares are the boiling cauldron (anyone pushed in takes 3d6 fire damage). The ☀️ squares are the cooking fires.",
+        "Map: The Giant's Kitchen (comes with the fight button)."
+      ]));
+      h.para("Treasure: in the larder, a farmer's lost purse (80 gp) and a barrel of the finest cheese in the valley (Grumblegut eats it all before anyone can stop him).");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Gorm the Gobbler");
+      h.read("The great hall of the cave is lit by a bonfire made from a whole tree. Sitting on a throne made of a giant boulder, wearing a birthday crown made from a cart wheel, is the biggest person you have ever seen. Gorm the Gobbler is three times as tall as Grumblegut, with a belly like a hill and a beard full of crumbs. He's gnawing on a whole roast goat. He sees Grumblegut and roars with laughter. \"LITTLE OGRE! You came back! And you brought me SNACKS!\" He looks at you, licks his lips, and reaches for his club.");
+      h.checks([
+        ["Challenge him to a riddle game", "Persuasion 14", "\"Riddles are for LITTLE ogres!\" But if a hero says a giant is too scared to play, he has to prove he isn't. Ask him three riddles: he gets all three wrong (\"Is it... a GOAT?\"). Giants keep their word: he leaves the mountain forever."],
+        ["Release the mice", "an action", "If the heroes found the sack of mice, opening it sends Gorm screaming onto his throne. He has Disadvantage on attacks until the mice are gone (3 rounds)."],
+        ["Trick him with counting", "Deception 13", "\"There are only nine of us, and you're scared of ten!\" Gorm can't count past ten and gets so confused he loses his turn."]
+      ]);
+      root.append(encounterCard("gianthall", level, size, [
+        "Level 3: Gorm is far too big to fight. Two of his ogre guards fight, and the heroes must outsmart Gorm with the riddle game or the mice.",
+        "Level 4: Gorm's bodyguard, a two-headed Ettin (the heads argue with each other), fights alongside an ogre. Gorm watches, eating.",
+        "Level 5: Gorm himself fights (Hill Giant stat block), with his ettin bodyguard. He throws boulders and swings his club.",
+        "Grumblegut fights with the heroes, roaring, \"GET OUT OF GRUMBLEGUT'S CAVE!\" (he uses the Ogre stat block at level 5).",
+        "The ☀️ squares are the bonfire; the ## is the boulder throne.",
+        "Map: The Giant's Hall (comes with the fight button)."
+      ]));
+      h.para("Treasure: Gorm's hoard holds 250 gp in coins, a golden goblet as big as a bucket (100 gp), and a lot of stolen boots (Gorm collects them). One hero can take a Rare magic item of your choice from the Library, if your table uses them, or two Uncommon ones: Gauntlets of Ogre Power would be very fitting.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("Gorm the Gobbler stomps away over the mountains with his cartwheel crown on his head and his club over his shoulder, grumbling about \"tricky little people\" (which Grumblegut finds very funny, because that's what he used to say). Grumblegut walks around his cave, touching the walls, and sits down on his favourite rock with a happy sigh. That evening, the whole of Fairbrook market climbs the mountain for a party in the cave: carts of food, fiddles and fireworks. Farmer Maddox brings Duchess the pig. And Grumblegut, for the first time in his life, shares his dinner.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Gorm went over the mountains to where the giants live. There are many more of them there, and some of them are much worse than Gorm.",
+        "Among Gorm's stolen boots is a pair that's still warm, and tapping. Magic boots, looking for their owner.",
+        "Grumblegut wants to open an inn in his cave: The Riddling Ogre. Every guest must answer a riddle at the door. He needs help with the menu (not just cabbage)."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["giantpath", "giantkitchen", "gianthall"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for winning the riddle game too). Gold: 300 from the valley, 80 from the larder, 250 and the goblet from Gorm's hoard.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Giant's Feast is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -3297,6 +3596,9 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.giantfeast = [3, 4, 5];
+    STORY_LEVELS.sisters = [3, 4, 5];
+    STORY_LEVELS.pyramid = [3, 4, 5];
     STORY_LEVELS.werewolf = [3, 4, 5];
     STORY_LEVELS.blacksun = [3, 4, 5];
     STORY_LEVELS.fortress = [3, 4, 5];

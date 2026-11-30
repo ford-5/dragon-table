@@ -2110,6 +2110,201 @@ const PREMADE_MAPS = [
       "#..................#",
       "###.####....####.###"
     ]
+  },
+  // ---- Maps for "The Mummy Queen's Pyramid" (adventure.html?story=pyramid), levels 3-5 ----
+  {
+    key: "dune-sea",
+    name: "🏜️ The Dune Sea",
+    about: "Rolling sand dunes with rock outcrops, under a blazing sun.",
+    level: "The Mummy Queen's Pyramid, scene 1",
+    ground: "sand",
+    fog: false,
+    light: [["bright", 0, 0, 20, 9]],
+    monsters: {},
+    rows: [
+      "....::::.......::::.",
+      ".S...::.....T....::.",
+      "......::..........::",
+      "..T....::::......:..",
+      ".........::.....T...",
+      "::.........::.......",
+      ".::..T.......::.....",
+      "..::...........::.T.",
+      "....::.....T.....:::"
+    ]
+  },
+  {
+    key: "pyramid-halls",
+    name: "🔺 The Halls of the Dead",
+    about: "Painted stone halls inside a pyramid, full of traps and sealed doors. Starts in fog.",
+    level: "The Mummy Queen's Pyramid, scene 2",
+    ground: "sand",
+    fog: true,
+    light: [["dark", 1, 1, 18, 9]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S......#......#...#",
+      "#.......#..:...#...#",
+      "#..:...........#...#",
+      "###.#####...####.###",
+      "#.......#......:...#",
+      "#..:....#..........#",
+      "#.........###......#",
+      "#.......#.###..:...#",
+      "#.......#..........#",
+      "####################"
+    ]
+  },
+  {
+    key: "burial-chamber",
+    name: "⚱️ The Burial Chamber",
+    about: "A golden room under a starry painted ceiling, with a sarcophagus and an altar.",
+    level: "The Mummy Queen's Pyramid, scene 3",
+    ground: "sand",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8], ["bright", 8, 3, 5, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#T......:..:......T#",
+      "#..................#",
+      "#.........##.......#",
+      "S.........##.......#",
+      "#........:..:......#",
+      "#..................#",
+      "#T................T#",
+      "####################"
+    ]
+  },
+  // ---- Maps for "The Three Sisters of the Deep" (adventure.html?story=sisters), levels 3-5 ----
+  {
+    key: "wreck-reef",
+    name: "⚓ The Shipwreck Reef",
+    about: "Broken ships sticking out of the waves on a rocky reef.",
+    level: "The Three Sisters of the Deep, scene 1",
+    ground: "wood",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "~~~~~~~~~~~~~~~~~~~~",
+      "~S....~~~~~~.....~~~",
+      "~.....~~~~~~..T..~~~",
+      "~~~..~~~....~~...~~~",
+      "~~~~~~~.....~~~~~~~~",
+      "~~~...~~~..~~~~...~~",
+      "~~~.T..~~~~~~....T.~",
+      "~~~.....~~~~~~.....~",
+      "~~~~~~~~~~~~~~~~~~~~"
+    ]
+  },
+  {
+    key: "kelp-caves",
+    name: "🌿 The Kelp Caves",
+    about: "Dark underwater caves full of swaying kelp, under a drowned city.",
+    level: "The Three Sisters of the Deep, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["dark", 1, 1, 18, 8], ["dim", 1, 3, 3, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#....TT.......TT...#",
+      "#..T......TT.......#",
+      "S......T.......T...#",
+      "#..TT......T.......#",
+      "#.......TT.....TT..#",
+      "#..T...........T...#",
+      "#......TT..T.......#",
+      "####################"
+    ]
+  },
+  {
+    key: "coven-lair",
+    name: "🔱 The Coven's Lair",
+    about: "The green, drowned throne room of a sunken palace, with an old throne in the middle.",
+    level: "The Three Sisters of the Deep, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8], ["bright", 8, 3, 4, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..##..........##..#",
+      "#..................#",
+      "#.........#........#",
+      "S........###.......#",
+      "#..................#",
+      "#..................#",
+      "#..##..........##..#",
+      "####################"
+    ]
+  },
+  // ---- Maps for "The Giant's Feast" (adventure.html?story=giantfeast), levels 3-5 ----
+  {
+    key: "giant-path",
+    name: "⛰️ The Mountain Path",
+    about: "A steep stony mountain path between cliffs, with loose scree and bones.",
+    level: "The Giant's Feast, scene 1",
+    ground: "stone",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "####################",
+      "###.......:::...####",
+      "##S.....:.......:.##",
+      "#........T.........#",
+      "#..::..........::..#",
+      "#.......T.....T....#",
+      "##...:.............#",
+      "###.......::.....###",
+      "####################"
+    ]
+  },
+  {
+    key: "giant-kitchen",
+    name: "🍲 The Giant's Kitchen",
+    about: "A huge cave kitchen with a pond-sized cauldron, cooking fires and piles of stolen food.",
+    level: "The Giant's Feast, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8], ["bright", 7, 3, 6, 4]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#TT..............TT#",
+      "#..................#",
+      "S.......~~~~.......#",
+      "#.......~~~~....T..#",
+      "#..T....~~~~.......#",
+      "#..................#",
+      "#TT....:....:....TT#",
+      "####################"
+    ]
+  },
+  {
+    key: "giant-hall",
+    name: "👑 The Giant's Hall",
+    about: "A great cave hall with a bonfire made from a whole tree and a boulder throne.",
+    level: "The Giant's Feast, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 9], ["bright", 7, 4, 5, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..................#",
+      "#...........###....#",
+      "#...........###....#",
+      "S........::........#",
+      "#........::........#",
+      "#..T.............T.#",
+      "#..................#",
+      "#..:...........:...#",
+      "####################"
+    ]
   }
 ];
 

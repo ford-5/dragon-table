@@ -52,6 +52,7 @@
           <option value="valley">🦖 The Lost Valley</option>
           <option value="ball">🎭 The Masked Ball</option>
           <option value="wyrm">🧊 The Frozen Dragon</option>
+          <option value="river">⛵ The River Pirates</option>
         </select>
       </label>
       <label>Heroes
@@ -186,7 +187,11 @@
       // The Frozen Dragon
       trail: { title: "Kobold Traps on the Trail", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Kobold Warrior", "Giant Weasel"], mode: "round", map: "kobold-trail" },
       shrine: { title: "The Ice Shrine", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Ice Mephit", "Kobold Warrior"], mode: "round", map: "ice-shrine" },
-      thaw: { title: "The Thawing", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Kobold Warrior", 4], ["Ice Mephit", 1]], core2: [["White Dragon Wyrmling", 1]], fillers: ["Kobold Warrior", "Ice Mephit"], mode: "round", map: "glacier-cave" }
+      thaw: { title: "The Thawing", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Kobold Warrior", 4], ["Ice Mephit", 1]], core2: [["White Dragon Wyrmling", 1]], fillers: ["Kobold Warrior", "Ice Mephit"], mode: "round", map: "glacier-cave" },
+      // The River Pirates
+      barge: { title: "Ambush on the River", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Crocodile", "Piranha"], mode: "round", map: "river-barge" },
+      stilts: { title: "The Stilt Village", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Tough", "Scout"], mode: "round", map: "stilt-village" },
+      riverboat: { title: "Captain Gills' Riverboat", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Pirate", 1]], core2: [["Pirate", 1], ["Tough", 2]], fillers: ["Tough", "Scout"], mode: "round", map: "pirate-riverboat" }
     };
 
     function findMonster(name) {
@@ -338,7 +343,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -2285,6 +2290,97 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE TWENTY-SECOND ADVENTURE: THE RIVER PIRATES (written for Dragon Table)
+    // River pirates stole the festival fireworks. Get them back by festival night.
+    // =====================================================================
+    function buildRiver(level, size, root, h) {
+      document.title = "The River Pirates: a free starter adventure";
+      root.append(make("h1", "", "The River Pirates"));
+      root.append(make("div", "ps-sub", "A twenty-second free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · pirates on the river"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Pirates should be fun: big hats, terrible sea shanties, and \"Arr!\" Captain Gills is a dramatic show-off who loves an audience.",
+        "The fireworks are dangerous: a fire spell or a lantern near the crates could set them all off. Remind the players once, then let them be clever (or reckless).",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Every summer, the river town of Willowbend holds the Lantern Festival, and the highlight is the fireworks: a whole barge of them, made by the gnome Fizzwick Sparkbottom, the best firework-maker in the land. This year, the barge never arrived. River pirates led by Captain Gilda \"Gills\" Marsh ambushed it in the reeds and towed it away. Gills plans to sell the fireworks to a rich lord downriver, or maybe just set them all off herself for fun. Fizzwick escaped by swimming, and he's furious. The festival is tomorrow night.");
+      h.para("Reward: 70 gp from the Festival Committee of Willowbend, a crate of Fizzwick's best fireworks, and the best seats at the festival.");
+
+      h.heading("Fireworks (keep it simple)");
+      h.bullets([
+        "A hero can light a firework and throw it (an action): it explodes in a 5-foot square within 30 feet for 1d6 fire damage (DC 11 Dexterity save for half), with lots of noise and colour.",
+        "If fire touches the big crates on the pirate riverboat, they ALL go off: 2d6 fire damage to everyone within 10 feet, and the sky lights up for miles. Spectacular. Probably a bad idea."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Ambush on the river");
+      h.read("Willowbend is a town of willow trees and wooden bridges, with paper lanterns hung on every porch for tomorrow's festival. On the dock, a very small, very wet gnome with singed eyebrows is shouting at the mayor. \"PIRATES! They took my fireworks! Two years of work! Somebody get me a BOAT!\" Fizzwick Sparkbottom hires you on the spot and borrows a flat-bottomed barge. You push off into the river, poling between the reeds. Then the water ripples. Something long and scaly slides under the barge, and something else starts nibbling at the pole.");
+      h.checks([
+        ["Perception (the water)", "11", "The heroes see the crocodile coming: no Surprise."],
+        ["Survival or Nature (the river)", "12", "The pirates' boat left a trail of broken reeds heading downstream, toward the old stilt village."],
+        ["Athletics (keep the barge steady)", "10", "A hero who fails wobbles and falls Prone on the deck. Falling in the river with the piranhas is a very bad idea."]
+      ]);
+      root.append(encounterCard("barge", level, size, [
+        "Crocodiles grab and drag heroes into the water. Piranhas only attack creatures that are IN the water.",
+        "The ~ squares are the river; the . squares in the middle are the barge's deck. The T squares are crates and barrels.",
+        "Map: The River Barge (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The stilt village");
+      h.read("Downriver, an old fishing village stands on tall wooden stilts over the water, its houses joined by rope bridges and rickety walkways. It was abandoned years ago, but now there are pirate flags on the roofs and laughter coming from inside. Two pirates sit on a walkway with their feet dangling, singing a shanty very badly. \"Oh, we stole the gnome's big bangers, and we'll sell 'em down the river...\"");
+      h.checks([
+        ["Stealth (sneak along the walkways)", "12", "The heroes get close without being seen: Surprise."],
+        ["Deception (\"we're new recruits!\")", "13", "The pirates believe them, and say the captain and the fireworks are on her riverboat, moored at the end of the village."],
+        ["Acrobatics (the rope bridges)", "11", "A hero can swing across on a rope, or cut a bridge to send a pirate splashing into the river."]
+      ]);
+      root.append(encounterCard("stilts", level, size, [
+        "The pirates here are Toughs and Scouts (with bows). They'll shout for the captain if the fight goes badly.",
+        "The . squares are walkways; ~ squares are the river below (a 10-foot fall into water). The # squares are the stilt houses.",
+        "Map: The Stilt Village (comes with the fight button)."
+      ]));
+      h.para("Treasure: in a pirate's hammock, 18 gp and a parrot. The parrot only knows one word, and it's rude.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Captain Gills' riverboat");
+      h.read("At the end of the stilt village is a paddle-wheel riverboat painted red and gold, with a big wheel at the back and a pirate flag on top. On its deck, under a tarpaulin, are dozens of crates stamped FIZZWICK: DO NOT DROP. And on top of the crates, with one boot up on a barrel, stands a tall woman in a huge feathered hat, a long coat and an eyepatch with a little star painted on it. \"Ahoy!\" she cries. \"Captain Gilda Marsh! Terror of the River! And you must be the heroes who've come to ruin my evening. Wonderful! Let's make it DRAMATIC!\"");
+      h.checks([
+        ["Persuasion (\"let's make a deal\")", "14", "Gills loves the fireworks, not the money. If she's promised a starring role at the festival (she gets to light the first firework), she might just give them back."],
+        ["Insight (Gills)", "11", "She's not cruel, she's bored. She wants adventure and an audience."],
+        ["Athletics (the paddle wheel)", "12", "A hero can jam the paddle wheel with a pole: the riverboat can't escape downstream."]
+      ]);
+      root.append(encounterCard("riverboat", level, size, [
+        "Level 1: Captain Gills uses the Pirate stat block. She fights with style, and surrenders with a bow when beaten.",
+        "Level 2: two burly crew members (Toughs) fight beside her.",
+        "The # squares are the cabin and the paddle wheel; the T squares are the firework crates (see the fireworks rules!).",
+        "Map: The Pirate Riverboat (comes with the fight button)."
+      ]));
+      h.para("Treasure: Captain Gills' strongbox holds 40 gp and a fine spyglass (20 gp). One hero can take an Uncommon magic item of your choice from the Library: a Ring of Jumping or Boots of Striding and Springing fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("The next night, Willowbend glows with a thousand paper lanterns. Everyone is on the riverbank: farmers, fishers, children on their parents' shoulders. Fizzwick Sparkbottom stands on a little stage with a match and a grin so wide it reaches his singed eyebrows. \"Ladies and gentlemen! The heroes who saved the festival!\" Then he lights the fuse. The sky EXPLODES: golden willows, red dragons, blue stars that turn into butterflies, and, last of all, a giant glittering picture of your faces. The whole town cheers until they're hoarse.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Captain Gills (if she wasn't captured) sends the heroes a letter: she's found a treasure map, and she needs a crew she can trust.",
+        "The rich lord downriver who wanted the fireworks wanted them for something: a signal, to someone, far away.",
+        "Fizzwick wants testers for his new invention: rocket boots. What could possibly go wrong?"
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["barge", "stilts", "riverboat"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for making a deal with Gills, too). Gold: 70 from the Festival Committee, 18 from the hammock, 40 and the spyglass from the strongbox, and a crate of fireworks.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The River Pirates is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -2299,7 +2395,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley", "ball", "wyrm"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley", "ball", "wyrm", "river"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

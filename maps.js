@@ -1466,6 +1466,69 @@ const PREMADE_MAPS = [
       "#..................#",
       "####################"
     ]
+  },
+  // ---- Maps for "The River Pirates" (adventure.html?story=river) ----
+  {
+    key: "river-barge",
+    name: "🛶 The River Barge",
+    about: "A flat-bottomed barge in the middle of a reedy river, with crates on deck.",
+    level: "The River Pirates, scene 1",
+    ground: "wood",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "~~~~~~~~~~~~~~~~~~~~",
+      "~~:::~~~~~~~~~~~::~~",
+      "~~~~~..........~~~~~",
+      "~~~~~S..T..T...~~~~~",
+      "~~~~~..........~~~~~",
+      "~~~~~..T....T..~~~~~",
+      "~~~~~..........~~~~~",
+      "~~::~~~~~~~~~~~~:::~",
+      "~~~~~~~~~~~~~~~~~~~~"
+    ]
+  },
+  {
+    key: "stilt-village",
+    name: "🏚️ The Stilt Village",
+    about: "An abandoned fishing village on stilts over the river, joined by walkways and rope bridges.",
+    level: "The River Pirates, scene 2",
+    ground: "wood",
+    fog: false,
+    light: [["dim", 7, 1, 3, 3], ["dim", 14, 5, 3, 3]],
+    monsters: {},
+    rows: [
+      "~~~~~~~~~~~~~~~~~~~~",
+      "~S.....###~~~~~~~~~~",
+      "~~~~~~.###.....~~~~~",
+      "~~~~~~.###~~~~.~~~~~",
+      "~~~~~~......~~.~~~~~",
+      "~~~~~~~~~~.~~~.###~~",
+      "~~~~###.......####~~",
+      "~~~~###~~~~~~~.###~~",
+      "~~~~~~~~~~~~~~~~~~~~"
+    ]
+  },
+  {
+    key: "pirate-riverboat",
+    name: "🚢 The Pirate Riverboat",
+    about: "A red-and-gold paddle-wheel riverboat, its deck piled with crates of fireworks.",
+    level: "The River Pirates, scene 3",
+    ground: "wood",
+    fog: false,
+    light: [["bright", 3, 3, 4, 3]],
+    monsters: {},
+    rows: [
+      "~~~~~~~~~~~~~~~~~~~~",
+      "~~................~~",
+      "~S....T.T....###..##",
+      "~~...T...T...###..##",
+      "~~....T.T.........##",
+      "~~...........###..##",
+      "~~................~~",
+      "~~~~~~~~~~~~~~~~~~~~"
+    ]
   }
 ];
 

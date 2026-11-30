@@ -2304,5 +2304,95 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  river: {
+    title: "⛵ The River Pirates",
+    about: "River pirates stole the festival fireworks. Get them back before the big night.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Willowbend",
+        text: "Willowbend is a town of willow trees and wooden bridges, with paper lanterns on every porch for tomorrow's festival. On the dock, a very small, very wet gnome with singed eyebrows is shouting. \"PIRATES! They took my fireworks! Two years of work! Somebody get me a BOAT!\" This is Fizzwick Sparkbottom, the best firework-maker in the land, and he hires you on the spot.",
+        choices: [
+          { text: "Borrow a barge and pole downriver", go: "barge" },
+          { text: "Ask Fizzwick about the pirates", check: "Persuasion", dc: 10, pass: "gills", fail: "barge" }
+        ]
+      },
+      gills: {
+        scene: "Captain Gills",
+        text: "\"Captain Gilda Marsh,\" Fizzwick spits. \"Calls herself the Terror of the River. Big hat. Eyepatch with a STAR on it. Total show-off.\" He presses a small firework into your hand. \"Light it, throw it. Don't hold it.\"",
+        gain: { items: ["A small firework"] },
+        choices: [{ text: "Pole downriver", go: "barge" }]
+      },
+      barge: {
+        scene: "On the river",
+        text: "You pole the flat barge between the reeds. Dragonflies skim the water. Then the water ripples. Something long and scaly slides under the barge.",
+        choices: [
+          { text: "Pole hard for the bank", check: "Athletics", dc: 12, pass: "reeds", fail: "croc" },
+          { text: "Get ready to fight", go: "croc" }
+        ]
+      },
+      croc: {
+        scene: "Crocodile!",
+        text: "A crocodile lunges out of the water, jaws wide, and tries to drag you off the barge!",
+        choices: [{ text: "Fight!", fight: { map: "river-barge", monsters: [["Crocodile", 1]] }, win: "reeds" }]
+      },
+      reeds: {
+        scene: "Broken reeds",
+        text: "A trail of broken reeds leads downstream to an old fishing village on stilts, with pirate flags on the roofs. Two pirates sit on a walkway, feet dangling, singing very badly: \"Oh, we stole the gnome's big bangers, and we'll sell 'em down the river...\"",
+        choices: [
+          { text: "Sneak along under the walkways", check: "Stealth", dc: 12, pass: "hammock", fail: "pirates" },
+          { text: "\"Ahoy! We're new recruits!\"", check: "Deception", dc: 13, pass: "recruits", fail: "pirates" }
+        ]
+      },
+      recruits: {
+        scene: "New recruits",
+        text: "\"New recruits! Lovely!\" The pirates shake your hands. \"Captain's on the riverboat with the fireworks, at the end. Tell her Bert and Lou say hello!\" You stroll past them, waving.",
+        choices: [{ text: "Head to the riverboat", go: "hammock" }]
+      },
+      pirates: {
+        scene: "Spotted!",
+        text: "\"Oi! Landlubbers!\" One pirate draws a club. The other grabs a bow.",
+        choices: [{ text: "Fight!", fight: { map: "stilt-village", monsters: [["Tough", 1], ["Scout", 1]] }, win: "hammock" }]
+      },
+      hammock: {
+        scene: "A hammock",
+        text: "In a pirate's hammock you find a pouch of coins and a parrot, who says one very rude word and flies away. At the end of the village, a red-and-gold riverboat with a paddle wheel is moored, its deck piled with crates stamped FIZZWICK: DO NOT DROP.",
+        gain: { gp: 18 },
+        choices: [{ text: "Board the riverboat", go: "boat" }]
+      },
+      boat: {
+        scene: "Captain Gills",
+        text: "On top of the crates, one boot on a barrel, stands a tall woman in a huge feathered hat and an eyepatch with a star painted on it. \"Ahoy! Captain Gilda Marsh, Terror of the River! And you must be the heroes who've come to ruin my evening. Wonderful! Let's make it DRAMATIC!\"",
+        choices: [
+          { text: "\"How would you like to light the first firework at the festival?\"", check: "Persuasion", dc: 13, pass: "deal", fail: "duel" },
+          { text: "\"Draw your sword, Captain!\"", go: "duel" }
+        ]
+      },
+      deal: {
+        scene: "A starring role",
+        text: "Gills' eye goes wide. \"Light the FIRST firework? In front of the WHOLE town?\" She thinks about it for exactly two seconds. \"Done! Crew, turn this boat around! We're going to a festival!\" She throws you her strongbox. \"Call it an apology.\"",
+        gain: { gp: 40 },
+        choices: [{ text: "Sail back to Willowbend", go: "ending" }]
+      },
+      duel: {
+        scene: "A duel on deck",
+        text: "Gills sweeps off her hat, draws her sword with a flourish, and bows. \"En garde!\"",
+        choices: [{ text: "Duel the captain", fight: { map: "pirate-riverboat", monsters: [["Pirate", 1]] }, win: "won" }]
+      },
+      won: {
+        scene: "The captain bows",
+        text: "Gills drops her sword and bows deeply. \"Beaten fair and square! The fireworks are yours.\" She throws you her strongbox, leaps over the side, and swims off laughing. You steer the riverboat home.",
+        gain: { gp: 40 },
+        choices: [{ text: "Sail back to Willowbend", go: "ending" }]
+      },
+      ending: {
+        scene: "The Lantern Festival",
+        text: "The next night, Willowbend glows with a thousand paper lanterns. Fizzwick stands on a little stage with a match and a grin. \"Ladies and gentlemen! The heroes who saved the festival!\" The sky EXPLODES: golden willows, red dragons, blue stars that turn into butterflies, and last of all, a giant glittering picture of YOUR face. The whole town cheers until they're hoarse. The Festival Committee pays you, and Fizzwick gives you a crate of his best fireworks.",
+        gain: { gp: 70, items: ["A crate of Fizzwick's fireworks"] },
+        end: true
+      }
+    }
   }
 };

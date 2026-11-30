@@ -2576,5 +2576,88 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  lazy: {
+    title: "🧟 The Lazy Necromancer",
+    about: "A teenage necromancer raised zombies to do his chores, and lost control. Put them back to rest.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Puddlecombe",
+        text: "As you arrive in the sleepy village of Puddlecombe, a woman runs past screaming, chased by a zombie carrying a basket of wet laundry. On the village green, a skeleton is ploughing the grass with its bare bony hands. A gangly boy in a black cloak too big for him runs after them, shouting, \"STOP! I command you! Stop doing chores! No, wait...\"",
+        choices: [
+          { text: "Grab the boy and ask what's going on", check: "Persuasion", dc: 10, pass: "dorian", fail: "patch" },
+          { text: "Rescue the woman from the laundry zombie", go: "patch" }
+        ]
+      },
+      dorian: {
+        scene: "Dorian Gloom",
+        text: "\"I'm Dorian Gloom,\" the boy says, very fast. \"My family's away and they left me chores and I found Great-Grandmother's spellbook and I raised a FEW zombies to help and now they won't stop and please don't tell my mum.\" He takes a breath. \"Also I think something woke up in the family crypt.\"",
+        choices: [{ text: "Deal with the zombies first", go: "patch" }]
+      },
+      patch: {
+        scene: "The cabbage patch",
+        text: "In the cabbage patch, zombies shamble up and down the rows, pulling up every cabbage and throwing it over their shoulders. One turns toward you, moaning, holding out a cabbage, as if it wants you to help.",
+        choices: [
+          { text: "Take the cabbage politely", check: "Insight", dc: 12, pass: "chores", fail: "zombies" },
+          { text: "Fight", go: "zombies" }
+        ]
+      },
+      chores: {
+        scene: "Chores",
+        text: "You take the cabbage and put it in a basket. The zombie looks at it. Then it lies down in the cabbage row, closes its eyes, and goes still, at peace. Its chore is done. The others are still busy, but they ignore you.",
+        choices: [{ text: "Go to the graveyard", go: "graveyard" }]
+      },
+      zombies: {
+        scene: "Zombie farmhands",
+        text: "The zombies drop their cabbages and shamble toward you, moaning.",
+        choices: [{ text: "Fight!", fight: { map: "cabbage-farm", monsters: [["Zombie", 2]] }, win: "graveyard" }]
+      },
+      graveyard: {
+        scene: "The graveyard",
+        text: "The graveyard behind the Gloom house is a mess: open graves, toppled gravestones. A skeleton is sweeping a grave with a broom. Rats pour out of the holes. And from the stone crypt on the hill, with GLOOM carved over the door, comes a long, low, hungry moan. Dorian goes white. \"That's not one of mine.\"",
+        choices: [
+          { text: "Search the open graves", check: "Investigation", dc: 11, pass: "spellbook", fail: "skeletons" },
+          { text: "Sneak through the graves to the crypt", check: "Stealth", dc: 12, pass: "spellbook", fail: "skeletons" }
+        ]
+      },
+      skeletons: {
+        scene: "Skeletons",
+        text: "A skeleton turns round, sees you, and raises its spade!",
+        choices: [{ text: "Fight!", fight: { map: "graveyard", monsters: [["Skeleton", 1], ["Swarm of Rats", 1]] }, win: "spellbook" }]
+      },
+      spellbook: {
+        scene: "Great-Grandmother's spellbook",
+        text: "In an open grave lies an old leather spellbook: Great-Grandmother Gloom's. A page is marked with a black ribbon: REST. \"Read this aloud in the crypt, and the dead shall sleep.\" Dorian looks at it. \"I skipped that lesson,\" he says.",
+        gain: { items: ["Great-Grandmother Gloom's spellbook"] },
+        choices: [{ text: "Go to the crypt", go: "crypt" }]
+      },
+      crypt: {
+        scene: "The crypt",
+        text: "The crypt is cold and dark. Stone coffins line the walls: Gloom the Grim, Gloom the Gloomier, Gloom the Surprisingly Cheerful. One coffin lid lies smashed. Something crouches over it, grey-skinned, with long claws and a long tongue. A ghoul. The coffin says: Uncle Mortimer Gloom. He was always hungry.",
+        choices: [
+          { text: "Read the Rest spell aloud", check: "Arcana", dc: 12, pass: "rest", fail: "ghoul" },
+          { text: "Fight Uncle Mortimer", go: "ghoul" }
+        ]
+      },
+      ghoul: {
+        scene: "Uncle Mortimer",
+        text: "The ghoul turns, sniffs, and licks its lips. Then it leaps at you, claws first!",
+        choices: [{ text: "Fight!", fight: { map: "gloom-crypt", monsters: [["Ghoul", 1]] }, win: "rest" }]
+      },
+      rest: {
+        scene: "Rest",
+        text: "The old words echo round the crypt. All over Puddlecombe, zombies stop what they're doing, walk back to the graveyard, and lie down in their graves with a happy sigh. Uncle Mortimer crumples into his coffin, and starts to snore. In the family treasure niche, you find some coins and a silver candlestick.",
+        gain: { gp: 40 },
+        choices: [{ text: "Go back to the village", go: "ending" }]
+      },
+      ending: {
+        scene: "Tucked in",
+        text: "By evening, every zombie is tucked back in its grave, with the earth patted down neatly (Dorian did that part himself). The cabbage patch is ruined, but the village green has never been so well ploughed, and all the laundry got done. Puddlecombe pays you. And the next day, when Dorian's mother arrives, she looks at the graveyard, then at Dorian, then at you. \"Somebody,\" she says, \"is going to tell me EXACTLY what happened.\"",
+        gain: { gp: 70 },
+        end: true
+      }
+    }
   }
 };

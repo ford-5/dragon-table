@@ -1657,6 +1657,69 @@ const PREMADE_MAPS = [
       "####..::....::..####",
       "####################"
     ]
+  },
+  // ---- Maps for "The Lazy Necromancer" (adventure.html?story=lazy) ----
+  {
+    key: "cabbage-farm",
+    name: "🥬 The Cabbage Farm",
+    about: "A cabbage patch with dug-up rows, haystacks and a duck pond.",
+    level: "The Lazy Necromancer, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "TT..................",
+      "S...::::::::::......",
+      "....................",
+      "....::::::::::..~~..",
+      "..T............~~~~.",
+      "....::::::::::..~~..",
+      "....................",
+      "..T.::::::::::....T.",
+      "TT................TT"
+    ]
+  },
+  {
+    key: "graveyard",
+    name: "⚰️ The Graveyard",
+    about: "An old graveyard full of open graves and toppled gravestones, under a big yew tree.",
+    level: "The Lazy Necromancer, scene 2",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 7, 2, 6, 5]],
+    monsters: {},
+    rows: [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "T..T..:...T..:...T.T",
+      "S.......TTT........T",
+      "T..:..T.TTT.T..:...T",
+      "T.......TTT........T",
+      "T..T..:......:..T..T",
+      "T..................T",
+      "T..:..T..:...T..:..T",
+      "TTTTTTTT....TTTTTTTT"
+    ]
+  },
+  {
+    key: "gloom-crypt",
+    name: "🪦 The Gloom Family Crypt",
+    about: "A cold stone crypt lined with family coffins, dark except by the doorway.",
+    level: "The Lazy Necromancer, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dark", 4, 1, 15, 7], ["bright", 1, 3, 3, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..TT..TT..TT..TT..#",
+      "#..................#",
+      "S..................#",
+      "#........::........#",
+      "#..................#",
+      "#..TT..TT..TT..TT..#",
+      "####################"
+    ]
   }
 ];
 

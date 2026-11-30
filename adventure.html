@@ -55,6 +55,7 @@
           <option value="river">⛵ The River Pirates</option>
           <option value="worg">🐺 The Worg Riders</option>
           <option value="post">📮 The Stolen Letters</option>
+          <option value="lazy">🧟 The Lazy Necromancer</option>
         </select>
       </label>
       <label>Heroes
@@ -201,7 +202,11 @@
       // The Stolen Letters
       owlery: { title: "Trouble in the Owlery", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Stirge", "Swarm of Bats"], mode: "round", map: "owlery" },
       belfry: { title: "The Bell Tower", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Giant Bat", "Blood Hawk", "Flying Snake"], mode: "round", map: "bell-tower" },
-      windmill: { title: "Nib's Windmill", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Quasit", 1]], core2: [["Quasit", 1], ["Imp", 1]], fillers: ["Stirge", "Flying Snake"], mode: "round", map: "nib-windmill" }
+      windmill: { title: "Nib's Windmill", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Quasit", 1]], core2: [["Quasit", 1], ["Imp", 1]], fillers: ["Stirge", "Flying Snake"], mode: "round", map: "nib-windmill" },
+      // The Lazy Necromancer
+      cabbages: { title: "Zombies in the Cabbage Patch", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Zombie", "Skeleton"], mode: "round", map: "cabbage-farm" },
+      graveyard: { title: "The Restless Graveyard", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Skeleton", "Swarm of Rats"], mode: "round", map: "graveyard" },
+      crypt2: { title: "The Gloom Family Crypt", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Ghoul", 1]], core2: [["Ghast", 1]], fillers: ["Zombie", "Skeleton"], mode: "round", map: "gloom-crypt" }
     };
 
     function findMonster(name) {
@@ -353,7 +358,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -2572,6 +2577,100 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE TWENTY-FIFTH ADVENTURE: THE LAZY NECROMANCER (written for Dragon Table)
+    // A teenage necromancer raised zombies to do his chores. Oops.
+    // =====================================================================
+    function buildLazy(level, size, root, h) {
+      document.title = "The Lazy Necromancer: a free starter adventure";
+      root.append(make("h1", "", "The Lazy Necromancer"));
+      root.append(make("div", "ps-sub", "A twenty-fifth free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · zombies (the silly kind)"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This is a comedy with zombies. The zombies are still trying to do their chores: one is ploughing a field with no plough, another is hanging washing on a gravestone.",
+        "Dorian, the necromancer, isn't evil. He's fifteen, lazy, and in WAY over his head. He becomes the heroes' (unhelpful) helper.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Dorian Gloom is fifteen, and the youngest member of a long, proud family of necromancers who live in the old house by the graveyard of Puddlecombe. His family is away visiting relatives, and they left him a list of chores: plough the field, feed the chickens, clean the crypt, do the washing. Dorian found his great-grandmother's spellbook and thought: why do chores when the dead can do them for me? He raised a dozen zombies from the graveyard. It worked brilliantly, for about an hour. Then the zombies stopped listening. Now they're wandering around Puddlecombe trying to do chores everywhere: ploughing the village green, hanging washing on the church, feeding the mayor's cat to the chickens (almost). And something worse woke up in the family crypt, something that's hungry.");
+      h.para("Reward: 70 gp from the village of Puddlecombe, a grateful (and grounded) Dorian, and whatever the Gloom family keeps in its crypt.");
+
+      h.heading("Putting the dead back to rest");
+      h.bullets([
+        "Every zombie and skeleton the heroes beat falls down peacefully and stays down. Dorian says sorry to each one.",
+        "To stop it for good, someone must read the Rest spell from great-grandmother Gloom's spellbook, out loud, in the crypt (Arcana DC 12, or Religion DC 12). Dorian can't do it: he's too scared, and he skipped that lesson.",
+        "A cleric's or paladin's holy symbol makes the undead hesitate: they have Disadvantage on their first attack against that hero."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Zombies in the cabbage patch");
+      h.read("Puddlecombe is a sleepy village of thatched cottages, duck ponds and cabbage fields. Or it was sleepy. As you arrive, a woman runs past screaming, chased by a zombie carrying a basket of wet laundry. On the village green, a skeleton is ploughing deep furrows in the grass with its bare bony hands. In the cabbage patch, three more zombies are shambling up and down the rows, pulling up every cabbage and throwing it over their shoulders. A pale, gangly boy in a black cloak too big for him is chasing after them, shouting, \"STOP! I command you! Stop doing chores! No, wait, that's not right either...\"");
+      h.checks([
+        ["Persuasion (Dorian)", "10", "Dorian tells them everything (see the nutshell), very fast, and very embarrassed. \"Please don't tell my mum.\""],
+        ["Religion or Arcana (the zombies)", "11", "The zombies are following old orders that got muddled. They're not evil, just stuck. Beating them lets them rest."],
+        ["Athletics (catch the laundry zombie)", "10", "A hero who rescues the screaming woman's washing becomes a village hero instantly."]
+      ]);
+      root.append(encounterCard("cabbages", level, size, [
+        "Zombies are slow and hard to stop (Undead Fortitude: they sometimes get back up). Skeletons rattle and shoot bows (made of rakes).",
+        "The undead keep doing chores in between attacks. Describe it! A zombie might stop to dig a hole halfway through the fight.",
+        "The : squares are dug-up cabbage rows (difficult terrain); the T squares are haystacks.",
+        "Map: The Cabbage Farm (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The restless graveyard");
+      h.read("Dorian leads you to the graveyard behind his family's tall, crooked house. It's a mess: open graves everywhere, gravestones knocked over, and piles of earth. Skeletons are climbing out of the last few graves, brushing off dirt and looking around for something to do. One of them picks up a broom and starts sweeping a grave very carefully. Rats pour out of the open holes. And from the crypt on the hill, the big stone one with GLOOM carved over the door, comes a long, low, hungry moan. Dorian goes white. \"That's not one of mine.\"");
+      h.checks([
+        ["History (the Gloom family)", "12", "The Gloom family has been laying the dead to rest in Puddlecombe for 200 years. They're respected, if a bit spooky."],
+        ["Investigation (the open graves)", "11", "Great-grandmother Gloom's spellbook, dropped in a grave. It has the Rest spell, but it's the crypt that needs it."],
+        ["Stealth (sneak past)", "12", "The heroes slip past the skeletons, who are busy sweeping."]
+      ]);
+      root.append(encounterCard("graveyard", level, size, [
+        "Skeletons fight with rusty swords and spades. Swarms of Rats pour out of the open graves.",
+        "The T squares are gravestones and the old yew tree: good cover. The : squares are open graves (difficult terrain; a creature that falls in is Prone).",
+        "The graveyard is 🌘 dim under the yew trees.",
+        "Map: The Graveyard (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The Gloom family crypt");
+      h.read("The crypt is cold and dark, and smells like old flowers and older dust. Stone coffins line the walls, each carved with a Gloom: Gloom the Grim, Gloom the Gloomier, Gloom the Surprisingly Cheerful. In the middle of the room, one coffin lid lies smashed on the floor. Something crouches over it, grey-skinned, with long claws and a long tongue, sniffing the air. It's not a sleepy zombie. It's a ghoul, and it's been waiting a long time for someone to open the door. Dorian squeaks and hides behind you.");
+      h.checks([
+        ["Arcana or Religion (read the Rest spell)", "12", "Reading the spell takes an action. It ends the whole thing: every zombie in Puddlecombe lies down and goes back to sleep, and the ghoul is weakened (Disadvantage on attacks for the rest of the fight)."],
+        ["Persuasion (make Dorian help)", "13", "Dorian gathers his courage and holds the lantern. It's not much, but it means a lot to him."],
+        ["Investigation (the coffins)", "11", "The ghoul's coffin says \"Uncle Mortimer Gloom. He was always hungry.\""]
+      ]);
+      root.append(encounterCard("crypt2", level, size, [
+        "Level 1: Uncle Mortimer is a Ghoul: his claws can paralyse (Constitution save). Fighting him near the doorway helps: he hates the daylight from outside.",
+        "Level 2: he's a Ghast, even nastier, with a stench that makes heroes sick.",
+        "Bigger parties also face the last of Dorian's zombies and skeletons, still trying to dust the coffins.",
+        "The crypt is 🌑 dark except near the doorway (☀️ daylight).",
+        "Map: The Gloom Family Crypt (comes with the fight button)."
+      ]));
+      h.para("Treasure: in the Gloom family treasure niche, 40 gp, a silver candlestick (10 gp), and a portrait of great-grandmother Gloom whose eyes follow you. One hero can take an Uncommon magic item of your choice from the Library: a Periapt of Health or a Pearl of Power fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("By evening, every zombie in Puddlecombe is back in its grave, tucked in, with the earth patted down neatly (Dorian did that part himself, as an apology). The cabbage patch is a disaster, but the village green has never been so well ploughed, and somehow, all the laundry got done. The next day, a carriage pulls up at the crooked house, and out steps a tall woman in black. Dorian's mother. She looks at the graveyard, then at Dorian, then at you. \"I think,\" she says slowly, \"that somebody needs to tell me EXACTLY what happened.\"");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Great-grandmother Gloom's spellbook has more spells in it, some of them very powerful. Someone in the village wants to buy it.",
+        "Dorian's mother, Morwenna Gloom, is impressed. She has a job for the heroes: something old has woken up in a much bigger graveyard, far away.",
+        "Dorian wants to learn to be a hero instead of a necromancer. Or maybe both."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["cabbages", "graveyard", "crypt2"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 70 from Puddlecombe, 40 and the candlestick from the crypt.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Lazy Necromancer is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -2586,7 +2685,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley", "ball", "wyrm", "river", "worg", "post"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley", "ball", "wyrm", "river", "worg", "post", "lazy"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

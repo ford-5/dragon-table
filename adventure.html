@@ -49,6 +49,7 @@
           <option value="griffon">🪶 The Caged Griffon</option>
           <option value="tower">🧙 The Muddled Wizard&#39;s Tower</option>
           <option value="delve">💎 The Deep Delve</option>
+          <option value="valley">🦖 The Lost Valley</option>
         </select>
       </label>
       <label>Heroes
@@ -171,7 +172,11 @@
       // The Deep Delve
       shaft: { title: "Grimlocks in the Mine", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Grimlock", "Giant Bat"], mode: "round", map: "dwarf-mine" },
       slime: { title: "The Slime Cavern", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Gray Ooze", "Darkmantle"], mode: "round", map: "slime-cavern" },
-      cube: { title: "The Grimlock Den", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Grimlock", 2], ["Darkmantle", 1]], core2: [["Gelatinous Cube", 1]], fillers: ["Grimlock", "Darkmantle"], mode: "round", map: "grimlock-den" }
+      cube: { title: "The Grimlock Den", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Grimlock", 2], ["Darkmantle", 1]], core2: [["Gelatinous Cube", 1]], fillers: ["Grimlock", "Darkmantle"], mode: "round", map: "grimlock-den" },
+      // The Lost Valley
+      jungle: { title: "Into the Jungle", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Giant Lizard", "Giant Venomous Snake"], mode: "round", map: "jungle-edge" },
+      apes: { title: "The Ape Ruins", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Ape", "Baboon"], mode: "round", map: "ape-ruins" },
+      dino: { title: "The Allosaurus", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Ape", 2]], core2: [["Allosaurus", 1]], fillers: ["Giant Lizard", "Ape"], mode: "round", map: "balloon-clearing" }
     };
 
     function findMonster(name) {
@@ -323,7 +328,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -1986,6 +1991,98 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE NINETEENTH ADVENTURE: THE LOST VALLEY (written for Dragon Table)
+    // A crashed balloon, a hidden valley, and dinosaurs.
+    // =====================================================================
+    function buildValley(level, size, root, h) {
+      document.title = "The Lost Valley: a free starter adventure";
+      root.append(make("h1", "", "The Lost Valley"));
+      root.append(make("div", "ps-sub", "A nineteenth free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · dinosaurs!"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This valley is a whole lost world: giant ferns, steaming pools, dragonflies as big as birds, and a roar in the distance that makes the ground shake. Lay it on thick.",
+        "At level 1, the allosaurus is far too big to fight. It's a chase and a puzzle, not a battle: the heroes must outsmart it. At level 2, they can fight it (bravely).",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Professor Penelope Pickwick is the most famous explorer in the city of Brasshaven. Three days ago she set off in a hot-air balloon to map the Misty Mountains. Yesterday, a carrier pigeon arrived with a note: \"Crashed in a hidden valley. DINOSAURS. Send help. Bring biscuits. P.P.\" The valley is hidden in the clouds between the peaks: a warm, steaming jungle where creatures from the ancient world still live. The professor is stuck up a giant tree in her tangled balloon, and an allosaurus has been circling the tree for a day and a night, waiting for her to come down.");
+      h.para("Reward: 80 gp from the Brasshaven Explorers' Club, the professor's undying gratitude, and your names in her next book.");
+
+      h.heading("The professor's notes (handouts)");
+      h.bullets([
+        "If the heroes find the professor's dropped notebook in scene 1, read them this: \"The great lizard (allosaurus) hunts by MOVEMENT and SMELL. Hates smoke. Loves the red fruit of the tall palms. Can't climb.\"",
+        "Smart heroes can use all of this: smoky fires, piles of red fruit, standing very, very still."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Into the jungle");
+      h.read("You climb the last ridge of the Misty Mountains, push through a wall of cold cloud, and step out into another world. Below you lies a valley full of steaming green jungle, with ferns as tall as houses, waterfalls and hot pools. It's warm as summer, though there's snow on the peaks around you. Dragonflies as big as crows zip past. Far away, something roars, and every bird in the valley takes off at once. Somewhere in the middle of the jungle, a red-and-yellow balloon is tangled in the top of an enormous tree. As you push into the ferns, a lizard the size of a pony turns its head and flicks out its tongue.");
+      h.checks([
+        ["Nature (the valley)", "11", "These creatures should have died out thousands of years ago. The warm springs keep this valley as it was."],
+        ["Survival (the way)", "12", "The heroes find a path the dinosaurs use. On a failure, they get lost in the ferns for an hour."],
+        ["Investigation (a notebook)", "10", "The professor's notebook, dropped from the balloon. Read them the handout above."]
+      ]);
+      root.append(encounterCard("jungle", level, size, [
+        "Giant Lizards bask in the sun and fight if startled. Giant Venomous Snakes hide in the ferns.",
+        "The ~ squares are hot pools: difficult terrain, and warm. The T squares are giant ferns and tree trunks.",
+        "Map: The Jungle's Edge (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The ape ruins");
+      h.read("In the middle of the jungle stand the ruins of a city: stone steps, toppled statues and pillars wrapped in vines. Whoever built it is long gone. Now it belongs to the apes. They sit on the walls, watching you with clever, curious eyes, and the biggest one beats its chest and hoots. One of them is wearing the professor's spare hat. Another is eating her biscuits.");
+      h.checks([
+        ["Animal Handling (the apes)", "13", "Offering food and staying calm convinces the apes the heroes aren't a threat. They let them pass, and one even points the way."],
+        ["Performance (copy their hoots)", "12", "The apes find this hilarious. The chief ape gives the hero a gift: the professor's hat."],
+        ["Athletics (climb the ruins)", "11", "From the top of the tallest pillar, the heroes see the balloon tree, and the huge shape pacing around it."]
+      ]);
+      root.append(encounterCard("apes", level, size, [
+        "Apes throw rocks from the walls, then climb down to grapple. Baboons (for bigger parties) are loud and annoying.",
+        "If the heroes make friends with the apes (see above), skip this fight: and the apes might help in scene 3!",
+        "The # squares are ruined walls; the : squares are fallen stones.",
+        "Map: The Ape Ruins (comes with the fight button)."
+      ]));
+      h.para("Treasure: in the ruins, a carved jade frog (20 gp) and the professor's biscuit tin (half empty).");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The allosaurus");
+      h.read("The giant tree stands alone in a clearing, so tall that its top disappears into the mist. Tangled in its branches is the red-and-yellow balloon, and peering down from it is a small woman in goggles with a magnificent moustache of frizzy grey hair. \"HELLO!\" she shouts. \"Professor Pickwick! Did you bring BISCUITS?\" Then the ground trembles. Out of the ferns steps a dinosaur as tall as a house, with a head full of teeth like daggers. It sniffs the air. It turns. It looks at you.");
+      h.checks([
+        ["Survival or Nature (make a smoky fire)", "12", "The allosaurus hates smoke. A smoky fire keeps it away from one side of the clearing."],
+        ["Deception or Animal Handling (lure it away)", "13", "A pile of red palm fruit, a hero waving their cloak and running, or a clever trick sends the allosaurus crashing off into the jungle for 3 rounds."],
+        ["Athletics (climb the tree)", "12", "It takes 2 rounds to climb up and untangle the professor, and 2 more to get her down. Someone has to keep the allosaurus busy."]
+      ]);
+      root.append(encounterCard("dino", level, size, [
+        "Level 1: the allosaurus is a chase, not a fight. If the heroes fight anything, it's the apes from scene 2 (if they angered them), who came to see what the noise was. The allosaurus charges in every second round: everyone must make a DC 12 Dexterity save or take 2d6 damage. Use the notebook tricks!",
+        "Level 2: the Allosaurus fights for real. It pounces and bites. When it's badly hurt, it limps off into the jungle.",
+        "If the heroes made friends with the apes, they throw rocks at the allosaurus to help (1d6 damage each round).",
+        "Map: The Balloon Tree (comes with the fight button). The # in the middle is the giant tree trunk."
+      ]));
+      h.para("Treasure: the professor gives the heroes her spare compass (it always points to the nearest water, 30 gp), and a sack of dinosaur eggshell fragments that scholars will pay 25 gp for. One hero can take an Uncommon magic item of your choice from the Library: Boots of Striding and Springing or a Ring of Jumping fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("You climb back out of the valley at sunset, through the wall of cloud and into the cold mountain air. The professor walks backwards most of the way, staring at the valley until the mist closes over it. \"Nobody,\" she says, \"is going to believe me. Not one single person.\" Back in Brasshaven, the Explorers' Club throws a dinner in your honour, and the professor tells the story nine times, getting bigger every time. By the ninth time, the allosaurus is as big as a castle, and you fought it with a spoon.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "The professor wants to go back, with a bigger expedition, and she wants the heroes to lead it.",
+        "The ruined city in the valley had carvings of people riding dinosaurs. Who were they? Where did they go?",
+        "Someone at the Explorers' Club is very interested in where the valley is. Too interested. They want to catch a dinosaur and sell it."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["jungle", "apes", "dino"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for escaping the allosaurus or making friends with the apes too). Gold: 80 from the Explorers' Club, the jade frog (20), the compass (30) and the eggshells (25).");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Lost Valley is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -2000,7 +2097,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon", "tower", "delve", "valley"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

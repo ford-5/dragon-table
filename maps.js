@@ -1273,6 +1273,70 @@ const PREMADE_MAPS = [
       "#######.......::...#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Lost Valley" (adventure.html?story=valley) ----
+  {
+    key: "jungle-edge",
+    name: "🌴 The Jungle's Edge",
+    about: "Steaming jungle with giant ferns, tree trunks and hot pools.",
+    level: "The Lost Valley, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 3], ["dim", 12, 5, 8, 4]],
+    monsters: {},
+    rows: [
+      "TTT..TT....TT..TTTTT",
+      "T.....T.........TTTT",
+      "S.......~~.....T...T",
+      "...T...~~~~........T",
+      ".......~~~....T.....",
+      "..T.........T....~~.",
+      "......:........~~~~.",
+      "T.....T....T....~~..",
+      "TT..T.....TT.......T"
+    ]
+  },
+  {
+    key: "ape-ruins",
+    name: "🏛️ The Ape Ruins",
+    about: "An ancient ruined city in the jungle: stone steps, pillars and fallen statues.",
+    level: "The Lost Valley, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 4, 9], ["dim", 16, 0, 4, 9]],
+    monsters: {},
+    rows: [
+      "TTTT##.....:...##TTT",
+      "T...#..........#...T",
+      "S.....##....##.....T",
+      "......#..::..#......",
+      "..:......::.........",
+      "......#......#..:...",
+      "T.....##....##.....T",
+      "T...#..........#...T",
+      "TTTT##....:....##TTT"
+    ]
+  },
+  {
+    key: "balloon-clearing",
+    name: "🎈 The Balloon Tree",
+    about: "A jungle clearing around one enormous tree, with a crashed balloon in its branches.",
+    level: "The Lost Valley, scene 3",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 7, 2, 6, 6]],
+    monsters: {},
+    rows: [
+      "TTTTTT........TTTTTT",
+      "TT................TT",
+      "T......:......:....T",
+      "S........##........T",
+      ".........##.........",
+      "T........##........T",
+      "T....:.........:...T",
+      "TT................TT",
+      "TTTTTT........TTTTTT"
+    ]
   }
 ];
 

@@ -2002,5 +2002,113 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  valley: {
+    title: "🦖 The Lost Valley",
+    about: "An explorer's balloon crashed in a hidden valley full of dinosaurs. Rescue her before the allosaurus does.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Into the clouds",
+        text: "The note came by carrier pigeon: \"Crashed in a hidden valley. DINOSAURS. Send help. Bring biscuits. P.P.\" Professor Penelope Pickwick, the city's most famous explorer, is lost somewhere in the Misty Mountains. You climb the last ridge, push through a wall of cold cloud, and step out into another world: a steaming green jungle, warm as summer, with ferns as tall as houses. Far away, something roars, and every bird in the valley takes off at once.",
+        choices: [
+          { text: "Search the edge of the jungle carefully", check: "Investigation", dc: 10, pass: "notebook", fail: "lizards" },
+          { text: "Head straight into the ferns", go: "lizards" }
+        ]
+      },
+      notebook: {
+        scene: "The professor's notebook",
+        text: "Caught in a fern you find a leather notebook. The last page says: \"The great lizard hunts by MOVEMENT and SMELL. Hates smoke. Loves the red fruit of the tall palms. Can't climb.\" You tuck it away. That might be useful.",
+        gain: { items: ["Professor Pickwick's notebook"] },
+        choices: [{ text: "Go into the jungle", go: "jungle" }]
+      },
+      jungle: {
+        scene: "Giant lizards",
+        text: "As you push into the ferns, a lizard the size of a pony turns its head and flicks out its tongue. It doesn't look friendly.",
+        choices: [
+          { text: "Back away slowly", check: "Animal Handling", dc: 11, pass: "ruins", fail: "lizards" },
+          { text: "Fight", go: "lizards" }
+        ]
+      },
+      lizards: {
+        scene: "Lizards!",
+        text: "Two giant lizards come hissing out of the ferns!",
+        choices: [{ text: "Fight!", fight: { map: "jungle-edge", monsters: [["Giant Lizard", 2]] }, win: "ruins" }]
+      },
+      ruins: {
+        scene: "The ape ruins",
+        text: "In the middle of the jungle stand the ruins of an ancient city, wrapped in vines. Apes sit on the walls, watching you with clever eyes. One is wearing a pith helmet. Another is eating biscuits from a tin. The biggest one beats its chest and hoots.",
+        choices: [
+          { text: "Hoot back, politely", check: "Performance", dc: 12, pass: "friends", fail: "apeFight" },
+          { text: "Offer them some of your food", check: "Animal Handling", dc: 12, pass: "friends", fail: "apeFight" }
+        ]
+      },
+      friends: {
+        scene: "New friends",
+        text: "The apes hoot with laughter. The big one waddles down, hands you the professor's hat, and points a long finger toward a giant tree in the distance. Then it follows you, along with three of its friends, curious to see what you'll do.",
+        gain: { gp: 20 },
+        choices: [{ text: "Go to the giant tree", go: "tree" }]
+      },
+      apeFight: {
+        scene: "Angry apes",
+        text: "The big ape screeches and leaps down from the wall!",
+        choices: [{ text: "Fight!", fight: { map: "ape-ruins", monsters: [["Ape", 1]] }, win: "treeAlone" }]
+      },
+      treeAlone: {
+        scene: "On your own",
+        text: "The ape flees back into the ruins. You find a carved jade frog among the stones, and see a giant tree in the distance, with something red and yellow tangled in its top.",
+        gain: { gp: 20 },
+        choices: [{ text: "Go to the giant tree", go: "tree" }]
+      },
+      tree: {
+        scene: "The balloon tree",
+        text: "A red-and-yellow balloon is tangled high in the branches, and a small woman in goggles peers down. \"HELLO! Professor Pickwick! Did you bring BISCUITS?\" Then the ground trembles. Out of the ferns steps a dinosaur as tall as a house, with a mouth full of teeth like daggers. It sniffs the air. It turns. It looks at you.",
+        choices: [
+          { text: "Stand absolutely still", check: "Stealth", dc: 13, pass: "still", fail: "chase" },
+          { text: "Build a smoky fire, fast", check: "Survival", dc: 12, pass: "smoke", fail: "chase" },
+          { text: "Pile up red palm fruit and run the other way", check: "Deception", dc: 13, pass: "lured", fail: "chase" }
+        ]
+      },
+      still: {
+        scene: "Still as a stone",
+        text: "You freeze. The allosaurus sniffs, its huge nostrils a hand's width from your face. Its hot breath smells of old meat. Then it snorts, turns, and stomps off to sniff somewhere else.",
+        choices: [{ text: "Climb the tree, quickly", go: "climb" }]
+      },
+      smoke: {
+        scene: "Smoke",
+        text: "You pile wet leaves on a little fire, and thick white smoke billows across the clearing. The allosaurus sneezes, shakes its huge head, and backs away into the ferns, grumbling.",
+        choices: [{ text: "Climb the tree", go: "climb" }]
+      },
+      lured: {
+        scene: "Fruit!",
+        text: "You throw armfuls of red palm fruit into a pile and sprint the other way, waving your cloak. The allosaurus hesitates, then goes for the fruit, crunching happily.",
+        choices: [{ text: "Run back and climb the tree", go: "climb" }]
+      },
+      chase: {
+        scene: "RUN!",
+        text: "The allosaurus roars and charges! You dive behind the giant tree trunk as its jaws snap shut where you were standing.",
+        choices: [
+          { text: "Dodge and weave around the trunk", check: "Acrobatics", dc: 12, pass: "climb", fail: "hurt" }
+        ]
+      },
+      hurt: {
+        scene: "Too close",
+        text: "Its tail catches you and sends you flying into the ferns. It hurts. But as the allosaurus turns for another charge, its tail smacks the giant tree, and a huge branch crashes down right on its nose. It roars and backs off into the ferns, shaking its head.",
+        choices: [{ text: "Climb the tree while it's distracted", go: "climb" }]
+      },
+      climb: {
+        scene: "Up the tree",
+        text: "You climb up through the branches to the balloon and cut the professor loose. She hugs you, then hugs her notebook, then demands a biscuit. Getting her down takes a while (she insists on bringing a sack of dinosaur eggshells), but you make it.",
+        gain: { items: ["A sack of dinosaur eggshells (25 gp)"] },
+        choices: [{ text: "Climb out of the valley", go: "ending" }]
+      },
+      ending: {
+        scene: "Back to Brasshaven",
+        text: "You climb out of the valley at sunset. The professor walks backwards most of the way, staring until the mist closes over it. \"Nobody,\" she says, \"is going to believe me.\" Back in Brasshaven, the Explorers' Club throws a dinner in your honour and pays you well, and the professor tells the story nine times. By the ninth time, the allosaurus is as big as a castle, and you fought it with a spoon.",
+        gain: { gp: 80 },
+        end: true
+      }
+    }
   }
 };

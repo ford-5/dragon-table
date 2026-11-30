@@ -1848,6 +1848,71 @@ const PREMADE_MAPS = [
       "#T....T......T....T#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Runaway Circus" (adventure.html?story=circus) ----
+  {
+    key: "town-square",
+    name: "🏛️ The Town Square",
+    about: "A busy town square with market stalls, a fountain and a clock tower.",
+    level: "The Runaway Circus, scene 1",
+    ground: "stone",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S......###........#",
+      "#.......###...T....#",
+      "#..T...............#",
+      "#........~~........#",
+      "#........~~....T...#",
+      "#..T...............#",
+      "#.......T....:.....#",
+      "########....########"
+    ]
+  },
+  {
+    key: "town-park",
+    name: "🌳 The Park",
+    about: "An old town park: big trees, flower beds and a duck pond, deep in shadow.",
+    level: "The Runaway Circus, scene 2",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 9], ["dark", 13, 1, 5, 3]],
+    monsters: {},
+    rows: [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "T.....T......TT....T",
+      "S...........TTT....T",
+      "T..T....~~~........T",
+      "T......~~~~~...T...T",
+      "T...:...~~~........T",
+      "T........:....T....T",
+      "T..T..........:....T",
+      "TTTTTTTTT..TTTTTTTTT"
+    ]
+  },
+  {
+    key: "big-top",
+    name: "🎪 The Big Top",
+    about: "Inside the circus tent: rows of seats around a lantern-lit ring.",
+    level: "The Runaway Circus, scene 3",
+    ground: "sand",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8], ["bright", 6, 3, 8, 4]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#::::::::::::::::::#",
+      "#::..............::#",
+      "S.....#......#.....#",
+      "#..................#",
+      "#..................#",
+      "#.....#......#.....#",
+      "#::..............::#",
+      "#::::::::::::::::::#",
+      "####################"
+    ]
   }
 ];
 

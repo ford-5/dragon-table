@@ -2825,6 +2825,90 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  circus: {
+    title: "🦁 The Runaway Circus",
+    about: "Circus animals are loose in town. Catch them safely, and find out why they ran.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Merriwell",
+        text: "Merriwell's town square is chaos. Baboons leap across the rooftops, stealing pies and throwing them at people. One is wearing the mayor's hat. A man in a red coat and tall black hat cracks a whip at the air. \"Catch them, you fools! Gold for every beast! Alive or otherwise!\" That's Ringmaster Crake. Behind him, a sad clown with a red nose catches your eye, and shakes his head.",
+        choices: [
+          { text: "Grab a pie and offer it to the baboons", check: "Animal Handling", dc: 12, pass: "pies", fail: "baboons" },
+          { text: "Talk to the sad clown", check: "Persuasion", dc: 11, pass: "clown", fail: "baboons" }
+        ]
+      },
+      clown: {
+        scene: "Bobbin the clown",
+        text: "\"The wagons didn't break,\" Bobbin whispers. \"Somebody let the animals out. And good for them. You should see how Crake treats them.\" A baboon lands on your head and steals your hat.",
+        choices: [{ text: "Catch the baboons", go: "pies" }]
+      },
+      pies: {
+        scene: "Pie diplomacy",
+        text: "You hold out a pie. A baboon looks at it, looks at you, then takes it very politely and sits down to eat it. One by one, the others come down from the roofs. But the big grey ape on the clock tower isn't interested in pie. It wants to keep ringing the bell.",
+        choices: [{ text: "Climb up and get the ape down", fight: { map: "town-square", monsters: [["Ape", 1]] }, win: "park" }]
+      },
+      baboons: {
+        scene: "Monkey business",
+        text: "A pie hits you in the face. Then another. The baboons shriek with laughter and leap at you!",
+        choices: [{ text: "Fight (gently!)", fight: { map: "town-square", monsters: [["Baboon", 3]] }, win: "park" }]
+      },
+      park: {
+        scene: "The park",
+        text: "In the town park, under the old trees, something sleek and black waits in the shadows. Then you hear a voice whispering, \"Easy, Midnight. Easy, girl.\" A young woman in a stable-hand's apron crouches in the bushes, holding out a piece of meat toward the darkness. She sees you, and goes white.",
+        choices: [
+          { text: "\"It's all right. We want to help.\"", check: "Persuasion", dc: 11, pass: "tamsin", fail: "panther" },
+          { text: "Draw your weapon", go: "panther" }
+        ]
+      },
+      tamsin: {
+        scene: "Tamsin's secret",
+        text: "\"I'm Tamsin, the animal keeper,\" she says. \"I let them out. Crake whips them. He starves them. There's a sanctuary in the hills where they'd be free.\" She looks at you, pleading. \"Help me get them there.\" Together, you hold out the meat, and slowly, a black panther slinks out of the shadows and takes it, gently, from Tamsin's hand.",
+        choices: [{ text: "Go to the circus tent for the last one", go: "tent" }]
+      },
+      panther: {
+        scene: "Midnight",
+        text: "The panther leaps out of the shadows, terrified and snarling!",
+        choices: [{ text: "Fight (gently!)", fight: { map: "town-park", monsters: [["Panther", 1]] }, win: "tamsin2" }]
+      },
+      tamsin2: {
+        scene: "Tamsin",
+        text: "The panther lies still, knocked out but not hurt badly. The young woman rushes to her side. \"Midnight! Oh, please be all right.\" She tells you everything: she's Tamsin, the animal keeper, and she let them out because Crake mistreats them. There's a sanctuary in the hills where they'd be free.",
+        choices: [{ text: "Go to the circus tent", go: "tent" }]
+      },
+      tent: {
+        scene: "The big top",
+        text: "The circus tent glows red and gold. In the middle of the ring stands an enormous old lion with a grey mane, roaring at the empty seats. Crake stands in front of him, cracking his whip. \"Back in your cage, you mangy old fleabag!\" The lion's roar is tired, and he's limping.",
+        choices: [
+          { text: "Step between Crake and the lion", check: "Intimidation", dc: 13, pass: "crake", fail: "lion" },
+          { text: "Speak softly to the lion", check: "Animal Handling", dc: 13, pass: "majesty", fail: "lion" }
+        ]
+      },
+      crake: {
+        scene: "Crake backs down",
+        text: "You stand between Crake and the lion, and so does Tamsin, and Bobbin the clown, and every performer in the circus. Crake looks at you all. He lowers his whip. Then he runs for his wagon, and keeps running.",
+        choices: [{ text: "Turn to the lion", go: "majesty" }]
+      },
+      majesty: {
+        scene: "Majesty",
+        text: "The old lion looks at you for a long time. Then he lies down in the sawdust with a great sigh, and rests his heavy head on his paws. He's very, very tired. Crake is long gone, slipped away in all the confusion. In his abandoned wagon, you find the wages he never paid his performers. They insist on sharing.",
+        gain: { gp: 40 },
+        choices: [{ text: "Take the animals to the sanctuary", go: "ending" }]
+      },
+      lion: {
+        scene: "A cornered lion",
+        text: "The lion, cornered and frightened, swipes at everyone near him, including you!",
+        choices: [{ text: "Calm him down (gently!)", fight: { map: "big-top", monsters: [["Lion", 1]] }, win: "majesty" }]
+      },
+      ending: {
+        scene: "The sanctuary",
+        text: "At dawn, a strange procession leaves Merriwell: an ape riding on a wagon, baboons throwing flowers, a black panther beside Tamsin, and at the back, slow and proud, the old lion. The whole town waves. The sanctuary in the hills is green and quiet, with no cages at all. The last thing you see is Majesty lying in a patch of sunlight, purring like a giant cat. The town and the performers pay you well.",
+        gain: { gp: 90 },
+        end: true
+      }
+    }
   }
 };
 

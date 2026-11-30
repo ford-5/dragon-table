@@ -5446,3 +5446,26 @@ function storyLevelRange(tale) {
   const min = (tale && tale.minLevel) || 1;
   return min >= 13 ? "13–20" : min >= 9 ? "9–12" : min >= 6 ? "6–8" : min >= 3 ? "3–5" : "1–2";
 }
+
+// =====================================================================
+// READY-MADE CAMPAIGNS (campaign.html): adventures played in story order.
+// The Campaign page follows the path, chapter by chapter, and tells you when the
+// heroes need a few more levels first (play other adventures for XP meanwhile).
+// =====================================================================
+const CAMPAIGN_PATHS = [
+  { key: "dragons", title: "🐉 The Dragon Saga", levels: "1 → 20",
+    about: "From a dragon egg in a village barn to the Dragon Queen's throne: baby dragons, frozen dragons, a lying green dragon and a red dragon queen.",
+    path: ["egg", "toothache", "wyrm", "poisonwood", "winter", "greendragon", "frostgiant", "reddragon", "dragonqueen"] },
+  { key: "shadow", title: "💀 The Shadow Over Valoria", levels: "1 → 20",
+    about: "Something is waking the dead. Ghosts, a black sun, a headless knight and a vampire count all lead to the Lich-King himself.",
+    path: ["lazy", "manor", "lamps", "eclipse", "blacksun", "rider", "werewolf", "cathedral", "vampire", "lich"] },
+  { key: "giants", title: "🏔️ The Giant Wars", levels: "1 → 20",
+    about: "Ogres, hill giants, frost giants, cloud giants and fire giants: the giants are on the march, and only the heroes stand in their way.",
+    path: ["ogre", "frost", "giantfeast", "fortress", "frostgiant", "cloudcastle", "dragonqueen"] },
+  { key: "wanderers", title: "🧭 The Wanderers", levels: "1 → 12",
+    about: "No dark lord, just the road: a sunken bell, a runaway circus, a magical menagerie, a maze of lost things and a castle in the clouds.",
+    path: ["bell", "lantern", "caravan", "fair", "circus", "menagerie", "labyrinth", "gallery", "cloudcastle"] },
+  { key: "rats", title: "🐀 The Ratcatchers", levels: "1 → 5",
+    about: "A short, funny campaign: a rat king, kobold bakers, honey thieves and the rat king's revenge, ending aboard a ghost ship.",
+    path: ["ratking", "bakery", "honey", "ratrevenge", "ghostship"] }
+];

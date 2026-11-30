@@ -4096,3 +4096,6 @@ body.book-open {
 
 .table-who { list-style: none; padding-left: 0; margin: 6px 0; }
 .table-who li { margin: 3px 0; }
+
+.chapter-box { margin-bottom: 10px; }
+.chapter-box .plain-button { display: inline-block; margin: 6px 4px 0 0; }

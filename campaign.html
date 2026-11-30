@@ -44,6 +44,10 @@
     <div class="panel hidden" id="newCampaign">
       <h2>➕ New campaign</h2>
       <label class="sheet-field">Campaign name <input id="newName" type="text" class="wide-input" maxlength="40" placeholder="e.g. The Heroes of Crumbleford"></label>
+      <label class="sheet-field">A ready-made story (optional)
+        <select id="newPath"><option value="">🎲 No, we'll pick adventures as we go</option></select>
+      </label>
+      <p class="hint" id="newPathAbout"></p>
       <h3 class="section-label">Which heroes are in it?</h3>
       <div id="newHeroes" class="choice-grid"></div>
       <p class="hint" id="noHeroes"></p>
@@ -144,7 +148,7 @@
         const button = document.createElement("button");
         button.className = "roster-item";
         const heroes = campaignHeroes(campaign);
-        button.textContent = "📈 " + campaign.name + " · " + heroes.length + " hero" + (heroes.length === 1 ? "" : "es") +
+        button.textContent = "📈 " + campaign.name + (campaignPath(campaign) ? " (" + campaignPath(campaign).title.replace(/^\S+\s/, "") + ")" : "") + " · " + heroes.length + " hero" + (heroes.length === 1 ? "" : "es") +
           " · level " + partyLevel(heroes) + " · " + campaign.played.length + " adventure" + (campaign.played.length === 1 ? "" : "s") + " played";
         button.addEventListener("click", function () { openCampaign(campaign.id); });
         item.append(button);
@@ -168,6 +172,15 @@
       }
       camEl("newName").focus();
     });
+    // The ready-made stories (stories.js CAMPAIGN_PATHS)
+    for (const path of CAMPAIGN_PATHS) camEl("newPath").append(new Option(path.title + " (level " + path.levels + ", " + path.path.length + " adventures)", path.key));
+    camEl("newPath").addEventListener("change", function () {
+      const path = CAMPAIGN_PATHS.find(function (p) { return p.key === camEl("newPath").value; });
+      camEl("newPathAbout").textContent = path ? path.about : "";
+      if (path && !camEl("newName").value.trim()) camEl("newName").value = path.title.replace(/^\S+\s/, "");
+    });
+    function campaignPath(campaign) { return CAMPAIGN_PATHS.find(function (p) { return p.key === campaign.pathKey; }) || null; }
+
     camEl("cancelNew").addEventListener("click", function () { camEl("newCampaign").classList.add("hidden"); });
     camEl("createCampaign").addEventListener("click", function () {
       const name = camEl("newName").value.trim().slice(0, 40);
@@ -176,7 +189,8 @@
       error.classList.add("hidden");
       if (!name) { error.textContent = "Give your campaign a name."; error.classList.remove("hidden"); return; }
       if (!heroIds.length) { error.textContent = "Tick at least one hero."; error.classList.remove("hidden"); return; }
-      const campaign = { id: Date.now(), name: name, heroIds: heroIds, played: [], created: new Date().toISOString().slice(0, 10) };
+      const campaign = { id: Date.now(), name: name, heroIds: heroIds, played: [], created: new Date().toISOString().slice(0, 10),
+                         pathKey: camEl("newPath").value || "" };
       campaigns.push(campaign);
       saveCampaigns(campaigns);
       camEl("newCampaign").classList.add("hidden");
@@ -240,8 +254,39 @@
       });
       const nextBox = camEl("nextList");
       nextBox.innerHTML = "";
-      if (!fits.length) nextBox.textContent = "You've played every adventure for level " + level + "! Level up to unlock more, or replay a favourite.";
-      for (const key of fits.slice(0, 4)) {
+      // A ready-made story: the next chapter comes first
+      const path = campaignPath(current);
+      let chapterKey = "";
+      if (path) {
+        const index = path.path.findIndex(function (key) { return !played.includes(key); });
+        const box = document.createElement("div");
+        box.className = "info-box chapter-box";
+        if (index === -1) {
+          box.append(Object.assign(document.createElement("strong"), { textContent: "🏆 You finished " + path.title + "! Every chapter is done." }));
+        } else {
+          chapterKey = path.path[index];
+          const r = rangeOf(chapterKey);
+          box.append(Object.assign(document.createElement("strong"), { textContent: "📖 Chapter " + (index + 1) + " of " + path.path.length + ": " + storyTitle(chapterKey) }));
+          box.append(Object.assign(document.createElement("div"), { className: "hint", textContent: "For level " + storyLevelRange(STORY_ADVENTURES[chapterKey]) + ". " + STORY_ADVENTURES[chapterKey].about }));
+          if (level < r.min) {
+            box.append(Object.assign(document.createElement("p"), { textContent: "⏳ Your heroes should reach level " + r.min + " first (they're level " + level + "). Play one of the adventures below for XP, then come back to this chapter." }));
+          } else {
+            box.append(Object.assign(document.createElement("a"), { className: "plain-button", href: "adventure.html?story=" + chapterKey, textContent: "🛡️ Run it as GM" }), " ",
+                       Object.assign(document.createElement("a"), { className: "plain-button", href: "solo.html?story=" + chapterKey, textContent: "🗡️ Play it solo" }));
+          }
+          const steps = document.createElement("p");
+          steps.className = "hint";
+          steps.textContent = "The story: " + path.path.map(function (key, i) { return (played.includes(key) ? "✅ " : i === index ? "➡️ " : "") + storyTitle(key).replace(/^\S+\s/, ""); }).join(" · ");
+          box.append(steps);
+        }
+        nextBox.append(box);
+        if (chapterKey && level >= rangeOf(chapterKey).min) {
+          nextBox.append(Object.assign(document.createElement("h3"), { className: "section-label", textContent: "Or something else for level " + level }));
+        }
+      }
+      const others = fits.filter(function (key) { return key !== chapterKey && !(path && path.path.includes(key)); });
+      if (!others.length && !path) nextBox.append(document.createTextNode("You've played every adventure for level " + level + "! Level up to unlock more, or replay a favourite."));
+      for (const key of others.slice(0, path ? 3 : 4)) {
         const row = document.createElement("div");
         row.className = "next-adventure";
         row.append(Object.assign(document.createElement("strong"), { textContent: storyTitle(key) }));
@@ -251,13 +296,14 @@
         row.append(gm, " ", solo);
         nextBox.append(row);
       }
-      if (fits.length > 4) nextBox.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "…and " + (fits.length - 4) + " more for this level in the Finished list below." }));
+      if (!path && fits.length > 4) nextBox.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "…and " + (fits.length - 4) + " more for this level in the Finished list below." }));
 
       // The "Finished an adventure?" menu: fitting ones first
       const select = camEl("doneStory");
       select.innerHTML = "";
       const all = Object.keys(STORY_ADVENTURES);
-      const order = fits.concat(all.filter(function (k) { return !fits.includes(k); }));
+      const order = (chapterKey ? [chapterKey] : []).concat(fits.filter(function (k) { return k !== chapterKey; }))
+        .concat(all.filter(function (k) { return !fits.includes(k) && k !== chapterKey; }));
       for (const key of order) select.append(new Option(storyTitle(key) + (played.includes(key) ? " (played)" : "") + "  · level " + storyLevelRange(STORY_ADVENTURES[key]), key));
       suggestRewards();
 

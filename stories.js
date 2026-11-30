@@ -4803,6 +4803,70 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  gallery: {
+    title: "🗿 The Medusa's Gallery",
+    about: "Level 6–8: famous adventurers keep vanishing, and new statues keep appearing in Lady Sythera's gallery.",
+    minLevel: 6,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "The private viewing",
+        text: "Seven famous heroes have vanished this year. The last, Captain Elara Dunmore, had an invitation to Lady Sythera's gallery the night she disappeared. Her brother Rowan has stolen you an invitation to tonight's private viewing. The gallery glitters with rich guests and the most lifelike statues in the world: every one wearing the same look of complete surprise.",
+        choices: [
+          { text: "Study the statues closely", check: "Investigation", dc: 14, pass: "clue", fail: "tour" },
+          { text: "Charm a nervous servant", check: "Persuasion", dc: 15, pass: "clue", fail: "tour" }
+        ]
+      },
+      clue: {
+        scene: "A clue",
+        text: "Each statue has a brass plate with a name and a date: the missing heroes. The newest says \"Captain Elara Dunmore\". And her stone eyes follow you. A shaking servant whispers: \"There's a cure in the vault. Downstairs. Please, hurry.\"",
+        choices: [{ text: "Slip downstairs to the vault", go: "vault" }]
+      },
+      tour: {
+        scene: "A private tour",
+        text: "A tall woman in a silver veil appears at your shoulder. \"You seem SO interested in my statues,\" purrs Lady Sythera. \"Let me give you a private tour of my garden.\" In the garden, the stone gargoyles on the walls turn their heads.",
+        choices: [{ text: "Fight the gargoyles", fight: { map: "sculpture-garden", monsters: [["Gargoyle", 2]] }, win: "vault" }]
+      },
+      vault: {
+        scene: "The vault",
+        text: "Behind three locked doors, Sythera's vault: jars of glittering powder, carving tools, and a silver flask labelled STONE TO FLESH. A huge armoured guardian stands in the middle, Sythera's amulet around its neck. Its eyes glow blue.",
+        choices: [
+          { text: "Snatch the amulet from its neck", check: "Sleight of Hand", dc: 17, pass: "antidote", fail: "guardian" },
+          { text: "Fight the guardian", go: "guardian" }
+        ]
+      },
+      guardian: {
+        scene: "The guardian",
+        text: "The guardian raises an enormous fist and steps forward, shaking the floor!",
+        choices: [{ text: "Fight the guardian", fight: { map: "gallery-vault", monsters: [["Shield Guardian", 1]] }, win: "antidote" }]
+      },
+      antidote: {
+        scene: "Stone to flesh",
+        text: "You grab the silver flask. Upstairs, the guests are gone. In the dark gallery, one candle burns, held by Lady Sythera in front of Elara's statue. \"I keep them safe,\" she says. \"I keep them FOREVER.\" Under her veil, something hisses. She lifts it.",
+        choices: [
+          { text: "Pour the antidote on Elara, now!", check: "Acrobatics", dc: 15, pass: "elara", fail: "medusa" },
+          { text: "Look away and fight", go: "medusa" }
+        ]
+      },
+      elara: {
+        scene: "Elara wakes",
+        text: "The antidote splashes over the statue, and Captain Elara Dunmore gasps back to life. She looks straight at Sythera, unafraid. \"You poor, lonely thing,\" she says. The medusa freezes. Then she pulls down her veil, sinks to the floor and weeps. She surrenders.",
+        choices: [{ text: "Free the other heroes", go: "ending" }]
+      },
+      medusa: {
+        scene: "Lady Sythera",
+        text: "Snakes writhe and hiss where her hair should be, and her eyes blaze. You look away, and fight half-blind!",
+        choices: [{ text: "Fight the medusa", fight: { map: "grand-gallery", monsters: [["Medusa", 1]] }, win: "ending" }]
+      },
+      ending: {
+        scene: "Seven heroes",
+        text: "With the antidote recipe from the vault, a temple restores every statue. One by one, seven famous heroes take a shuddering breath and come back to life. Rowan hugs Elara so hard they both fall over. By morning, all of Goldmere is talking about you, and seven heroes want to buy you a drink.",
+        gain: { gp: 1000, items: ["A favour from seven famous heroes"] },
+        end: true
+      }
+    }
   }
 };
 

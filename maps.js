@@ -3319,6 +3319,68 @@ const PREMADE_MAPS = [
       "#..##....##....##..#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Medusa's Gallery" (adventure.html?story=gallery), levels 6-8 ----
+  {
+    key: "sculpture-garden",
+    name: "🗿 The Sculpture Garden",
+    about: "A lantern-lit garden of fountains and very lifelike statues.",
+    level: "The Medusa's Gallery, scene 1",
+    ground: "grass",
+    time: "night",
+    fog: false,
+    light: [["bright", 4, 2, 2, 1], ["bright", 14, 5, 2, 1]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..T....T....T...T.#",
+      "#..................#",
+      "S....T...~~...T....#",
+      "#........~~........#",
+      "#..T...........T...#",
+      "#.....T....T.......#",
+      "####################"
+    ]
+  },
+  {
+    key: "gallery-vault",
+    name: "🔐 The Vault",
+    about: "A cold vault of shelves and carving tools, guarded by a giant construct.",
+    level: "The Medusa's Gallery, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#.##.##.##..##.##..#",
+      "#..................#",
+      "S.................##",
+      "#........::.......##",
+      "#..................#",
+      "#.##.##.##..##.##..#",
+      "####################"
+    ]
+  },
+  {
+    key: "grand-gallery",
+    name: "🖼️ The Grand Gallery",
+    about: "A long dark gallery of statues and display stands, under a glass roof.",
+    level: "The Medusa's Gallery, scene 3",
+    ground: "wood",
+    fog: false,
+    light: [["dark", 0, 0, 20, 8], ["bright", 15, 3, 2, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#.T..T..T..T..T..T.#",
+      "#..................#",
+      "S.....T......T.....#",
+      "#..................#",
+      "#.....T......T.....#",
+      "#.T..T..T..T..T..T.#",
+      "####################"
+    ]
   }
 ];
 

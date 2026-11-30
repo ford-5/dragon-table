@@ -86,6 +86,7 @@
           </optgroup>
           <optgroup label="🔥 For heroes of level 6–8" id="lv68">
           <option value="frostgiant">❄️ The Frost Giant&#39;s Prisoner</option>
+          <option value="gallery">🗿 The Medusa&#39;s Gallery</option>
           </optgroup>
         </select>
       </label>
@@ -337,7 +338,11 @@
       // The Frost Giant's Prisoner (levels 6-8)
       icypass: { title: "The Icy Pass", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Winter Wolf", 1]], coreByLevel: { 6: [["Winter Wolf", 1]], 7: [["Winter Wolf", 2]], 8: [["Winter Wolf", 2], ["Polar Bear", 1]] }, fillers: ["Polar Bear", "Ice Mephit", "Winter Wolf"], mode: "round", map: "icy-pass" },
       icegate: { title: "The Ice Gate", target: "low", fraction: 1, perHeroCap: 1, core: [["Mammoth", 1]], coreByLevel: { 6: [["Ettin", 1]], 7: [["Mammoth", 1]], 8: [["Mammoth", 1], ["Ettin", 1]] }, fillers: ["Ogre", "Winter Wolf", "Ice Mephit"], mode: "round", map: "ice-gate" },
-      jarl: { title: "Jarl Hrimgar", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Frost Giant", 1]], coreByLevel: { 6: [["Frost Giant", 1]], 7: [["Frost Giant", 1], ["Winter Wolf", 2]], 8: [["Frost Giant", 2]] }, fillers: ["Winter Wolf", "Ogre"], mode: "round", map: "jarl-hall" }
+      jarl: { title: "Jarl Hrimgar", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Frost Giant", 1]], coreByLevel: { 6: [["Frost Giant", 1]], 7: [["Frost Giant", 1], ["Winter Wolf", 2]], 8: [["Frost Giant", 2]] }, fillers: ["Winter Wolf", "Ogre"], mode: "round", map: "jarl-hall" },
+      // The Medusa's Gallery (levels 6-8)
+      sculpture: { title: "The Sculpture Garden", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Gargoyle", 2]], coreByLevel: { 6: [["Gargoyle", 2]], 7: [["Gargoyle", 2], ["Cockatrice", 1]], 8: [["Gargoyle", 3], ["Cockatrice", 1]] }, fillers: ["Gargoyle", "Cockatrice", "Knight"], mode: "round", map: "sculpture-garden" },
+      vault: { title: "The Vault", target: "low", fraction: 1, perHeroCap: 1, core: [["Shield Guardian", 1]], coreByLevel: { 6: [["Flesh Golem", 1]], 7: [["Shield Guardian", 1]], 8: [["Shield Guardian", 1], ["Flesh Golem", 1]] }, fillers: ["Gladiator", "Spy", "Knight"], mode: "round", map: "gallery-vault" },
+      sythera: { title: "Lady Sythera", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Medusa", 1]], coreByLevel: { 6: [["Medusa", 1]], 7: [["Medusa", 1], ["Gorgon", 1]], 8: [["Medusa", 1], ["Gorgon", 1], ["Gargoyle", 2]] }, fillers: ["Gargoyle", "Knight"], mode: "round", map: "grand-gallery" }
     };
 
     function findMonster(name) {
@@ -497,7 +502,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant, gallery: buildGallery };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -5129,6 +5134,98 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE MEDUSA'S GALLERY (levels 6-8, written for Dragon Table)
+    // A medusa art collector who turns famous heroes into her statues.
+    // =====================================================================
+    function buildGallery(level, size, root, h) {
+      document.title = "The Medusa's Gallery: a free adventure for level 6–8";
+      root.append(make("h1", "", "The Medusa's Gallery"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 6 to 8 · about 3 to 4 hours · a glamorous party, a heist and a deadly collector"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This adventure is a fancy party that turns into a heist that turns into a battle. Let the players dress up, mingle, lie and snoop: the first half is mostly talking.",
+        "The medusa's gaze is the big danger: a creature that meets her eyes can be turned to stone. Remind the players they can avert their eyes (disadvantage on attacks against her, but they're safe). Mirrors work too: she hates seeing herself.",
+        "Petrified heroes aren't dead. The SRD's Greater Restoration spell (or the antidote in Sythera's vault: see scene 2) turns them back.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Lady Sythera Vane is the richest art collector in the city of Goldmere. Her private gallery is famous for one thing: the most lifelike statues in the world. Heroes, knights, explorers, all carved in perfect detail, with expressions of complete surprise. What nobody knows is that Lady Sythera is a medusa, hiding behind an illusion, and that every statue in her gallery was once a real, living adventurer. Over the last year, seven famous heroes have gone missing. The last was Captain Elara Dunmore, whose brother, a sea captain called Rowan, hires the heroes. He found a letter in Elara's room: an invitation to a private viewing at Sythera's gallery, the night she disappeared. Tonight there's another private viewing. Rowan has bought (well, stolen) invitations.");
+      h.para("Reward: 1,000 gp from Rowan and the families of the missing heroes, and the gratitude of seven famous adventurers who owe the heroes their lives (and who will each answer one call for help).");
+
+      h.heading("The party (keep it simple)");
+      h.bullets([
+        "The private viewing is full of rich guests, servants and art. Let each hero do one thing: chat, snoop, sneak, steal a drink. Each is one check, DC 14 to 16.",
+        "Clues to find: the statues all have the same surprised face (Investigation DC 14); Sythera never lets anyone look at her without her silver veil (Insight DC 15); the servants are terrified and won't go downstairs (Persuasion DC 15: the vault is down there); and one statue's eyes follow you (it's Elara, and she's still aware, inside the stone).",
+        "If the heroes are caught snooping, Sythera smiles and invites them to \"a very special private tour\" of the sculpture garden. That's scene 1."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The sculpture garden");
+      h.read("The gallery's garden glows with paper lanterns. Fountains splash, and everywhere you look there are statues: a dwarf raising an axe, an elf drawing a bow, a knight with her shield half up. Every face has the same expression: wide eyes, open mouth, complete surprise. On the garden wall, carved stone gargoyles grin down at you. Then one of them yawns, and stretches its wings, and the others turn their heads, slowly, with a sound like grinding gravel.");
+      h.checks([
+        ["Perception (the gargoyles)", "15", "The heroes notice the gargoyles breathing before they move: no surprise."],
+        ["Investigation (the statues)", "14", "Each statue has a little brass plate: a name, and a date. They're all missing heroes. The newest says \"Captain Elara Dunmore\", dated a month ago."],
+        ["Nature (the cockatrice)", "14", "A cockatrice: its bite can also turn things to stone. Sythera keeps them as pets."]
+      ]);
+      root.append(encounterCard("sculpture", level, size, [
+        "Gargoyles from the garden walls and Sythera's pet cockatrices. Bigger groups face her knight bodyguards too.",
+        "The T squares are statues (cover: and they're people, so heroes may not want to break them). The ☀️ squares are lantern-lit; the rest is night.",
+        "Map: The Sculpture Garden (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The vault");
+      h.read("Beneath the gallery, behind three locked doors, is Sythera's vault. It's colder down here, and quieter. Shelves hold jars of glittering powder, tools for carving, and a small silver flask labelled in an old, neat hand: STONE TO FLESH. In the middle of the room stands a huge armoured guardian, its eyes glowing faintly blue, and around its neck hangs an amulet: Sythera's. As you step inside, the guardian's head turns toward you, and it raises one enormous fist.");
+      h.checks([
+        ["Thieves' Tools (the doors)", "16", "The heroes slip through all three doors without a sound."],
+        ["Arcana (the guardian)", "15", "A shield guardian obeys whoever wears its amulet. Grab the amulet (Sleight of Hand DC 17 while next to it) and it obeys YOU."],
+        ["Medicine (the flask)", "13", "The STONE TO FLESH flask holds enough for one person. It's the antidote: pour it on a statue and they come back to life."]
+      ]);
+      root.append(encounterCard("vault", level, size, [
+        "Sythera's vault guardian (a shield guardian; a flesh golem at level 6) and her hired guards: gladiators, spies and knights.",
+        "If a hero grabs the guardian's amulet (see the Arcana check), the guardian switches sides.",
+        "The # squares are vault walls and shelves. It's dim down here.",
+        "Map: The Vault (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Lady Sythera");
+      h.read("When you climb back up, the guests are gone. The grand gallery is dark except for one candle, held by a tall woman in a silver veil, standing in front of the statue of Captain Elara Dunmore. \"Isn't she lovely?\" says Lady Sythera, without turning around. \"She'll never grow old, never get hurt, never leave. I keep them safe. I keep them FOREVER.\" She turns. Under the veil, something moves: something that hisses. \"And you'll be my finest pieces yet.\" She lifts the veil.");
+      h.checks([
+        ["Avert your eyes", "—", "A hero who looks away can't be turned to stone by her gaze, but has disadvantage on attacks against her."],
+        ["A mirror (or a polished shield)", "—", "If a hero holds up a mirror to her face, Sythera must make a Constitution save against her own gaze (DC 14) or start turning to stone herself."],
+        ["Persuasion (Sythera)", "22", "Almost impossible. But if the heroes have freed Elara and she speaks to Sythera, the medusa breaks down, and surrenders."]
+      ]);
+      root.append(encounterCard("sythera", level, size, [
+        "Lady Sythera (Medusa) and her gargoyles. At level 8, or with 4 or more level 7 heroes, her prized gorgon (a bull of iron that breathes petrifying gas) charges out of its stable too.",
+        "The T squares are statues (cover) and display stands. The ☀️ square is her candle; the rest is dark.",
+        "Map: The Grand Gallery (comes with the fight button)."
+      ]));
+      h.para("Treasure: Sythera's fortune (2,000 gp in art and jewels, though much of it should go back to the families of her victims), the STONE TO FLESH antidote recipe (enough to restore all seven heroes, made by a temple in a week), and one Rare or two Uncommon magic items of your choice from the Library, if your table uses them.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("One by one, as the antidote touches them, the statues come back to life: a dwarf drops her axe in surprise, an elf lowers his bow and blinks, and Captain Elara Dunmore takes a huge, shuddering breath, looks around, and says: \"How long was I...?\" Rowan crashes through the gallery door and hugs her so hard they both fall over. By morning, the city of Goldmere is talking about nothing else: seven famous heroes, back from the dead, all telling the same story. And all of them want to buy you a drink.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "One of the statues doesn't wake up, because it was never a person. It was carved, by someone else, as a warning. Its plate says: \"For Sythera, from your sisters.\"",
+        "The seven freed heroes form a club, and they want the party to join. Their first mission is dangerous.",
+        "Sythera's gorgon escaped through the roof. It's heading for the city's farms."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["sculpture", "vault", "sythera"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for any fight avoided by a clever plan). Gold: 1,000 from Rowan and the families, plus Sythera's fortune.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Medusa's Gallery is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -5148,6 +5245,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.gallery = [6, 7, 8];
     STORY_LEVELS.frostgiant = [6, 7, 8];
     STORY_LEVELS.rider = [3, 4, 5];
     STORY_LEVELS.labyrinth = [3, 4, 5];

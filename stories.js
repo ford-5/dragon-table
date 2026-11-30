@@ -1481,5 +1481,119 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  ogre: {
+    title: "🧌 The Hungry Ogre",
+    about: "An ogre took over the bridge to market and eats everything. Beat him in a riddle game, or a fight.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "The road to Fairbrook",
+        text: "Farmer Maddox is a huge man with a tiny voice. \"An ogre moved under the bridge to market,\" he squeaks, twisting his cap. \"Grumblegut, he calls himself. He takes all our food as toll! And yesterday he took Duchess, my prize pig. He's going to roast her for his birthday TOMORROW!\" He points down the road. There's a gate made of broken carts across it, and a sign: TOLL. PAY FOOD. OR ELSE.",
+        choices: [
+          { text: "Walk up and say you're the ogre's friends", check: "Deception", dc: 13, pass: "through", fail: "goblins" },
+          { text: "March up to the gate", go: "goblins" }
+        ]
+      },
+      through: {
+        scene: "Friends of the ogre",
+        text: "\"Friends of Grumblegut?\" The goblin squints at you, then shrugs. \"Go on, then. He's in a good mood. He's thinking about pig.\" You walk straight through.",
+        choices: [{ text: "Head to the cottage by the bridge", go: "kitchen" }]
+      },
+      goblins: {
+        scene: "Toll goblins",
+        text: "Behind the gate, two goblins in mismatched armour are arguing over a basket of eggs. One shrieks, \"CUSTOMERS! Pay food or get stabbed!\"",
+        choices: [{ text: "Fight!", fight: { map: "toll-road", monsters: [["Goblin Warrior", 2]] }, win: "kitchen" }]
+      },
+      kitchen: {
+        scene: "The ogre's kitchen",
+        text: "Grumblegut has turned the toll-keeper's cottage into a kitchen. A cauldron big enough to bathe in bubbles over the fire. On the wall, a menu: MONDAY: CABBAGE. TUESDAY: CHEESE. WEDNESDAY: PIG!!! (BIRTHDAY). In a pen out back, a fat pink pig with a blue ribbon oinks at you hopefully. Then the guard dogs start barking.",
+        choices: [
+          { text: "Throw the dogs some of the ogre's sausages", check: "Animal Handling", dc: 12, pass: "duchess", fail: "dogs" },
+          { text: "Fight the dogs", go: "dogs" }
+        ]
+      },
+      dogs: {
+        scene: "Guard dogs",
+        text: "Two huge mastiffs bound out of the cottage, drooling and growling.",
+        choices: [{ text: "Fight!", fight: { map: "ogre-kitchen", monsters: [["Mastiff", 2]] }, win: "duchess" }]
+      },
+      duchess: {
+        scene: "Duchess",
+        text: "You lift the latch on the pen, and Duchess trots out, oinking with joy, and runs off down the road toward home. On the kitchen table you find a jar of coins and a note in big wobbly letters: \"GRUMBLEGUT LOVE RIDDLES. NEVER ASK HIM ABOUT THE MOUNTAIN.\"",
+        gain: { gp: 15 },
+        choices: [{ text: "Go to the bridge", go: "bridge" }]
+      },
+      bridge: {
+        scene: "Grumblegut",
+        text: "In the middle of the mossy bridge sits the biggest person you've ever seen: twice as tall as a door, with a belly like a barrel and a club made from a whole tree. He's eating a cabbage like an apple. A bugbear with a sack leans next to him. \"Who goes there?\" booms the ogre. \"Grumblegut is HUNGRY! And somebody let my pig out!\"",
+        choices: [
+          { text: "\"Let's play a riddle game!\"", go: "riddle1" },
+          { text: "Attack!", go: "bridgeFight" }
+        ]
+      },
+      riddle1: {
+        scene: "Riddle one",
+        text: "Grumblegut claps his huge hands. \"RIDDLES! Grumblegut LOVES riddles! Three riddles. You win, Grumblegut goes away. You lose, Grumblegut eats your lunch. And your boots.\" He leans down, breath like old cabbage. \"What has to be broken before you can use it?\"",
+        choices: [
+          { text: "\"An egg!\"", go: "riddle2" },
+          { text: "\"A promise!\"", go: "wrong" },
+          { text: "Think hard", check: "save:int", dc: 10, pass: "riddle2", fail: "wrong" }
+        ]
+      },
+      riddle2: {
+        scene: "Riddle two",
+        text: "\"RIGHT!\" roars Grumblegut, delighted. \"Next one! What has a neck, but no head?\"",
+        choices: [
+          { text: "\"A giraffe!\"", go: "wrong" },
+          { text: "\"A bottle!\"", go: "riddle3" },
+          { text: "Think hard", check: "save:int", dc: 12, pass: "riddle3", fail: "wrong" }
+        ]
+      },
+      riddle3: {
+        scene: "Your turn",
+        text: "\"RIGHT AGAIN!\" Grumblegut scratches his head. \"Now YOU ask Grumblegut one. If Grumblegut can't answer, Grumblegut goes home.\"",
+        choices: [
+          { text: "\"The more you take, the more you leave behind. What are they?\"", check: "Persuasion", dc: 11, pass: "beaten", fail: "snatch" },
+          { text: "\"What's in my pocket?\"", go: "beaten" }
+        ]
+      },
+      wrong: {
+        scene: "WRONG!",
+        text: "\"WRONG!\" Grumblegut roars with laughter. \"Grumblegut wins! Snatch, get their boots!\" The bugbear grins and comes at you with a club.",
+        choices: [{ text: "Fight Snatch", fight: { map: "stone-bridge", monsters: [["Bugbear Warrior", 1]] }, win: "snatchDown" }]
+      },
+      snatch: {
+        scene: "A sore loser",
+        text: "Grumblegut thinks so hard his face goes purple. \"...Grumblegut doesn't know.\" He sulks. But his bugbear, Snatch, growls. \"I'M not losing my dinner to a riddle.\" He comes at you.",
+        choices: [{ text: "Fight Snatch", fight: { map: "stone-bridge", monsters: [["Bugbear Warrior", 1]] }, win: "beaten" }]
+      },
+      snatchDown: {
+        scene: "Snatch is down",
+        text: "Snatch lands in the river with an enormous splash and floats away downstream, spluttering. Grumblegut looks at you with new respect. \"Hmm. Tricky little people. Fine. One more riddle. Grumblegut asks: what has keys but can't open locks?\"",
+        choices: [
+          { text: "\"A piano!\"", go: "beaten" },
+          { text: "Think hard", check: "save:int", dc: 12, pass: "beaten", fail: "beaten" }
+        ]
+      },
+      bridgeFight: {
+        scene: "Not a good idea",
+        text: "Grumblegut swats you with the back of his hand like a fly, and you tumble across the bridge. \"Snatch!\" he yawns. \"Deal with it.\" The bugbear rushes you while the ogre goes back to his cabbage.",
+        choices: [{ text: "Fight Snatch", fight: { map: "stone-bridge", monsters: [["Bugbear Warrior", 1]] }, win: "snatchDown" }]
+      },
+      beaten: {
+        scene: "Grumblegut goes home",
+        text: "Grumblegut sighs a huge cabbage-smelling sigh. \"Grumblegut always keeps his word.\" He picks up his sack (you let him keep the cabbages) and stomps off up the mountain, muttering about tricky little people. He leaves behind a pouch of coins and a silver tankard.",
+        gain: { gp: 35, items: ["Silver tankard (15 gp)"] },
+        choices: [{ text: "Walk back to the market", go: "ending" }]
+      },
+      ending: {
+        scene: "Fairbrook market",
+        text: "By the next morning, carts are rolling over the bridge again, and Fairbrook market is full of noise and colour. Farmer Maddox is waiting at the gate with Duchess on a lead, her blue ribbon freshly washed. \"She wants to say thank you,\" he squeaks. Duchess oinks and licks your hand. The farmers pay you, and give you a wheel of the finest cheese in the valley.",
+        gain: { gp: 60, items: ["A wheel of prize cheese"] },
+        end: true
+      }
+    }
   }
 };

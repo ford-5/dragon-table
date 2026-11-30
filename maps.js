@@ -949,6 +949,69 @@ const PREMADE_MAPS = [
       "#..................#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Hungry Ogre" (adventure.html?story=ogre) ----
+  {
+    key: "toll-road",
+    name: "🚧 The Toll Road",
+    about: "A country road blocked by a gate made of broken carts, between fields and hedges.",
+    level: "The Hungry Ogre, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "T......:......T....T",
+      "S.........T.T.......",
+      "..........T.T.......",
+      "....:.....T.T...:...",
+      "..........T.T.......",
+      "T..........:.......T",
+      "TTTTTTTTTTTTTTTTTTTT"
+    ]
+  },
+  {
+    key: "ogre-kitchen",
+    name: "🍲 The Ogre's Kitchen",
+    about: "A cottage turned into a giant's kitchen, with a huge cauldron and a pig pen out back.",
+    level: "The Hungry Ogre, scene 2",
+    ground: "wood",
+    fog: false,
+    light: [["dim", 1, 1, 18, 7], ["bright", 8, 3, 4, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#::......#.......::#",
+      "#........#.........#",
+      "S.........~~.......#",
+      "#.........~~....T..#",
+      "#..T...............#",
+      "#........#.......::#",
+      "#::......#.........#",
+      "#########...########"
+    ]
+  },
+  {
+    key: "stone-bridge",
+    name: "🌉 The Stone Bridge",
+    about: "An old mossy bridge over a fast river, with rocky banks on both sides.",
+    level: "The Hungry Ogre, scene 3",
+    ground: "grass",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "TT.......~~~.......T",
+      "T........~~~........",
+      "S...:....~~~....T...",
+      "....................",
+      "..........:.........",
+      "....................",
+      "T........~~~.....:..",
+      "TT.......~~~......TT",
+      "TTT......~~~.....TTT"
+    ]
   }
 ];
 

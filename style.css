@@ -4004,3 +4004,35 @@ body.book-open {
 }
 .fight-side .sheet-card-top { flex-wrap: wrap; gap: 4px; }
 .fight-side .sheet-card { min-width: 0; }
+
+/* The Special Item Workshop (Equipment → In-game gear → ✨ Special items) */
+.workshop { text-align: left; }
+.workshop-ideas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.workshop-idea, .workshop-owned {
+  padding: 10px;
+  border: 2px solid #9b7fd1;
+  border-radius: 10px;
+  background-color: #1f1729;
+}
+.workshop-idea p { margin: 4px 0; }
+.workshop-owned { margin-bottom: 6px; }
+.workshop-form .sheet-field { display: block; margin: 6px 0; }
+.workshop-form input:not([type=checkbox]), .workshop-form select { max-width: 100%; }
+.workshop-powers { display: grid; gap: 4px; margin: 6px 0; }
+.workshop-power { display: block; padding: 4px 6px; border-radius: 6px; }
+.workshop-power.picked { background-color: #3a2f4d; }
+.workshop-power select, .workshop-power input:not([type=checkbox]) { margin-left: 6px; }
+.workshop-total { font-size: 18px; }
+
+/* GM Screen: 📊 Your table right now */
+.table-stats { margin: 8px 0; text-align: left; }
+.table-stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; margin: 6px 0; }
+.table-stat {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 6px; border: 2px solid #9b7fd1; border-radius: 10px; background-color: #1f1729;
+}
+.table-stat-num { font-size: 20px; font-weight: bold; }

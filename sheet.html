@@ -231,8 +231,7 @@
       paper.append(features);
 
       // ----- Special item -----
-      if (c.specialItem) {
-        const item = c.specialItem;
+      for (const item of getSpecialItems(c)) {
         const sec = section("✨ Special item");
         sec.append(make("p", "", item.name + (item.type ? " (" + [item.type, item.rarity].filter(Boolean).join(", ") + ")" : "")));
         if (item.attunement) sec.append(make("p", "ps-note", item.attunement + (item.attuned === false ? " (not attuned)" : " (attuned)")));

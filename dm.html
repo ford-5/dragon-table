@@ -87,6 +87,7 @@
             <p id="sendCodeStatus" class="hint"></p>
           </div>
           <p id="liveStatus" class="hint"></p>
+          <div id="tableStats" class="table-stats" aria-live="polite"></div>
 
           <h3 class="section-label">Join requests</h3>
           <ul id="requests" class="request-list"></ul>
@@ -1627,6 +1628,52 @@
         from: gmName(), game: openGameName, code: gameCode
       });
     }
+
+    // 📊 Your table right now: who's connected, who has joined, who's waiting, who's talking.
+    // (Only this game: Dragon Table has no server, so nobody can see other people's games.)
+    function renderTableStats() {
+      const box = document.getElementById("tableStats");
+      if (!box) return;
+      if (!gameCode || document.getElementById("liveOpen").classList.contains("hidden")) { box.innerHTML = ""; return; }
+      let live = 0;
+      for (const connection of liveConns.values()) if (connection.open) live++;
+      const joined = party.filter(function (m) { return m.remoteKey; });
+      const stats = [
+        ["🟢", live, "live now"],
+        ["🧙", joined.length, "joined this game"],
+        ["⏳", pendingRequests.length, "waiting to join"],
+        ["🎙️", voice.players.size, "in voice chat"]
+      ];
+      box.innerHTML = "";
+      const title = document.createElement("strong");
+      title.textContent = (DragonInbox.isCreator() ? "📊 App Master: your table right now" : "📊 Your table right now");
+      box.append(title);
+      const row = document.createElement("div");
+      row.className = "table-stats-row";
+      for (const [icon, count, label] of stats) {
+        const tile = document.createElement("div");
+        tile.className = "table-stat";
+        const big = document.createElement("span");
+        big.className = "table-stat-num";
+        big.textContent = icon + " " + count;
+        const small = document.createElement("span");
+        small.className = "hint";
+        small.textContent = label;
+        tile.append(big, small);
+        row.append(tile);
+      }
+      box.append(row);
+      if (joined.length) {
+        const who = document.createElement("p");
+        who.className = "hint";
+        who.textContent = "Players: " + joined.map(function (m) {
+          const conn = liveConns.get(m.remoteKey);
+          return (conn && conn.open ? "🟢 " : "⚪ ") + m.name;
+        }).join(" · ");
+        box.append(who);
+      }
+    }
+    setInterval(renderTableStats, 2000);
 
     function setLiveStatus(text) {
       document.getElementById("liveStatus").textContent = text;

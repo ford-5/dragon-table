@@ -307,8 +307,7 @@ function makeSheetText(c) {
   }).join("; "));
   if (species)    lines.push("Species traits: " + species.traits.join(", "));
 
-  if (c.specialItem) {
-    const item = c.specialItem;
+  for (const item of getSpecialItems(c)) {
     const tidy = function (s) {
       return String(s).trim().replace(/[.\s]+$/, "");   // drop trailing full stops so we don't print ".."
     };
@@ -529,10 +528,13 @@ function makeShareableSheet(c) {
     w: c.weapons || [], mw: c.magicWeapon || "",
     sb: c.spellbook || {}, hp: c.hp
   };
-  if (item) {
-    share.it = { s: item.source, n: item.name, t: item.type, r: item.rarity, a: item.attuned !== false,
-                 p: item.powers || "", l: item.appearance || "" };
-  }
+  const pack = function (it) {
+    // Workshop items send their power list (k), so the other side rebuilds the effects from the rules
+    return { s: it.source, n: it.name, t: it.type, r: it.rarity, a: it.attuned !== false,
+             p: it.powers || "", l: it.appearance || "", k: it.source === "shop" ? (it.picks || []).map(function (x) { return [x.key, x.choice]; }) : undefined };
+  };
+  if (item) share.it = pack(item);
+  if (Array.isArray(c.moreItems) && c.moreItems.length) share.mi = c.moreItems.slice(0, 12).map(pack);
   return share;
 }
 
@@ -612,15 +614,28 @@ function cleanSharedSheet(raw) {
     c.spellbook = book;
   }
 
-  if (raw.it && typeof raw.it === "object" && typeof raw.it.n === "string") {
-    const known = findByName(MAGIC_ITEMS, raw.it.n);
-    c.specialItem = {
-      source: raw.it.s === "srd" && known ? "srd" : "custom",
-      name: cleanText(raw.it.n, 60), type: cleanText(raw.it.t, 40),
-      rarity: cleanText(raw.it.r, 20), attunement: known ? known.attunement : "",
-      attuned: raw.it.a !== false,
-      powers: cleanText(raw.it.p, 600), appearance: cleanText(raw.it.l, 400)
+  // A special item from a link or a live game: rebuilt from the rules, never trusted as-is
+  const unpackItem = function (it) {
+    if (!it || typeof it !== "object" || typeof it.n !== "string") return null;
+    if (it.s === "shop" && Array.isArray(it.k)) {
+      return makeShopItem(cleanText(it.n, 60), cleanText(it.t, 40), it.k.slice(0, 4).map(function (x) {
+        return { key: String(Array.isArray(x) ? x[0] : ""), choice: cleanText(Array.isArray(x) ? x[1] : "", 120) };
+      }), cleanText(it.l, 300));
+    }
+    const known = findByName(MAGIC_ITEMS, it.n);
+    return {
+      source: it.s === "srd" && known ? "srd" : "custom",
+      name: cleanText(it.n, 60), type: cleanText(it.t, 40),
+      rarity: cleanText(it.r, 20), attunement: known ? known.attunement : "",
+      attuned: it.a !== false,
+      powers: cleanText(it.p, 600), appearance: cleanText(it.l, 400)
     };
+  };
+  const mainItem = unpackItem(raw.it);
+  if (mainItem) c.specialItem = mainItem;
+  if (Array.isArray(raw.mi)) {
+    const more = raw.mi.slice(0, 12).map(unpackItem).filter(Boolean);
+    if (more.length) c.moreItems = more;
   }
   c.hp = cleanNumber(raw.hp, 0, getMaxHp(c), getMaxHp(c));
   return c;

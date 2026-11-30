@@ -593,15 +593,182 @@ function getModifier(score) {
 // Rules (SRD "Attunement"): an item that requires attunement only gives its magical
 // benefits while you are attuned to it. A custom item has no automatic effects.
 function getActiveItemEffects(character) {
+  // The main item (an SRD item counts only while attuned), plus every item made in the
+  // Special Item Workshop (its powers come from ITEM_POWERS, never from typed text)
+  let total = {};
   const item = character.specialItem;
-  if (!item || item.source !== "srd") return {};
+  if (item && item.source === "srd") {
+    const data = findByName(MAGIC_ITEMS, item.name);
+    if (data && data.effects && !(data.attunement && item.attuned === false)) total = mergeItemEffects(total, data.effects);
+  }
+  for (const each of getSpecialItems(character)) {
+    if (each.source === "shop") total = mergeItemEffects(total, shopItemEffects(each));
+  }
+  return total;
+}
 
-  const data = findByName(MAGIC_ITEMS, item.name);
-  if (!data || !data.effects) return {};
+// Add two items' effects together: numbers add up, lists join, the best score wins
+function mergeItemEffects(a, b) {
+  const out = Object.assign({}, a);
+  for (const key in b) {
+    const v = b[key];
+    if (typeof v === "number" && key !== "minSpeed") out[key] = (out[key] || 0) + v;
+    else if (key === "minSpeed") out[key] = Math.max(out[key] || 0, v);
+    else if (Array.isArray(v)) out[key] = (out[key] || []).concat(v.filter(function (x) { return !(out[key] || []).includes(x); }));
+    else if (key === "setAbility") {
+      out.setAbility = Object.assign({}, out.setAbility || {});
+      for (const k in v) out.setAbility[k] = Math.max(out.setAbility[k] || 0, v[k]);
+    } else out[key] = v;
+  }
+  return out;
+}
 
-  const needsAttunement = Boolean(data.attunement);
-  if (needsAttunement && item.attuned === false) return {};   // not attuned: no magic
-  return data.effects;
+// All of a hero's special items: the main one first, then any more (character.moreItems)
+function getSpecialItems(character) {
+  return [character.specialItem].concat(Array.isArray(character.moreItems) ? character.moreItems : []).filter(function (i) {
+    return i && typeof i === "object" && i.name;
+  });
+}
+
+// =====================================================================
+// THE SPECIAL ITEM WORKSHOP (Equipment page → In-game gear → ✨ Special items)
+// Pick powers from this list and the shop works out a (hefty) price and a rarity.
+// Prices are based on the SRD 5.2.1 "Magic Item Rarity" values: Common 100 gp,
+// Uncommon 400 gp, Rare 4,000 gp, Very Rare 40,000 gp. Powers that change the sheet's
+// numbers have "effects"; the others are for the player and GM to run at the table.
+// =====================================================================
+const ITEM_POWERS = [
+  { key: "light",      gp: 50,   label: "Glows like a torch whenever you want" },
+  { key: "returning",  gp: 300,  label: "Flies back to your hand when thrown" },
+  { key: "heal",       gp: 300,  label: "Heals 2d4 + 2 Hit Points, once a day" },
+  { key: "darkvision", gp: 400,  label: "See in the dark (Darkvision 60 ft)" },
+  { key: "water",      gp: 400,  label: "Breathe underwater" },
+  { key: "stride",     gp: 500,  label: "Speed at least 30 ft, never slowed by heavy armor", effects: { minSpeed: 30 } },
+  { key: "skill",      gp: 500,  label: "Advantage on one skill", pick: "skill" },
+  { key: "climb",      gp: 600,  label: "Climb walls and ceilings like a spider", effects: { climbSpeed: true } },
+  { key: "own",        gp: 750,  label: "Your own idea (your GM decides how it works)", pick: "text" },
+  { key: "telepathy",  gp: 900,  label: "Talk mind to mind with someone up to 30 ft away" },
+  { key: "weapon",     gp: 1000, label: "+1 to attack and damage rolls with weapons", effects: { weaponBonus: 1 } },
+  { key: "spell1",     gp: 1200, label: "Cast a level 1 spell once a day", pick: "spell1" },
+  { key: "ac",         gp: 1500, label: "+1 to Armor Class", effects: { ac: 1 } },
+  { key: "saves",      gp: 2000, label: "+1 to every saving throw", effects: { saves: 1 } },
+  { key: "resist",     gp: 2500, label: "Resistance to one kind of damage (take half)", pick: "damage" },
+  { key: "spell2",     gp: 3000, label: "Cast a level 2 spell once a day", pick: "spell2" }
+];
+const DAMAGE_KINDS = ["Acid", "Bludgeoning", "Cold", "Fire", "Force", "Lightning", "Necrotic", "Piercing", "Poison", "Psychic", "Radiant", "Slashing", "Thunder"];
+
+// picks: [{ key, choice }] → a clean list (known powers only, each once, at most 4)
+function cleanItemPicks(picks) {
+  const out = [];
+  for (const p of Array.isArray(picks) ? picks : []) {
+    const power = p && ITEM_POWERS.find(function (x) { return x.key === p.key; });
+    if (!power || out.some(function (o) { return o.key === power.key; }) || out.length >= 4) continue;
+    let choice = String(p.choice || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 120);
+    if (power.pick === "skill" && !SKILLS.some(function (sk) { return sk.name === choice; })) choice = SKILLS[0].name;
+    if (power.pick === "damage" && !DAMAGE_KINDS.includes(choice)) choice = "Fire";
+    out.push({ key: power.key, choice: power.pick ? choice : "" });
+  }
+  return out;
+}
+
+// The price: every power adds up, each extra power makes it 25% dearer (combining magic is hard),
+// and magic is never cheap: 20% on top, rounded to 10 gp.
+function priceSpecialItem(picks) {
+  const list = cleanItemPicks(picks);
+  if (!list.length) return 0;
+  let gp = list.reduce(function (sum, p) { return sum + ITEM_POWERS.find(function (x) { return x.key === p.key; }).gp; }, 0);
+  gp = gp * (1 + 0.25 * (list.length - 1)) * 1.2;
+  return Math.round(gp / 10) * 10;
+}
+function rarityForPrice(gp) {
+  if (gp <= 100) return "Common";
+  if (gp <= 500) return "Uncommon";
+  if (gp <= 5000) return "Rare";
+  if (gp <= 50000) return "Very Rare";
+  return "Legendary";
+}
+// What the powers say, in words: "Advantage on one skill: Stealth; +1 to Armor Class"
+function describeItemPicks(picks) {
+  return cleanItemPicks(picks).map(function (p) {
+    const power = ITEM_POWERS.find(function (x) { return x.key === p.key; });
+    if (power.pick === "text") return p.choice || power.label;
+    if (power.pick === "skill") return "Advantage on " + p.choice + " checks";
+    if (power.pick === "damage") return "Resistance to " + p.choice.toLowerCase() + " damage (take half)";
+    if (power.pick === "spell1" || power.pick === "spell2") return "Cast " + (p.choice || "a spell") + " once a day";
+    return power.label;
+  }).join("; ");
+}
+function shopItemEffects(item) {
+  let total = {};
+  for (const p of cleanItemPicks(item.picks)) {
+    const power = ITEM_POWERS.find(function (x) { return x.key === p.key; });
+    if (power.effects) total = mergeItemEffects(total, power.effects);
+    if (power.pick === "skill") total = mergeItemEffects(total, { advantageSkills: [p.choice] });
+  }
+  return total;
+}
+function makeShopItem(name, type, picks, appearance) {
+  const list = cleanItemPicks(picks);
+  const gp = priceSpecialItem(list);
+  return {
+    source: "shop", name: String(name || "").trim().slice(0, 60) || "Mystery Item",
+    type: ITEM_TYPES.includes(type) ? type : "Wondrous item",
+    rarity: rarityForPrice(gp), attunement: "", gp: gp, picks: list,
+    powers: describeItemPicks(list), appearance: String(appearance || "").trim().slice(0, 300)
+  };
+}
+// Give a hero a new special item: the first one becomes the main item, the rest go in moreItems
+function addSpecialItem(character, item) {
+  if (!character.specialItem) character.specialItem = item;
+  else character.moreItems = (Array.isArray(character.moreItems) ? character.moreItems : []).concat([item]).slice(0, 12);
+}
+function buySpecialItem(character, item, free) {
+  const cp = item.gp * 100;
+  if (!item.picks.length) return { ok: false, message: "Pick at least one power first." };
+  if (!free && cp > coinsOf(character)) {
+    return { ok: false, message: "Not enough coins: " + item.name + " costs " + formatCoins(cp) + ", and the purse has " + formatCoins(coinsOf(character)) + ". Save up, or ask your GM about a cheaper version." };
+  }
+  if (!free) character.coins = coinsOf(character) - cp;
+  addSpecialItem(character, item);
+  return { ok: true, message: "✨ " + character.name + " now carries " + item.name + "!" + (free ? " (Free: creator mode.)" : " Left in the purse: " + formatCoins(coinsOf(character)) + ".") };
+}
+
+// Item ideas that suit a hero's class: [name, type, picks, how it looks]. {N} = the hero's name.
+const ITEM_IDEAS = {
+  Barbarian: [["{N}'s Thunder Totem", "Wondrous item", [["resist", "Bludgeoning"], ["heal"]], "A bear-tooth necklace that hums before a storm"],
+              ["Stormbreaker", "Weapon", [["weapon"], ["returning"]], "A heavy axe with lightning patterns down the blade"]],
+  Bard:      [["{N}'s Silver Lute", "Wondrous item", [["skill", "Performance"], ["spell1", "Charm Person"]], "A lute with strings that glitter like moonlight"],
+              ["Mask of a Thousand Smiles", "Wondrous item", [["skill", "Deception"], ["telepathy"]], "A painted mask that seems to wink"]],
+  Cleric:    [["{N}'s Dawn Pendant", "Wondrous item", [["heal"], ["light"], ["resist", "Necrotic"]], "A golden sun on a chain, always warm"],
+              ["Shield of the Faithful", "Armor or shield", [["ac"]], "A white shield with a holy symbol that glows faintly"]],
+  Druid:     [["{N}'s Living Staff", "Staff", [["spell1", "Entangle"], ["climb"]], "A twisted branch that still grows leaves"],
+              ["Seashell of the Tides", "Wondrous item", [["water"], ["skill", "Nature"]], "A spiral shell that always sounds like the sea"]],
+  Fighter:   [["{N}'s Oathblade", "Weapon", [["weapon"], ["light"]], "A sword with a name engraved in old letters"],
+              ["Shield of the Last Stand", "Armor or shield", [["ac"], ["heal"]], "A battered shield that has never broken"]],
+  Monk:      [["{N}'s Wind-Step Sandals", "Wondrous item", [["stride"], ["climb"]], "Light straw sandals that never wear out"],
+              ["Prayer Beads of Calm", "Wondrous item", [["saves"]], "Smooth wooden beads that click softly"]],
+  Paladin:   [["{N}'s Sunsteel Sword", "Weapon", [["weapon"], ["light"], ["resist", "Necrotic"]], "A sword that shines like dawn"],
+              ["Helm of the Vow", "Armor or shield", [["saves"]], "A shining helmet with wings on the sides"]],
+  Ranger:    [["{N}'s Hawk-Eye Bow", "Weapon", [["weapon"], ["darkvision"]], "A longbow carved with flying hawks"],
+              ["Cloak of the Wild", "Wondrous item", [["skill", "Stealth"], ["climb"]], "A mossy green cloak that smells of pine"]],
+  Rogue:     [["{N}'s Shadow Dagger", "Weapon", [["weapon"], ["returning"]], "A black dagger that's hard to look at directly"],
+              ["Gloves of Quiet Fingers", "Wondrous item", [["skill", "Sleight of Hand"], ["climb"]], "Thin grey gloves that make no sound"]],
+  Sorcerer:  [["{N}'s Ember Heart", "Wondrous item", [["spell1", "Burning Hands"], ["resist", "Fire"]], "A red crystal that beats like a heart"],
+              ["Crown of Sparks", "Wondrous item", [["spell2", "Scorching Ray"]], "A thin copper circlet crackling with sparks"]],
+  Warlock:   [["{N}'s Whispering Ring", "Ring", [["telepathy"], ["darkvision"]], "A black ring that whispers secrets at night"],
+              ["Lantern of the Pact", "Wondrous item", [["light"], ["spell1", "Shield"]], "A lantern with a purple flame"]],
+  Wizard:    [["{N}'s Star-Map Spellbook", "Wondrous item", [["spell1", "Magic Missile"], ["skill", "Arcana"]], "A spellbook whose pages show the night sky"],
+              ["Owl-Eyed Spectacles", "Wondrous item", [["darkvision"], ["skill", "Investigation"]], "Round spectacles with golden owl frames"]]
+};
+// Three ideas for this hero: two for their class, one for any adventurer
+function recommendSpecialItems(character) {
+  const first = String(character.name || "Hero").split(" ")[0];
+  const ideas = (ITEM_IDEAS[character.className] || ITEM_IDEAS.Fighter).concat(
+    character.secondClass && ITEM_IDEAS[character.secondClass] ? [ITEM_IDEAS[character.secondClass][0]] : [],
+    [["{N}'s Lucky Charm", "Wondrous item", [["heal"], ["light"]], "A little charm from home that has never let them down"]]);
+  return ideas.slice(0, 3).map(function (idea) {
+    return makeShopItem(idea[0].replace("{N}", first), idea[1], idea[2].map(function (p) { return { key: p[0], choice: p[1] || "" }; }), idea[3]);
+  });
 }
 
 // An ability score with item effects applied. A "setAbility" item (Gauntlets of Ogre

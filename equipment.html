@@ -81,6 +81,7 @@
       <div id="gearTabs" class="shop-tabs"></div>
       <p id="gearStatus" class="hint" aria-live="polite"></p>
       <ul id="gearList" class="gear-list"></ul>
+      <div id="workshop" class="workshop hidden"></div>
     </div>
   </div>
 
@@ -88,6 +89,7 @@
   <p class="hint">⚠️ Hobby items with small parts: not suitable for children under 3.</p>
 
   <script src="rules.js"></script>
+  <script src="spells.js"></script>
   <script src="stories.js"></script>
   <script src="equipment.js"></script>
   <script>
@@ -356,7 +358,8 @@
     const GEAR_KINDS = [
       { kind: "weapon", label: "🗡️ Weapons" },
       { kind: "armor", label: "🛡️ Armor" },
-      { kind: "gear", label: "🎒 Adventuring gear" }
+      { kind: "gear", label: "🎒 Adventuring gear" },
+      { kind: "special", label: "✨ Special items" }
     ];
     let gearHeroes = loadCharacters();   // rules.js: the heroes saved in this browser
     let gearKind = "weapon";
@@ -387,6 +390,9 @@
       }
 
       el("gearList").innerHTML = "";
+      el("gearList").classList.toggle("hidden", gearKind === "special");
+      el("workshop").classList.toggle("hidden", gearKind !== "special");
+      if (gearKind === "special") { renderWorkshop(hero); return; }
       for (const item of shopChoices(gearKind)) {
         const row = document.createElement("li");
         const name = document.createElement("span");
@@ -403,6 +409,139 @@
         row.append(name, price, buy);
         el("gearList").append(row);
       }
+    }
+
+    // ---------- ✨ The Special Item Workshop (rules.js: ITEM_POWERS, priceSpecialItem, recommendSpecialItems) ----------
+    let draft = { name: "", type: "Wondrous item", look: "", picks: [] };   // the item being designed
+    let draftFor = null;
+
+    function spellNames(level) {
+      return SPELLS.filter(function (sp) { return sp.level === level; }).map(function (sp) { return sp.n; }).sort();
+    }
+
+    function buyAndGive(hero, item) {
+      const result = buySpecialItem(hero, item, gearIsFree());
+      if (result.ok) saveCharacters(gearHeroes);
+      el("gearStatus").textContent = result.message;
+      renderGear();
+    }
+
+    function renderWorkshop(hero) {
+      const box = el("workshop");
+      box.innerHTML = "";
+      if (draftFor !== hero.id) { draft = { name: "", type: "Wondrous item", look: "", picks: [] }; draftFor = hero.id; }
+      const h = function (tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+
+      // 1. Ideas made for this hero
+      box.append(h("h3", "section-label", "💡 Ideas for " + hero.name + " (" + classSummary(hero) + ")"));
+      const ideas = h("div", "workshop-ideas");
+      for (const idea of recommendSpecialItems(hero)) {
+        const card = h("div", "workshop-idea");
+        card.append(h("strong", "", "✨ " + idea.name), h("span", "hint", idea.type + " · " + idea.rarity), h("p", "", idea.powers), h("p", "hint", "Looks like: " + idea.appearance));
+        card.append(h("p", "shop-price", gearIsFree() ? "♾️ Free (creator mode) · normally " + idea.gp.toLocaleString() + " gp" : "💰 " + idea.gp.toLocaleString() + " gp"));
+        card.append(makeButton("🪙 Buy it for " + hero.name, "small-button", function () { buyAndGive(hero, idea); }));
+        card.append(makeButton("✏️ Change it first", "small-button", function () {
+          draft = { name: idea.name, type: idea.type, look: idea.appearance, picks: idea.picks.map(function (p) { return { key: p.key, choice: p.choice }; }) };
+          renderWorkshop(hero);
+          el("draftName").scrollIntoView({ behavior: "smooth", block: "center" });
+        }));
+        ideas.append(card);
+      }
+      box.append(ideas);
+
+      // 2. Design your own
+      box.append(h("h3", "section-label", "🛠️ Design your own"));
+      const form = h("div", "workshop-form");
+      const nameLabel = h("label", "sheet-field", "Name ");
+      const name = h("input"); name.id = "draftName"; name.maxLength = 60; name.value = draft.name; name.placeholder = "e.g. " + String(hero.name).split(" ")[0] + "'s Moonlit Blade";
+      name.addEventListener("input", function () { draft.name = name.value; });
+      nameLabel.append(name);
+      const typeLabel = h("label", "sheet-field", "Kind ");
+      const type = h("select");
+      for (const t of ITEM_TYPES) type.append(new Option(t, t));
+      type.value = draft.type;
+      type.addEventListener("change", function () { draft.type = type.value; });
+      typeLabel.append(type);
+      const lookLabel = h("label", "sheet-field", "Looks like ");
+      const look = h("input"); look.maxLength = 300; look.value = draft.look; look.placeholder = "e.g. a silver blade that glows blue at night";
+      look.addEventListener("input", function () { draft.look = look.value; });
+      lookLabel.append(look);
+      form.append(nameLabel, typeLabel, lookLabel);
+
+      form.append(h("p", "hint", "Powers (up to 4). Each one adds to the price, and combining powers costs extra:"));
+      const list = h("div", "workshop-powers");
+      for (const power of ITEM_POWERS) {
+        const picked = draft.picks.find(function (p) { return p.key === power.key; });
+        const row = h("label", "workshop-power" + (picked ? " picked" : ""));
+        const box2 = h("input"); box2.type = "checkbox"; box2.checked = Boolean(picked);
+        box2.disabled = !picked && draft.picks.length >= 4;
+        box2.addEventListener("change", function () {
+          if (box2.checked) draft.picks.push({ key: power.key, choice: "" });
+          else draft.picks = draft.picks.filter(function (p) { return p.key !== power.key; });
+          renderWorkshop(hero);
+        });
+        row.append(box2, " " + power.label + " ", h("span", "hint", "(" + power.gp.toLocaleString() + " gp)"));
+        // Some powers need a choice: which skill, which damage, which spell, or your own words
+        if (picked && power.pick) {
+          let input;
+          if (power.pick === "text") {
+            input = h("input"); input.maxLength = 120; input.placeholder = "Describe the power";
+            input.value = picked.choice;
+            input.addEventListener("input", function () { picked.choice = input.value; });
+          } else {
+            input = h("select");
+            const options = power.pick === "skill" ? SKILLS.map(function (sk) { return sk.name; })
+              : power.pick === "damage" ? DAMAGE_KINDS : spellNames(power.pick === "spell1" ? 1 : 2);
+            for (const o of options) input.append(new Option(o, o));
+            if (!picked.choice || !options.includes(picked.choice)) picked.choice = options[0];
+            input.value = picked.choice;
+            input.addEventListener("change", function () { picked.choice = input.value; renderWorkshop(hero); });
+          }
+          row.append(input);
+        }
+        list.append(row);
+      }
+      form.append(list);
+
+      const preview = makeShopItem(draft.name || "Your item", draft.type, draft.picks, draft.look);
+      const priceLine = h("p", "shop-price workshop-total", draft.picks.length
+        ? "💰 Price: " + preview.gp.toLocaleString() + " gp · " + preview.rarity + (gearIsFree() ? " (free for you: creator mode)" : "")
+        : "Tick a power to see the price.");
+      form.append(priceLine);
+      form.append(makeButton("🪙 Buy it for " + hero.name, "", function () {
+        if (!draft.name.trim()) { el("gearStatus").textContent = "Give your item a name first."; name.focus(); return; }
+        buyAndGive(hero, makeShopItem(draft.name, draft.type, draft.picks, draft.look));
+        draft = { name: "", type: "Wondrous item", look: "", picks: [] };
+      }));
+      box.append(form);
+
+      // 3. What this hero already carries
+      const mine = getSpecialItems(hero);
+      box.append(h("h3", "section-label", "🎒 " + hero.name + "'s special items (" + mine.length + ")"));
+      if (!mine.length) box.append(h("p", "hint", "None yet."));
+      mine.forEach(function (item, index) {
+        const row = h("div", "workshop-owned");
+        row.append(h("strong", "", (index === 0 ? "⭐ " : "✨ ") + item.name), h("span", "hint", " " + [item.type, item.rarity].filter(Boolean).join(" · ") + (index === 0 ? " · main item" : "")));
+        if (item.powers) row.append(h("p", "hint", item.powers));
+        if (index > 0) {
+          row.append(makeButton("⭐ Make main", "small-button", function () {
+            const rest = hero.moreItems.filter(function (x) { return x !== item; });
+            if (hero.specialItem) rest.unshift(hero.specialItem);
+            hero.specialItem = item;
+            hero.moreItems = rest;
+            saveCharacters(gearHeroes);
+            renderGear();
+          }));
+        }
+        row.append(makeButton("🗑️ Remove", "small-button", function () {
+          if (!confirm("Remove " + item.name + " from " + hero.name + "? (No refund.)")) return;
+          if (index === 0) { hero.specialItem = (hero.moreItems || []).shift(); if (!hero.specialItem) delete hero.specialItem; }
+          else hero.moreItems = hero.moreItems.filter(function (x) { return x !== item; });
+          saveCharacters(gearHeroes);
+          renderGear();
+        }));
+        box.append(row);
+      });
     }
 
     // ---------- The free starter adventures (stories.js) ----------

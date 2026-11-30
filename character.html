@@ -1490,6 +1490,9 @@
         effectNote.textContent = working
           ? "✅ Applied to your sheet: " + effectLines.join("; ") + "."
           : "⏸️ Not applied until you are attuned: " + effectLines.join("; ") + ".";
+      } else if (item.source === "shop") {
+        const shopLines = describeItemEffects(shopItemEffects(item));
+        effectNote.textContent = shopLines.length ? "✅ Applied to your sheet: " + shopLines.join("; ") + "." : "ℹ️ These powers are for you and your GM to run at the table.";
       } else if (item.source === "srd") {
         effectNote.textContent = "ℹ️ This item's powers don't change the numbers on your sheet. Use them at the table with your GM.";
       } else {
@@ -1499,11 +1502,51 @@
       display.append(card);
 
       display.append(
-        makeSheetButton("✏️ Change item", function () {
-          openItemEditor(item.source === "custom" ? "custom" : "list");
-        }),
+        item.source === "shop"
+          ? Object.assign(document.createElement("a"), { href: "equipment.html#gameGear", className: "small-button plain-button", textContent: "✏️ Change it in the Workshop" })
+          : makeSheetButton("✏️ Change item", function () {
+              openItemEditor(item.source === "srd" ? "list" : "custom");
+            }),
         makeSheetButton("🗑️ Remove item", removeItem)
       );
+
+      // More special items (bought in the Special Item Workshop on the Equipment page)
+      const more = Array.isArray(currentCharacter.moreItems) ? currentCharacter.moreItems : [];
+      if (more.length) {
+        const head = document.createElement("h3");
+        head.textContent = "Also carries";
+        display.append(head);
+        for (const other of more) {
+          const extra = document.createElement("div");
+          extra.className = "item-card";
+          const t = document.createElement("strong");
+          t.textContent = "✨ " + other.name;
+          const meta2 = document.createElement("p");
+          meta2.className = "hint";
+          meta2.textContent = describeItem(other);
+          extra.append(t, meta2);
+          if (other.powers) addLabeledLine(extra, "Powers:", other.powers);
+          extra.append(
+            makeSheetButton("⭐ Make it the main item", function () {
+              currentCharacter.moreItems = more.filter(function (x) { return x !== other; });
+              currentCharacter.moreItems.unshift(currentCharacter.specialItem);
+              currentCharacter.specialItem = other;
+              persist(); renderItemPanel(); updateSheet();
+            }),
+            makeSheetButton("🗑️ Remove", function () {
+              if (!confirm("Remove " + other.name + " from " + currentCharacter.name + "?")) return;
+              currentCharacter.moreItems = more.filter(function (x) { return x !== other; });
+              persist(); renderItemPanel(); updateSheet();
+            })
+          );
+          display.append(extra);
+        }
+      }
+      const shopLink = document.createElement("a");
+      shopLink.href = "equipment.html#gameGear";
+      shopLink.className = "small-button plain-button";
+      shopLink.textContent = "✨ Design or buy another special item";
+      display.append(shopLink);
     }
 
     // Show the list of SRD items (the name and rarity, e.g. "Cloak of Protection (Uncommon)").
@@ -1593,6 +1636,8 @@
     function removeItem() {
       if (!confirm("Remove " + currentCharacter.specialItem.name + " from " + currentCharacter.name + "?")) return;
       delete currentCharacter.specialItem;   // delete removes a property from an object
+      // The next special item (if there is one) becomes the main one
+      if (Array.isArray(currentCharacter.moreItems) && currentCharacter.moreItems.length) currentCharacter.specialItem = currentCharacter.moreItems.shift();
       persist();
       renderItemPanel();
       updateSheet();   // take the item's bonuses away again

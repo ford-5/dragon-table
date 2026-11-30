@@ -294,7 +294,7 @@
       if (!hero) return;
       el("heroInfo").textContent =
         "HP " + hero.hp + "/" + getMaxHp(hero) + " · AC " + getAc(hero) +
-        (hero.specialItem ? " · ✨ " + hero.specialItem.name : "");
+        getSpecialItems(hero).map(function (i) { return " · ✨ " + i.name; }).join("");
     }
 
     // =====================================================================
@@ -638,8 +638,8 @@
       const armor = findByName(ARMOR, hero.armor);
       gear.append(sheetEl("p", "", "Armor: " + (armor ? armor.name : "none") + (hero.shield ? " + Shield" : "") +
         " · Weapons: " + ((hero.weapons || []).join(", ") || "none")));
-      if (hero.specialItem && hero.specialItem.name) {
-        gear.append(sheetEl("p", "", "✨ " + hero.specialItem.name + (hero.specialItem.powers ? ": " + hero.specialItem.powers : "")));
+      for (const item of getSpecialItems(hero)) {
+        gear.append(sheetEl("p", "", "✨ " + item.name + (item.powers ? ": " + item.powers : "")));
       }
       if (hero.inventory) gear.append(sheetEl("p", "sheet-inventory", "Backpack: " + hero.inventory));
       box.append(gear);
@@ -1046,10 +1046,10 @@
       }
       left.append(featureCards);
 
-      if (hero.specialItem && hero.specialItem.name) {
+      for (const special of getSpecialItems(hero)) {
         const item = sheetEl("div", "sheet-card fight-item");
-        item.append(sheetEl("strong", "", "✨ " + hero.specialItem.name));
-        item.append(sheetEl("span", "hint", hero.specialItem.powers || "Ask your GM what it can do."));
+        item.append(sheetEl("strong", "", "✨ " + special.name));
+        item.append(sheetEl("span", "hint", special.powers || "Ask your GM what it can do."));
         left.append(item);
       }
 

@@ -2695,6 +2695,70 @@ const PREMADE_MAPS = [
       "T~~......~~~~....~~T",
       "TT~~~~..TT..~~~~~~TT"
     ]
+  },
+  // ---- Maps for "The Rat King's Revenge" (adventure.html?story=ratrevenge), levels 3-5 ----
+  {
+    key: "rat-market",
+    name: "🧀 The Rat Market",
+    about: "A busy market square with stalls and bunting, and drains in the cobbles.",
+    level: "The Rat King's Revenge, scene 1",
+    ground: "stone",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..T...T...T...T...#",
+      "S......:...........#",
+      "#..T.......T...:...#",
+      "#......:...........#",
+      "#..T...T...T...T...#",
+      "#..:...........:...#",
+      "########....########"
+    ]
+  },
+  {
+    key: "sewer-fortress",
+    name: "🏰 The Sewer Fortress",
+    about: "A cavern under the palace walled with stolen barrels and crates. Starts in fog.",
+    level: "The Rat King's Revenge, scene 2",
+    ground: "stone",
+    fog: true,
+    light: [["dark", 1, 1, 18, 8], ["bright", 9, 4, 2, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S..~~~~~~~~~~~~...#",
+      "#...~~~~~~~~~~~~...#",
+      "#......TTTTTTT.....#",
+      "#......T.....T.....#",
+      "#......T.....T..:..#",
+      "#......TTT.TTT.....#",
+      "#..:...............#",
+      "#..................#",
+      "####################"
+    ]
+  },
+  {
+    key: "throne-hall",
+    name: "👑 The Throne Hall",
+    about: "A grand palace hall with pillars, a throne, and a big hole in the floor.",
+    level: "The Rat King's Revenge, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["bright", 4, 2, 2, 2], ["bright", 14, 2, 2, 2], ["bright", 9, 6, 2, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#..#....######..#..#",
+      "#.......##..##.....#",
+      "#..#............#..#",
+      "S........::........#",
+      "#..#.....::.....#..#",
+      "#..................#",
+      "#..#............#..#",
+      "####################"
+    ]
   }
 ];
 

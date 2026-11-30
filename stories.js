@@ -4005,6 +4005,93 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  ratrevenge: {
+    title: "👑 The Rat King's Revenge",
+    about: "Level 3–5: Varga the Rat King is back as a real wererat, and he plans to crash the duke's coronation with an army of rats.",
+    minLevel: 3,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Millhaven market",
+        text: "Millhaven's market is decorated for tomorrow's coronation. Then a river of rats pours out of a drain, swarming over the stalls. On a fish stall stands a huge figure, half man and half rat, in a purple velvet cape. \"Remember me? VARGA! King of the Rats! Tomorrow, the duke's crown is MINE!\" He leaps down a drain. The rats stay.",
+        choices: [
+          { text: "Shove market stalls over the drains", check: "Athletics", dc: 12, pass: "fewRats", fail: "market" },
+          { text: "Fight the rats", go: "market" }
+        ]
+      },
+      fewRats: {
+        scene: "Drains blocked",
+        text: "You heave stalls over the drains, cutting off the flood. Only one swarm is left squeaking in the square.",
+        choices: [{ text: "Fight the swarm", fight: { map: "rat-market", monsters: [["Swarm of Rats", 1]] }, win: "armoury" }]
+      },
+      market: {
+        scene: "Rat flood",
+        text: "Rats everywhere: a swarm, and giant rats the size of dogs!",
+        choices: [{ text: "Fight!", fight: { map: "rat-market", monsters: [["Swarm of Rats", 1], ["Giant Rat", 2]] }, win: "armoury" }]
+      },
+      armoury: {
+        scene: "Silver",
+        text: "The captain of the palace guard runs up, out of breath. \"Wererats can only be hurt properly by silver,\" she says, and lends you a silvered blade from the palace armoury. \"And there's a kitchen boy, Pip, who says he knows you.\"",
+        gain: { items: ["A borrowed silver sword"] },
+        choices: [{ text: "Find Pip", go: "pip" }]
+      },
+      pip: {
+        scene: "Pip",
+        text: "Pip, the baker's boy you rescued a year ago, is a palace kitchen boy now, in a cook's hat. \"The rats come up through a grate under the pantry,\" he whispers. \"Varga's built a fortress down there.\"",
+        choices: [
+          { text: "\"Show us a secret way in.\"", check: "Stealth", dc: 14, pass: "secret", fail: "fortress" },
+          { text: "Go down through the grate", go: "fortress" }
+        ]
+      },
+      secret: {
+        scene: "The pipe",
+        text: "Pip shows you an old pipe that comes out right behind the barrel walls. You drop down behind a wererat with whiskers and a long pink tail, who's busy counting stolen sausages.",
+        choices: [{ text: "Surprise her", fight: { map: "sewer-fortress", monsters: [["Wererat", 1]] }, win: "plan" }]
+      },
+      fortress: {
+        scene: "The sewer fortress",
+        text: "Under the palace, a cavern walled with stolen barrels. Thugs in rat-skin cloaks guard the gate, with a woman who has whiskers and a long pink tail. \"Intruders!\" she squeaks.",
+        choices: [{ text: "Fight!", fight: { map: "sewer-fortress", monsters: [["Wererat", 1], ["Tough", 1]] }, win: "plan" }]
+      },
+      plan: {
+        scene: "Varga's plan",
+        text: "Scratched on the fortress wall is a map: a tunnel dug right up under the palace's great hall. Varga's going to burst through the floor in the middle of the coronation! There's a strongbox of stolen coins here too.",
+        gain: { gp: 150 },
+        choices: [{ text: "Run to the great hall", go: "hall" }]
+      },
+      hall: {
+        scene: "The coronation",
+        text: "Trumpets play. Young Duke Aldric kneels as the archbishop lifts the golden crown, and the floor bursts open. Rats pour out, followed by Varga, huge and furry in his purple cape. \"STOP! The crown belongs to the King of the Rats!\" Nobles scream. The young duke draws a little ceremonial sword. \"Get out of my hall.\"",
+        choices: [
+          { text: "\"A REAL king doesn't need a stolen crown!\"", check: "Deception", dc: 16, pass: "mirror", fail: "vargaFight" },
+          { text: "Stand beside the duke", go: "vargaFight" }
+        ]
+      },
+      mirror: {
+        scene: "Vanity",
+        text: "Varga stops. \"A real king...\" He catches sight of himself in a great mirror and turns to admire his cape. \"I DO look rather regal.\" While he's posing, you charge.",
+        choices: [{ text: "Fight Varga", fight: { map: "throne-hall", monsters: [["Wererat", 1]] }, win: "caught" }]
+      },
+      vargaFight: {
+        scene: "The Rat King",
+        text: "\"GET THEM!\" Varga charges, his rats swarming around his feet.",
+        choices: [{ text: "Fight Varga", fight: { map: "throne-hall", monsters: [["Wererat", 1], ["Swarm of Rats", 1]] }, win: "caught" }]
+      },
+      caught: {
+        scene: "Caught at last",
+        text: "Varga shrinks into a rat and dives for the hole, but you're standing on it. He ends up tied in a sack in the corner, squeaking very rude words. His velvet cape has coins sewn into the lining.",
+        gain: { gp: 50 },
+        choices: [{ text: "Let the ceremony go on", go: "ending" }]
+      },
+      ending: {
+        scene: "Long live the duke",
+        text: "The trumpets play again (slightly out of tune), and young Duke Aldric is crowned in a hall with a hole in the floor and a very embarrassed rat king in a sack. The new duke bows to you, and the whole hall bows with him, and he pays you from the palace treasury. At the feast, the bread is the best you've ever tasted. The palace has a new head baker. His name is Pip.",
+        gain: { gp: 300 },
+        end: true
+      }
+    }
   }
 };
 

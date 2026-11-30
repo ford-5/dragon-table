@@ -74,6 +74,7 @@
           <option value="poisonwood">🐉 The Poison Wood</option>
           <option value="forge">🔥 The Burning Forge</option>
           <option value="ghostship">🏴‍☠️ The Ghost Ship</option>
+          <option value="ratrevenge">👑 The Rat King&#39;s Revenge</option>
           </optgroup>
         </select>
       </label>
@@ -285,7 +286,11 @@
       // The Night Without Lamps
       darkstreet: { title: "The Dark Streets", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Darkmantle", "Giant Bat"], mode: "round", map: "lumen-streets" },
       lampworks: { title: "The Old Lamp Works", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Shadow", "Swarm of Bats"], mode: "round", map: "lamp-works" },
-      wisp: { title: "The Lantern Thief", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Shadow", 2]], core2: [["Will-o'-Wisp", 1]], fillers: ["Swarm of Bats", "Giant Bat"], mode: "round", map: "wisp-marsh" }
+      wisp: { title: "The Lantern Thief", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Shadow", 2]], core2: [["Will-o'-Wisp", 1]], fillers: ["Swarm of Bats", "Giant Bat"], mode: "round", map: "wisp-marsh" },
+      // The Rat King's Revenge (levels 3-5)
+      ratmarket: { title: "Rats in the Market", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Wererat", 1]] }, fillers: ["Swarm of Rats", "Giant Rat"], mode: "round", map: "rat-market" },
+      ratfort: { title: "The Sewer Fortress", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Wererat", 1]], coreByLevel: { 4: [["Wererat", 1], ["Tough", 2]], 5: [["Wererat", 2], ["Tough", 1]] }, fillers: ["Tough", "Swarm of Rats"], mode: "round", map: "sewer-fortress" },
+      coronation: { title: "The Coronation", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Wererat", 1]], coreByLevel: { 3: [["Wererat", 1], ["Swarm of Rats", 2]], 4: [["Wererat", 2], ["Swarm of Rats", 1]], 5: [["Wererat", 2], ["Wereboar", 1]] }, fillers: ["Wereboar", "Wererat", "Swarm of Rats", "Giant Rat"], mode: "round", map: "throne-hall" }
     };
 
     function findMonster(name) {
@@ -445,7 +450,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -4173,6 +4178,100 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE RAT KING'S REVENGE (levels 3-5, written for Dragon Table)
+    // Varga is back, a real wererat now, and he wants a real crown.
+    // =====================================================================
+    function buildRatRevenge(level, size, root, h) {
+      document.title = "The Rat King's Revenge: a free adventure for level 3–5";
+      root.append(make("h1", "", "The Rat King's Revenge"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 3 to 5 · about 3 hours · wererats and a coronation · follows The Rat King (or play it on its own)"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Varga is still vain and dramatic, but now he's dangerous: he found a wererat in the deep sewers and let it bite him, to become a REAL rat king. He's very proud of his tail.",
+        "Wererats can only really be hurt by silver or magic weapons (read the stat block). Make sure the heroes find out early: the duke's armoury has silver swords to borrow.",
+        "Pip, the baker's boy from The Rat King, is now a palace kitchen boy. He's the heroes' inside man.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("A year ago, the heroes chased Varga Nettle, the self-crowned King of the Rats, out of Millhaven's sewers. He didn't give up. He went deeper, into the old tunnels under the city, and found a real wererat living there. He let it bite him. Now Varga can turn into a huge rat-man, he can command every rat in the city, and he wants a real crown. Tomorrow, young Duke Aldric will be crowned in the great hall of Millhaven Palace. Varga plans to burst up through the palace floor in the middle of the ceremony with an army of rats and wererats, take the duke's crown, and make all of Millhaven bow to the Rat King. The first sign: rats pouring through the market in broad daylight.");
+      h.para("Reward: 300 gp from the duke, a silver weapon each from the palace armoury, and an invitation to the coronation feast (the heroes may have to save it first).");
+
+      h.heading("Wererats (keep it simple)");
+      h.bullets([
+        "Wererats take only half damage from weapons that aren't silver or magic. The duke's armoury lends silvered weapons to the heroes in scene 1 if they ask.",
+        "A wererat bite can pass on the curse (read the stat block). Keep it in the story only if your table likes that: otherwise, say the curse needs a full moon to take hold, and the duke's healer can cure it afterwards.",
+        "When a wererat is badly hurt, it turns into a rat and scurries into the nearest hole."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Rats in the market");
+      h.read("Millhaven's market is busy with bunting and flags for tomorrow's coronation. Then a woman screams, and a river of rats pours out of a drain: hundreds of them, swarming over the stalls, stealing cheese and bread and sausages, carrying them away down every drain in the street. In the middle of it all, standing on a fish stall, a huge figure, half man and half rat, wearing a purple velvet cape, laughs a squeaky laugh. \"Remember me? VARGA! King of the Rats! Tell your little duke: tomorrow, the crown is MINE!\" He leaps down a drain. The rats stay.");
+      h.checks([
+        ["Persuasion (the palace guard)", "12", "The captain of the guard lends the heroes silvered weapons from the palace armoury, and tells them Pip works in the palace kitchens now."],
+        ["Investigation (the drains)", "13", "All the rats are carrying food the same way: toward the old sewer under the palace."],
+        ["Athletics (block the drains)", "12", "Shoving market stalls over the drains cuts off the rats: fewer swarms in the fight."]
+      ]);
+      root.append(encounterCard("ratmarket", level, size, [
+        "Swarms of rats and giant rats swarm the market stalls. Level 5 heroes also face one of Varga's wererat lieutenants.",
+        "The T squares are market stalls; the : squares are drains (rats come out of them every round).",
+        "Map: The Rat Market (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The sewer fortress");
+      h.read("Pip meets you in the palace kitchens, all grown up and wearing a cook's hat. \"I've been listening,\" he whispers. \"The rats come up through a grate under the pantry. Varga's built a fortress down there.\" He's right. Under the palace, the sewer opens into a cavern that Varga has turned into a fortress: walls of stolen barrels, towers of crates, and a gate made of a cart. Thugs in rat-skin cloaks guard it, and with them stands a woman with whiskers and a long pink tail.");
+      h.checks([
+        ["Stealth (sneak in)", "14", "Pip shows the heroes a secret pipe that leads behind the fortress walls: Surprise."],
+        ["Investigation (Varga's plan)", "13", "A map scratched on the wall: a tunnel dug right up under the palace's great hall, ready to break through during the ceremony."],
+        ["Intimidation (the thugs)", "14", "The hired thugs aren't wererats, and they're not paid enough for silver swords. One or two run away."]
+      ]);
+      root.append(encounterCard("ratfort", level, size, [
+        "Varga's lieutenant, Whiskers, uses the Wererat stat block. At level 4 and 5, hired thugs (Toughs) and more wererats defend the fortress.",
+        "The T squares are barrel walls (cover). The ~ squares are sewer water. The fortress is 🌑 dark except for torches.",
+        "Map: The Sewer Fortress (comes with the fight button)."
+      ]));
+      h.para("Treasure: Varga's stolen-food stockpile (the market traders will be very grateful) and a strongbox with 150 gp of stolen coins.");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The coronation");
+      h.read("The great hall of Millhaven Palace is full of nobles in their finest clothes. Trumpets play. Young Duke Aldric, only sixteen, kneels in front of the archbishop, who lifts a golden crown. And then the floor bursts open. Stone and dust fly everywhere, and out of the hole pours a flood of rats, followed by Varga, huge and furry and grinning, in his purple cape. \"STOP the ceremony!\" he squeaks. \"There's been a MISTAKE. The crown belongs to the King of the Rats!\" Nobles scream and run. The duke stands up, pale but brave, and draws a little ceremonial sword. \"Get out of my hall.\"");
+      h.checks([
+        ["Deception or Persuasion (flatter Varga)", "16", "\"A REAL king doesn't need a stolen crown!\" Varga hesitates for a round, admiring himself in a mirror."],
+        ["Athletics (protect the duke)", "12", "A hero who stands beside the duke keeps him safe: the rats target the hero instead."],
+        ["Performance (the trumpeters)", "13", "The palace trumpeters blast a fanfare: rats hate loud noise. All swarms are Frightened for a round."]
+      ]);
+      root.append(encounterCard("coronation", level, size, [
+        "Varga uses the Wererat stat block, with maximum Hit Points. At level 4 and 5, his wererat lieutenants fight beside him. Strong parties also face his new friend: Snort, a wereboar butcher from the deep tunnels (Wereboar stat block).",
+        "Swarms of rats pour out of the hole in the floor. Nobles running everywhere count as difficult terrain.",
+        "When Varga is badly hurt, he turns into a rat and tries to escape down the hole. If someone blocks it, he's caught at last.",
+        "The ## is the throne. The ☀️ squares are lit by the great chandeliers.",
+        "Map: The Throne Hall (comes with the fight button)."
+      ]));
+      h.para("Treasure: Varga's velvet cape (with 50 gp sewn into the lining) and his bent saucepan crown, which the duke has framed and hung in the palace. One hero can take a Rare magic item of your choice from the Library, if your table uses them, or two Uncommon ones.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("The archbishop dusts off the golden crown, the trumpets play again (slightly out of tune), and young Duke Aldric is crowned in a hall with a hole in the floor and a very embarrassed rat king tied up in the corner. When the cheering stops, the new duke turns to you and bows, and the whole hall bows with him. At the feast that night, the bread is the best you've ever tasted. It turns out the palace has a new head baker. His name is Pip.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "The wererat who bit Varga is still down in the deep tunnels, and Varga says it has a queen.",
+        "Duke Aldric is young and has enemies. He'd like the heroes as his personal champions.",
+        "Varga, in the dungeon, keeps asking for visitors. He says he knows a secret about the duke's family."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["ratmarket", "ratfort", "coronation"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 300 from the duke, 150 from the fortress, 50 from Varga's cape, and a silver weapon each.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Rat King's Revenge is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -4192,6 +4291,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.ratrevenge = [3, 4, 5];
     STORY_LEVELS.ghostship = [3, 4, 5];
     STORY_LEVELS.forge = [3, 4, 5];
     STORY_LEVELS.poisonwood = [3, 4, 5];

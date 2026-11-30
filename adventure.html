@@ -46,6 +46,7 @@
           <option value="pearl">🐚 The Pearl Thieves</option>
           <option value="ogre">🧌 The Hungry Ogre</option>
           <option value="grove">🍂 The Withering Grove</option>
+          <option value="griffon">🪶 The Caged Griffon</option>
         </select>
       </label>
       <label>Heroes
@@ -156,7 +157,11 @@
       // The Withering Grove
       camp: { title: "Stampede at the Woodcutters' Camp", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Boar", "Giant Badger"], mode: "round", map: "woodcutter-camp" },
       hollow: { title: "The Hungry Hollow", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Constrictor Snake", "Panther"], mode: "round", map: "dark-hollow" },
-      circle: { title: "Thorne's Circle", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Brown Bear", 1]], core2: [["Druid", 1]], fillers: ["Black Bear", "Boar"], mode: "round", map: "elder-oak" }
+      circle: { title: "Thorne's Circle", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Brown Bear", 1]], core2: [["Druid", 1]], fillers: ["Black Bear", "Boar"], mode: "round", map: "elder-oak" },
+      // The Caged Griffon
+      poachers: { title: "The Poachers' Camp", target: "low", fraction: 0.9, perHeroCap: 1, core: [], fillers: ["Mastiff", "Scout"], mode: "round", map: "poacher-camp" },
+      vultures: { title: "Vulture Cliffs", target: "low", fraction: 1, perHeroCap: 1.5, core: [], fillers: ["Giant Vulture", "Blood Hawk", "Vulture"], mode: "round", map: "vulture-cliffs" },
+      wagon: { title: "The Cage Wagon", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Scout", 1], ["Tough", 1]], core2: [["Spy", 1], ["Scout", 1]], fillers: ["Tough", "Mastiff"], mode: "round", map: "cage-wagon" }
     };
 
     function findMonster(name) {
@@ -308,7 +313,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -1713,6 +1718,91 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE SIXTEENTH ADVENTURE: THE CAGED GRIFFON (written for Dragon Table)
+    // Free a young griffon from poachers before its family destroys the town.
+    // =====================================================================
+    function buildGriffon(level, size, root, h) {
+      document.title = "The Caged Griffon: a free starter adventure";
+      root.append(make("h1", "", "The Caged Griffon"));
+      root.append(make("div", "ps-sub", "A sixteenth free adventure for new Game Masters · 3 to 6 heroes of level 1 to 2 · about 2 hours · poachers and a griffon"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "The griffons aren't the bad guys, even though they're the ones attacking the town. Let the heroes discover why.",
+        "Griffons are proud, fierce and loyal. A griffon who is helped never forgets it.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("High above the town of Windmere, on the Crag of Talons, lives a family of griffons. For a hundred years, the town and the griffons have left each other alone. But this week, the griffons have been swooping on Windmere every night, smashing roofs and carrying off sheep. The town is terrified. What nobody in Windmere knows: a gang of poachers led by a smooth-talking woman called Velvet Harrow climbed the Crag and stole the griffons' youngest chick, Skyclaw. They plan to sell him in the city to a rich lord who wants a griffon for his garden. The griffon parents are searching for their baby, and they think the town took him. The heroes must find the poachers, free Skyclaw, and bring him home before the griffons tear Windmere apart.");
+      h.para("Reward: 75 gp from the town of Windmere, and the griffons' friendship (which might mean a ride, one day).");
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The poachers' camp");
+      h.read("Windmere's roofs have holes in them, and the townsfolk have hung pots and pans on strings to scare the griffons away. The shepherd Bram Tully shows you a sheep pen with the fence smashed flat. \"Every night,\" he says. \"Screeching like the end of the world. They never did this before.\" A boy tugs your sleeve. \"I saw strangers with nets and cages, camping in the woods by the river. They had dogs.\" When you find the camp, it's been packed up in a hurry, but two men are still there, loading the last crates, with big dogs on chains.");
+      h.checks([
+        ["Investigation (the camp)", "11", "Huge feathers, golden-brown, stuck in the nets. A receipt: \"One griffon, young, alive: 500 gp on delivery. Lord Ashcombe.\""],
+        ["Intimidation (the poachers)", "13", "One poacher talks: Velvet Harrow took the cage wagon up the old cliff road to meet the buyer at the crossroads."],
+        ["Animal Handling (the dogs)", "12", "A hero calms one mastiff: it stops fighting and wags its tail."]
+      ]);
+      root.append(encounterCard("poachers", level, size, [
+        "The poachers are Scouts: good with bows, bad up close. Their mastiffs knock heroes Prone.",
+        "The T squares are trees and stacked crates. The 🌘 shade under the trees is a good place to Hide.",
+        "Map: The Poachers' Camp (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: Vulture cliffs");
+      h.read("The old cliff road is narrow and crumbling, a ledge cut into the rock with a long drop on one side. Fresh wagon tracks lead up it. As you climb, dark shapes circle overhead, lower and lower: vultures, dozens of them, with bald pink heads and hungry eyes. The biggest one is the size of a person. They've been following the poachers' wagon, waiting for something to die. And now they've decided you'll do.");
+      h.checks([
+        ["Athletics (the crumbling road)", "11", "A hero who fails slips and has to grab the edge: they're Prone and must spend their movement climbing back up."],
+        ["Survival (the tracks)", "10", "The wagon is only an hour ahead. Something big and heavy is in it, and it's been scratching at the bars."],
+        ["Perception (the sky)", "13", "Far away, two huge winged shapes are circling the Crag of Talons, screeching. The griffon parents are searching."]
+      ]);
+      root.append(encounterCard("vultures", level, size, [
+        "Vultures are cowards: they only attack heroes who are already hurt, and they flee when half the flock is down.",
+        "Blood Hawks fly with the vultures. Giant Vultures (for bigger parties) are smarter and meaner, and gang up on one hero (Pack Tactics).",
+        "The # squares are the cliff face and the drop: nobody can stand there.",
+        "Map: Vulture Cliffs (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: The cage wagon");
+      h.read("At the crossroads on top of the cliffs, a wagon with an iron cage waits under a lonely tree. Inside the cage, a creature the size of a big dog throws itself against the bars, screeching: a young griffon with the head and wings of an eagle and the body of a lion cub. His feathers are ruffled and his eyes are wild. Beside the wagon, a woman in a velvet coat counts gold coins and smiles at you. \"Ah. Heroes. How tiresome. You do know this griffon is worth more than your whole town, don't you? I'll give you a share. Fifty gold. Walk away.\"");
+      h.checks([
+        ["Insight (Velvet)", "11", "She's lying about the share: she'd never pay. And she's nervous about the sky."],
+        ["Deception (\"the griffons are coming!\")", "12", "Velvet's guards look up in panic. For the first round of the fight, they're Distracted (Disadvantage on attacks)."],
+        ["Sleight of Hand or Athletics (open the cage)", "13", "A hero next to the cage can break the lock or bend the bars. Skyclaw bursts out and fights on the heroes' side (he bites like a Mastiff)."]
+      ]);
+      root.append(encounterCard("wagon", level, size, [
+        "Level 1: Velvet's guards (a Scout and a Tough) fight while she hides behind the wagon. Level 2: Velvet fights too (Spy stat block): she's quick and sneaky.",
+        "After 3 rounds, the griffon parents arrive, screeching. They attack the poachers, not the heroes, if the heroes have opened the cage. If the cage is still closed, they attack everyone near it!",
+        "The T square is the lonely tree; the : squares are rocks. The road runs off the edges of the map.",
+        "Map: The Cage Wagon (comes with the fight button)."
+      ]));
+      h.para("Treasure: Velvet's purse holds 45 gp, and the receipt from Lord Ashcombe proves who paid for the poaching. One hero can take an Uncommon magic item of your choice from the Library: Boots of Striding and Springing or a Broom of Flying fit this story.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("The griffon parents land on the clifftop with a sound like thunder. They're enormous: golden, fierce, beautiful. Skyclaw tumbles out of the broken cage and runs to them, chirping, and his mother wraps him in her wings. Then she turns her great eagle eyes on you, and for a long, long moment, she stares. And then she bows her head. That night, for the first time in a week, Windmere sleeps in peace. In the morning, the townsfolk find something on the square: a pile of golden feathers, each one as long as your arm, and a sheep, returned, looking very confused.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Lord Ashcombe paid for a stolen griffon. What else has he bought? His garden is said to be full of very strange animals.",
+        "Velvet Harrow escaped, and she's furious. She knows the heroes' names now.",
+        "When Skyclaw grows up, he might let one hero ride him. Griffons remember."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["poachers", "vultures", "wagon"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 75 from Windmere, 45 from Velvet's purse, and the golden feathers (worth 5 gp each to a fletcher).");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Caged Griffon is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -1727,7 +1817,7 @@
       const asked = new URLSearchParams(location.search).get("story");
       let story = asked;
       if (!story) { try { story = localStorage.getItem("adventureStory"); } catch (error) { story = null; } }
-      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove"].includes(story)) el("story").value = story;
+      if (["bell", "lantern", "eclipse", "lighthouse", "frost", "fair", "harpy", "caravan", "ratking", "egg", "manor", "fire", "pearl", "ogre", "grove", "griffon"].includes(story)) el("story").value = story;
     }
     // The same adventure as a one-player story on the Solo Adventures page
     function updateSoloLink() {

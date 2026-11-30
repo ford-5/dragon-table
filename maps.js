@@ -1078,6 +1078,68 @@ const PREMADE_MAPS = [
       "T..................T",
       "TTTTTTTTTTTTTTTTTTTT"
     ]
+  },
+  // ---- Maps for "The Caged Griffon" (adventure.html?story=griffon) ----
+  {
+    key: "poacher-camp",
+    name: "🏕️ The Poachers' Camp",
+    about: "A camp in the woods by a river, half packed up, with crates, nets and trees.",
+    level: "The Caged Griffon, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 7, 4], ["dim", 13, 5, 7, 4]],
+    monsters: {},
+    rows: [
+      "TTTT..T.....T....~~~",
+      "T.......:.........~~",
+      "S...T......TT.....~~",
+      "..........:TT......~",
+      "...T...............~",
+      "......::.......T...~",
+      "..T........T......~~",
+      "T.....T.........T.~~",
+      "TT.......T.....TT~~~"
+    ]
+  },
+  {
+    key: "vulture-cliffs",
+    name: "🦅 Vulture Cliffs",
+    about: "A narrow, crumbling road cut into a cliff face, with a long drop on one side.",
+    level: "The Caged Griffon, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "####################",
+      "####################",
+      "S......:.......:....",
+      "....................",
+      "....:.....##........",
+      "...........#...:....",
+      "#######.......######",
+      "####################"
+    ]
+  },
+  {
+    key: "cage-wagon",
+    name: "🛞 The Cage Wagon",
+    about: "A windy crossroads on top of the cliffs, with a lonely tree and a wagon with a cage.",
+    level: "The Caged Griffon, scene 3",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 13, 1, 3, 3]],
+    monsters: {},
+    rows: [
+      ".........::.........",
+      "..............T.....",
+      "S...:...............",
+      "...........##.......",
+      "...........##..:....",
+      "....................",
+      "..:.....:...........",
+      "...................."
+    ]
   }
 ];
 

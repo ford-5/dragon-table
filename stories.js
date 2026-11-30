@@ -1704,5 +1704,98 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  griffon: {
+    title: "🪶 The Caged Griffon",
+    about: "Poachers caught a young griffon, and its family is raiding the town. Free it to make peace.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Windmere",
+        text: "Windmere's roofs have holes in them, and pots and pans hang on strings everywhere to scare the griffons away. The shepherd Bram Tully shows you his smashed sheep pen. \"Every night they come screeching down from the Crag of Talons. A hundred years they've left us alone. Why now?\" A boy tugs your sleeve. \"I saw strangers with nets and cages, camping by the river. They had dogs.\"",
+        choices: [
+          { text: "Go to the river camp", go: "camp" },
+          { text: "Ask the boy what else he saw", check: "Persuasion", dc: 10, pass: "boy", fail: "camp" }
+        ]
+      },
+      boy: {
+        scene: "What the boy saw",
+        text: "\"One of them had a velvet coat,\" the boy whispers. \"She laughed a lot. And they had a big cage on a wagon, with a blanket over it. Something inside was crying like a bird.\"",
+        choices: [{ text: "Hurry to the camp", go: "camp" }]
+      },
+      camp: {
+        scene: "The poachers' camp",
+        text: "The camp has been packed up in a hurry. Nets with huge golden-brown feathers stuck in them lie on the ground. Two poachers are loading the last crates, and two big dogs strain at their chains. \"Oi! Clear off!\" one shouts, and unchains them.",
+        choices: [
+          { text: "Calm the dogs down", check: "Animal Handling", dc: 12, pass: "oneDog", fail: "dogs" },
+          { text: "Fight", go: "dogs" }
+        ]
+      },
+      oneDog: {
+        scene: "Good dog",
+        text: "You crouch, hold out your hand and speak softly. One dog stops, sniffs, and wags its tail. The poacher swears and draws his bow.",
+        choices: [{ text: "Fight the poacher", fight: { map: "poacher-camp", monsters: [["Scout", 1]] }, win: "receipt" }]
+      },
+      dogs: {
+        scene: "Dogs!",
+        text: "The mastiffs bound toward you, barking!",
+        choices: [{ text: "Fight!", fight: { map: "poacher-camp", monsters: [["Mastiff", 2]] }, win: "receipt" }]
+      },
+      receipt: {
+        scene: "A receipt",
+        text: "The poachers run off into the woods. In one of the crates you find a receipt: \"One griffon, young, alive: 500 gp on delivery. Lord Ashcombe.\" So that's it. They stole a baby griffon, and its parents think the town did it. Wagon tracks lead up the old cliff road.",
+        choices: [{ text: "Follow the tracks up the cliffs", go: "cliffs" }]
+      },
+      cliffs: {
+        scene: "Vulture cliffs",
+        text: "The cliff road is a narrow ledge with a long drop on one side. As you climb, dark shapes circle lower and lower: vultures, with bald pink heads and hungry eyes. They've been following the wagon, waiting for something to die. Now they've decided you'll do.",
+        choices: [
+          { text: "Press on fast up the crumbling road", check: "Athletics", dc: 12, pass: "top", fail: "vultures" },
+          { text: "Wave your weapon and shout at them", check: "Intimidation", dc: 11, pass: "top", fail: "vultures" }
+        ]
+      },
+      vultures: {
+        scene: "Hungry vultures",
+        text: "The flock swoops down, flapping and pecking!",
+        choices: [{ text: "Fight!", fight: { map: "vulture-cliffs", monsters: [["Vulture", 2], ["Giant Vulture", 1]] }, win: "top" }]
+      },
+      top: {
+        scene: "The cage wagon",
+        text: "At the crossroads on the clifftop, a wagon with an iron cage waits under a lonely tree. Inside, a young griffon the size of a big dog throws himself against the bars, screeching. A woman in a velvet coat counts gold coins and smiles at you. \"Heroes. How tiresome. I'll give you fifty gold to walk away.\" A big man with a club stands beside her.",
+        choices: [
+          { text: "\"Look up! The griffons are coming!\"", check: "Deception", dc: 12, pass: "distracted", fail: "wagonFight" },
+          { text: "Run for the cage and break it open", check: "Athletics", dc: 13, pass: "freed", fail: "wagonFight" },
+          { text: "\"Keep your gold. Open the cage.\"", go: "wagonFight" }
+        ]
+      },
+      distracted: {
+        scene: "Panic",
+        text: "Velvet and her guard look up at the sky in terror, and you're already moving. By the time they look back down, you're right in front of them.",
+        choices: [{ text: "Fight the guard", fight: { map: "cage-wagon", monsters: [["Tough", 1]] }, win: "won" }]
+      },
+      freed: {
+        scene: "Skyclaw is free",
+        text: "You grab the bars and heave. The old lock snaps! The young griffon bursts out with a screech of joy and leaps at Velvet's guard, wings flapping. \"NO!\" shrieks Velvet. \"Do you know what that's WORTH?\"",
+        choices: [{ text: "Fight beside the griffon", fight: { map: "cage-wagon", monsters: [["Tough", 1]] }, win: "won" }]
+      },
+      wagonFight: {
+        scene: "Velvet's guards",
+        text: "Velvet sighs. \"Have it your way.\" Her guard comes at you with his club, and an archer steps out from behind the wagon.",
+        choices: [{ text: "Fight!", fight: { map: "cage-wagon", monsters: [["Tough", 1], ["Scout", 1]] }, win: "won" }]
+      },
+      won: {
+        scene: "Thunder from the sky",
+        text: "Velvet throws down her purse and runs. Then the sky goes dark, and two enormous griffons land on the clifftop with a sound like thunder, golden and fierce. The young griffon tumbles toward them, chirping, and his mother wraps him in her wings. Then she turns her great eagle eyes on you, and stares, and stares. And bows her head.",
+        gain: { gp: 45 },
+        choices: [{ text: "Walk back down to Windmere", go: "ending" }]
+      },
+      ending: {
+        scene: "Peace in Windmere",
+        text: "That night, for the first time in a week, Windmere sleeps in peace. In the morning, the townsfolk find a pile of golden feathers in the square, each one as long as your arm, and a sheep, returned, looking very confused. The town pays you gladly. And high on the Crag of Talons, a young griffon screeches, which you're fairly sure means thank you.",
+        gain: { gp: 75, items: ["A golden griffon feather"] },
+        end: true
+      }
+    }
   }
 };

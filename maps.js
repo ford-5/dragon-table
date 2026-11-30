@@ -539,6 +539,77 @@ const PREMADE_MAPS = [
       "####............####",
       "####################"
     ]
+  },
+  // ---- Maps for "The Lost Caravan" (adventure.html?story=caravan) ----
+  {
+    key: "dry-well",
+    name: "🌴 The Dry Well",
+    about: "A ring of old stones around a dried-up well, with a few palms for shade.",
+    level: "The Lost Caravan, scene 1",
+    ground: "sand",
+    fog: false,
+    light: [["dim", 5, 1, 4, 4], ["dim", 12, 7, 4, 4]],
+    monsters: {},
+    rows: [
+      "TT.......::.......TT",
+      "T..S..............TT",
+      "......TT...........T",
+      "......TT.....::.....",
+      "..........##........",
+      "....:....#~~#....T..",
+      "..........##........",
+      "..T.............:...",
+      ".......:.....TT.....",
+      "T............TT....T",
+      "TT......::........TT"
+    ]
+  },
+  {
+    key: "sand-temple",
+    name: "🏛️ The Buried Temple",
+    about: "An old sun temple half swallowed by the sand: dim halls, a sunbeam and dark corners. Starts in fog.",
+    level: "The Lost Caravan, scene 2",
+    ground: "stone",
+    fog: true,
+    light: [["dim", 1, 1, 18, 10], ["dark", 14, 1, 5, 3], ["dark", 1, 9, 4, 2], ["bright", 8, 5, 4, 3]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#S...#.......#.....#",
+      "#....#..:....#..:..#",
+      "#..........:.......#",
+      "###.####....####.###",
+      "#.......T..T.......#",
+      "#..:....T..T....:..#",
+      "#..................#",
+      "###.####....####.###",
+      "#.......:......:...#",
+      "#...~~.......~~....#",
+      "####################"
+    ]
+  },
+  {
+    key: "gnoll-camp",
+    name: "🔥 The Gnoll Camp",
+    about: "A camp in a ring of red rocks: a big tent, a bonfire, and camels tied to a stake.",
+    level: "The Lost Caravan, scene 3",
+    ground: "sand",
+    fog: false,
+    light: [["dim", 7, 3, 3, 2], ["bright", 7, 6, 5, 4]],
+    monsters: {},
+    rows: [
+      "TTT....::.....TTT...",
+      "T.S..........::...TT",
+      "......#####........T",
+      "......#...#....:....",
+      "..T...#...#.........",
+      "..........:....###..",
+      ".....:..........#...",
+      "........TT......#...",
+      "..T.....TT..:.......",
+      "T..................T",
+      "TT....::........TTTT"
+    ]
   }
 ];
 

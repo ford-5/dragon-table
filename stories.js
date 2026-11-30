@@ -814,5 +814,120 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  caravan: {
+    title: "🐪 The Lost Caravan",
+    about: "A caravan carrying fever medicine vanished in the desert. Find it before the town's children get any sicker.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Palmrest",
+        text: "The oasis town of Palmrest is quiet: too quiet. A fever is going round, and the children are getting sicker. Old Tamsin, the town healer, grips your hands. \"A caravan was bringing willowbark medicine from the coast,\" she says. \"Hadiya Sorn's caravan. It's three days late. A goatherd found this by the old dry well, half a day east.\" She gives you a scrap of blue cloth. \"Please. Hurry.\"",
+        choices: [
+          { text: "Fill every waterskin you can carry first", go: "water" },
+          { text: "Set off at once, in the noon heat", check: "save:con", dc: 11, pass: "well", fail: "heat" }
+        ]
+      },
+      water: {
+        scene: "Ready for the sand",
+        text: "Tamsin's grandson helps you fill four fat waterskins and wraps a cloth around your head against the sun. You set off in the cool of the evening, and walk by the light of the moon.",
+        gain: { items: ["Waterskin (full)"] },
+        choices: [{ text: "Head east to the dry well", go: "well" }]
+      },
+      heat: {
+        scene: "Sunstruck",
+        text: "The sun hammers down like a smith's hammer. By the time you reach the well, your head is pounding and your mouth tastes like sand. You'll have to fight tired.",
+        choices: [{ text: "Stagger on to the dry well", go: "well" }]
+      },
+      well: {
+        scene: "The dry well",
+        text: "A ring of crumbling stones, a few scraggly palm trees, and a broken crate stamped with Hadiya's sign: a camel inside a circle. A few dried leaves are stuck in the splinters. Willowbark! Then you hear yipping. Thin, hungry jackals slink out from behind the dunes, sniffing at the crate, and at you.",
+        choices: [
+          { text: "Throw them your dried meat and back away", check: "Animal Handling", dc: 12, pass: "trail", fail: "jackals" },
+          { text: "Climb up on the well's stones and fight", fight: { map: "dry-well", monsters: [["Jackal", 3]] }, win: "trail" }
+        ]
+      },
+      jackals: {
+        scene: "Hungry jackals",
+        text: "They gulp the meat and want more. Much more. They circle you, yipping and snapping.",
+        choices: [{ text: "Fight them off", fight: { map: "dry-well", monsters: [["Jackal", 3], ["Giant Lizard", 1]] }, win: "trail" }]
+      },
+      trail: {
+        scene: "Tracks in the sand",
+        text: "The jackals are gone. Around the well, half buried by the wind, are camel tracks heading north-east toward a line of broken stone pillars on the horizon.",
+        choices: [
+          { text: "Follow the tracks carefully", check: "Survival", dc: 11, pass: "templeQuick", fail: "temple" },
+          { text: "Head straight for the pillars", go: "temple" }
+        ]
+      },
+      templeQuick: {
+        scene: "A shortcut",
+        text: "You read the dunes like a map and find a hard, flat path between them. You reach the pillars before the sun is high, fresh and ready.",
+        gain: { gp: 5 },
+        choices: [{ text: "Go into the ruins", go: "temple" }]
+      },
+      temple: {
+        scene: "The buried temple",
+        text: "The pillars are the top of an old temple, almost swallowed by the sand. Inside it's cool and dim. A beam of sunlight falls through a hole in the roof onto a stone altar. Hadiya's caravan sheltered here: there's a saddle blanket and the ashes of a fire. But the dust tells another story: a fight, and big, dog-like footprints leading out of the far door. Something rustles in the dark corners.",
+        choices: [
+          { text: "Search the altar in the sunbeam", check: "Religion", dc: 12, pass: "altar", fail: "snakes" },
+          { text: "Tiptoe past the dark corners", check: "Stealth", dc: 12, pass: "camp", fail: "snakes" },
+          { text: "Read the tracks in the dust", check: "Investigation", dc: 11, pass: "tracksRead", fail: "snakes" }
+        ]
+      },
+      altar: {
+        scene: "An offering",
+        text: "Under the altar is a hidden bowl of old coins, left for a forgotten sun god. As you lift it, a snake as long as you are slides out of the shadows, hissing.",
+        gain: { gp: 20 },
+        choices: [{ text: "Fight the snake", fight: { map: "sand-temple", monsters: [["Giant Venomous Snake", 1]] }, win: "camp" }]
+      },
+      tracksRead: {
+        scene: "Gnolls",
+        text: "Gnolls: big, hyena-headed raiders. Four of them, and their hyenas. They took the camels and the crates north. And you spotted the snakes in the corners before they spotted you: you slip out the far door without a fight.",
+        choices: [{ text: "Follow the gnolls north", go: "camp" }]
+      },
+      snakes: {
+        scene: "Things in the dark",
+        text: "The rustling becomes a hiss, then a buzzing cloud. A snake and a swarm of biting insects come boiling out of the dark corners!",
+        choices: [{ text: "Fight!", fight: { map: "sand-temple", monsters: [["Giant Venomous Snake", 1], ["Swarm of Insects", 1]] }, win: "camp" }]
+      },
+      camp: {
+        scene: "The gnoll camp",
+        text: "At sunset you crest a dune and see it: a camp in a ring of red rocks, with a patched tent, a roaring fire and six grumpy camels tied to a stake. Hadiya Sorn sits tied up beside them, scowling. A gnoll with a necklace of teeth is trying to smash a medicine crate with his spear. \"TREASURE!\" he barks. \"Open, open, OPEN!\" That must be Gutterfang.",
+        choices: [
+          { text: "Shout that the crates are cursed", check: "Deception", dc: 13, pass: "cursed", fail: "campFight" },
+          { text: "Sneak round and cut the camels loose", check: "Stealth", dc: 13, pass: "stampede", fail: "campFight" },
+          { text: "Charge!", go: "campFight" }
+        ]
+      },
+      cursed: {
+        scene: "CURSED?!",
+        text: "\"Cursed?\" The gnolls leap back from the crates as if they were on fire. They argue, barking and snapping. One of them grabs a roast leg of something and runs off into the night. Only Gutterfang stands his ground, growling.",
+        choices: [{ text: "Fight Gutterfang", fight: { map: "gnoll-camp", monsters: [["Gnoll Warrior", 1]] }, win: "won" }]
+      },
+      stampede: {
+        scene: "Stampede!",
+        text: "You slice through the ropes and give the nearest camel a slap. Six angry camels thunder through the camp, scattering the fire and trampling the tent! When the dust settles, only Gutterfang and his hyena are left standing.",
+        choices: [{ text: "Fight them", fight: { map: "gnoll-camp", monsters: [["Gnoll Warrior", 1], ["Hyena", 1]] }, win: "won" }]
+      },
+      campFight: {
+        scene: "Gnolls attack",
+        text: "Gutterfang spins round and laughs his high, barking laugh. \"More treasure! It walks right to us!\" He and his hyena rush at you.",
+        choices: [{ text: "Fight!", fight: { map: "gnoll-camp", monsters: [["Gnoll Warrior", 1], ["Hyena", 2]] }, win: "won" }]
+      },
+      won: {
+        scene: "The crates are safe",
+        text: "Gutterfang howls and runs off into the dark dunes. You cut Hadiya loose. \"About time,\" she grumbles, then hugs you so hard your ribs creak. In Gutterfang's tent you find a pouch of coins and a silver bracelet. And the medicine crates? Scratched, dented, and safe.",
+        gain: { gp: 45, items: ["Silver bracelet (25 gp)"] },
+        choices: [{ text: "Ride back to Palmrest", go: "ending" }]
+      },
+      ending: {
+        scene: "Home to Palmrest",
+        text: "You ride into Palmrest at dawn on Hadiya's camels. Old Tamsin grabs a crate and runs without a word. By evening, the fever is breaking, and children who couldn't lift their heads are asking for honey cakes. The whole town feasts under the palm trees, and Hadiya raises her cup. \"To the best caravan guard I never hired!\"",
+        gain: { gp: 80 },
+        end: true
+      }
+    }
   }
 };

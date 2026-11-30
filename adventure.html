@@ -76,6 +76,7 @@
           <option value="forge">🔥 The Burning Forge</option>
           <option value="ghostship">🏴‍☠️ The Ghost Ship</option>
           <option value="ratrevenge">👑 The Rat King&#39;s Revenge</option>
+          <option value="winter">🌨️ The Endless Winter</option>
           </optgroup>
         </select>
       </label>
@@ -295,7 +296,11 @@
       // The Dragon's Toothache
       herbgarden: { title: "Kobolds in the Herb Garden", target: "low", fraction: 0.9, perHeroCap: 1.5, core: [], fillers: ["Kobold Warrior", "Giant Weasel"], mode: "round", map: "herb-garden" },
       mintcave: { title: "The Minty Cave", target: "low", fraction: 1, perHeroCap: 1, core: [], fillers: ["Violet Fungus", "Giant Centipede", "Shrieker Fungus"], mode: "round", map: "mint-cave" },
-      dragontooth: { title: "The Grumpy Hatchling", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Copper Dragon Wyrmling", 1]], core2: [["Copper Dragon Wyrmling", 1], ["Kobold Warrior", 3]], fillers: ["Kobold Warrior"], mode: "round", map: "copperpeak-nest" }
+      dragontooth: { title: "The Grumpy Hatchling", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Copper Dragon Wyrmling", 1]], core2: [["Copper Dragon Wyrmling", 1], ["Kobold Warrior", 3]], fillers: ["Kobold Warrior"], mode: "round", map: "copperpeak-nest" },
+      // The Endless Winter (levels 3-5)
+      blizzard: { title: "Wolves in the Blizzard", target: "low", fraction: 1, perHeroCap: 1.5, core: [], coreByLevel: { 5: [["Winter Wolf", 1]] }, fillers: ["Dire Wolf", "Wolf"], mode: "round", map: "blizzard-pass" },
+      icelake: { title: "The Frozen Lake", target: "low", fraction: 1, perHeroCap: 1, core: [], coreByLevel: { 4: [["Polar Bear", 1]], 5: [["Polar Bear", 1], ["Ice Mephit", 2]] }, fillers: ["Ice Mephit"], mode: "round", map: "frozen-lake" },
+      frostfang: { title: "Old Frostfang", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Winter Wolf", 1]], coreByLevel: { 3: [["Winter Wolf", 1]], 4: [["Winter Wolf", 1], ["Dire Wolf", 2]], 5: [["Winter Wolf", 2], ["White Dragon Wyrmling", 1]] }, fillers: ["Winter Wolf", "Dire Wolf", "Wolf"], mode: "round", map: "frostfang-den" }
     };
 
     function findMonster(name) {
@@ -455,7 +460,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -4370,6 +4375,101 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE ENDLESS WINTER (levels 3-5, written for Dragon Table)
+    // An old winter wolf stole the Spring Stone. The snow won't stop.
+    // =====================================================================
+    function buildWinter(level, size, root, h) {
+      document.title = "The Endless Winter: a free adventure for level 3–5";
+      root.append(make("h1", "", "The Endless Winter"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 3 to 5 · about 3 hours · winter wolves and a stolen season · follows The Frozen Dragon (or play it on its own)"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Cold is the enemy as much as the wolves: frozen fingers, snow up to the knees, breath freezing in beards. Ask the players how their heroes keep warm.",
+        "Snikket the kobold (from The Frozen Dragon) is now Snowdrift's \"official trap expert\". He comes along. His traps are terrible. He's very enthusiastic.",
+        "Winter wolves can talk. Old Frostfang is clever, old and proud, and she has a reason: the summers are getting hotter, and her pack is dying. She can be reasoned with.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("In the mountains above Snowdrift, an old stone circle holds the Spring Stone: a green crystal as big as a heart that, every year, glows and melts the snow and brings the spring. This year, spring never came. It's the middle of May, and Snowdrift is buried under snow up to its rooftops. The coal is running out again, the animals are starving, and the children haven't seen grass in seven months. Old Frostfang, a winter wolf older than anyone in the village, stole the Spring Stone and buried it in her den under the glacier. Her pack is dying: every summer is hotter than the last, and the snows they need are melting away. She thinks that if winter never ends, her pack will be safe. She's not wicked. She's desperate.");
+      h.para("Reward: 300 gp from the village of Snowdrift, a winter-wolf fur cloak each (or a promise to the pack, if they make peace), and spring.");
+
+      h.heading("The cold (keep it simple)");
+      h.bullets([
+        "Heroes without warm clothes make a DC 10 Constitution save at the end of each scene, or gain a level of Exhaustion until they warm up by a fire.",
+        "Deep snow (the : squares on these maps) is difficult terrain. Ice (~) is slippery: Dashing across it means a DC 10 Dexterity save or falling Prone.",
+        "Fire spells and torches are extra useful: winter wolves and ice mephits hate fire."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: Wolves in the blizzard");
+      h.read("Snowdrift is buried. Only the chimneys poke out of the snow, and the villagers walk through tunnels dug between the houses. Mayor Olga Frost, wrapped in seven scarves now, leads you to the edge of the village, where the mountain path should be. \"Spring should have come two months ago,\" she says. \"The Spring Stone in the stone circle, it's gone. Something took it. Something with big paws.\" A small kobold in a tin crown bounces up and down beside her. \"Snikket comes too! Snikket is OFFICIAL TRAP EXPERT now!\" Up on the mountain, the blizzard swirls. And in the blizzard, shapes are moving: wolves, white as snow.");
+      h.checks([
+        ["Survival (find the path)", "13", "The heroes follow huge paw prints, frosted with ice, up toward the stone circle and beyond."],
+        ["Perception (the wolves)", "14", "The heroes see the pack circling in the blizzard and form a defensive ring: no Surprise."],
+        ["Snikket's trap", "—", "Snikket sets a trap. Roll a d6: on a 1-3, it catches a hero (Restrained, DC 10 to escape). On a 4-6, it actually catches a wolf! Snikket is astonished."]
+      ]);
+      root.append(encounterCard("blizzard", level, size, [
+        "Wolves and dire wolves hunt in packs. In the blizzard, everything more than 30 feet away is heavily obscured.",
+        "Level 5 heroes also face one of Frostfang's daughters, a winter wolf, who breathes freezing cold.",
+        "The : squares are deep snowdrifts. It's 🌘 dim in the blizzard.",
+        "Map: The Blizzard Pass (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The frozen lake");
+      h.read("Beyond the stone circle, where the Spring Stone should be glowing on its stone, is an empty hollow, and a trail of huge paw prints leading across a frozen lake toward the glacier. The ice is thick, blue and clear: you can see fish frozen in it, mid-swim. Halfway across, the ice groans. Little creatures of ice and frost, with spiky wings, swirl up from the frozen surface, giggling. And on the far shore, something huge and white rises up on its back legs: a polar bear, woken from its winter sleep, and very hungry.");
+      h.checks([
+        ["Athletics or Acrobatics (cross the ice)", "12", "The heroes cross safely. On a failure, the ice cracks: a hero falls in (2d6 cold damage, and Snikket throws them a rope)."],
+        ["Persuasion (the ice mephits)", "14", "Ice mephits love winter, but they're bored of it now. Promise them a snowball fight later and they leave."],
+        ["Nature (the polar bear)", "13", "The bear isn't working for the wolves: it's just hungry. Throwing it food (rations, fish) makes it wander off."]
+      ]);
+      root.append(encounterCard("icelake", level, size, [
+        "Ice mephits breathe frost and shatter into sharp shards when beaten. At levels 4 and 5, a hungry polar bear joins in.",
+        "The ~ squares are slippery ice. The T squares are frozen boulders.",
+        "Map: The Frozen Lake (comes with the fight button)."
+      ]));
+      h.para("Treasure: frozen in the lake shallows, an old explorer's pack (150 gp in old coins, and a flask of fire brandy: drinking it removes one level of Exhaustion).");
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Old Frostfang");
+      h.read("The den is a cave of blue ice under the glacier. Wolves lie curled together on the floor, thin and tired, and a few pups whimper in a corner. In the middle, on a ledge of ice, lies the biggest wolf you have ever seen: white as new snow, with eyes like frozen stars. Between her front paws, glowing a faint, struggling green, is the Spring Stone. \"So,\" says Old Frostfang, in a voice like wind over ice. \"The little warm-bloods have come for their spring. Do you know what spring does to MY pack? The snow melts. The hunting fails. My pups starve. Every year is hotter. Every year, we are fewer.\" She stands. \"I will not give it back.\"");
+      h.checks([
+        ["Persuasion (make a deal)", "15", "If the heroes promise the pack a home (the high glacier, where the snow never melts, with Snowdrift's hunters leaving food in the hard months), Frostfang gives back the Spring Stone. No fight!"],
+        ["Insight (Frostfang)", "13", "She's terrified for her pups. She doesn't want a fight, she wants a future."],
+        ["Intimidation or attacking", "—", "Frostfang howls, and the pack rises, thin but fierce."]
+      ]);
+      root.append(encounterCard("frostfang", level, size, [
+        "Old Frostfang uses the Winter Wolf stat block, with maximum Hit Points. Her frost breath recharges.",
+        "Level 4: two dire wolves defend her. Level 5: two of her daughters (winter wolves) and her friend, a young white dragon who lives in the glacier.",
+        "If the heroes threaten the pups, every wolf fights to the death. If the heroes protect the pups, the wolves hesitate.",
+        "The ☀️ square is the faintly glowing Spring Stone. The den is 🌘 dim blue ice.",
+        "Map: Frostfang's Den (comes with the fight button)."
+      ]));
+      h.para("Treasure: the Spring Stone itself (it goes back to the stone circle), and the things the wolves collected from lost travellers: 100 gp, a silver drinking horn (25 gp). One hero can take a Rare magic item of your choice from the Library, if your table uses them, or two Uncommon ones.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("When the Spring Stone is set back on its stone in the circle, it blazes green, brighter than ever. A warm wind rushes down the mountain. By the time you reach Snowdrift, water is dripping from every roof, the snow is shrinking, and in the village square, a single green shoot is poking up through the slush. The children scream with joy and roll in the mud. And if the heroes made peace with Old Frostfang, then high on the glacier, where the snow never melts, a pack of white wolves howls, and it sounds almost like a thank-you.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "Why are the summers getting hotter? Old Frostfang says something is burning, far to the south, under the mountains.",
+        "Snikket's traps caught something strange in the blizzard: a little metal bird with a message tied to its leg.",
+        "The young white dragon of the glacier wants to know who the heroes are. It's heard of them. From the Frozen Dragon, maybe?"
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["blizzard", "icelake", "frostfang"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for making peace with the pack). Gold: 300 from Snowdrift, 150 from the lake, 100 and the drinking horn from the den.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Endless Winter is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -4389,6 +4489,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.winter = [3, 4, 5];
     STORY_LEVELS.ratrevenge = [3, 4, 5];
     STORY_LEVELS.ghostship = [3, 4, 5];
     STORY_LEVELS.forge = [3, 4, 5];

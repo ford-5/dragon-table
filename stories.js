@@ -4179,6 +4179,100 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  winter: {
+    title: "🌨️ The Endless Winter",
+    about: "Level 3–5: spring never came to Snowdrift. An old winter wolf stole the Spring Stone, and the snow won't stop.",
+    minLevel: 3,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Snowdrift in May",
+        text: "It's the middle of May, and Snowdrift is buried up to its chimneys. Mayor Olga Frost, in seven scarves now, says the Spring Stone has vanished from the stone circle on the mountain. \"Something took it. Something with BIG paws.\" A kobold in a tin crown bounces beside her. \"Snikket comes too! Snikket is OFFICIAL TRAP EXPERT now!\" Up the mountain, in the blizzard, white wolves are moving.",
+        choices: [
+          { text: "Let Snikket set one of his traps", go: "trap" },
+          { text: "Form a ring and wait for the pack", check: "Perception", dc: 14, pass: "ring", fail: "pack" }
+        ]
+      },
+      trap: {
+        scene: "Snikket's trap",
+        text: "Snikket sets a trap with great ceremony. It catches... a wolf! Snikket is more astonished than anyone. But the rest of the pack comes howling out of the blizzard.",
+        choices: [{ text: "Fight the pack", fight: { map: "blizzard-pass", monsters: [["Dire Wolf", 1], ["Wolf", 1]] }, win: "circle" }]
+      },
+      ring: {
+        scene: "Ready",
+        text: "You stand back to back as the wolves circle. When the biggest one lunges, you're ready.",
+        choices: [{ text: "Fight the dire wolf", fight: { map: "blizzard-pass", monsters: [["Dire Wolf", 1]] }, win: "circle" }]
+      },
+      pack: {
+        scene: "Out of the snow",
+        text: "The wolves come out of the blizzard all at once, white on white!",
+        choices: [{ text: "Fight!", fight: { map: "blizzard-pass", monsters: [["Dire Wolf", 1], ["Wolf", 2]] }, win: "circle" }]
+      },
+      circle: {
+        scene: "The empty stone",
+        text: "At the stone circle, the Spring Stone's stone is empty. Huge paw prints, frosted with ice, lead across a frozen lake toward the glacier. Halfway across the lake, the ice groans, and a polar bear rises on the far shore, woken from its sleep and very hungry.",
+        choices: [
+          { text: "Throw the bear your rations", check: "Nature", dc: 13, pass: "fed", fail: "bear" },
+          { text: "Fight the bear on the ice", go: "bear" }
+        ]
+      },
+      fed: {
+        scene: "A full bear",
+        text: "You toss your dried fish onto the ice. The bear sniffs it, gobbles it up, and lumbers off to find a quiet place to nap. In the lake shallows, you spot an old explorer's pack frozen in the ice, and chip it out.",
+        gain: { gp: 150, items: ["A flask of fire brandy"] },
+        choices: [{ text: "Go on to the glacier", go: "den" }]
+      },
+      bear: {
+        scene: "Polar bear",
+        text: "The polar bear charges across the ice, roaring!",
+        choices: [{ text: "Fight!", fight: { map: "frozen-lake", monsters: [["Polar Bear", 1]] }, win: "pack2" }]
+      },
+      pack2: {
+        scene: "A frozen pack",
+        text: "The bear lumbers away, hurt and sulky. In the lake shallows, you spot an old explorer's pack frozen in the ice, and chip it out.",
+        gain: { gp: 150 },
+        choices: [{ text: "Go on to the glacier", go: "den" }]
+      },
+      den: {
+        scene: "Old Frostfang",
+        text: "In a cave of blue ice under the glacier, wolves lie curled together, thin and tired. Pups whimper in a corner. On a ledge lies the biggest wolf you've ever seen, white as new snow, with the Spring Stone glowing faintly between her paws. \"Do you know what spring does to MY pack?\" says Old Frostfang. \"The snow melts. The hunting fails. My pups starve. I will not give it back.\"",
+        choices: [
+          { text: "\"Then let's find your pack a home where the snow never melts.\"", check: "Persuasion", dc: 15, pass: "peace", fail: "frostfang" },
+          { text: "Step between the pups and the fight", check: "Insight", dc: 13, pass: "pups", fail: "frostfang" },
+          { text: "Draw your weapon", go: "frostfang" }
+        ]
+      },
+      pups: {
+        scene: "The pups",
+        text: "You step in front of the pups, sword lowered, so no stray blow could reach them. Frostfang stares at you for a long time. \"You protect MY young?\" Her voice softens. \"Then perhaps you will listen.\"",
+        choices: [{ text: "\"The high glacier never melts. Snowdrift's hunters could leave food there in hard months.\"", go: "peace" }]
+      },
+      peace: {
+        scene: "A deal",
+        text: "Old Frostfang thinks for a long time. Then she pushes the Spring Stone across the ice toward you with her nose. \"The high glacier,\" she says. \"And food, in the hard months. That is the deal.\" Among the wolves' things you find coins from lost travellers.",
+        gain: { gp: 100 },
+        choices: [{ text: "Carry the Spring Stone home", go: "ending" }]
+      },
+      frostfang: {
+        scene: "The old wolf",
+        text: "Old Frostfang howls, and her breath freezes the air between you.",
+        choices: [{ text: "Fight Old Frostfang", fight: { map: "frostfang-den", monsters: [["Winter Wolf", 1]] }, win: "won" }]
+      },
+      won: {
+        scene: "The Stone",
+        text: "Frostfang falls back, panting, and her pack gathers around her. You take the Spring Stone. As you leave, you look back at the thin wolves and the whimpering pups, and wonder if there was another way.",
+        gain: { gp: 100 },
+        choices: [{ text: "Carry the Spring Stone home", go: "ending" }]
+      },
+      ending: {
+        scene: "Spring",
+        text: "Back on its stone in the circle, the Spring Stone blazes green. A warm wind rushes down the mountain. By the time you reach Snowdrift, every roof is dripping and a single green shoot is poking up in the square. The children roll in the mud, screaming with joy. Snowdrift pays you everything it has. And high on the glacier, a pack of white wolves howls, and it sounds almost like a thank-you.",
+        gain: { gp: 300 },
+        end: true
+      }
+    }
   }
 };
 

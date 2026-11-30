@@ -2822,6 +2822,69 @@ const PREMADE_MAPS = [
       "###..............###",
       "####################"
     ]
+  },
+  // ---- Maps for "The Endless Winter" (adventure.html?story=winter), levels 3-5 ----
+  {
+    key: "blizzard-pass",
+    name: "🌨️ The Blizzard Pass",
+    about: "A mountain path in a blizzard, with deep snowdrifts and frozen pine trees.",
+    level: "The Endless Winter, scene 1",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 0, 0, 20, 9]],
+    monsters: {},
+    rows: [
+      "TTTT....::....TTTTTT",
+      "TT....::...::....TTT",
+      "S......:.......:...T",
+      "..::.....T.........:",
+      "......::....::......",
+      "..T........:....::..",
+      "T....::.........T..T",
+      "TT.......::.......TT",
+      "TTTT..........TTTTTT"
+    ]
+  },
+  {
+    key: "frozen-lake",
+    name: "🧊 The Frozen Lake",
+    about: "A wide frozen lake of clear blue ice between snowy shores.",
+    level: "The Endless Winter, scene 2",
+    ground: "stone",
+    fog: false,
+    light: [],
+    monsters: {},
+    rows: [
+      "TT..::........::..TT",
+      "T.~~~~~~~~~~~~~~~~.T",
+      "S~~~~~~~T~~~~~~~~~~.",
+      "~~~~~~~~~~~~~~T~~~~~",
+      "~~~~T~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~T~~~~~~~.",
+      "T.~~~~~~~~~~~~~~~~.T",
+      "TT..::........::..TT"
+    ]
+  },
+  {
+    key: "frostfang-den",
+    name: "🐺 Frostfang's Den",
+    about: "A cave of blue ice under a glacier, with an ice ledge where the old wolf lies.",
+    level: "The Endless Winter, scene 3",
+    ground: "stone",
+    fog: false,
+    light: [["dim", 1, 1, 18, 8], ["bright", 15, 4, 1, 1]],
+    monsters: {},
+    rows: [
+      "####################",
+      "####..~~.....~~.####",
+      "##.....~~.......:.##",
+      "#..............###.#",
+      "S..:.............#.#",
+      "#..............###.#",
+      "##.....~~.......:.##",
+      "####..~~.....~~.####",
+      "####################"
+    ]
   }
 ];
 

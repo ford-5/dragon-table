@@ -92,6 +92,7 @@
           <optgroup label="👑 For heroes of level 9–12" id="lv912">
           <option value="reddragon">🌋 The Red Dragon&#39;s Return</option>
           <option value="cloudcastle">☁️ The Cloud Giant&#39;s Castle</option>
+          <option value="vampire">🧛 The Vampire Count of Ravenmoor</option>
           </optgroup>
         </select>
       </label>
@@ -359,7 +360,11 @@
       // The Cloud Giant's Castle (levels 9-12)
       skyroad: { title: "The Sky Road", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Wyvern", 2]], coreByLevel: { 9: [["Wyvern", 2]], 10: [["Wyvern", 2], ["Griffon", 1]], 11: [["Roc", 1]], 12: [["Roc", 1], ["Wyvern", 1]] }, fillers: ["Wyvern", "Griffon"], mode: "round", map: "sky-road" },
       castlegate: { title: "The Castle Gate", target: "low", fraction: 1, perHeroCap: 1, core: [["Stone Golem", 1]], coreByLevel: { 9: [["Stone Golem", 1]], 10: [["Stone Golem", 1]], 11: [["Stone Golem", 1], ["Water Elemental", 1]], 12: [["Stone Golem", 1], ["Clay Golem", 1]] }, fillers: ["Water Elemental", "Ogre"], mode: "round", map: "castle-gate" },
-      nimbaron: { title: "Lord Nimbaron", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Cloud Giant", 1]], coreByLevel: { 9: [["Cloud Giant", 1]], 10: [["Cloud Giant", 1], ["Wyvern", 1]], 11: [["Cloud Giant", 1], ["Djinni", 1]], 12: [["Cloud Giant", 2]] }, fillers: ["Wyvern", "Ogre"], mode: "round", map: "storm-hall" }
+      nimbaron: { title: "Lord Nimbaron", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Cloud Giant", 1]], coreByLevel: { 9: [["Cloud Giant", 1]], 10: [["Cloud Giant", 1], ["Wyvern", 1]], 11: [["Cloud Giant", 1], ["Djinni", 1]], 12: [["Cloud Giant", 2]] }, fillers: ["Wyvern", "Ogre"], mode: "round", map: "storm-hall" },
+      // The Vampire Count of Ravenmoor (levels 9-12)
+      moorvillage: { title: "The Village at Night", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Werewolf", 2]], coreByLevel: { 9: [["Werewolf", 2]], 10: [["Werewolf", 2], ["Dire Wolf", 2]], 11: [["Werewolf", 3]], 12: [["Werewolf", 3], ["Wraith", 1]] }, fillers: ["Dire Wolf", "Werewolf", "Swarm of Bats"], mode: "round", map: "raven-village" },
+      castlecrypt: { title: "The Castle Crypt", target: "low", fraction: 1, perHeroCap: 1, core: [["Wraith", 1]], coreByLevel: { 9: [["Wraith", 1], ["Vampire Spawn", 1]], 10: [["Wraith", 1], ["Vampire Spawn", 2]], 11: [["Wraith", 2], ["Vampire Spawn", 2]], 12: [["Ghost", 1], ["Wraith", 2], ["Vampire Spawn", 2]] }, fillers: ["Wight", "Ghoul", "Specter"], mode: "round", map: "castle-crypt" },
+      malachai: { title: "Count Malachai", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Vampire Spawn", 3]], coreByLevel: { 9: [["Vampire Spawn", 3]], 10: [["Vampire Spawn", 3], ["Wight", 1]], 11: [["Vampire", 1]], 12: [["Vampire", 1], ["Vampire Spawn", 2]] }, fillers: ["Vampire Spawn", "Wight", "Swarm of Bats"], mode: "round", map: "throne-of-night" }
     };
 
     function findMonster(name) {
@@ -519,7 +524,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant, gallery: buildGallery, greendragon: buildGreenDragon, reddragon: buildRedDragon, cloudcastle: buildCloudCastle };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant, gallery: buildGallery, greendragon: buildGreenDragon, reddragon: buildRedDragon, cloudcastle: buildCloudCastle, vampire: buildVampire };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -5511,6 +5516,99 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE VAMPIRE COUNT OF RAVENMOOR (levels 9-12, written for Dragon Table)
+    // A vampire wakes in his castle, and the nights grow longer.
+    // =====================================================================
+    function buildVampire(level, size, root, h) {
+      document.title = "The Vampire Count of Ravenmoor: a free adventure for level 9–12";
+      root.append(make("h1", "", "The Vampire Count of Ravenmoor"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 9 to 12 · about 4 hours · gothic horror: a cursed village, a crypt and a vampire's castle"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "This is gothic horror: candles, thunder, howling wolves, a castle on a cliff. Keep the tension high, but give the players hope: every clue they find makes the Count weaker.",
+        "Vampires have famous weaknesses, and the SRD's Vampire stat block uses them: sunlight burns them, running water hurts them, and they can't enter a home without being invited. Reward players who remember them.",
+        "How strong is the Count? At level 9 and 10 he has only just woken and is still weak: run him with the Vampire Spawn stat block (the fight button does this). At level 11 and 12 he is a full Vampire.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Two hundred years ago, Count Malachai Vex ruled the valley of Ravenmoor from his castle on the cliff. He was a vampire, and the villagers lived in terror until a priestess called Sister Aveline drove a stake of silverwood through his heart and sealed his coffin with her own holy symbol. Last winter, a treasure hunter broke into the castle crypt and stole the holy symbol, because it was made of gold. The Count is awake. Each night in Ravenmoor is a little longer than the last: the sun rises later and sets earlier, as the Count's power grows. In a month, the sun won't rise at all. The village elder, Mother Grizel, has sent for the heroes: \"Find Sister Aveline's symbol, and put him back to sleep. Or finish what she started.\"");
+      h.para("Reward: 3,000 gp from the valley (and from a grateful baron who's been hiding in his cellar), Sister Aveline's holy symbol (it can be kept as a +2 holy symbol, or an amulet that gives resistance to necrotic damage), and the Count's castle, if anyone wants a slightly haunted home.");
+
+      h.heading("The clues (hand them out as the heroes explore)");
+      h.bullets([
+        "The treasure hunter, a nervous man called Pell, is hiding in the village church. He sold the holy symbol to a jeweller in the next town, and he'll tell the heroes where (Persuasion or Intimidation DC 16).",
+        "Sister Aveline's diary, in the church: \"His heart is in his coffin. Destroy his coffin in sunlight, and he can never rise again.\"",
+        "The Count can't cross running water. The castle's only bridge crosses a river: if the bridge falls, he's trapped.",
+        "Several villagers have been bitten and are becoming his servants. A werewolf pack, cursed by the Count long ago, prowls for him at night."
+      ]);
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The village at night");
+      h.read("Ravenmoor is a village of crooked houses and tightly shuttered windows. Garlic hangs over every door. As the sun sinks, much too early, behind the cliff, every candle in every window is lit, and the village goes silent. Up on the cliff, a light appears in the highest tower of the castle. Then, from the moor, the howling starts: not wolves, not quite. Shapes cross the village green on two legs, then four, then two again, eyes glowing yellow. And they're heading for the church where Pell is hiding.");
+      h.checks([
+        ["Nature or Arcana (the wolves)", "15", "Werewolves: only magic or silvered weapons hurt them properly. The village blacksmith can silver weapons, if someone keeps the werewolves busy."],
+        ["Persuasion (Pell)", "16", "Pell gives up the jeweller's name, and confesses: he still has the holy symbol's chain. It's enough to make a vampire flinch (disadvantage on his first attack against whoever holds it)."],
+        ["Religion (the church)", "14", "The church is holy ground: undead and werewolves have disadvantage on attacks there."]
+      ]);
+      root.append(encounterCard("moorvillage", level, size, [
+        "The Count's werewolf pack, with dire wolves and bats. At level 12, a wraith rides the wind with them.",
+        "The T squares are houses and trees. The ☀️ squares are lit windows; the rest is night.",
+        "Map: Ravenmoor Village (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The castle crypt");
+      h.read("With Sister Aveline's holy symbol back in your hands, you climb the cliff path to the castle and cross the old bridge over the roaring river. The castle doors open by themselves. Inside, the halls are dusty and grand: portraits of the Count, all with the eyes scratched out. Stairs lead down, and down, into the crypt: rows of stone coffins, some cracked open from inside. In the middle, on a stone platform, is the biggest coffin of all, black and silver, and empty. Then a cold wind blows through the crypt, though there's no window, and pale figures drift up through the floor.");
+      h.checks([
+        ["Religion (the coffin)", "15", "This is the Count's own coffin. Bless it with Sister Aveline's symbol, and he can't rest in it: he can no longer heal by sleeping there."],
+        ["Investigation (the coffins)", "14", "Two coffins are newer than the rest: villagers he's turned. Their names are carved on them. They can still be saved, if the Count falls."],
+        ["Athletics (the coffin)", "18", "The heroes drag the Count's coffin up the stairs, to be destroyed in sunlight (if the sun ever rises)."]
+      ]);
+      root.append(encounterCard("castlecrypt", level, size, [
+        "The crypt's guardians: wraiths, the Count's vampire spawn servants and, at level 12, the ghost of Sister Aveline herself, too confused by two hundred years in the dark to know friend from foe. Showing her the holy symbol ends her part in the fight.",
+        "The T squares are stone coffins (cover). The # squares are crypt walls. It's pitch dark down here.",
+        "Map: The Castle Crypt (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Count Malachai");
+      h.read("The throne room is at the top of the highest tower. Its tall windows look out over the valley, black and silent under a sky with no stars. Candles in silver holders burn with a cold blue flame. On a throne of black wood carved with ravens sits a man in a velvet coat: tall, pale, handsome, with eyes like red coals. He smiles, and his teeth are very white and very sharp. \"Guests,\" says Count Malachai, rising. \"How delightful. It has been two hundred years since anyone came to dinner.\" The doors slam shut behind you. \"Please. Stay.\"");
+      h.checks([
+        ["Holy symbol (Sister Aveline's)", "—", "A hero can present it as an action: the Count must make a Wisdom save (DC 16) or be unable to come within 2 squares of them until their next turn."],
+        ["Persuasion or Deception (the Count)", "20", "He loves to talk. A hero who keeps him talking (one check per round) can let the others smash the windows: if dawn is near, sunlight floods in."],
+        ["Perception (the dawn)", "14", "The Count has been keeping the night going with a spell. If his concentration breaks (he takes damage while holding the night), dawn is only three rounds away."]
+      ]);
+      root.append(encounterCard("malachai", level, size, [
+        "Count Malachai and his servants. At level 9 and 10 he's still weak from his long sleep: one of the Vampire Spawn on the map is the Count (the toughest one). At level 11 and 12, he's a full Vampire.",
+        "Sunlight through the smashed windows (see the Perception check) makes him take 20 radiant damage at the start of each of his turns, and gives him disadvantage on attacks.",
+        "The T squares are pillars. The ☀️ squares are lit by the blue candles; the windows are along the top wall.",
+        "Map: The Throne of Night (comes with the fight button)."
+      ]));
+      h.para("Treasure: the Count's treasury (5,000 gp in old coins, silverware and paintings), Sister Aveline's holy symbol, the Count's velvet cloak (a cloak of protection, if your table uses magic items) and two Very Rare or three Rare magic items of your choice from the Library.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("The sun rises over Ravenmoor at a quarter past six, exactly when it should. Its first rays pour through the smashed windows of the castle tower and light up a throne of black wood, empty, with a scattering of grey ash on its velvet cushion. Down in the village, the shutters open one by one. People step out into the street, blinking, and look up at the clear blue sky as if they've never seen it before. Two villagers who'd been bitten wake up in their beds, feeling perfectly well, and ask what everyone's staring at. And at the edge of the moor, a pack of grey wolves, just ordinary wolves now, trots off into the trees and never comes back.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "The Count's portraits had their eyes scratched out by someone. Not Sister Aveline. Someone who lived in the castle with him.",
+        "Pell the treasure hunter sold more than one thing from the crypt. One of them was a letter: \"To my bride, should I ever fall.\"",
+        "The castle is the heroes' now, if they want it. It needs a lot of cleaning. And one of the rooms won't stop knocking."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["moorvillage", "castlecrypt", "malachai"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero. Gold: 3,000 from the valley, plus the Count's treasury.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Vampire Count of Ravenmoor is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -5530,6 +5628,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.vampire = [9, 10, 11, 12];
     STORY_LEVELS.cloudcastle = [9, 10, 11, 12];
     STORY_LEVELS.reddragon = [9, 10, 11, 12];
     STORY_LEVELS.greendragon = [6, 7, 8];

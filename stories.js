@@ -5091,6 +5091,76 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  vampire: {
+    title: "🧛 The Vampire Count of Ravenmoor",
+    about: "Level 9–12: a vampire has woken in his castle, and every night in Ravenmoor is longer than the last.",
+    minLevel: 9,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Ravenmoor",
+        text: "In Ravenmoor, the sun rises later and sets earlier every day. Count Malachai, the vampire a priestess sealed in his coffin two hundred years ago, is awake: a treasure hunter stole the golden holy symbol that kept him asleep. \"Find it,\" begs Mother Grizel, the village elder. \"The thief, Pell, is hiding in the church.\" As the sun sinks, howling rises from the moor.",
+        choices: [
+          { text: "Run to the church before the wolves", check: "Athletics", dc: 15, pass: "pell", fail: "werewolves" },
+          { text: "Stand on the green and face them", go: "werewolves" }
+        ]
+      },
+      werewolves: {
+        scene: "The pack",
+        text: "Shapes cross the village green on two legs, then four, eyes glowing yellow: the Count's werewolves!",
+        choices: [{ text: "Fight the werewolves", fight: { map: "raven-village", monsters: [["Werewolf", 2]] }, win: "pell" }]
+      },
+      pell: {
+        scene: "Pell",
+        text: "In the church, a nervous man hides behind the altar. \"I'm sorry! It was GOLD! I sold it to a jeweller in Ashby!\" A day's hard ride later, the jeweller hands back Sister Aveline's holy symbol, glowing faintly in your hands. In her old diary you read: \"His heart is in his coffin. Destroy it in sunlight, and he can never rise again.\"",
+        gain: { items: ["Sister Aveline's holy symbol"] },
+        choices: [{ text: "Climb to the castle", go: "crypt" }]
+      },
+      crypt: {
+        scene: "The crypt",
+        text: "The castle doors open by themselves. Down in the crypt, among rows of cracked coffins, stands the Count's own: black and silver, empty. A cold wind blows, and pale figures drift up through the floor.",
+        choices: [
+          { text: "Bless the Count's coffin with the holy symbol", check: "Religion", dc: 15, pass: "blessed", fail: "wraiths" },
+          { text: "Fight the guardians", go: "wraiths" }
+        ]
+      },
+      wraiths: {
+        scene: "The crypt's guardians",
+        text: "Wraiths and pale vampire servants rise from the dark!",
+        choices: [{ text: "Fight!", fight: { map: "castle-crypt", monsters: [["Wraith", 1], ["Vampire Spawn", 1]] }, win: "blessed" }]
+      },
+      blessed: {
+        scene: "No rest for him",
+        text: "The holy symbol blazes as it touches the coffin, and the wood smokes. Somewhere far above, a scream echoes through the castle. The Count can't rest in his coffin any more.",
+        choices: [{ text: "Climb to the throne room", go: "throne" }]
+      },
+      throne: {
+        scene: "Count Malachai",
+        text: "At the top of the tower, tall windows look out over a starless valley. On a throne carved with ravens sits a pale, handsome man with eyes like red coals. \"Guests,\" smiles Count Malachai. \"It's been two hundred years since anyone came to dinner. Please. Stay.\" The doors slam shut behind you.",
+        choices: [
+          { text: "Keep him talking while you edge toward the windows", check: "Deception", dc: 18, pass: "dawn", fail: "count" },
+          { text: "Hold up the holy symbol and attack", go: "count" }
+        ]
+      },
+      count: {
+        scene: "The Count",
+        text: "Malachai moves faster than you can see, and his laughter fills the room!",
+        choices: [{ text: "Fight Count Malachai", fight: { map: "throne-of-night", monsters: [["Vampire Spawn", 2]] }, win: "dawn" }]
+      },
+      dawn: {
+        scene: "Dawn",
+        text: "You smash the tall windows. The Count's spell breaks, and the first light of dawn pours into the tower. Malachai screams, and burns, and is gone: nothing left but a scattering of grey ash on the velvet throne.",
+        choices: [{ text: "Walk down into the sunrise", go: "ending" }]
+      },
+      ending: {
+        scene: "Morning",
+        text: "The sun rises over Ravenmoor at a quarter past six, exactly when it should. Shutters open. People step out blinking into the sunshine as if they've never seen it before. Two bitten villagers wake up feeling perfectly well. And at the edge of the moor, a pack of ordinary grey wolves trots off into the trees, and never comes back.",
+        gain: { gp: 3000, items: ["The Count's velvet cloak"] },
+        end: true
+      }
+    }
   }
 };
 

@@ -3565,6 +3565,69 @@ const PREMADE_MAPS = [
       "~..................~",
       "~~~~~~~~~~~~~~~~~~~~"
     ]
+  },
+  // ---- Maps for "The Vampire Count of Ravenmoor" (adventure.html?story=vampire), levels 9-12 ----
+  {
+    key: "raven-village",
+    name: "🏚️ Ravenmoor Village",
+    about: "A village of crooked, shuttered houses around a green, with a church at one end.",
+    level: "The Vampire Count of Ravenmoor, scene 1",
+    ground: "grass",
+    time: "night",
+    fog: false,
+    light: [["bright", 3, 1, 1, 1], ["bright", 9, 6, 1, 1], ["bright", 15, 1, 1, 1]],
+    monsters: {},
+    rows: [
+      "TT###..TT...###..TTT",
+      "T.###.......###....T",
+      "T..................T",
+      "S.......:..........#",
+      "T..........:.......#",
+      "T.###.......###....T",
+      "T.###..T....###..T.T",
+      "TTTTTTTTTTTTTTTTTTTT"
+    ]
+  },
+  {
+    key: "castle-crypt",
+    name: "⚰️ The Castle Crypt",
+    about: "Rows of stone coffins under the castle, around the Count's black coffin.",
+    level: "The Vampire Count of Ravenmoor, scene 2",
+    ground: "stone",
+    fog: true,
+    light: [["black", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#.T.T.T.T..T.T.T.T.#",
+      "#..................#",
+      "S........TT........#",
+      "#........TT........#",
+      "#..................#",
+      "#.T.T.T.T..T.T.T.T.#",
+      "####################"
+    ]
+  },
+  {
+    key: "throne-of-night",
+    name: "🦇 The Throne of Night",
+    about: "A tower throne room with tall windows over the valley and cold blue candles.",
+    level: "The Vampire Count of Ravenmoor, scene 3",
+    ground: "stone",
+    time: "night",
+    fog: false,
+    light: [["dark", 0, 0, 20, 8], ["dim", 6, 2, 8, 4], ["bright", 9, 3, 2, 2]],
+    monsters: {},
+    rows: [
+      "#..##..##..##..##..#",
+      "#..................#",
+      "#...T..........T...#",
+      "S..................#",
+      "#..................#",
+      "#...T..........T...#",
+      "#..................#",
+      "####################"
+    ]
   }
 ];
 

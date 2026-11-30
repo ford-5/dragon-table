@@ -2659,6 +2659,86 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  spider: {
+    title: "🕷️ The Spider Queen",
+    about: "Giant spiders have wrapped an elf village in webs. Cut the elves free and face the Spider Queen.",
+    start: "start",
+    nodes: {
+      start: {
+        scene: "The Silverleaf Forest",
+        text: "A young elf hunter named Faelan stumbled out of the forest yesterday, half wrapped in sticky silk. \"Spiders,\" he gasped. \"They've taken Willowhome. They wrapped everyone up. My mother...\" Now he leads you into the Silverleaf Forest. The trees are silver and tall as towers, but the further you go, the quieter it gets. No birdsong. Then you see the first web, stretched across the path, as big as a sail.",
+        choices: [
+          { text: "Find a way around the webs", check: "Survival", dc: 11, pass: "around", fail: "spiders" },
+          { text: "Cut straight through", go: "spiders" }
+        ]
+      },
+      around: {
+        scene: "A clear path",
+        text: "You spot a way through: a dry streambed where the spiders haven't spun yet. Faelan nods, impressed. Only one spider notices you, and it scuttles out of the ferns.",
+        choices: [{ text: "Fight it", fight: { map: "web-path", monsters: [["Giant Wolf Spider", 1]] }, win: "grove" }]
+      },
+      spiders: {
+        scene: "Spiders!",
+        text: "Your blade catches in the sticky silk, and the web trembles. From its edges, spiders come running!",
+        choices: [{ text: "Fight!", fight: { map: "web-path", monsters: [["Giant Wolf Spider", 1], ["Spider", 2]] }, win: "grove" }]
+      },
+      grove: {
+        scene: "The cocoon grove",
+        text: "Willowhome hangs above you: round treehouses, rope ladders and bridges high in the giant trees. And everywhere, hanging from the branches like strange white fruit, are cocoons. Elf-sized. They sway in the breeze, and one is snoring. Faelan chokes. \"That's my mother.\"",
+        choices: [
+          { text: "Climb up and cut the cocoons free", check: "Athletics", dc: 11, pass: "freed", fail: "bees" },
+          { text: "Calm Faelan first, then climb together", check: "Persuasion", dc: 11, pass: "freed", fail: "bees" }
+        ]
+      },
+      bees: {
+        scene: "Angry bees",
+        text: "As you climb, you knock a broken beehive the spiders already damaged, and an angry cloud of bees pours out!",
+        choices: [{ text: "Fight the swarm", fight: { map: "cocoon-grove", monsters: [["Swarm of Insects", 1]] }, win: "freed" }]
+      },
+      freed: {
+        scene: "Waking up",
+        text: "You cut the cocoons free one by one. The elves wake up groggy and sticky. Faelan's mother hugs him so hard he squeaks. The village healer presses two potions into your hands. \"The council,\" she says. \"They're in the Council Tree. With HER.\"",
+        gain: { items: ["Potion of Healing", "Potion of Healing"] },
+        choices: [{ text: "Climb to the Council Tree", go: "lair" }]
+      },
+      lair: {
+        scene: "The Spider Queen",
+        text: "The great hall of the Council Tree is a cave of silk, glowing silver in the dark. Twelve cocoons hang from the ceiling: the elf council. In the middle of the web, something huge turns toward you. Eight eyes glitter like black jewels. \"Visitors,\" hisses the Spider Queen. \"How kind. My larder was getting empty.\"",
+        choices: [
+          { text: "Wave a burning torch at her", check: "Intimidation", dc: 13, pass: "torch", fail: "queenFight" },
+          { text: "Cut the main strand of the web", check: "Athletics", dc: 12, pass: "fallen", fail: "queenFight" }
+        ]
+      },
+      torch: {
+        scene: "Fire!",
+        text: "The Spider Queen shrinks back from the flames, hissing. Her smaller spiders scatter. But she's hungry, and she's angry, and she circles, waiting for the torch to go out.",
+        choices: [{ text: "Fight her while she's afraid", fight: { map: "queen-lair", monsters: [["Giant Spider", 1]] }, win: "won" }]
+      },
+      fallen: {
+        scene: "The web falls",
+        text: "You hack through the thick main strand, and the whole web comes down with a WHUMP, the Spider Queen tangled in her own silk. She thrashes free, furious.",
+        choices: [{ text: "Fight her before she climbs back up", fight: { map: "queen-lair", monsters: [["Giant Spider", 1]] }, win: "won" }]
+      },
+      queenFight: {
+        scene: "Eight legs",
+        text: "She drops from the web on a silk line, fangs dripping, with a smaller spider scuttling at her side!",
+        choices: [{ text: "Fight!", fight: { map: "queen-lair", monsters: [["Giant Spider", 1], ["Spider", 1]] }, win: "won" }]
+      },
+      won: {
+        scene: "The queen flees",
+        text: "The Spider Queen shrieks, scuttles to a hole in the wall, and vanishes into the deep forest. You cut down the twelve council cocoons. Tangled in the web, you find coins and treasures the spiders took from travellers.",
+        gain: { gp: 45, items: ["A silver flute (20 gp)"] },
+        choices: [{ text: "Celebrate with the elves", go: "ending" }]
+      },
+      ending: {
+        scene: "Lanterns in the branches",
+        text: "By sunset, every elf in Willowhome is awake. That night they light hundreds of lanterns in the branches and sing songs older than the forest, and you sleep in a treehouse, swaying in the breeze. In the morning, the elf council pays you in elven silver and gives you a cloak of silver-green, woven from moonlight and moss. \"Wear it,\" says the eldest, \"and every elf in the world will know you as a friend.\"",
+        gain: { gp: 80, items: ["An elven cloak"] },
+        end: true
+      }
+    }
   }
 };
 

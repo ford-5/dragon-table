@@ -1720,6 +1720,71 @@ const PREMADE_MAPS = [
       "#..TT..TT..TT..TT..#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Spider Queen" (adventure.html?story=spider) ----
+  {
+    key: "web-path",
+    name: "🕸️ The Webbed Path",
+    about: "A forest path between giant silver trees, draped in huge spider webs.",
+    level: "The Spider Queen, scene 1",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 9]],
+    monsters: {},
+    rows: [
+      "TTTTT.....TTTTTTTTTT",
+      "T....:::.....T....TT",
+      "S.......:.........::",
+      "....T.......::......",
+      "...::......T...:....",
+      "......::............",
+      ".T........::....T...",
+      "TT...:........:...TT",
+      "TTTTTTTT.....TTTTTTT"
+    ]
+  },
+  {
+    key: "cocoon-grove",
+    name: "🌳 The Cocoon Grove",
+    about: "Under the treehouse village: giant trunks, rope ladders and cocoons hanging from the branches.",
+    level: "The Spider Queen, scene 2",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 10], ["dark", 6, 3, 8, 4]],
+    monsters: {},
+    rows: [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "T..................T",
+      "S...TT....::....TT.T",
+      "T...TT...:::....TT.T",
+      "T.......::.::......T",
+      "T..::....:::....::.T",
+      "T...TT....::....TT.T",
+      "T...TT..........TT.T",
+      "T..................T",
+      "TTTTTTTTT..TTTTTTTTT"
+    ]
+  },
+  {
+    key: "queen-lair",
+    name: "🕷️ The Spider Queen's Lair",
+    about: "The council hall of a treehouse village, turned into a cave of glowing silk.",
+    level: "The Spider Queen, scene 3",
+    ground: "wood",
+    fog: false,
+    light: [["dark", 1, 1, 18, 8], ["bright", 2, 2, 2, 2], ["bright", 15, 6, 2, 2]],
+    monsters: {},
+    rows: [
+      "####################",
+      "#::..............::#",
+      "#..::..........::..#",
+      "S.....::....::.....#",
+      "#.......::::.......#",
+      "#.....::....::.....#",
+      "#..::..........::..#",
+      "#::..............::#",
+      "####################"
+    ]
   }
 ];
 

@@ -3914,3 +3914,17 @@ body.book-open {
 .story-folded {
   display: none !important;
 }
+
+/* Just talk (Meet in person) */
+.talk-ringing {
+  margin: 10px 0;
+  padding: 12px;
+  border: 2px solid #c9a227;
+  border-radius: 10px;
+  background-color: #463163;
+}
+.talk-log {
+  max-height: 220px;
+  overflow-y: auto;
+  text-align: left;
+}

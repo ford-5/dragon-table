@@ -102,6 +102,39 @@
   </div>
 
   <!-- ===================== AT THE TABLE (GM) ===================== -->
+  <!-- ===== Just talk: call a friend by username (talk.js) ===== -->
+  <div class="panel wide-panel" id="talk">
+    <h2>📞 Just talk</h2>
+    <p class="hint">Talk to a friend using their Dragon Table username: just your voices (and a little text chat). No camera, no room code.</p>
+    <p id="talkMe" class="hint"></p>
+    <div id="talkNameBox" class="add-form hidden">
+      <label class="sheet-field">Pick your username <input id="talkMyName" type="text" maxlength="20" autocomplete="off" autocapitalize="none" placeholder="e.g. sam_the_brave"></label>
+      <button class="small-button" id="talkSaveName">Save</button>
+    </div>
+    <div class="add-form">
+      <label class="sheet-field">Their username <input id="talkTo" type="text" maxlength="20" autocomplete="off" autocapitalize="none" placeholder="e.g. am"></label>
+      <button id="talkCallBtn">📞 Call</button>
+    </div>
+    <p id="talkStatus" class="hint" aria-live="polite"></p>
+    <div id="talkRinging" class="talk-ringing hidden">
+      <strong id="talkRingText"></strong>
+      <button id="talkAnswer">✅ Answer</button>
+      <button class="small-button" id="talkDecline">Not now</button>
+    </div>
+    <div id="talkLive" class="hidden">
+      <p><strong id="talkWith"></strong></p>
+      <button class="small-button" id="talkMute">🔇 Mute</button>
+      <button class="small-button" id="talkHang">📴 Hang up</button>
+      <div id="talkLog" class="chat-log talk-log"></div>
+      <div class="add-form">
+        <input id="talkText" type="text" maxlength="300" placeholder="Type a message" aria-label="Message">
+        <button class="small-button" id="talkSend">Send</button>
+      </div>
+    </div>
+    <audio id="talkAudio" autoplay></audio>
+    <p class="hint">🔒 Your voice goes straight to the other person's browser: nothing is recorded or stored. If they aren't on this page, Dragon Table rings their home page instead.</p>
+  </div>
+
   <div class="panel wide-panel">
     <h2>🛡️ At the table: the GM's kit</h2>
     <p class="hint">Put the battle map on a tablet or TV in the middle of the table, and keep the books on your own screen.</p>
@@ -169,6 +202,8 @@
   <script src="premade.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="video.js"></script>
+  <script src="inbox.js"></script>
+  <script src="talk.js"></script>
   <script>
     const el = function (id) { return document.getElementById(id); };
     function make(tag, className, text) {

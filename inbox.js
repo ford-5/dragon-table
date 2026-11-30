@@ -89,6 +89,15 @@
     });
     me.on("connection", function (connection) {
       connection.on("data", function (data) {
+        // "📞 Sam wants to talk" (from Just talk on the Meet in person page)
+        if (data && data.type === "talk") {
+          const caller = String(data.from || "A friend").replace(/[\u0000-\u001f]/g, "").slice(0, 40);
+          const user = cleanUsername(data.user);
+          connection.send({ type: "got" });
+          showTalk(caller, user);
+          setTimeout(function () { connection.close(); }, 1000);
+          return;
+        }
         if (!data || data.type !== "invite") return;
         // Clean everything that came from someone else before showing it.
         const code = String(data.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -138,6 +147,51 @@
     if (window.DiceFx && DiceFx.sound) { try { DiceFx.sound(); } catch (error) { /* no sound: fine */ } }
   }
 
+  // The pop-up: "📞 Sam wants to talk!"  [Talk] [Not now]
+  function showTalk(caller, user) {
+    if (popupOpen) return;
+    popupOpen = true;
+    const box = document.createElement("div");
+    box.className = "invite-popup";
+    box.setAttribute("role", "alertdialog");
+    const title = document.createElement("strong");
+    title.textContent = "📞 " + caller + " wants to talk!";
+    const text = document.createElement("p");
+    text.textContent = "Open Just talk on the Meet in person page, then press Call.";
+    const go = document.createElement("a");
+    go.className = "plain-button";
+    go.href = "in-person.html" + (isValidUsername(user) ? "?talk=" + encodeURIComponent(user) : "") + "#talk";
+    go.textContent = "📞 Talk";
+    const later = document.createElement("button");
+    later.className = "small-button";
+    later.textContent = "Not now";
+    later.addEventListener("click", function () { box.remove(); popupOpen = false; });
+    box.append(title, text, go, " ", later);
+    document.body.append(box);
+    if (window.DiceFx && DiceFx.sound) { try { DiceFx.sound(); } catch (error) { /* no sound: fine */ } }
+  }
+
+  // Ring someone's inbox to say "I want to talk". Resolves with a message to show.
+  function sendTalkRing(fromPeer, username, details) {
+    const name = cleanUsername(username);
+    return new Promise(function (resolve) {
+      if (!isValidUsername(name) || !fromPeer || fromPeer.destroyed) { resolve("Couldn't ring " + name + "."); return; }
+      let done = false;
+      function finish(message) { if (!done) { done = true; resolve(message); } }
+      const connection = fromPeer.connect(NAME_PREFIX + name, { reliable: true });
+      connection.on("open", function () {
+        connection.send({ type: "talk", from: details.from, user: details.user });
+      });
+      connection.on("data", function (data) {
+        if (data && data.type === "got") { finish("🔔 " + name + "'s Dragon Table rang. When they open Just talk, press Call again (or they can call you)."); connection.close(); }
+      });
+      setTimeout(function () {
+        finish("📭 " + name + " isn't online right now. They need Dragon Table open (the home page, or Meet in person).");
+        connection.close();
+      }, 8000);
+    });
+  }
+
   // ---------- SENDING (the Game Master's side) ----------
   // fromPeer: the GM's open game connection. Resolves with a message to show.
   function sendCode(fromPeer, username, details) {
@@ -163,5 +217,5 @@
     });
   }
 
-  window.DragonInbox = { getUsername, displayName, isCreator, setUsername, cleanUsername, isValidUsername, listen, sendCode };
+  window.DragonInbox = { getUsername, displayName, isCreator, setUsername, cleanUsername, isValidUsername, listen, sendCode, sendTalkRing };
 })();

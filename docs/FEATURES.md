@@ -173,3 +173,7 @@ The start-screen flow comes first, then one note per file or feature.
 - Adventures 8–25 (Lost Caravan … Lazy Necromancer): each has a party version in `adventure.html` (build function + 3 `ENCOUNTERS`), a solo story in `stories.js`, 3 maps in `maps.js` (with shadows/light), cards in create/in-person, counts in dm-start/index/CLAUDE.md. Story clocks can say their own full-up message (`clock.full`).
 - 17 more ready-made battles in `premade.js`; 5 more Solo dungeons (levels 3–10) in `SOLO_MAPS`.
 - `addStoryListTools(listEl, 6)` in `stories.js`: search box + "Show all N adventures" for the Equipment adventure cards and the Solo story list (`.adv-search`, `.story-folded`; a saved story's card has `data-keep="1"`).
+
+## Just talk (Meet in person, 2026-11-30)
+- `talk.js` + the `#talk` section of `in-person.html`: while the page is open you listen on PeerJS as `dndtalk-<username>`. "📞 Call" opens a data line (ring, answer/decline/busy/hangup, text chat) and a voice call to `dndtalk-<their username>`. Nobody there → `DragonInbox.sendTalkRing` rings `dndname-<their username>`: a "📞 X wants to talk" pop-up linking to `in-person.html?talk=<caller>#talk`.
+- No microphone (blocked or refused): text only. Messages cleaned to 300 characters and shown with textContent. Privacy note added to `policies.html`. Voice itself not tested (the browser pane blocks microphones); ringing, answering, text and hang-up tested between two tabs.

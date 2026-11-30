@@ -954,6 +954,132 @@ function readyMadeItems() {
 }
 
 // One idea that fits each species (used after the class ideas)
+// =====================================================================
+// CLASS AND SPECIES GUIDE (written for Dragon Table, in plain words)
+// Shown in the character creator: what each one is like, who will enjoy it,
+// how easy it is to play, and what goes well with it.
+// =====================================================================
+const CLASS_GUIDE = {
+  Barbarian: { about: "A fierce warrior who flies into a rage in battle: hits hard, shrugs off damage and laughs at danger.",
+    likes: "charging in, being tough, simple and powerful turns", difficulty: "Easy", species: ["Goliath", "Orc", "Dragonborn", "Dwarf"],
+    tip: "Rage at the start of every big fight. Your huge Hit Points mean you can stand at the front." },
+  Bard: { about: "A musician and storyteller whose songs and words are magic: helps friends, confuses enemies and talks their way out of anything.",
+    likes: "talking to people, helping the party, a bit of everything", difficulty: "Medium", species: ["Halfling", "Elf", "Tiefling", "Human"],
+    tip: "Give your Bardic Inspiration away often: a friend's roll is worth more than saving it." },
+  Cleric: { about: "A champion of a god, wearing armour and casting holy magic: heals friends, protects them and smites the undead.",
+    likes: "keeping friends alive, being sturdy, holy magic", difficulty: "Medium", species: ["Dwarf", "Human", "Goliath", "Dragonborn"],
+    tip: "You don't have to only heal. Your attack spells are strong too: heal when it really matters." },
+  Druid: { about: "A guardian of nature who casts the magic of storms, plants and beasts, and can turn into an animal.",
+    likes: "animals, nature, changing shape, clever magic", difficulty: "Hard", species: ["Elf", "Gnome", "Halfling", "Human"],
+    tip: "Wild Shape is a great way to scout, or to have extra Hit Points in a fight." },
+  Fighter: { about: "A master of weapons and armour: steady, strong, and good at almost every kind of fight.",
+    likes: "weapons, armour, being reliable, simple turns", difficulty: "Easy", species: ["Human", "Dwarf", "Orc", "Goliath"],
+    tip: "Second Wind heals you as a bonus action. Action Surge gives you a whole extra turn: save it for the boss." },
+  Monk: { about: "A martial artist who fights with fists and feet, moves incredibly fast and uses inner energy for amazing moves.",
+    likes: "being fast, kung-fu moves, dodging and darting", difficulty: "Medium", species: ["Elf", "Halfling", "Human", "Tiefling"],
+    tip: "You get an extra punch as a bonus action every turn. Use your speed to reach the enemies others can't." },
+  Paladin: { about: "A holy knight sworn to an oath: heavy armour, a big weapon and divine power to heal and smite.",
+    likes: "being the hero, protecting others, big damage hits", difficulty: "Medium", species: ["Dragonborn", "Human", "Dwarf", "Goliath"],
+    tip: "Lay on Hands can heal anyone you touch. Divine Smite turns one hit into a huge one." },
+  Ranger: { about: "A hunter and tracker of the wild, deadly with a bow, at home in any forest and helped by a little nature magic.",
+    likes: "bows, exploring, tracking, nature", difficulty: "Easy", species: ["Elf", "Halfling", "Human", "Orc"],
+    tip: "Hunter's Mark adds damage to every hit on one target. Stay back and shoot." },
+  Rogue: { about: "A sneaky expert: picks locks, finds traps, talks fast and strikes from the shadows for huge damage.",
+    likes: "sneaking, tricks, being clever, big surprise hits", difficulty: "Easy", species: ["Halfling", "Elf", "Tiefling", "Gnome"],
+    tip: "Sneak Attack works when an ally is next to your target, or when you attack from hiding." },
+  Sorcerer: { about: "Born with magic in their blood: fewer spells than a wizard, but they can twist and power them up.",
+    likes: "big flashy spells, being a natural, blasting enemies", difficulty: "Medium", species: ["Dragonborn", "Tiefling", "Human", "Elf"],
+    tip: "Pick spells you'll use every fight. Fire Bolt is free and never runs out." },
+  Warlock: { about: "Made a bargain with a mysterious, powerful being, and got strange magic in return. Short rests bring their power back.",
+    likes: "mysterious powers, a strong magic blast, dark stories", difficulty: "Medium", species: ["Tiefling", "Human", "Elf", "Dragonborn"],
+    tip: "Eldritch Blast is your best friend. Your spell slots come back after a short rest." },
+  Wizard: { about: "A scholar of magic who learns spells from a spellbook: the biggest choice of spells in the game.",
+    likes: "lots of spells, solving problems, being the clever one", difficulty: "Hard", species: ["Gnome", "Elf", "Human", "Tiefling"],
+    tip: "Stay at the back. Shield and Mage Armor keep you alive; Sleep and Magic Missile win early fights." }
+};
+
+const SPECIES_GUIDE = {
+  Dragonborn: { about: "Proud, dragon-like people who can breathe a blast of fire, ice, lightning or acid.",
+    likes: "a breath attack, looking like a dragon, being bold", classes: ["Paladin", "Sorcerer", "Fighter", "Barbarian"] },
+  Dwarf: { about: "Short, sturdy and stubborn: tough as stone, hard to poison and able to see in the dark.",
+    likes: "being tough, mountains and mines, never giving up", classes: ["Cleric", "Fighter", "Barbarian", "Paladin"] },
+  Elf: { about: "Graceful, long-lived people with sharp senses, who don't need to sleep: they rest in a trance.",
+    likes: "sharp senses, magic, the forest", classes: ["Ranger", "Wizard", "Rogue", "Druid"] },
+  Gnome: { about: "Small, curious and clever, with a knack for magic and a mind that's hard to trick.",
+    likes: "inventing, curiosity, being small and clever", classes: ["Wizard", "Rogue", "Druid", "Bard"] },
+  Goliath: { about: "Huge mountain folk descended from giants: very strong, and they can grow even bigger.",
+    likes: "being big and strong, climbing, challenges", classes: ["Barbarian", "Fighter", "Paladin", "Cleric"] },
+  Halfling: { about: "Small, cheerful and amazingly lucky: they can reroll a 1 and slip past bigger creatures.",
+    likes: "luck, being small and sneaky, good food", classes: ["Rogue", "Bard", "Ranger", "Monk"] },
+  Human: { about: "Found everywhere and good at everything: humans learn fast and get an extra skill and talent.",
+    likes: "being flexible, any class, a classic hero", classes: ["Fighter", "Cleric", "Wizard", "Paladin"] },
+  Orc: { about: "Strong, determined people who can push on when badly hurt and dash across the battlefield.",
+    likes: "strength, never going down, speed in a fight", classes: ["Barbarian", "Fighter", "Ranger", "Paladin"] },
+  Tiefling: { about: "People touched by fiendish magic, with horns and a tail, who know a few spells from birth.",
+    likes: "a bit of magic, standing out, a mysterious past", classes: ["Warlock", "Sorcerer", "Bard", "Rogue"] }
+};
+
+// THE QUICK HERO: "How do you want to play?" -> a whole character.
+// Each answer picks a class, a background, a species and the skills to choose first.
+const PLAY_STYLES = [
+  { key: "smash", label: "💪 Hit hard up close", className: "Barbarian", background: "Soldier", species: "Goliath",
+    skills: ["Athletics", "Perception", "Intimidation", "Survival"] },
+  { key: "knight", label: "🛡️ Wear armour and protect my friends", className: "Fighter", background: "Soldier", species: "Human",
+    skills: ["Perception", "Athletics", "Insight", "Survival"] },
+  { key: "holy", label: "⚔️ A holy knight with healing powers", className: "Paladin", background: "Acolyte", species: "Dragonborn",
+    skills: ["Athletics", "Persuasion", "Insight", "Medicine"] },
+  { key: "archer", label: "🏹 Shoot from far away and explore the wild", className: "Ranger", background: "Soldier", species: "Elf",
+    skills: ["Stealth", "Survival", "Perception", "Nature"] },
+  { key: "sneak", label: "🗡️ Sneak, pick locks and strike from the shadows", className: "Rogue", background: "Criminal", species: "Halfling",
+    skills: ["Perception", "Acrobatics", "Investigation", "Deception", "Insight"] },
+  { key: "fists", label: "🥋 Super fast kung-fu moves", className: "Monk", background: "Criminal", species: "Elf",
+    skills: ["Acrobatics", "Insight", "Perception"] },
+  { key: "blast", label: "🔥 Cast big, flashy spells", className: "Sorcerer", background: "Acolyte", species: "Tiefling",
+    skills: ["Arcana", "Persuasion", "Insight", "Deception"] },
+  { key: "spellbook", label: "📖 Know LOTS of spells and be the clever one", className: "Wizard", background: "Sage", species: "Gnome",
+    skills: ["Investigation", "Insight", "Medicine", "Religion"] },
+  { key: "pact", label: "🌑 Mysterious powers from a secret bargain", className: "Warlock", background: "Acolyte", species: "Tiefling",
+    skills: ["Deception", "Intimidation", "Investigation", "Arcana"] },
+  { key: "heal", label: "✨ Heal and protect with holy magic", className: "Cleric", background: "Acolyte", species: "Dwarf",
+    skills: ["Medicine", "Persuasion", "Insight", "History"] },
+  { key: "nature", label: "🐺 Nature magic, and turn into animals", className: "Druid", background: "Sage", species: "Elf",
+    skills: ["Nature", "Animal Handling", "Perception", "Survival"] },
+  { key: "music", label: "🎵 Talk, sing and help my friends with magic", className: "Bard", background: "Acolyte", species: "Halfling",
+    skills: ["Persuasion", "Performance", "Insight", "Deception", "Perception"] }
+];
+// "What's your hero like?" can swap the species for one that fits the class AND the feel.
+const HERO_FEELS = [
+  { key: "any", label: "🎲 Surprise me (the best fit)" },
+  { key: "big", label: "🏔️ Big and strong", species: ["Goliath", "Orc", "Dragonborn", "Dwarf"] },
+  { key: "small", label: "🍀 Small and quick", species: ["Halfling", "Gnome"] },
+  { key: "magic", label: "🌙 Mysterious and magical", species: ["Tiefling", "Elf", "Dragonborn"] },
+  { key: "classic", label: "🙂 A classic hero", species: ["Human", "Elf", "Dwarf"] }
+];
+// Name ideas for each species (original, for the 🎲 button)
+const HERO_NAMES = {
+  Dragonborn: ["Kava Emberscale", "Torrin Ashwing", "Mira Brightclaw", "Drax Stormhide"],
+  Dwarf: ["Thora Ironfist", "Brom Stonebeard", "Hilda Deepdelver", "Durn Coppervein"],
+  Elf: ["Elowen Leafsong", "Thalion Starwhisper", "Nyra Moonbrook", "Aelar Swiftbow"],
+  Gnome: ["Pip Gearwhistle", "Nim Tinkerspark", "Bimble Quickwit", "Fizz Copperpot"],
+  Goliath: ["Kuri Stonehorn", "Agar Skyreach", "Vala Peakstrider", "Thane Boulderborn"],
+  Halfling: ["Rosie Underbough", "Milo Tealeaf", "Tansy Goodbarrel", "Finn Brightfoot"],
+  Human: ["Rowan Hale", "Clara Westwood", "Tomas Reed", "Ada Blackthorn"],
+  Orc: ["Grakka Ironjaw", "Ulma Swiftaxe", "Dorn Redtusk", "Shara Bonecrusher"],
+  Tiefling: ["Vex Ashgrove", "Nyx Emberly", "Zariel Thorn", "Lilith Duskmoor"]
+};
+// The quick hero's choices, from the two answers. Returns { className, background, species, skills }.
+function suggestHero(styleKey, feelKey) {
+  const style = PLAY_STYLES.find(function (s) { return s.key === styleKey; }) || PLAY_STYLES[1];
+  const feel = HERO_FEELS.find(function (f) { return f.key === feelKey; });
+  let species = style.species;
+  if (feel && feel.species) {
+    // The first species that fits this feel AND is recommended for the class; otherwise the feel's first.
+    const good = (CLASS_GUIDE[style.className] || {}).species || [];
+    species = feel.species.find(function (sp) { return good.includes(sp); }) || feel.species[0];
+  }
+  return { className: style.className, background: style.background, species: species, skills: style.skills };
+}
+
 const SPECIES_ITEM_IDEAS = {
   Dragonborn: ["{N}'s Scale of the Ancestors", "Wondrous item", [["resist", "Fire"], ["saves"]], "A single great scale from an ancestor, polished like a mirror"],
   Dwarf:      ["{N}'s Rune Hammer", "Weapon", [["weapon"], ["returning"]], "A stout hammer carved with glowing dwarven runes"],

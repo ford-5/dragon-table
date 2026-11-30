@@ -35,6 +35,7 @@
       <p class="hint">Every player can create their own character. Click one to open their sheet.</p>
       <ul id="roster" class="roster-list"></ul>
       <button onclick="startCreator()">✨ Create a new character</button>
+      <button onclick="startCreator(); showQuickHero(true)">⚡ Quick hero (answer 2 questions)</button>
     </div>
   </section>
 
@@ -44,6 +45,24 @@
   <section id="creatorView" class="hidden">
     <!-- Shown when the page was opened with a guide level (beginner / intermediate / advanced) -->
     <p id="guideBanner" class="guide-banner hidden"></p>
+
+    <!-- ⚡ QUICK HERO: answer two questions and the whole character is made for you -->
+    <div class="panel quick-hero" id="quickHero">
+      <h2>⚡ Quick hero</h2>
+      <p class="hint">Don't want to choose everything? Answer two questions and your hero is made for you, by the rules. You can change anything later.</p>
+      <button class="small-button" id="quickHeroToggle" onclick="showQuickHero()">⚡ Make one for me</button>
+      <div id="quickHeroForm" class="hidden">
+        <h3 class="section-label">1. How do you want to play?</h3>
+        <div id="quickStyles" class="quick-choices"></div>
+        <h3 class="section-label">2. What's your hero like?</h3>
+        <div id="quickFeels" class="quick-choices"></div>
+        <h3 class="section-label">3. A name (or leave it empty for one we pick)</h3>
+        <input id="quickName" type="text" class="wide-input" maxlength="40" placeholder="e.g. Thora Ironfist">
+        <p id="quickPreview" class="info-box"></p>
+        <button id="quickMake" onclick="makeQuickHero()" disabled>⚡ Make my hero</button>
+        <p id="quickError" class="chat-error hidden"></p>
+      </div>
+    </div>
     <div class="panel creator-step" data-step="name">
       <h2>1. Who are you?</h2>
       <div class="sheet-grid">
@@ -54,6 +73,7 @@
 
     <div class="panel creator-step" data-step="class">
       <h2>2. Choose a class</h2>
+      <p class="hint">💡 New to the game? Fighter, Barbarian, Ranger and Rogue are the easiest to play.</p>
       <select id="newClass"></select>
       <div id="classInfo" class="info-box"></div>
     </div>
@@ -519,7 +539,109 @@
       }
     }
 
+    // One line in a class/species info box: a bold label, then the text (all textContent)
+    function guideLine(box, label, text, big) {
+      const line = document.createElement("p");
+      line.className = big ? "guide-about" : "guide-line";
+      if (label) line.append(Object.assign(document.createElement("strong"), { textContent: label }));
+      line.append(document.createTextNode(text));
+      box.append(line);
+    }
+
+    // =====================================================================
+    // ⚡ QUICK HERO: two answers -> a finished character (rules.js suggestHero)
+    // =====================================================================
+    let quickStyle = "", quickFeel = "any";
+    function showQuickHero(open) {
+      const form = document.getElementById("quickHeroForm");
+      const show = open === true ? true : form.classList.contains("hidden");
+      form.classList.toggle("hidden", !show);
+      document.getElementById("quickHeroToggle").classList.toggle("hidden", show);
+      if (show) {
+        renderQuickChoices();
+        document.getElementById("quickHero").scrollIntoView({ block: "start" });
+      }
+    }
+    function renderQuickChoices() {
+      const styles = document.getElementById("quickStyles");
+      styles.innerHTML = "";
+      for (const style of PLAY_STYLES) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "small-button quick-choice" + (quickStyle === style.key ? " picked" : "");
+        button.textContent = style.label;
+        button.addEventListener("click", function () { quickStyle = style.key; renderQuickChoices(); });
+        styles.append(button);
+      }
+      const feels = document.getElementById("quickFeels");
+      feels.innerHTML = "";
+      for (const feel of HERO_FEELS) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "small-button quick-choice" + (quickFeel === feel.key ? " picked" : "");
+        button.textContent = feel.label;
+        button.addEventListener("click", function () { quickFeel = feel.key; renderQuickChoices(); });
+        feels.append(button);
+      }
+      const preview = document.getElementById("quickPreview");
+      document.getElementById("quickMake").disabled = !quickStyle;
+      if (!quickStyle) { preview.textContent = "Pick how you want to play, and you'll see your hero here."; return; }
+      const pick = suggestHero(quickStyle, quickFeel);
+      preview.innerHTML = "";
+      guideLine(preview, "Your hero: ", "a " + pick.species + " " + pick.className + " (" + pick.background + " background)", true);
+      guideLine(preview, "", CLASS_GUIDE[pick.className].about);
+      guideLine(preview, "", SPECIES_GUIDE[pick.species].about);
+    }
+    function makeQuickHero() {
+      if (!quickStyle) return;
+      const pick = suggestHero(quickStyle, quickFeel);
+      const error = document.getElementById("quickError");
+      error.classList.add("hidden");
+      // Fill in every step, exactly as if the player had chosen it
+      let name = document.getElementById("quickName").value.trim();
+      if (!name) {
+        const names = HERO_NAMES[pick.species] || HERO_NAMES.Human;
+        name = names[Math.floor(Math.random() * names.length)];
+      }
+      document.getElementById("newName").value = name;
+      document.getElementById("useSecondClass").checked = false;
+      // Set each choice AND tell the page it changed, exactly like a player picking it
+      // (so the background's +2/+1 boxes and the skill lists update too)
+      for (const [id, value] of [["newClass", pick.className], ["newSpecies", pick.species], ["newBackground", pick.background]]) {
+        document.getElementById(id).value = value;
+        document.getElementById(id).dispatchEvent(new Event("change"));
+      }
+      resetNewItem();
+      draft.chosenSkills = { class: [], species: [], multiclass: [] };
+      useStandardArray();   // the numbers go where this class needs them most (and the background bonus too)
+      // Skills: the play style's favourites first, then whatever's left in each list
+      const taken = getBackgroundSkills().slice();
+      for (const group of getSkillGroups()) {
+        const wanted = pick.skills.concat(group.options);
+        for (const skill of wanted) {
+          if (draft.chosenSkills[group.key].length >= group.count) break;
+          if (group.options.includes(skill) && !taken.includes(skill)) {
+            draft.chosenSkills[group.key].push(skill);
+            taken.push(skill);
+          }
+        }
+      }
+      updateCreator();
+      const problems = getCreatorProblems();
+      if (problems.length) {
+        error.textContent = "Almost! " + problems.join(" ");
+        error.classList.remove("hidden");
+        return;
+      }
+      createCharacter();   // saves the hero and opens their sheet
+    }
+
     function startCreator() {
+      quickStyle = "";
+      quickFeel = "any";
+      document.getElementById("quickHeroForm").classList.add("hidden");
+      document.getElementById("quickHeroToggle").classList.remove("hidden");
+      document.getElementById("quickName").value = "";
       draft = {
         method: "pool",                      // "pool" = hand out a list of numbers; "pointbuy" = spend points
         pointBuy: startingPointBuy(),
@@ -1006,13 +1128,25 @@
     // ---------- Showing it all ----------
     function renderInfoBoxes() {
       const charClass = chosenClass();
-      document.getElementById("classInfo").textContent = charClass
-        ? "Hit die: d" + charClass.hitDie +
+      const classBox = document.getElementById("classInfo");
+      classBox.innerHTML = "";
+      if (charClass) {
+        const guide = CLASS_GUIDE[charClass.name];
+        if (guide) {
+          guideLine(classBox, "", guide.about, true);
+          guideLine(classBox, "👍 Pick it if you like: ", guide.likes);
+          guideLine(classBox, "⭐ How easy to play: ", guide.difficulty);
+          guideLine(classBox, "🧬 Great species for it: ", guide.species.join(", "));
+          guideLine(classBox, "💡 Tip: ", guide.tip);
+        }
+        guideLine(classBox, "📜 Rules: ", "Hit die d" + charClass.hitDie +
           " · Main ability: " + describePrimary(charClass) +
           " · Saving throws: " + charClass.saves.map(abilityName).join(", ") +
           " · Skills: choose " + charClass.skillCount +
-          " · Level 1 features: " + charClass.features.join(", ")
-        : "Pick a class to see its details.";
+          " · Level 1 features: " + charClass.features.join(", "));
+      } else {
+        classBox.textContent = "Pick a class to see what it's like.";
+      }
 
       document.getElementById("secondClassArea").classList.toggle("hidden", !wantsSecondClass());
       const second = chosenSecondClass();
@@ -1024,9 +1158,24 @@
         : "Pick a second class to see what it needs.";
 
       const species = chosenSpecies();
-      document.getElementById("speciesInfo").textContent = species
-        ? "Size: " + species.size + " · Speed: " + species.speed + " ft · Traits: " + species.traits.join(", ")
-        : "Pick a species to see its details.";
+      const speciesBox = document.getElementById("speciesInfo");
+      speciesBox.innerHTML = "";
+      const classGuide = charClass ? CLASS_GUIDE[charClass.name] : null;
+      if (species) {
+        const guide = SPECIES_GUIDE[species.name];
+        if (guide) {
+          guideLine(speciesBox, "", guide.about, true);
+          guideLine(speciesBox, "👍 Pick it if you like: ", guide.likes);
+          guideLine(speciesBox, "⚔️ Great classes for it: ", guide.classes.join(", "));
+        }
+        if (classGuide && classGuide.species.includes(species.name)) guideLine(speciesBox, "✅ ", "A great match for your " + charClass.name + "!");
+        guideLine(speciesBox, "📜 Rules: ", "Size: " + species.size + " · Speed: " + species.speed + " ft · Traits: " + species.traits.join(", "));
+      } else {
+        speciesBox.textContent = "Pick a species to see what it's like.";
+      }
+      if (classGuide && !(species && classGuide.species.includes(species.name))) {
+        guideLine(speciesBox, "💡 Recommended for a " + charClass.name + ": ", classGuide.species.join(", "));
+      }
 
       const background = chosenBackground();
       document.getElementById("backgroundInfo").textContent = background

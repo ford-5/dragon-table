@@ -220,3 +220,6 @@ join.html step 2 "Your username": required before joining (DragonInbox.setUserna
 
 ### Problem reports (2026-11-30)
 feedback.js: the link is now "💬 Report a problem or an idea"; tapping shows 4 kinds (broken, confusing, idea, love). Choosing one counts reports, report-<kind>, report-page-<page>, reports-<day> with DragonCount, then opens the Google Form pre-filled with the page. am.html "📮 Problem reports": bar charts by kind, by page and for the last 7 days (asks one key at a time, 350 ms apart, because Abacus allows ~30 requests per 10 s), plus a link to Google Forms. Errors on this device also show as a bar chart.
+
+### Class/species guide and Quick hero (2026-11-30)
+rules.js CLASS_GUIDE (about, likes, difficulty, good species, tip), SPECIES_GUIDE (about, likes, good classes), PLAY_STYLES (12 "how do you want to play?" answers -> class, background, species, favourite skills), HERO_FEELS, HERO_NAMES, suggestHero(style, feel). character.html: class and species info boxes show the guide plus "Recommended for a <class>" and "A great match"; "⚡ Quick hero" panel (also a roster button) fills every creator step by firing the same change events a player would, picks skills, then createCharacter(). Tested: all 12 styles x 5 feels make a valid hero.

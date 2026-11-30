@@ -4069,3 +4069,9 @@ body.book-open {
 .am-bar { background: #c9a227; height: 100%; border-radius: 6px; min-width: 2px; }
 .am-chart-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .am-chart > .hint { grid-column: 1 / -1; }
+
+/* Character creator: class/species guide lines and the quick hero (character.html) */
+.guide-about { font-size: 1.05em; margin: 0 0 6px; }
+.guide-line { margin: 3px 0; }
+.quick-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.quick-choice.picked { background-color: #c9a227; color: #2b1d14; }

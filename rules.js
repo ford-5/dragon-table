@@ -863,7 +863,20 @@ const ITEM_CATALOG = [
   ["Gauntlets of the Storm Giant", "Wondrous item", [["weapon"], ["resist", "Thunder"], ["skill", "Athletics"]], "Huge blue gauntlets that crackle with tiny lightning", "Barbarians and fighters"],
   ["Mirror of the Moon", "Wondrous item", [["spell1", "Faerie Fire"], ["darkvision"], ["resist", "Necrotic"]], "A silver mirror that shows only moonlight", "Night watchers and ghost hunters"],
   ["Boots of the Wind Walker", "Wondrous item", [["stride"], ["climb"], ["spell2", "Misty Step"], ["skill", "Acrobatics"]], "Feather-light boots that leave no footprints", "Monks and scouts"],
-  ["Amulet of the Hundred Lives", "Wondrous item", [["saves"], ["heal"], ["resist", "Poison"]], "A gold amulet with a hundred tiny hearts engraved on it", "Heroes who want to come home"]
+  ["Amulet of the Hundred Lives", "Wondrous item", [["saves"], ["heal"], ["resist", "Poison"]], "A gold amulet with a hundred tiny hearts engraved on it", "Heroes who want to come home"],
+  // Batch 4 (auto mode): keepsakes from the starter adventures
+  ["Brightscale's Copper Scale", "Wondrous item", [["resist", "Acid"], ["skill", "Persuasion"]], "A copper dragon scale that's always warm and slightly giggly", "Friends of The Dragon Egg"],
+  ["Professor Pickwick's Compass", "Wondrous item", [["skill", "Survival"], ["trinket", "Always points to the nearest water"]], "A battered brass compass with a dinosaur scratched on the lid", "Explorers of The Lost Valley"],
+  ["Elsie's Silver Locket", "Wondrous item", [["resist", "Necrotic"], ["saves"]], "A silver locket with a tiny painted portrait inside", "Heroes of Greywater Manor"],
+  ["Snikket's Tin Crown", "Wondrous item", [["resist", "Cold"], ["trinket", "Makes kobolds bow to you (mostly as a joke)"]], "A battered tin pot, worn as a crown", "Veterans of The Frozen Dragon"],
+  ["Grumblegut's Riddle Stone", "Wondrous item", [["skill", "Investigation"], ["trinket", "Whispers a riddle when you're bored"]], "A smooth grey pebble with a question mark scratched on it", "Riddle lovers"],
+  ["The Moon Pearl's Twin", "Wondrous item", [["water"], ["light"], ["telepathy"]], "A pearl that glows like a little full moon", "Friends of the merfolk"],
+  ["Juniper's Spare Robe", "Wondrous item", [["resist", "Fire"], ["trinket", "Sparks harmlessly when you sneeze"]], "A slightly singed purple robe, fireproof (mostly)", "Survivors of The Fire Portal"],
+  ["Mortimer's Unfrogging Draught", "Potion or scroll", [["trinket", "Undoes being turned into an animal, once"], ["heal"]], "A bottle of bright blue potion. NOT the green one.", "Anyone who might get frogged"],
+  ["Varga's Saucepan Crown", "Wondrous item", [["skill", "Animal Handling"], ["trinket", "Rats think you're royalty"]], "A bent saucepan with a purple velvet lining", "Heroes of The Rat King"],
+  ["The Queen's Gold Honey Jar", "Wondrous item", [["heal"], ["trinket", "Never runs out of honey"]], "A small golden jar of honey with a bee painted on the lid", "Friends of Beeton"],
+  ["Jasper's Juggling Balls", "Wondrous item", [["skill", "Performance"], ["skill2", ""], ["trinket", "Always come back to your hands"]], "Three colourful balls with tiny bells inside", "Jesters and show-offs"],
+  ["Skyclaw's Golden Feather", "Wondrous item", [["stride"], ["skill", "Perception"]], "A golden griffon feather as long as your arm", "Friends of The Caged Griffon"]
 ];
 // The shelf, as items ready to buy (the "skill2" placeholder above is just a second skill pick)
 function readyMadeItems() {

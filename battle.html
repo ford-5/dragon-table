@@ -730,7 +730,8 @@
       }
       for (const k in light) {
         const [x, y] = k.split(",").map(Number);
-        pen.fillStyle = { dim: "rgba(30,20,60,0.35)", dark: "rgba(5,3,14,0.6)", bright: "rgba(255,220,110,0.45)" }[light[k]] || "transparent";
+        const level = mapShadeAt(light[k], entry.saved ? entry.saved.time : entry.time);
+        pen.fillStyle = ["transparent", "rgba(0,0,0,0.28)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.82)"][level];
         pen.fillRect(x * px, y * px, px, px);
       }
       return canvas;

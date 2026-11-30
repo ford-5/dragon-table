@@ -41,7 +41,7 @@ Pages should **calculate** from the rules (modifiers, proficiency, HP, AC, saves
 - Visible wording: **Game Master / GM** (not "Dungeon Master/DM"), and no "D&D" / "Dungeons & Dragons" on public pages (trademarks). "Compatible with fifth edition" and the exact SRD 5.2.1 attribution are required and already in the footers. File names (`dm.html`...) and saved-data keys still say dm on purpose.
 
 ## The user's design style (from their own drawing, 2026-11-27)
-Game screens follow the user's sketch: **books down both edges** (pull one out, read it, put it back), the most-used tools on top (obstacles), the **players' cards with AC and HP in initiative order** that stay put when the middle changes, the **map big in the middle**, and **automatic damage** underneath. Everything else stays as it was. Use this layout for new play screens too.
+Game screens follow the user's sketch (the player's fight screen too: voice on top, abilities/bonus actions left, map middle, weapons/spells right): **books down both edges** (pull one out, read it, put it back), the most-used tools on top (obstacles), the **players' cards with AC and HP in initiative order** that stay put when the middle changes, the **map big in the middle**, and **automatic damage** underneath. Everything else stays as it was. Use this layout for new play screens too.
 
 ## Where things are (one line each; full details in `docs/FEATURES.md`: search it for the file name)
 **Pages**

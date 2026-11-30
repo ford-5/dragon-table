@@ -3852,12 +3852,15 @@ body.book-open {
   text-align: right;
   pointer-events: none;
 }
-.light-dim    { background-color: rgba(30, 20, 60, 0.35); }
-.light-dark   { background-color: rgba(5, 3, 14, 0.62); }
-.light-bright { background-color: rgba(255, 220, 110, 0.3); }
-.solo-light-dim    { box-shadow: inset 0 0 0 999px rgba(30, 20, 60, 0.35); }
-.solo-light-dark   { box-shadow: inset 0 0 0 999px rgba(5, 3, 14, 0.62); }
-.solo-light-bright { box-shadow: inset 0 0 0 999px rgba(255, 220, 110, 0.3); }
+/* Three plain shades (rules.js mapShadeAt): light, dark, really dark */
+.shade-1 { background-color: rgba(0, 0, 0, 0.28); }
+.shade-2 { background-color: rgba(0, 0, 0, 0.55); }
+.shade-3 { background-color: rgba(0, 0, 0, 0.82); }
+.solo-shade-1 { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.28); }
+.solo-shade-2 { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.55); }
+.solo-shade-3 { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.82); }
+/* The GM's own map: a thin outline shows where lamps and fires are (players just see no shade) */
+.map-light.gm-lit { box-shadow: inset 0 0 0 2px rgba(255, 220, 110, 0.6); }
 
 /* Player quick actions: what's left this turn, and bonus actions marked */
 .quick-left {
@@ -3928,3 +3931,76 @@ body.book-open {
   overflow-y: auto;
   text-align: left;
 }
+
+/* The little shade key under the player's map */
+.shade-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  vertical-align: middle;
+  border: 1px solid #8a7a66;
+  border-radius: 3px;
+}
+.shade-key { list-style: none; }
+
+/* =====================================================================
+   THE PLAYER'S FIGHT SCREEN (join.html), like the user's drawing:
+   voice chat on top · abilities left · map in the middle · weapons and spells right
+   ===================================================================== */
+.fight-layout {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 2.3fr) minmax(210px, 1fr);
+  grid-template-areas:
+    "top top top"
+    "left mid right";
+  gap: 10px;
+  align-items: start;
+  margin-bottom: 12px;
+}
+.fight-top { grid-area: top; }
+.fight-left { grid-area: left; }
+.fight-mid { grid-area: mid; min-width: 0; }
+.fight-right { grid-area: right; }
+.fight-side {
+  max-height: 82vh;
+  overflow-y: auto;
+  padding: 8px;
+  border: 2px solid #9b7fd1;
+  border-radius: 10px;
+  background-color: #1f1729;
+  text-align: left;
+}
+.fight-side .section-label { margin: 10px 0 6px; }
+.fight-side .sheet-cards,
+.fight-cards { grid-template-columns: 1fr; }
+.fight-abilities { grid-template-columns: repeat(3, 1fr); }
+.fight-hero p { margin: 4px 0 0; }
+.fight-vitals { font-size: 14px; }
+.card-tag {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background-color: #3a2f4d;
+  white-space: nowrap;
+}
+.sheet-card.ready { border-color: #6fbf73; }
+.sheet-card.too-far { opacity: 0.6; }
+.card-why { display: block; }
+.fight-item { margin-top: 8px; }
+.fight-features p { margin: 4px 0; }
+/* Voice chat placeholder: hidden once the GM's voice chat box shows */
+.fight-top #voiceBox:not(.hidden) + #voiceWaiting { display: none; }
+.voice-waiting { margin: 0 0 8px; }
+/* On the fight screen, the cards on both sides ARE the one-tap buttons: keep only "End my turn" */
+.fight-layout #quickActions .quick-action:not(.end-turn) { display: none; }
+/* Phones and narrow screens: voice, map, then abilities, then weapons and spells */
+@media (max-width: 900px) {
+  .fight-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "top" "mid" "left" "right";
+  }
+  .fight-side { max-height: none; }
+}
+.fight-side .sheet-card-top { flex-wrap: wrap; gap: 4px; }
+.fight-side .sheet-card { min-width: 0; }

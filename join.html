@@ -64,12 +64,23 @@
     <div class="player-layout">
       <nav class="book-edge" id="leftBooks" aria-label="Books"></nav>
       <div class="player-center">
+    <!-- THE FIGHT SCREEN (once the GM shares the battle map), like the user's drawing:
+         voice chat with the GM on top, abilities and bonus actions on the left,
+         the map in the middle, spells and weapons on the right. join.html moves the
+         voice, turn order, map and damage boxes in here (applyFightLayout). -->
+    <div id="fightLayout" class="fight-layout hidden">
+      <div id="fightTop" class="fight-top"></div>
+      <aside id="fightLeft" class="fight-side fight-left" aria-label="Your abilities and bonus actions"></aside>
+      <div id="fightMid" class="fight-mid"></div>
+      <aside id="fightRight" class="fight-side fight-right" aria-label="Your weapons and spells"></aside>
+    </div>
+    <p id="voiceWaiting" class="hint voice-waiting hidden">🎙️ Voice chat with your GM appears up here when your GM turns it on.</p>
     <!-- Combat: appears when the GM starts a fight -->
     <div id="combatBox" class="voice-box hidden">
       <h3 class="section-label" id="combatTitle">⚔️ Turn order</h3>
       <div id="turnOrder" class="turn-cards player-turns"></div>
       <div id="myTurn" class="hidden">
-        <p><strong>🎯 It's your turn!</strong> <span id="quickHint">Tap what you do. Your GM's screen rolls the dice, deals the damage, and the next turn starts.</span></p>
+        <p><strong>🎯 It's your turn!</strong> <span id="quickHint">Tap what you do (on the fight screen: the cards on the left and right). Your GM's screen rolls the dice, deals the damage, and the next turn starts.</span></p>
         <!-- One button per weapon, cantrip, spell and feature. On the battle map, a button
              only lights up when a target is in range (tap a monster on the map to aim at it). -->
         <div id="quickActions" class="quick-actions"></div>
@@ -529,6 +540,7 @@
 
     function renderMySheet() {
       renderItemPowerBox();
+      renderFightSides();
       const box = el("mySheet");
       const hero = selectedHero();
       box.innerHTML = "";
@@ -918,6 +930,15 @@
     try { if (localStorage.getItem("playerView") === "sheet") mainView = "sheet"; } catch (error) { /* map */ }
     function applyMainView() {
       const hasMap = sharedMap !== null;
+      applyFightLayout(hasMap);
+      if (hasMap) {
+        // The fight screen shows the map AND your abilities, weapons and spells at once
+        el("viewSwitch").classList.add("hidden");
+        el("mapBox").classList.remove("hidden");
+        el("mySheet").classList.toggle("hidden", !showWholeSheet);
+        renderFightSides();
+        return;
+      }
       el("viewSwitch").classList.toggle("hidden", !hasMap);
       el("mapBox").classList.toggle("hidden", !hasMap || mainView !== "map");
       el("mySheet").classList.toggle("hidden", hasMap && mainView !== "sheet");
@@ -926,6 +947,167 @@
       el("viewMapBtn").setAttribute("aria-selected", String(mainView === "map"));
       el("viewSheetBtn").setAttribute("aria-selected", String(mainView === "sheet"));
     }
+    // ---------- The fight screen layout ----------
+    let fightOn = false;
+    let showWholeSheet = false;   // "📜 My whole sheet" under the fight screen
+    const FIGHT_PARTS = ["voiceBox", "voiceWaiting", "combatBox", "mapBox", "damageStrip"];
+    const homes = {};             // where each part lives on the normal page
+    for (const id of FIGHT_PARTS) {
+      homes[id] = document.createComment(" home of " + id + " ");
+      el(id).before(homes[id]);
+    }
+    function applyFightLayout(on) {
+      if (on === fightOn) return;
+      fightOn = on;
+      el("fightLayout").classList.toggle("hidden", !on);
+      if (on) {
+        el("fightTop").append(el("voiceBox"), el("voiceWaiting"), el("combatBox"));
+        el("fightMid").append(el("mapBox"), el("damageStrip"));
+      } else {
+        for (const id of FIGHT_PARTS) homes[id].after(el(id));
+      }
+      el("voiceWaiting").classList.toggle("hidden", !on);
+    }
+
+    // The two sides of the fight screen, built from your hero's sheet.
+    // Every card has a button: on your turn it goes straight to your GM's screen
+    // (which rolls it and deals the damage); out of range, it says why and waits.
+    function renderFightSides() {
+      if (!fightOn) return;
+      const left = el("fightLeft"), right = el("fightRight");
+      left.innerHTML = "";
+      right.innerHTML = "";
+      const hero = selectedHero();
+      if (!hero) return;
+      const profile = makeCombatProfile(hero);
+      const actions = heroActions(profile, combat && combat.state ? combat.state : undefined);
+      const maxHp = getMaxHp(hero);
+      const hp = Math.min(hero.hp === undefined ? maxHp : hero.hp, maxHp);
+
+      // Range and "still have it this turn" for every card (the same check as the one-tap buttons)
+      const myTurnNow = combat && combat.order.length && combat.yourTurn;
+      const usableNow = myTurnNow ? myActions() : [];
+      const mark = function (card, action) {
+        if (!myTurnNow) return card;
+        const live = usableNow.find(function (a) { return a.key === action.key; });
+        const plan = live ? quickPlan(live) : null;
+        if (live && plan && !plan.ok) {
+          card.classList.add("too-far");
+          card.append(sheetEl("span", "hint card-why", "⚠️ " + plan.reason));
+          const b = card.querySelector(".sheet-use");
+          if (b) b.disabled = true;
+        } else if (live) {
+          card.classList.add("ready");
+        }
+        return card;
+      };
+      const tag = function (action) {
+        return action.bonus ? "⚡ Bonus action" : action.free ? "🆓 Free" : action.kind === "spell" && action.spell.time && !/^Action/i.test(action.spell.time) ? "⏱️ " + action.spell.time : "🎯 Action";
+      };
+
+      // ===== LEFT: who you are, your ability scores, your abilities and bonus actions =====
+      const head = sheetEl("div", "fight-hero");
+      head.append(sheetEl("strong", "", hero.name),
+        sheetEl("span", "hint", " Level " + hero.level + " " + classSummary(hero)),
+        sheetEl("p", "fight-vitals", "❤️ " + hp + "/" + maxHp + " HP · 🛡️ AC " + getAc(hero) + " · 👣 " + getSpeed(hero) + " ft"));
+      left.append(head);
+
+      left.append(sheetEl("h3", "section-label", "💪 Ability scores"));
+      const abilities = sheetEl("div", "sheet-abilities fight-abilities");
+      for (const a of ABILITIES) {
+        const score = getAbilityScore(hero, a.key);
+        const b = sheetEl("button", "ability-tile");
+        b.append(sheetEl("span", "ability-tile-name", a.name.slice(0, 3).toUpperCase()), sheetEl("span", "ability-tile-mod", formatBonus(getModifier(score))),
+                 sheetEl("span", "ability-tile-score", score + " · save " + formatBonus(getSaveBonus(hero, a.key))));
+        b.title = "Roll a " + a.name + " check";
+        b.addEventListener("click", function () {
+          sendCheck(hero, getCheckList(hero).find(function (e) { return e.label === a.name + " check"; }));
+        });
+        abilities.append(b);
+      }
+      left.append(abilities);
+
+      left.append(sheetEl("h3", "section-label", "⚡ Abilities & bonus actions"));
+      if (combat && combat.order.length) {
+        left.append(sheetEl("p", "hint", combat.yourTurn
+          ? "Action: " + (combat.canAct ? "✅ free" : "used") + " · Bonus action: " + (combat.canBonus ? "✅ free" : "used")
+          : "⏳ Wait for your turn: your card lights up on top."));
+      }
+      const features = actions.filter(function (a) { return a.kind === "feature"; });
+      // Bonus actions first, then the actions everyone has (Dash, Dodge...)
+      features.sort(function (a, b) { return (b.bonus ? 1 : 0) - (a.bonus ? 1 : 0); });
+      const featureCards = sheetEl("div", "sheet-cards fight-cards");
+      for (const action of features) {
+        // "💚 Second Wind (bonus action: heal 1d10+1, 2 left)" → what it does, in words
+        const words = action.label.replace(/^\S+\s/, "").replace(/^[^(]*\(/, "").replace(/\)\s*$/, "");
+        const card = actionCard(action, words);
+        card.querySelector(".sheet-card-top").append(sheetEl("span", "card-tag", tag(action)));
+        featureCards.append(mark(card, action));
+      }
+      left.append(featureCards);
+
+      if (hero.specialItem && hero.specialItem.name) {
+        const item = sheetEl("div", "sheet-card fight-item");
+        item.append(sheetEl("strong", "", "✨ " + hero.specialItem.name));
+        item.append(sheetEl("span", "hint", hero.specialItem.powers || "Ask your GM what it can do."));
+        left.append(item);
+      }
+
+      // What your class features do (from the rules), folded away
+      const what = sheetEl("details", "fight-features");
+      what.append(sheetEl("summary", "section-label", "📖 What your hero can do"));
+      for (const group of getClassFeatures(hero)) {
+        for (const f of group.features) {
+          const line = sheetEl("p", "hint");
+          line.append(sheetEl("strong", "", f[1] + ": "), document.createTextNode(f[2]));
+          what.append(line);
+        }
+      }
+      left.append(what);
+
+      const whole = sheetEl("button", "small-button", showWholeSheet ? "📜 Hide my whole sheet" : "📜 My whole sheet (skills, gear)");
+      whole.addEventListener("click", function () {
+        showWholeSheet = !showWholeSheet;
+        el("mySheet").classList.toggle("hidden", !showWholeSheet);
+        if (showWholeSheet) el("mySheet").scrollIntoView({ behavior: "smooth", block: "start" });
+        renderFightSides();
+      });
+      left.append(whole);
+
+      // ===== RIGHT: weapons, then spells by level with the slots left =====
+      right.append(sheetEl("h3", "section-label", "⚔️ Weapons"));
+      const weaponCards = sheetEl("div", "sheet-cards fight-cards");
+      for (const action of actions.filter(function (a) { return a.kind === "weapon"; })) {
+        const card = actionCard(action, null);
+        card.querySelector(".sheet-card-top").append(sheetEl("span", "card-tag", tag(action)));
+        weaponCards.append(mark(card, action));
+      }
+      if (!weaponCards.children.length) weaponCards.append(sheetEl("p", "hint", "No weapons on your sheet."));
+      right.append(weaponCards);
+
+      const spellActions = actions.filter(function (a) { return a.kind === "spell"; });
+      if (spellActions.length) {
+        right.append(sheetEl("h3", "section-label", "✨ Spells"));
+        const slots = getSpellSlotsLeft(hero), totals = getSpellSlotTotals(hero);
+        const slotText = totals.map(function (t, i) { return t ? "Lv " + (i + 1) + " " + "●".repeat(slots[i]) + "○".repeat(t - slots[i]) : ""; }).filter(Boolean);
+        const pact = getPactSlots(hero);
+        if (pact) slotText.push("Pact " + "●".repeat(getPactSlotsLeft(hero)) + "○".repeat(pact.count - getPactSlotsLeft(hero)));
+        if (slotText.length) right.append(sheetEl("p", "sheet-slots", "🔮 " + slotText.join("  ")));
+        for (let level = 0; level <= 9; level++) {
+          const here = spellActions.filter(function (a) { return a.spell.level === level; });
+          if (!here.length) continue;
+          right.append(sheetEl("p", "sheet-spell-level", level === 0 ? "Cantrips (free, any time)" : "Level " + level));
+          const row = sheetEl("div", "sheet-cards fight-cards");
+          for (const a of here) {
+            const card = actionCard(a, null, a.spell);
+            card.querySelector(".sheet-card-top").append(sheetEl("span", "card-tag", tag(a)));
+            row.append(mark(card, a));
+          }
+          right.append(row);
+        }
+      }
+    }
+
     function setMainView(view) {
       mainView = view;
       try { localStorage.setItem("playerView", view); } catch (error) { /* fine */ }
@@ -1008,13 +1190,15 @@
     }
 
     // The light on the square my token stands on: "dim", "dark", "bright" or "" (none / no map)
+    // How dark it is where my token stands: 0 (normal) to 3 (pitch black)
     function myLightSpot() {
-      if (!sharedMap || !sharedMap.map || !sharedMap.map.light) return "";
+      if (!sharedMap || !sharedMap.map) return 0;
       const mine = sharedMap.map.tokens.find(function (t) { return t.side === "hero" && t.name === sharedMap.you; });
-      return mine ? (sharedMap.map.light[mine.x + "," + mine.y] || "") : "";
+      return mine ? mapShadeAt((sharedMap.map.light || {})[mine.x + "," + mine.y], sharedMap.map.time) : 0;
     }
 
     function renderQuickActions() {
+      renderFightSides();   // the fight screen's cards light up the same way
       const box = el("quickActions");
       if (!box) return;
       box.innerHTML = "";
@@ -1028,7 +1212,7 @@
         (!hasBonus ? "none on your sheet" : combat.canBonus ? "✅ free (⚡ buttons)" : "used");
       box.append(left);
       const spot = myLightSpot();
-      if (spot) box.append(Object.assign(document.createElement("p"), { className: "hint quick-left", textContent: LIGHT_MARKS[spot].here }));
+      if (spot) box.append(Object.assign(document.createElement("p"), { className: "hint quick-left", textContent: SHADE_HERE[spot] }));
       for (const action of myActions()) {
         const plan = quickPlan(action);
         const b = document.createElement("button");
@@ -1271,11 +1455,14 @@
     // =====================================================================
     const TERRAIN_ICONS = { wall: "🧱", tree: "🌳", rubble: "🪨", water: "🌊" };
     const TERRAIN_BLOCKS = ["wall", "tree"];
-    const LIGHT_MARKS = {
-      dim:    { icon: "🌘", name: "Shadow (Dim Light: Lightly Obscured)", here: "🌘 You're standing in shadow: a good spot to Hide, and shadow powers work here." },
-      dark:   { icon: "🌑", name: "Darkness (Heavily Obscured)", here: "🌑 You're in darkness: only Darkvision sees you here, and night powers work." },
-      bright: { icon: "☀️", name: "Bright light, always on", here: "☀️ You're in bright light: day powers work here, but it's hard to hide." }
-    };
+    // Where my token stands: what the shade there means (shade levels from rules.js mapShadeAt)
+    const SHADE_HERE = [
+      "",
+      "▒ You're in shadow (a light shade): a good spot to Hide, and shadow powers work here.",
+      "▓ You're in darkness (a dark shade): only Darkvision sees you here, and night powers work.",
+      "█ You're in pitch black (really dark): nobody can see you without magic, and you can't see either."
+    ];
+    const TIME_WORDS = { day: "☀️ Daytime", dusk: "🌆 Dusk: everything not lit has a light shade", night: "🌙 Night: everything not lit has a dark shade" };
     let sharedMap = null;     // { map (cleaned), canMove, you }
 
     function handleMap(data) {
@@ -1337,18 +1524,21 @@
         board.append(square);
       }
 
-      // Shadows, darkness and always-on light the GM marked
-      for (const key in (map.light || {})) {
-        const [x, y] = key.split(",").map(Number);
-        const mark = LIGHT_MARKS[map.light[key]];
-        if (!mark) continue;
-        const square = document.createElement("div");
-        square.className = "map-light light-" + map.light[key];
-        square.style.left = x * cell + "px";
-        square.style.top = y * cell + "px";
-        square.textContent = mark.icon;
-        square.title = mark.name;
-        board.append(square);
+      // Shadows, darkness and the time of day: three plain shades (rules.js mapShadeAt)
+      const fogged = {};
+      for (const key of map.fog) fogged[key] = true;
+      for (let x = 0; x < map.cols; x++) {
+        for (let y = 0; y < map.rows; y++) {
+          const key = x + "," + y;
+          const level = fogged[key] ? 0 : mapShadeAt((map.light || {})[key], map.time);
+          if (!level) continue;
+          const square = document.createElement("div");
+          square.className = "map-light shade-" + level;
+          square.style.left = x * cell + "px";
+          square.style.top = y * cell + "px";
+          square.title = SHADE_NAMES[level];
+          board.append(square);
+        }
       }
 
       // Fog of war: solid darkness. The GM never sends what's under it.
@@ -1415,6 +1605,16 @@
       // A list of who is where, in words (also easier to read on a small screen).
       const legend = el("mapLegend");
       legend.innerHTML = "";
+      // The shades: what they mean, and the time of day
+      const key = document.createElement("li");
+      key.className = "shade-key";
+      key.append(document.createTextNode((TIME_WORDS[map.time] || TIME_WORDS.day) + " · "));
+      for (let level = 1; level <= 3; level++) {
+        const swatch = document.createElement("span");
+        swatch.className = "shade-swatch shade-" + level;
+        key.append(swatch, document.createTextNode(" " + ["", "shadow", "darkness", "pitch black"][level] + "  "));
+      }
+      legend.append(key);
       for (const token of map.tokens) {
         const li = document.createElement("li");
         const you = token.side === "hero" && token.name === sharedMap.you ? " (you)" : "";

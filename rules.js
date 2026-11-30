@@ -1731,3 +1731,20 @@ function portraitByName(name) {
   const hero = loadCharacters().find(function (c) { return c.name === name; });
   return hero ? heroPortrait(hero) : "";
 }
+
+
+// ---------------------------------------------------------------------
+// VISION AND LIGHT on the battle maps (SRD 5.2.1 "Vision and Light")
+// A square is shown as one of three plain shades, or not shaded at all:
+//   0 = normal, 1 = light shade (a shadow: Dim Light), 2 = dark shade (Darkness),
+//   3 = really dark (pitch black: nothing sees in it without magic).
+// The time of day shades the whole map: dusk = light shade, night = dark shade.
+// A lit square ("bright": a lamp, a fire, a sunbeam) is never shaded.
+// ---------------------------------------------------------------------
+const LIGHT_LEVELS = { bright: 0, dim: 1, dark: 2, black: 3 };
+const TIME_OF_DAY = { day: 0, dusk: 1, night: 2 };
+const SHADE_NAMES = ["Normal light", "Light shade: a shadow (Dim Light)", "Dark shade: darkness", "Really dark: pitch black"];
+function mapShadeAt(lightKind, time) {
+  if (lightKind === "bright") return 0;
+  return Math.max(LIGHT_LEVELS[lightKind] || 0, TIME_OF_DAY[time] || 0);
+}

@@ -112,6 +112,13 @@
           <option value="50">Big</option>
         </select>
       </label>
+      <label>Time of day
+        <select id="timeBox">
+          <option value="day">☀️ Day</option>
+          <option value="dusk">🌆 Dusk (light shade everywhere)</option>
+          <option value="night">🌙 Night (dark shade everywhere)</option>
+        </select>
+      </label>
       <label>Ground
         <select id="groundBox">
           <option value="stone">Stone floor</option>
@@ -159,9 +166,10 @@
     // Marked so heroes with special items or features know: a shadow to hide in, darkness
     // only Darkvision sees into, or light that is always on.
     const LIGHT = {
-      dim:    { name: "Shadow (Dim Light: Lightly Obscured)", icon: "🌘" },
-      dark:   { name: "Darkness (Heavily Obscured)", icon: "🌑" },
-      bright: { name: "Bright light, always on", icon: "☀️" }
+      dim:    { name: "Shadow (Dim Light: Lightly Obscured)" },
+      dark:   { name: "Darkness (Heavily Obscured)" },
+      black:  { name: "Pitch black (nothing sees in it without magic)" },
+      bright: { name: "Lamp or fire: lit even at night" }
     };
 
     const CONDITION_NAMES = ["Blinded", "Charmed", "Deafened", "Frightened", "Grappled", "Incapacitated", "Invisible",
@@ -185,7 +193,7 @@
     };
 
     function newMap() {
-      return { cols: 20, rows: 14, cell: 38, ground: "stone", terrain: {}, light: {}, tokens: [], fog: {}, nextId: 1 };
+      return { cols: 20, rows: 14, cell: 38, ground: "stone", terrain: {}, light: {}, time: "day", tokens: [], fog: {}, nextId: 1 };
     }
 
     function loadMap() {
@@ -266,7 +274,7 @@
         if (map.fog[k] !== 1) light[k] = map.light[k];
       }
       return {
-        cols: map.cols, rows: map.rows, ground: map.ground, terrain: terrain, fog: fog, light: light,
+        cols: map.cols, rows: map.rows, ground: map.ground, terrain: terrain, fog: fog, light: light, time: map.time || "day",
         tokens: map.tokens.filter(function (t) {
           return !t.hidden && (t.side === "hero" || !inFog(t));
         }).map(function (t) {
@@ -584,11 +592,13 @@
         board.append(square);
       }
 
-      // Light: shadows, darkness and always-on light, with a small mark in the corner
-      for (const k in map.light) {
-        const [x, y] = k.split(",").map(Number);
-        if (!LIGHT[map.light[k]] || !inBounds(x, y)) continue;
-        board.append(lightSquare(map.light[k], x, y, cell));
+      // Light: three plain shades (rules.js mapShadeAt), from the painted marks and the time of day
+      for (let x = 0; x < map.cols; x++) {
+        for (let y = 0; y < map.rows; y++) {
+          const kind = map.light[x + "," + y];
+          const level = mapShadeAt(kind, map.time);
+          if (level || kind === "bright") board.append(lightSquare(level, kind === "bright", x, y, cell));
+        }
       }
 
       // Fog: the GM sees it as a see-through dark cloud; players see solid dark squares
@@ -764,13 +774,12 @@
       if (changed) render();
     }
 
-    function lightSquare(kind, x, y, cell) {
+    function lightSquare(level, lit, x, y, cell) {
       const square = document.createElement("div");
-      square.className = "map-light light-" + kind;
+      square.className = "map-light shade-" + level + (lit ? " gm-lit" : "");
       square.style.left = x * cell + "px";
       square.style.top = y * cell + "px";
-      square.textContent = LIGHT[kind].icon;
-      square.title = LIGHT[kind].name;
+      square.title = lit ? LIGHT.bright.name : SHADE_NAMES[level];
       return square;
     }
 
@@ -834,9 +843,10 @@
       { key: "tree", label: "🌳 Tree / boulder", hint: "Paint big trees or boulders. They block movement like walls." },
       { key: "rubble", label: "🪨 Rubble", hint: "Paint difficult terrain: each square costs 2 squares (10 ft) of movement to enter." },
       { key: "water", label: "🌊 Water", hint: "Paint shallow water: difficult terrain, 10 ft per square." },
-      { key: "dim", label: "🌘 Shadow", hint: "Paint shadows (Dim Light). A creature there is Lightly Obscured: a good place to try to Hide, and some special items work in the shadows. It goes on top of terrain." },
-      { key: "dark", label: "🌑 Darkness", hint: "Paint darkness (Heavily Obscured). Only creatures with Darkvision (or magic) see into it. Night-powered items and features work here." },
-      { key: "bright", label: "☀️ Bright light", hint: "Paint light that is always on: a campfire, a lamp, a sunbeam. Day-powered items and features work here." },
+      { key: "dim", label: "▒ Shadow (light shade)", hint: "Paint shadows (Dim Light): a light shade. A creature there is Lightly Obscured: a good place to try to Hide. It goes on top of terrain." },
+      { key: "dark", label: "▓ Darkness (dark shade)", hint: "Paint darkness (Heavily Obscured): a dark shade. Only creatures with Darkvision (or magic) see into it." },
+      { key: "black", label: "█ Pitch black (really dark)", hint: "Paint pitch black: a really dark shade. Nothing sees in it without magic, not even Darkvision." },
+      { key: "bright", label: "🔥 Lamp / fire", hint: "Paint a lamp, a fire or a sunbeam: those squares are never shaded, even at night." },
       { key: "unlight", label: "🧽 Clear light", hint: "Tap or drag to remove shadow, darkness and light marks (the terrain stays)." },
       { key: "erase", label: "🧽 Erase", hint: "Tap or drag to remove terrain." },
       { key: "fog", label: "☁️ Fog", hint: "Fog of war: tap or drag to cover squares. Players see only darkness there: no terrain and no monsters (heroes always show). You still see through it." },
@@ -942,6 +952,7 @@
       el("rowsBox").value = map.rows;
       el("zoomBox").value = String(map.cell);
       el("groundBox").value = map.ground;
+      el("timeBox").value = map.time || "day";
     }
 
     function resize() {
@@ -988,6 +999,7 @@
       const data = event.data;
       if (data.type === "setMode" && MODES.some(function (m) { return m.key === data.mode; })) setMode(data.mode);
       if (data.type === "fogAll") el("fogAllBtn").click();
+      if (data.type === "setTime") setTimeOfDay(data.time);
       if (data.type === "revealAll") el("revealAllBtn").click();
     });
 
@@ -1031,6 +1043,14 @@
       saveMap();
       render();
     });
+    el("timeBox").addEventListener("change", function () { setTimeOfDay(el("timeBox").value); });
+    function setTimeOfDay(time) {
+      map.time = TIME_OF_DAY[time] !== undefined ? time : "day";
+      el("timeBox").value = map.time;
+      saveMap();
+      render();
+      broadcastMap();
+    }
     el("groundBox").addEventListener("change", function () {
       map.ground = el("groundBox").value;
       saveMap();
@@ -1080,6 +1100,7 @@
       });
       start = start || { x: 1, y: 1 };
       map.light = premadeLightSquares(preset);   // shadows and light drawn for this map (maps.js)
+      map.time = preset.time || "day";
 
       // Monsters, numbered like the "Add" button does: Goblin Warrior 1, 2, 3...
       const counts = {};

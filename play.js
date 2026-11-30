@@ -469,7 +469,7 @@ function cleanMapSnapshot(raw) {
       if (++seen > 1700) break;
       const match = /^(\d{1,2}),(\d{1,2})$/.exec(key);
       if (!match || Number(match[1]) >= cols || Number(match[2]) >= rows) continue;
-      if (["dim", "dark", "bright"].includes(raw.light[key])) light[key] = raw.light[key];
+      if (["dim", "dark", "black", "bright"].includes(raw.light[key])) light[key] = raw.light[key];
     }
   }
 
@@ -505,7 +505,7 @@ function cleanMapSnapshot(raw) {
     }
     tokens.push(token);
   }
-  return { cols: cols, rows: rows, ground: MAP_GROUNDS.includes(raw.ground) ? raw.ground : "stone", terrain: terrain, light: light, fog: fog, tokens: tokens };
+  return { cols: cols, rows: rows, ground: MAP_GROUNDS.includes(raw.ground) ? raw.ground : "stone", terrain: terrain, light: light, time: ["day", "dusk", "night"].includes(raw.time) ? raw.time : "day", fog: fog, tokens: tokens };
 }
 
 // ---------------------------------------------------------------------

@@ -9,10 +9,12 @@
 //   ~  water (difficult terrain)   S  where the heroes start
 //   any other letter = a monster, listed in that map's "monsters"
 //
-// "light" (optional) marks shadows and light, as boxes: ["dim" | "dark" | "bright", x, y, width, height]
-//   dim    = 🌘 shadows (Dim Light: Lightly Obscured)
-//   dark   = 🌑 darkness (Heavily Obscured: you can't see into it without Darkvision)
-//   bright = ☀️ bright light that is always on (a fire, a lamp, sunlight)
+// "light" (optional) marks shadows and light, as boxes: ["dim" | "dark" | "black" | "bright", x, y, width, height]
+//   dim    = light shade: shadows (Dim Light: Lightly Obscured)
+//   dark   = dark shade: darkness (Heavily Obscured: you can't see into it without Darkvision)
+//   black  = really dark shade: pitch black (nothing sees in it without magic)
+//   bright = a lamp, fire or sunbeam: never shaded, even at night
+// "time" (optional): "day", "dusk" or "night" shades the whole map (rules.js mapShadeAt)
 // Walls never get light marks.
 //
 // "fog: true" covers the map in fog of war except near the start, so the
@@ -423,6 +425,7 @@ const PREMADE_MAPS = [
     about: "A tangled wood with thick webs between the trees and a little brook.",
     level: "The Vanishing Fair, scene 1",
     ground: "grass",
+    time: "dusk",
     fog: false,
     light: [["dim", 0, 0, 20, 2], ["dim", 14, 5, 6, 3]],
     monsters: {},
@@ -1367,6 +1370,7 @@ const PREMADE_MAPS = [
     about: "Slate rooftops at night, with chimneys and long drops between the houses.",
     level: "The Masked Ball, scene 2",
     ground: "stone",
+    time: "night",
     fog: false,
     light: [["dim", 0, 0, 20, 8]],
     monsters: {},
@@ -1537,6 +1541,7 @@ const PREMADE_MAPS = [
     about: "A farm at night: paddocks, white fences, hay bales and a red barn.",
     level: "The Worg Riders, scene 1",
     ground: "grass",
+    time: "night",
     fog: false,
     light: [["dim", 0, 0, 20, 9], ["bright", 1, 1, 3, 2]],
     monsters: {},
@@ -1793,6 +1798,7 @@ const PREMADE_MAPS = [
     about: "A market square at night, full of stalls and paper lanterns, under the cathedral.",
     level: "The Stone Watchers, scene 1",
     ground: "stone",
+    time: "dusk",
     fog: false,
     light: [["dim", 0, 0, 20, 9], ["bright", 3, 2, 2, 2], ["bright", 10, 4, 2, 2], ["bright", 15, 1, 2, 2]],
     monsters: {},
@@ -2053,6 +2059,7 @@ const PREMADE_MAPS = [
     about: "Old twisted woods under the full moon, with deep shadows between the trees.",
     level: "The Werewolf of Moonbrook, scene 1",
     ground: "grass",
+    time: "night",
     fog: false,
     light: [["dim", 0, 0, 20, 10], ["dark", 0, 0, 5, 4], ["dark", 14, 6, 6, 4]],
     monsters: {},
@@ -2096,6 +2103,7 @@ const PREMADE_MAPS = [
     about: "A small village square by moonlight: a well, cottages, carts and barrels.",
     level: "The Werewolf of Moonbrook, scene 3",
     ground: "grass",
+    time: "night",
     fog: false,
     light: [["dim", 0, 0, 20, 10]],
     monsters: {},
@@ -2644,7 +2652,7 @@ function premadeLightSquares(preset) {
   const squares = {};
   for (const box of preset.light || []) {
     const [kind, x0, y0, w, h] = box;
-    if (!["dim", "dark", "bright"].includes(kind)) continue;
+    if (!["dim", "dark", "black", "bright"].includes(kind)) continue;
     for (let y = y0; y < y0 + h && y < preset.rows.length; y++) {
       for (let x = x0; x < x0 + w && x < preset.rows[y].length; x++) {
         if (preset.rows[y][x] !== "#") squares[x + "," + y] = kind;
@@ -2656,7 +2664,7 @@ function premadeLightSquares(preset) {
 
 function parsePremade(preset) {
   const result = { cols: preset.rows[0].length, rows: preset.rows.length, ground: preset.ground,
-                   terrain: {}, light: premadeLightSquares(preset), start: null, monsters: [], potions: [] };
+                   terrain: {}, light: premadeLightSquares(preset), time: preset.time || "day", start: null, monsters: [], potions: [] };
   preset.rows.forEach(function (row, y) {
     for (let x = 0; x < row.length; x++) {
       const letter = row[x];

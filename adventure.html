@@ -87,6 +87,7 @@
           <optgroup label="🔥 For heroes of level 6–8" id="lv68">
           <option value="frostgiant">❄️ The Frost Giant&#39;s Prisoner</option>
           <option value="gallery">🗿 The Medusa&#39;s Gallery</option>
+          <option value="greendragon">🐲 The Green Dragon&#39;s Bargain</option>
           </optgroup>
         </select>
       </label>
@@ -342,7 +343,11 @@
       // The Medusa's Gallery (levels 6-8)
       sculpture: { title: "The Sculpture Garden", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Gargoyle", 2]], coreByLevel: { 6: [["Gargoyle", 2]], 7: [["Gargoyle", 2], ["Cockatrice", 1]], 8: [["Gargoyle", 3], ["Cockatrice", 1]] }, fillers: ["Gargoyle", "Cockatrice", "Knight"], mode: "round", map: "sculpture-garden" },
       vault: { title: "The Vault", target: "low", fraction: 1, perHeroCap: 1, core: [["Shield Guardian", 1]], coreByLevel: { 6: [["Flesh Golem", 1]], 7: [["Shield Guardian", 1]], 8: [["Shield Guardian", 1], ["Flesh Golem", 1]] }, fillers: ["Gladiator", "Spy", "Knight"], mode: "round", map: "gallery-vault" },
-      sythera: { title: "Lady Sythera", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Medusa", 1]], coreByLevel: { 6: [["Medusa", 1]], 7: [["Medusa", 1], ["Gorgon", 1]], 8: [["Medusa", 1], ["Gorgon", 1], ["Gargoyle", 2]] }, fillers: ["Gargoyle", "Knight"], mode: "round", map: "grand-gallery" }
+      sythera: { title: "Lady Sythera", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Medusa", 1]], coreByLevel: { 6: [["Medusa", 1]], 7: [["Medusa", 1], ["Gorgon", 1]], 8: [["Medusa", 1], ["Gorgon", 1], ["Gargoyle", 2]] }, fillers: ["Gargoyle", "Knight"], mode: "round", map: "grand-gallery" },
+      // The Green Dragon's Bargain (levels 6-8)
+      rottingwood: { title: "The Rotting Wood", target: "low", fraction: 1, perHeroCap: 1.5, core: [["Shambling Mound", 1]], coreByLevel: { 6: [["Shambling Mound", 1]], 7: [["Shambling Mound", 1], ["Phase Spider", 1]], 8: [["Shambling Mound", 2]] }, fillers: ["Giant Spider", "Phase Spider", "Ettercap"], mode: "round", map: "rotting-wood" },
+      troll: { title: "The Troll Bridge", target: "low", fraction: 1, perHeroCap: 1, core: [["Troll", 1]], coreByLevel: { 6: [["Troll", 1]], 7: [["Troll", 1], ["Green Hag", 1]], 8: [["Troll", 2]] }, fillers: ["Dire Wolf", "Giant Spider"], mode: "round", map: "troll-bridge" },
+      verdaxis: { title: "Verdaxis", target: "moderate", fraction: 1, perHeroCap: 1.5, core: [["Young Green Dragon", 1]], coreByLevel: { 6: [["Young Green Dragon", 1]], 7: [["Young Green Dragon", 1], ["Green Hag", 1]], 8: [["Young Green Dragon", 1], ["Shambling Mound", 1], ["Green Hag", 1]] }, fillers: ["Giant Spider", "Dire Wolf"], mode: "round", map: "dragon-glade" }
     };
 
     function findMonster(name) {
@@ -502,7 +507,7 @@
         root.append(t);
       };
       const helpers = { para: para, heading: heading, read: read, tip: tip, bullets: bullets, checks: checks, table: table };
-      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant, gallery: buildGallery };
+      const otherStories = { lantern: buildLantern, eclipse: buildEclipse, lighthouse: buildLighthouse, frost: buildFrost, fair: buildFair, harpy: buildHarpy, caravan: buildCaravan, ratking: buildRatKing, egg: buildEgg, manor: buildManor, fire: buildFire, pearl: buildPearl, ogre: buildOgre, grove: buildGrove, griffon: buildGriffon, tower: buildTower, delve: buildDelve, valley: buildValley, ball: buildBall, wyrm: buildWyrm, river: buildRiver, worg: buildWorg, post: buildPost, lazy: buildLazy, spider: buildSpider, gargoyle: buildGargoyle, circus: buildCircus, fortress: buildFortress, blacksun: buildBlackSun, werewolf: buildWerewolf, pyramid: buildPyramid, sisters: buildSisters, giantfeast: buildGiantFeast, poisonwood: buildPoisonWood, honey: buildHoney, forge: buildForge, jester: buildJester, ghostship: buildGhostShip, lamps: buildLamps, ratrevenge: buildRatRevenge, toothache: buildToothache, winter: buildWinter, fishing: buildFishing, menagerie: buildMenagerie, bakery: buildBakery, labyrinth: buildLabyrinth, frogwedding: buildFrogWedding, rider: buildRider, frostgiant: buildFrostGiant, gallery: buildGallery, greendragon: buildGreenDragon };
       if (otherStories[el("story").value]) {
         otherStories[el("story").value](level, size, root, helpers);
         return;
@@ -5226,6 +5231,92 @@
       root.append(footer);
     }
 
+    // =====================================================================
+    // THE GREEN DRAGON'S BARGAIN (levels 6-8, written for Dragon Table)
+    // A young green dragon, a terrible bargain and a forest that's dying.
+    // =====================================================================
+    function buildGreenDragon(level, size, root, h) {
+      document.title = "The Green Dragon's Bargain: a free adventure for level 6–8";
+      root.append(make("h1", "", "The Green Dragon's Bargain"));
+      root.append(make("div", "ps-sub", "A free adventure for 3 to 6 heroes of level 6 to 8 · about 3 to 4 hours · a dark forest, a troll and a dragon who lies"));
+
+      h.heading("How to run this");
+      h.bullets([
+        "Read the shaded \"Read aloud\" boxes out loud. Everything else is for you.",
+        "Green dragons are liars and schemers. Verdaxis would rather talk than fight, and every word she says is a trap. Let the players argue with her: it's the best part.",
+        "Her poison breath is deadly: a cone of poison gas (Constitution save). Remind the players to spread out.",
+        "Each fight has a button that puts the monsters and a ready-drawn map on the Battle Map."
+      ]);
+
+      h.heading("The story in a nutshell");
+      h.para("Ten years ago, a young green dragon called Verdaxis settled in the heart of the Elderwood and offered the town of Thornbury a bargain: every year, the town sends her one child to be her \"page\", for one year, and in return she grants the town a wish. The town agreed, because the first wish saved them from a famine. Every year since, a child has gone into the forest and come back a year later, pale and silent, unable to remember anything. And every year the Elderwood has grown darker, its trees grey and rotting, its animals strange. This year, the child chosen is Wren, the mayor's daughter. The mayor, Hollis Ashby, wants the heroes to end the bargain for good. What he doesn't know: Verdaxis uses the children's dreams to feed the rot in the forest, which makes her stronger every year.");
+      h.para("Reward: 1,200 gp from Thornbury (every coin the town has saved for the next wish), and the forest's gratitude: once Verdaxis is gone, the Elderwood's old dryad wakes and gives each hero a seed that grows into a healing berry bush overnight.");
+
+      // ---------- Scene 1 ----------
+      h.heading("Scene 1: The rotting wood");
+      h.read("The Elderwood was beautiful once. You can still see it in the shape of the trees: huge oaks with branches like cathedral arches. But now their bark is grey and peeling, their leaves black and dripping, and the air tastes of rot. Mushrooms the size of tables glow faintly in the gloom. Wren walks beside you, holding a lantern, very quiet. Then a heap of rotting leaves and moss in the path ahead rises up, taller than a man, and lurches toward her.");
+      h.checks([
+        ["Nature (the rot)", "15", "This isn't natural rot. Something is draining the forest's life. The trail of it leads to the heart of the wood."],
+        ["Survival (the path)", "14", "The heroes find an old elf path, avoiding the worst of the rot: they face fewer monsters (remove one filler from the fight)."],
+        ["Perception (the spiders)", "16", "Webs in the canopy, and something blinking in and out of sight: phase spiders."]
+      ]);
+      root.append(encounterCard("rottingwood", level, size, [
+        "A shambling mound (a walking heap of rot) and the spiders that live in the dying forest.",
+        "Protect Wren! If she's in danger, a hero can use their reaction to pull her out of reach.",
+        "The T squares are huge grey trees. The : squares are rotting undergrowth (difficult terrain). The canopy makes everything dim.",
+        "Map: The Rotting Wood (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 2 ----------
+      h.heading("Scene 2: The troll bridge");
+      h.read("A river cuts through the forest, black and slow, and across it is an old stone bridge covered in moss. Under the bridge, something is singing, badly: \"Who's that trip-trapping over my bridge? Who's that tasty-smelling over my bridge?\" A huge, green, warty troll heaves itself up onto the bridge, grinning with too many teeth. \"The dragon says no one crosses,\" it says. \"The dragon pays Grubnose in sheep. You're better than sheep.\"");
+      h.checks([
+        ["Persuasion (Grubnose)", "16", "Grubnose doesn't actually like the dragon. Offer it something better than sheep, and it lets the heroes cross."],
+        ["Nature (trolls)", "13", "Trolls heal fast. Only fire or acid stops a troll from getting back up."],
+        ["Athletics (swim the river)", "16", "The heroes swim across the black water and skip the bridge entirely. They arrive cold, wet and a bit poisoned (1d6 poison damage each)."]
+      ]);
+      root.append(encounterCard("troll", level, size, [
+        "Grubnose the troll (and at level 8, his brother Snotgrub), with wolves and spiders. With 4 or more level 7 heroes, a green hag who serves Verdaxis watches from the trees and joins in.",
+        "The ~ squares are the black river. The # squares are the bridge's stone walls.",
+        "Map: The Troll Bridge (comes with the fight button)."
+      ]));
+
+      // ---------- Scene 3 ----------
+      h.heading("Scene 3: Verdaxis");
+      h.read("At the heart of the Elderwood is a glade where nothing grows. In the middle, coiled around a dead tree as wide as a house, lies a dragon: emerald scales, a crown of horns, and eyes like poisoned honey. She's not as big as you feared. She doesn't need to be. \"Ah,\" says Verdaxis, smiling with a hundred teeth. \"The new page. And she's brought friends. How lovely. Shall we talk, before anyone does anything... regrettable? I think you'll find I'm very, very reasonable.\"");
+      h.checks([
+        ["Insight (her offer)", "16", "Every offer she makes is a trap. If the heroes accept any bargain, she twists the words (a wish for gold makes the town's crops turn into gold, and nobody can eat them)."],
+        ["Arcana (the dead tree)", "15", "The children's dreams are stored in the dead tree: dozens of little glowing lights in its hollow. Break the tree (AC 13, 50 HP) and the dreams go home, and Verdaxis loses half her strength (disadvantage on her attacks for the rest of the fight)."],
+        ["Deception (out-lie a dragon)", "20", "Very hard. If it works, Verdaxis believes a much bigger dragon is coming for her forest, and flies away forever."]
+      ]);
+      root.append(encounterCard("verdaxis", level, size, [
+        "Verdaxis (Young Green Dragon). Bigger level 7 groups and level 8 groups also face her green hag servant; with 4 or more level 8 heroes, a shambling mound rises from the rot.",
+        "A young green dragon is very hard for just three level 6 heroes: make sure they spot the dead tree, so breaking it can weaken her.",
+        "She'd rather bargain than fight, and she flees if she's below half her Hit Points.",
+        "The T square in the middle is the dead tree. The rest of the glade is dim.",
+        "Map: The Dragon's Glade (comes with the fight button)."
+      ]));
+      h.para("Treasure: Verdaxis's hoard (900 gp in coins and gems, a jade crown worth 500 gp, and ten years of the town's wish-gifts), and one Rare magic item of your choice from the Library for the party, if your table uses them.");
+
+      // ---------- Ending ----------
+      h.heading("Ending");
+      h.read("When the dead tree breaks, a hundred little lights float up out of it like fireflies and drift away over the forest, toward Thornbury, each one finding its way home. In the town that night, ten young people who came back from the forest pale and silent wake up remembering their dreams, and laugh for the first time in years. And in the Elderwood, slowly, very slowly, the grey bark starts to turn brown again, and a single green leaf unfolds on the oldest oak.");
+      h.para("Pay the heroes, let them shop (every hero sheet has a 💰 Gold & shop day panel), then pick a hook:");
+      h.bullets([
+        "If Verdaxis escaped, she's angry, and she remembers every face.",
+        "Verdaxis's hoard holds a map of three other forests. Each has a small dead tree in the middle, just starting to grow.",
+        "The Elderwood's old dryad wakes, and asks the heroes to plant something important in the dragon's glade."
+      ]);
+
+      h.heading("Rewards at a glance");
+      const xpTotal = ["rottingwood", "troll", "verdaxis"].reduce(function (sum, key) { return sum + buildEncounter(key, level, size).xp; }, 0);
+      h.para("Experience from all three fights: " + xpTotal + " XP, about " + Math.round(xpTotal / size) + " XP per hero (full XP for any fight avoided by a clever plan). Gold: 1,200 from Thornbury, plus the dragon's hoard.");
+
+      const footer = make("footer", "ps-footer");
+      footer.append(make("p", "", "The Green Dragon's Bargain is an original adventure made for Dragon Table. Monsters and rules are from the System Reference Document 5.2.1 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Compatible with fifth edition."));
+      root.append(footer);
+    }
+
     // Remember the party between visits.
     try {
       const saved = JSON.parse(localStorage.getItem("adventureParty") || "null");
@@ -5245,6 +5336,7 @@
     // Which hero levels each adventure is written for (default: 1 and 2).
     // The level box only offers those levels, and moves into the range when you switch adventures.
     const STORY_LEVELS = {};
+    STORY_LEVELS.greendragon = [6, 7, 8];
     STORY_LEVELS.gallery = [6, 7, 8];
     STORY_LEVELS.frostgiant = [6, 7, 8];
     STORY_LEVELS.rider = [3, 4, 5];

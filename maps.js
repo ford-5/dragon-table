@@ -3381,6 +3381,67 @@ const PREMADE_MAPS = [
       "#.T..T..T..T..T..T.#",
       "####################"
     ]
+  },
+  // ---- Maps for "The Green Dragon's Bargain" (adventure.html?story=greendragon), levels 6-8 ----
+  {
+    key: "rotting-wood",
+    name: "🍄 The Rotting Wood",
+    about: "A dying forest of grey trees, glowing mushrooms and rotting undergrowth.",
+    level: "The Green Dragon's Bargain, scene 1",
+    ground: "grass",
+    fog: true,
+    light: [["dim", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "T...T....::...T....T",
+      "S......T.....:...T.T",
+      "T..::......T.......T",
+      "T....T...::....T...T",
+      "T.T.....T.....::...T",
+      "T....:......T......T",
+      "TTTTTTTTTTTTTTTTTTTT"
+    ]
+  },
+  {
+    key: "troll-bridge",
+    name: "🌉 The Troll Bridge",
+    about: "A mossy stone bridge over a slow black river in the forest.",
+    level: "The Green Dragon's Bargain, scene 2",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "TTT...~~~~~~~~...TTT",
+      "T.....~~~~~~~~.....T",
+      "T.....########.....T",
+      "S..................T",
+      "T..................T",
+      "T.....########.....T",
+      "T.....~~~~~~~~.....T",
+      "TTT...~~~~~~~~...TTT"
+    ]
+  },
+  {
+    key: "dragon-glade",
+    name: "🐉 The Dragon's Glade",
+    about: "A dead glade at the forest's heart, around a dead tree as wide as a house.",
+    level: "The Green Dragon's Bargain, scene 3",
+    ground: "grass",
+    fog: false,
+    light: [["dim", 0, 0, 20, 8]],
+    monsters: {},
+    rows: [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "TT......:.......TTTT",
+      "T..................T",
+      "S........TT........T",
+      "T........TT........T",
+      "T...:..........:...T",
+      "TT................TT",
+      "TTTTTTTTTTTTTTTTTTTT"
+    ]
   }
 ];
 

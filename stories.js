@@ -4867,6 +4867,75 @@ const STORY_ADVENTURES = {
         end: true
       }
     }
+  },
+  // -------------------------------------------------------------------
+  greendragon: {
+    title: "🐲 The Green Dragon's Bargain",
+    about: "Level 6–8: a young green dragon takes one child a year from the town of Thornbury. This year, refuse.",
+    minLevel: 6,
+    start: "start",
+    nodes: {
+      start: {
+        scene: "Thornbury",
+        text: "Every year, the town of Thornbury sends one child into the Elderwood to serve the green dragon Verdaxis for a year. They all come back pale and silent, remembering nothing. This year the chosen child is Wren, the mayor's daughter. \"End it,\" begs the mayor. \"Please.\" Wren walks beside you into the forest, holding a lantern. The trees are grey and rotting, and the air tastes of decay.",
+        choices: [
+          { text: "Find the old elf path", check: "Survival", dc: 14, pass: "bridge", fail: "mound" },
+          { text: "Push straight through the rot", go: "mound" }
+        ]
+      },
+      mound: {
+        scene: "The rot rises",
+        text: "A heap of rotting leaves in the path rises up, taller than a man, and lurches toward Wren!",
+        choices: [{ text: "Protect Wren!", fight: { map: "rotting-wood", monsters: [["Shambling Mound", 1]] }, win: "bridge" }]
+      },
+      bridge: {
+        scene: "The troll bridge",
+        text: "A mossy bridge crosses a black river. A huge green troll heaves itself up onto it. \"The dragon says no one crosses,\" it grins. \"The dragon pays Grubnose in sheep. You're better than sheep.\"",
+        choices: [
+          { text: "Offer Grubnose a better deal", check: "Persuasion", dc: 16, pass: "glade", fail: "troll" },
+          { text: "Swim the black river", check: "Athletics", dc: 16, pass: "glade", fail: "troll" }
+        ]
+      },
+      troll: {
+        scene: "Grubnose",
+        text: "\"DINNER!\" Grubnose lunges. (Remember: trolls heal, unless you use fire or acid.)",
+        choices: [{ text: "Fight the troll", fight: { map: "troll-bridge", monsters: [["Troll", 1]] }, win: "glade" }]
+      },
+      glade: {
+        scene: "Verdaxis",
+        text: "At the heart of the wood is a dead glade. Coiled around a dead tree as wide as a house lies a dragon with emerald scales and eyes like poisoned honey. \"The new page,\" smiles Verdaxis. \"And friends. Shall we TALK? I'm very, very reasonable.\" Inside the hollow tree, dozens of tiny lights flicker: the children's stolen dreams.",
+        choices: [
+          { text: "Smash the dead tree to free the dreams", check: "Athletics", dc: 16, pass: "weakened", fail: "dragon" },
+          { text: "Lie: \"A bigger dragon is coming for your forest\"", check: "Deception", dc: 20, pass: "flees", fail: "dragon" }
+        ]
+      },
+      weakened: {
+        scene: "The dreams go home",
+        text: "The dead tree splits open and a hundred tiny lights float up like fireflies, drifting toward Thornbury. Verdaxis SHRIEKS: half her power just flew away. She lunges at you, weaker but furious!",
+        choices: [{ text: "Fight the weakened dragon", fight: { map: "dragon-glade", monsters: [["Young Green Dragon", 1]] }, win: "ending" }]
+      },
+      dragon: {
+        scene: "Poison breath",
+        text: "\"How DISAPPOINTING.\" Verdaxis rears up and breathes a cloud of green poison across the glade!",
+        choices: [{ text: "Fight Verdaxis", fight: { map: "dragon-glade", monsters: [["Young Green Dragon", 1]] }, win: "freedreams" }]
+      },
+      freedreams: {
+        scene: "The dead tree",
+        text: "Verdaxis flees, bleeding, into the dark. You break open the dead tree, and a hundred tiny lights float up like fireflies, drifting home toward Thornbury.",
+        choices: [{ text: "Take Wren home", go: "ending" }]
+      },
+      flees: {
+        scene: "A bigger dragon",
+        text: "Verdaxis's eyes narrow. She sniffs the air, nervous. \"How big?\" You describe it. In great detail. She takes off without another word and is never seen in the Elderwood again. You break open the dead tree, and the children's dreams float home like fireflies.",
+        choices: [{ text: "Take Wren home", go: "ending" }]
+      },
+      ending: {
+        scene: "Dreams come home",
+        text: "That night in Thornbury, ten young people who came back from the forest pale and silent wake up remembering their dreams, and laugh for the first time in years. The town pays you everything it saved. And in the Elderwood, a single green leaf unfolds on the oldest oak.",
+        gain: { gp: 1200, items: ["A healing berry seed from the forest's dryad"] },
+        end: true
+      }
+    }
   }
 };
 

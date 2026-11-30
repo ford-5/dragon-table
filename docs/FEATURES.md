@@ -240,3 +240,6 @@ inbox.js: every page that loads it (home, join, dm, in-person, player, am, plus 
 
 ### Ready-made campaigns (2026-11-30)
 stories.js CAMPAIGN_PATHS: 5 story chains (Dragon Saga, Shadow Over Valoria, Giant Wars, Wanderers, Ratcatchers). campaign.html: pick one when starting (campaign.pathKey); "What to play next" shows "Chapter N of M" with Run/Solo buttons, or "reach level X first" with other adventures for XP, plus the story progress; the finished-adventure menu puts the next chapter first.
+
+### Username first (2026-11-30)
+index.html: no "Skip for now". Until a username is saved, only the welcome box shows (#homeMain and the top menu are hidden). Changing a name shows "Keep my old one". Reserved names get "That name is taken".

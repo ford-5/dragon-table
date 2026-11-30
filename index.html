@@ -38,13 +38,13 @@
   <div id="welcomeBox" class="panel welcome-box">
     <div id="welcomeNew" class="hidden">
       <h2>👋 Welcome to Dragon Table!</h2>
-      <p>Pick a username. Then your Game Master can type it and send you the code for their game, straight to this page.</p>
+      <p><strong>First, pick a username.</strong> It's your name in Dragon Table: your Game Master types it to send you their game code, and friends use it to call you.</p>
       <label class="sheet-field">Your username
         <input id="usernameInput" type="text" class="wide-input" maxlength="20" placeholder="e.g. brave_otter" autocomplete="off" autocapitalize="none">
       </label>
       <p class="hint">2 to 20 letters or numbers (- and _ are fine). Don't use your full real name.</p>
       <button onclick="saveUsername()">✅ Save my username</button>
-      <button class="small-button" onclick="skipWelcome()">Skip for now</button>
+      <button class="small-button hidden" id="keepNameBtn" onclick="showWelcome()">Keep my old one</button>
       <p id="usernameError" class="chat-error hidden"></p>
     </div>
     <div id="welcomeBack" class="hidden">
@@ -59,6 +59,8 @@
     </div>
   </div>
 
+  <!-- Everything else appears once there's a username (showWelcome below) -->
+  <div id="homeMain" class="hidden">
   <p class="lead">Who's sitting down at the table?</p>
 
   <!-- The start page is a TABLE seen from above: the Game Master sits in the
@@ -134,6 +136,7 @@
 
   <!-- "Install the app" button or instructions, filled in by pwa.js when it applies -->
   <div id="installBox" class="panel install-box hidden"></div>
+  </div>   <!-- end of homeMain -->
 
   <!-- Required by the SRD's license (CC-BY-4.0): this exact attribution statement. -->
   <footer class="site-footer">
@@ -152,13 +155,16 @@
   <script src="inbox.js"></script>
   <script>
     // ---------- Welcome + username (inbox.js does the saving and listening) ----------
+    // A username comes FIRST: until there is one, only the "pick a username" box shows
+    // (the table of choices, the menu and the links appear once it's saved).
     function showWelcome() {
       const name = DragonInbox.getUsername();
-      let skipped = false;
-      try { skipped = sessionStorage.getItem("skipWelcome") === "yes"; } catch (error) { /* fine */ }
       document.getElementById("welcomeNew").classList.toggle("hidden", Boolean(name));
       document.getElementById("welcomeBack").classList.toggle("hidden", !name);
-      document.getElementById("welcomeBox").classList.toggle("hidden", !name && skipped);
+      document.getElementById("homeMain").classList.toggle("hidden", !name);
+      document.querySelector(".top-nav").classList.toggle("hidden", !name);
+      document.getElementById("keepNameBtn").classList.add("hidden");
+      if (!name) setTimeout(function () { document.getElementById("usernameInput").focus(); }, 50);
       if (name) {
         // The App Master gets their own greeting and a button to their screen (am.html)
         document.getElementById("welcomeName").textContent = DragonInbox.isCreator() ? "App Master" : DragonInbox.displayName();
@@ -173,17 +179,16 @@
       const error = document.getElementById("usernameError");
       const name = DragonInbox.setUsername(input.value);
       error.classList.toggle("hidden", Boolean(name));
-      error.textContent = name ? "" : "Usernames are 2 to 20 letters or numbers (- and _ are fine), starting and ending with a letter or number.";
+      error.textContent = name ? "" : DragonInbox.isReservedName(input.value)
+        ? "That name is taken. Pick another one."
+        : "Usernames are 2 to 20 letters or numbers (- and _ are fine), starting and ending with a letter or number.";
       if (name) showWelcome();
     }
     function changeUsername() {
       document.getElementById("usernameInput").value = DragonInbox.getUsername();
       document.getElementById("welcomeBack").classList.add("hidden");
       document.getElementById("welcomeNew").classList.remove("hidden");
-    }
-    function skipWelcome() {
-      try { sessionStorage.setItem("skipWelcome", "yes"); } catch (error) { /* fine */ }
-      document.getElementById("welcomeBox").classList.add("hidden");
+      document.getElementById("keepNameBtn").classList.remove("hidden");   // changed their mind: keep the old name
     }
     document.getElementById("usernameInput").addEventListener("keydown", function (event) {
       if (event.key === "Enter") saveUsername();

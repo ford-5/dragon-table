@@ -76,6 +76,7 @@ Game screens follow the user's sketch (the player's fight screen too: voice on t
 
 
 ## Online and publishing
+- Short address (2026-11-30): https://ford-5.github.io jumps to the app (repo `ford-5/ford-5.github.io`, local folder `~/Documents/ford-5.github.io`: `index.html` redirect keeping ?query and #hash, `404.html` sends short paths like /join.html?code=X to /dragon-table/join.html?code=X). Link cards show the short address.
 - Live site: https://ford-5.github.io/dragon-table/ (GitHub Pages, branch `main`, folder `/`). Repo: https://github.com/ford-5/dragon-table (public). Publish with `git add -A && git commit -m "..." && git push`; the site updates within a minute or two. GitHub's build list sometimes lags: confirm by fetching the live file with `curl`.
 - Git uses a repo-local identity `ford-5` with GitHub's noreply email (the user's real email is never used). The GitHub CLI is at `~/tools/gh/bin/gh` (signed in as ford-5; it is also the Git credential helper).
 - Renaming/branding: the app is **Dragon Table**. Accounts the user made: Google Forms (orders, feedback, waiting list; their IDs are in `equipment.js`, `feedback.js`, `monetize.js`), a Ko-fi page (payouts NOT set up, so `SUPPORT_LINKS` is empty on purpose until the user says so).

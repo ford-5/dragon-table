@@ -967,7 +967,20 @@ const ITEM_CATALOG = [
   ["Storm in a Bottle", "Wondrous item", [["spell2", "Gust of Wind"], ["resist", "Lightning"]], "A glass bottle with a tiny thundercloud trapped inside", "Weather wizards"],
   ["Sister Aveline's Holy Symbol", "Wondrous item", [["resist", "Necrotic"], ["saves"], ["light"]], "A golden sun on a chain, warm even in the dark", "Vampire hunters"],
   ["The Count's Velvet Cloak", "Wondrous item", [["ac"], ["saves"], ["skill", "Persuasion"]], "A midnight-blue velvet cloak with a raven clasp", "Charming heroes with nerves of steel"],
-  ["Ring of Two Hundred Years", "Ring", [["resist", "Necrotic"], ["darkvision"], ["trinket", "You never need to sleep more than 4 hours"]], "A plain silver ring with a tiny ruby, found in a vampire's crypt", "Night watchers"]
+  ["Ring of Two Hundred Years", "Ring", [["resist", "Necrotic"], ["darkvision"], ["trinket", "You never need to sleep more than 4 hours"]], "A plain silver ring with a tiny ruby, found in a vampire's crypt", "Night watchers"],
+  // Batch 10 (auto mode): treasure-hunter's gear, for loot chests and barriers
+  ["The Chest-Sniffer's Nose Ring", "Ring", [["spell2", "Find Traps"], ["skill", "Investigation"]], "A tiny copper ring shaped like a curled-up mouse", "Anyone who opens chests"],
+  ["Lucky Lockpick", "Wondrous item", [["spell2", "Knock"], ["skill", "Sleight of Hand"]], "A golden lockpick with a four-leaf clover on the handle", "Rogues and treasure hunters"],
+  ["Mimic-Tooth Charm", "Wondrous item", [["resist", "Acid"], ["trinket", "Tingles when a mimic is nearby"]], "A sharp white tooth on a leather cord", "Careful chest-openers"],
+  ["The Glassmaker's Gloves", "Wondrous item", [["trinket", "Turns a pane of glass clear or frosted with a touch"], ["skill", "Perception"]], "Thin grey gloves that leave no fingerprints", "Spies and window-watchers"],
+  ["Fence-Hopper Boots", "Wondrous item", [["spell1", "Jump"], ["stride"]], "Springy green boots with tiny wings at the heels", "Anyone stuck behind a fence"],
+  ["Wand of the Bright Circle", "Wondrous item", [["light"], ["spell1", "Detect Magic"]], "A short wand that draws a glowing circle on the ground", "Spellcasters who like to aim"],
+  ["Treasure Map Locket", "Wondrous item", [["skill", "Survival"], ["spell1", "Identify"]], "A locket with a tiny map inside that changes every week", "Explorers"],
+  ["Cloak of the Narrow Escape", "Wondrous item", [["spell2", "Misty Step"], ["saves"]], "A cloak that's a slightly different colour every time you look", "Heroes in tight spots"],
+  ["Shield of the Second Chance", "Armor or shield", [["ac"], ["spell1", "Shield"]], "A battered round shield with a silver patch shaped like a star", "Front-line fighters"],
+  ["Spider-Silk Gloves", "Wondrous item", [["climb"], ["resist", "Poison"]], "Soft white gloves that stick to walls (and to webs)", "Climbers and cave explorers"],
+  ["The Quiet Bell", "Wondrous item", [["spell2", "Silence"], ["skill", "Stealth"]], "A bell with no clapper that makes the room go hush", "Sneaky heroes"],
+  ["Dice of the Dragon's Hoard", "Wondrous item", [["trinket", "Always lands on its highest number when you roll it for fun"], ["skill", "Persuasion"]], "A golden d20 that's warm in your hand", "Gamblers and storytellers"]
 ];
 // The shelf, as items ready to buy (the "skill2" placeholder above is just a second skill pick)
 function readyMadeItems() {

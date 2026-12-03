@@ -1470,8 +1470,12 @@
     // =====================================================================
     // THE BATTLE MAP (shown by the GM)
     // =====================================================================
-    const TERRAIN_ICONS = { wall: "🧱", tree: "🌳", rubble: "🪨", water: "🌊" };
-    const TERRAIN_BLOCKS = ["wall", "tree"];
+    const TERRAIN_ICONS = {};
+    const TERRAIN_BLOCKS = [];
+    for (const key in TERRAIN_INFO) {   // rules.js
+      TERRAIN_ICONS[key] = TERRAIN_INFO[key].icon;
+      if (TERRAIN_INFO[key].blocks) TERRAIN_BLOCKS.push(key);
+    }
     // Where my token stands: what the shade there means (shade levels from rules.js mapShadeAt)
     const SHADE_HERE = [
       "",

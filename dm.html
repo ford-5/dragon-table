@@ -192,28 +192,14 @@
 
     <!-- ===================== THE MIDDLE (the stage) ===================== -->
     <main class="gm-stage">
-      <!-- OBSTACLES for the map (they control the battle map in the middle) -->
-      <div class="obstacle-bar" id="obstacleBar">
-        <span class="obstacle-title">🧱 Obstacles:</span>
-        <button class="small-button" data-mode="move" title="Drag tokens">✋ Move</button>
-        <button class="small-button" data-mode="range" title="Measure between two tokens">📏 Measure</button>
-        <button class="small-button" data-mode="wall">🧱 Wall</button>
-        <button class="small-button" data-mode="tree">🌳 Tree</button>
-        <button class="small-button" data-mode="rubble">🪨 Rubble</button>
-        <button class="small-button" data-mode="water">🌊 Water</button>
-        <button class="small-button" data-mode="erase">🧽 Erase</button>
-        <button class="small-button" data-mode="dim" title="Shadow: a light shade (Dim Light)">▒ Shadow</button>
-        <button class="small-button" data-mode="dark" title="Darkness: a dark shade">▓ Dark</button>
-        <button class="small-button" data-mode="black" title="Pitch black: a really dark shade">█ Pitch black</button>
-        <button class="small-button" data-mode="bright" title="A lamp or fire: never shaded, even at night">🔥 Lamp</button>
-        <button class="small-button" data-mode="unlight" title="Remove shadow, darkness and lamp marks">🧽 Shade</button>
-        <button class="small-button" data-map-time="day" title="Time of day: day">☀️ Day</button>
-        <button class="small-button" data-map-time="dusk" title="Time of day: dusk (light shade everywhere)">🌆 Dusk</button>
-        <button class="small-button" data-map-time="night" title="Time of day: night (dark shade everywhere)">🌙 Night</button>
-        <button class="small-button" data-mode="fog">☁️ Fog</button>
-        <button class="small-button" data-mode="reveal">🔦 Reveal</button>
-        <button class="small-button" data-map-action="fogAll" title="Cover the whole map in fog">☁️ All</button>
-        <button class="small-button" data-map-action="revealAll" title="Clear all fog">🔦 All</button>
+      <!-- TOP STRIP (from the drawing): the DM Notes button, and a search bar over ALL the books.
+           Below it: the player cards, then the obstacles, then the map (or notes, or a search result). -->
+      <div class="gm-topbar">
+        <button class="small-button gm-notes-btn" id="notesBtn" title="Open your notes in the middle">📝 DM Notes</button>
+        <div class="gm-search">
+          <input id="gmSearch" type="search" class="wide-input" placeholder="🔎 Search every book: spells, monsters, items, rules, classes…" autocomplete="off" aria-label="Search all the books">
+          <div id="gmSearchList" class="gm-search-list hidden" role="listbox"></div>
+        </div>
       </div>
 
       <!-- THE PLAYERS: AC and HP, in order of initiative in a fight. These stay put when the
@@ -234,6 +220,34 @@
         <div id="turnCards" class="turn-cards"></div>
         <div id="actionPanel" class="action-panel"></div>
       </section>
+
+      <!-- OBSTACLES for the map (they control the battle map in the middle) -->
+      <div class="obstacle-bar" id="obstacleBar">
+        <span class="obstacle-title">🧱 Obstacles:</span>
+        <button class="small-button" data-mode="move" title="Drag tokens">✋ Move</button>
+        <button class="small-button" data-mode="range" title="Measure between two tokens">📏 Measure</button>
+        <button class="small-button" data-mode="wall" title="Paint walls square by square">🧱 Wall</button>
+        <button class="small-button" data-mode="barrier" title="Click one end, click the other end, then choose wall, fence, glass, magic wall or door. Nobody can cross it.">↔️ Barrier</button>
+        <button class="small-button" data-mode="tree" title="Heroes can walk in or on trees: they give cover">🌳 Tree</button>
+        <button class="small-button" data-mode="bush" title="Walk-in cover">🌿 Bush</button>
+        <button class="small-button" data-mode="rubble" title="Rocks: walk over them, 10 ft per square">🪨 Rocks</button>
+        <button class="small-button" data-mode="crate" title="Crates and barrels: climb over, 10 ft per square">📦 Crates</button>
+        <button class="small-button" data-mode="web" title="Spider web: 10 ft per square">🕸️ Web</button>
+        <button class="small-button" data-mode="water">🌊 Water</button>
+        <button class="small-button" data-mode="erase">🧽 Erase</button>
+        <button class="small-button" data-mode="dim" title="Shadow: a light shade (Dim Light)">▒ Shadow</button>
+        <button class="small-button" data-mode="dark" title="Darkness: a dark shade">▓ Dark</button>
+        <button class="small-button" data-mode="black" title="Pitch black: a really dark shade">█ Pitch black</button>
+        <button class="small-button" data-mode="bright" title="A lamp or fire: never shaded, even at night">🔥 Lamp</button>
+        <button class="small-button" data-mode="unlight" title="Remove shadow, darkness and lamp marks">🧽 Shade</button>
+        <button class="small-button" data-map-time="day" title="Time of day: day">☀️ Day</button>
+        <button class="small-button" data-map-time="dusk" title="Time of day: dusk (light shade everywhere)">🌆 Dusk</button>
+        <button class="small-button" data-map-time="night" title="Time of day: night (dark shade everywhere)">🌙 Night</button>
+        <button class="small-button" data-mode="fog">☁️ Fog</button>
+        <button class="small-button" data-mode="reveal">🔦 Reveal</button>
+        <button class="small-button" data-map-action="fogAll" title="Cover the whole map in fog">☁️ All</button>
+        <button class="small-button" data-map-action="revealAll" title="Clear all fog">🔦 All</button>
+      </div>
 
       <!-- One button per thing that can fill the middle. setStage() does the work. -->
       <div class="stage-tabs" id="stageTabs">
@@ -256,6 +270,16 @@
         <div class="stage-pane hidden" id="stage-learn"></div>
         <div class="stage-pane hidden" id="stage-shop"></div>
         <div class="stage-pane hidden" id="stage-book"></div>
+        <div class="stage-pane hidden" id="stage-notes">
+          <h3 class="section-label">📝 DM Notes</h3>
+          <textarea id="notesBig" class="notes-big" placeholder="NPC names, plot hooks, what the party did last session..."></textarea>
+          <p id="notesBigStatus" class="hint">Saved as you type, in this browser.</p>
+          <button class="small-button" id="notesCloseBtn">⬅ Back to the map</button>
+        </div>
+        <div class="stage-pane hidden" id="stage-search">
+          <div id="searchCard"></div>
+          <button class="small-button" id="searchCloseBtn">⬅ Back to the map</button>
+        </div>
         <div class="stage-pane stage-empty hidden" id="stage-none"></div>
       </div>
 
@@ -2397,10 +2421,11 @@
                            battle: "Battle Simulator", characters: "Characters", learn: "Learn to be a GM", book: "Book",
                            shop: "Equipment shop" };
     let stageNow = "map";
+    let stageBeforeNative = "map";   // what was in the middle before notes or a search result opened
 
     // libraryTab (optional) opens one Library tab, e.g. "monsters".
     function setStage(name, libraryTab) {
-      if (!STAGE_PAGES[name] && name !== "none") name = "map";
+      if (!STAGE_PAGES[name] && name !== "none" && name !== "notes" && name !== "search") name = "map";
       stageNow = name;
       try { localStorage.setItem("dmStage", name); } catch (error) { /* private mode: just don't remember */ }
 
@@ -2420,7 +2445,8 @@
         }
       }
 
-      for (const key of Object.keys(STAGE_PAGES).concat("none")) {
+      if (name !== "notes" && name !== "search") stageBeforeNative = name;   // where "Back to the map" goes
+      for (const key of Object.keys(STAGE_PAGES).concat(["none", "notes", "search"])) {
         document.getElementById("stage-" + key).classList.toggle("hidden", key !== name);
       }
       for (const button of document.querySelectorAll("#stageTabs button")) {
@@ -2771,6 +2797,145 @@
         notesStatus.textContent = "⚠️ Couldn't save notes in this browser.";
       }
     });
+
+    // =====================================================================
+    // 📝 DM NOTES in the middle (from the top strip). It's the same notes as the side drawer:
+    // both boxes save to localStorage "dmNotes" and stay in step.
+    // =====================================================================
+    {
+      const big = document.getElementById("notesBig");
+      const bigStatus = document.getElementById("notesBigStatus");
+      Voice.micButton(big);
+      big.addEventListener("input", function () {
+        notesBox.value = big.value;
+        try { localStorage.setItem("dmNotes", big.value); bigStatus.textContent = "Saved ✓"; }
+        catch (error) { bigStatus.textContent = "⚠️ Couldn't save notes in this browser."; }
+      });
+      notesBox.addEventListener("input", function () { big.value = notesBox.value; });
+      document.getElementById("notesBtn").addEventListener("click", function () {
+        if (stageNow === "notes") { setStage(stageBeforeNative); return; }   // press again to go back
+        big.value = notesBox.value;
+        setStage("notes");
+        big.focus();
+      });
+      document.getElementById("notesCloseBtn").addEventListener("click", function () { setStage(stageBeforeNative); });
+      document.getElementById("searchCloseBtn").addEventListener("click", function () { setStage(stageBeforeNative); });
+    }
+
+    // =====================================================================
+    // 🔎 SEARCH EVERY BOOK (from the top strip). One list built from the data files
+    // (spells.js, monsters.js, rules.js): type a few letters, tap a result, and its page
+    // opens in the middle. Everything is shown with textContent (never as HTML).
+    // =====================================================================
+    let searchIndex = null;
+    function buildSearchIndex() {
+      const list = [];
+      for (const sp of SPELLS) list.push({ kind: "📗 Spell", name: sp.n, sub: (sp.level === 0 ? "Cantrip" : "Level " + sp.level) + " " + sp.school + " · " + sp.classes.join(", "), hay: (sp.text || []).join(" "), data: sp, type: "spell" });
+      for (const m of MONSTERS) list.push({ kind: "📘 Monster", name: m.n, sub: m.size + " " + m.type + " · CR " + m.cr + " · AC " + m.ac + " · " + m.hp + " HP", hay: "", data: m, type: "monster" });
+      for (const it of MAGIC_ITEMS) list.push({ kind: "📙 Magic item", name: it.name, sub: it.type + " · " + it.rarity, hay: it.powers || "", data: it, type: "item" });
+      for (const c of CONDITIONS) list.push({ kind: "📕 Condition", name: c.name, sub: c.text.slice(0, 70) + "…", hay: c.text, data: c, type: "condition" });
+      for (const w of WEAPONS) list.push({ kind: "📒 Weapon", name: w.name, sub: w.category + " " + w.kind + " · " + w.damage + " " + w.type, hay: (w.props || []).join(" "), data: w, type: "weapon" });
+      for (const a of ARMOR) list.push({ kind: "📒 Armor", name: a.name, sub: a.category + " · AC " + a.base, hay: "", data: a, type: "armor" });
+      for (const c of CLASSES) list.push({ kind: "📓 Class", name: c.name, sub: "d" + c.hitDie + " · " + (CLASS_GUIDE[c.name] ? CLASS_GUIDE[c.name].about.slice(0, 60) + "…" : ""), hay: (CLASS_GUIDE[c.name] || {}).about || "", data: c, type: "class" });
+      for (const sp of SPECIES) list.push({ kind: "📓 Species", name: sp.name, sub: sp.size + " · " + sp.traits.slice(0, 3).join(", "), hay: (SPECIES_GUIDE[sp.name] || {}).about || "", data: sp, type: "species" });
+      for (const it of readyMadeItems()) list.push({ kind: "✨ Special item", name: it.name, sub: it.rarity + " · ready-made", hay: describeItemPicks(it.picks), data: it, type: "special" });
+      return list;
+    }
+    function searchBooks(text) {
+      if (!searchIndex) searchIndex = buildSearchIndex();
+      const q = text.trim().toLowerCase();
+      if (q.length < 2) return [];
+      const scored = [];
+      for (const entry of searchIndex) {
+        const name = entry.name.toLowerCase();
+        let score = 0;
+        if (name === q) score = 100;
+        else if (name.startsWith(q)) score = 80;
+        else if (name.includes(q)) score = 60;
+        else if (entry.sub.toLowerCase().includes(q)) score = 30;
+        else if (entry.hay.toLowerCase().includes(q)) score = 10;
+        if (score) scored.push([score, entry]);
+      }
+      scored.sort(function (a, b) { return b[0] - a[0] || a[1].name.localeCompare(b[1].name); });
+      return scored.slice(0, 14).map(function (p) { return p[1]; });
+    }
+
+    // One page for the chosen result (a "card" in the middle)
+    function showSearchEntry(entry) {
+      const card = document.getElementById("searchCard");
+      card.innerHTML = "";
+      card.className = "search-card";
+      const add = function (tag, text, cls) { const e = Object.assign(document.createElement(tag), { textContent: text }); if (cls) e.className = cls; card.append(e); return e; };
+      const d = entry.data;
+      add("h3", entry.name);
+      add("p", entry.kind + " · " + entry.sub, "hint");
+      if (entry.type === "spell") {
+        add("p", "⏱ " + d.time + " · 📏 " + d.range + " · 🧪 " + d.comp + " · ⌛ " + d.dur + (d.conc ? " (Concentration)" : "") + (d.ritual ? " · Ritual" : ""));
+        for (const para of d.text || []) add("p", para);
+        if (d.higher) add("p", "⬆️ " + d.higher);
+        if (d.cantripUp) add("p", "⬆️ " + d.cantripUp);
+        if (d.dmg) add("p", "💥 Damage: " + d.dmg + (d.save ? " · " + d.save + " save" : "") + (d.atk ? " · " + d.atk + " spell attack" : ""));
+      } else if (entry.type === "monster") {
+        add("p", "AC " + d.ac + " · HP " + d.hp + " (" + d.hpDice + ") · Speed " + d.speed + " · Initiative " + (d.init >= 0 ? "+" : "") + d.init);
+        add("p", "STR " + d.abil[0] + " · DEX " + d.abil[1] + " · CON " + d.abil[2] + " · INT " + d.abil[3] + " · WIS " + d.abil[4] + " · CHA " + d.abil[5]);
+        add("p", "CR " + d.cr + " (" + d.xp.toLocaleString() + " XP)" + (d.multi ? " · Multiattack: " + d.multi + " attacks" : ""));
+        for (const atk of d.atk || []) add("p", "⚔️ " + atk.n + ": +" + atk.hit + " to hit, " + atk.dice + " " + atk.type + " (avg " + atk.avg + "), " + atk.reach);
+        const link = add("p", "");
+        const open = Object.assign(document.createElement("button"), { className: "small-button", textContent: "➕ Put it on the battle map" });
+        open.addEventListener("click", function () { setStage("map"); });
+        link.append(open);
+      } else if (entry.type === "item") {
+        add("p", (d.attunement ? "Attunement: " + d.attunement + ". " : "") + d.powers);
+      } else if (entry.type === "condition") {
+        add("p", d.text);
+      } else if (entry.type === "weapon") {
+        add("p", d.damage + " " + d.type + " · " + (d.props && d.props.length ? d.props.join(", ") : "no special properties") + (d.range ? " · range " + d.range : "") + (d.mastery ? " · Mastery: " + d.mastery : ""));
+      } else if (entry.type === "armor") {
+        add("p", "Base AC " + d.base + (d.dexMax === null ? " + Dex" : d.dexMax ? " + Dex (max " + d.dexMax + ")" : "") + (d.stealth ? " · Disadvantage on Stealth" : "") + (d.strength ? " · Needs Strength " + d.strength : ""));
+      } else if (entry.type === "class") {
+        const g = CLASS_GUIDE[d.name] || {};
+        if (g.about) add("p", g.about);
+        add("p", "Hit die d" + d.hitDie + " · Main ability: " + describePrimary(d) + " · Saves: " + d.saves.map(abilityName).join(", "));
+        add("p", "Level 1 features: " + d.features.join(", "));
+        if (g.tip) add("p", "💡 " + g.tip);
+      } else if (entry.type === "species") {
+        const g = SPECIES_GUIDE[d.name] || {};
+        if (g.about) add("p", g.about);
+        add("p", "Size " + d.size + " · Speed " + d.speed + " ft · Traits: " + d.traits.join(", "));
+      } else if (entry.type === "special") {
+        add("p", describeItemPicks(d.picks));
+        if (d.price || d.price === 0) add("p", "Price: " + d.price.toLocaleString() + " gp");
+      }
+      setStage("search");
+    }
+
+    {
+      const box = document.getElementById("gmSearch");
+      const results = document.getElementById("gmSearchList");
+      let shown = [];
+      const close = function () { results.classList.add("hidden"); };
+      box.addEventListener("input", function () {
+        shown = searchBooks(box.value);
+        results.innerHTML = "";
+        if (!shown.length) { close(); return; }
+        for (const entry of shown) {
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "gm-search-item";
+          row.append(Object.assign(document.createElement("strong"), { textContent: entry.kind + "  " + entry.name }));
+          row.append(Object.assign(document.createElement("small"), { textContent: entry.sub }));
+          row.addEventListener("click", function () { close(); showSearchEntry(entry); });
+          results.append(row);
+        }
+        results.classList.remove("hidden");
+      });
+      box.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" && shown.length) { event.preventDefault(); close(); showSearchEntry(shown[0]); }
+        if (event.key === "Escape") close();
+      });
+      document.addEventListener("click", function (event) { if (!event.target.closest(".gm-search")) close(); });
+      Voice.micButton(box);   // say what you're looking for
+    }
 
     // Last of all (it needs the live-game part above): offer to reopen a saved game.
     renderReopen();

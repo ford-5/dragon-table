@@ -246,3 +246,9 @@ index.html: no "Skip for now". Until a username is saved, only the welcome box s
 
 ### No bottomless gold (2026-12-03)
 character.html: removed the "Treasure found" box with ➕ Add to purse / ➖ Take out of purse. equipment.html: removed the repeatable "Top up 1,000,000 gp" button (the one-time App Master purse per hero stays). campaign.html: gold is fixed to what the story pays (read-only), XP capped at double the suggestion, and each adventure pays once per campaign. Gold now comes only from Solo stories, campaign rewards, starting kits and the one-time App Master purse, and goes down only by buying.
+
+### GM Screen top strip, obstacles, barriers, App Master link (2026-12-03)
+- dm.html: main stage order is now top strip (📝 DM Notes button + a search bar over spells, monsters, magic items, conditions, weapons, armor, classes, species and ready-made special items) -> player cards -> obstacle bar -> stage tabs -> map/notes/search/pages. DM Notes opens #stage-notes in the middle (synced with the side drawer, localStorage dmNotes); a search result opens #stage-search (a card built with textContent). setStage knows the two native panes (stageBeforeNative = where Back goes).
+- rules.js TERRAIN_INFO is the one obstacle table (blocks / blocksSight / difficult / cover): wall, fence, glass, force wall, door (block); tree, bush (walk in or on, cover); rocks, crates, web, water (difficult). Trees no longer block. BARRIER_KINDS. play.js MAP_TERRAIN_KEYS, combat.js tokensCanSee (only wall and door block sight), join.html icons/blocks all read TERRAIN_INFO.
+- map.html ↔️ Barrier tool: click one end, click the other end, choose the kind; the straight line of squares becomes that barrier (skips squares with a token). dm.html obstacle bar has the new buttons.
+- pwa.js: a 👑 App Master link in the top menu of every page when the device is unlocked.

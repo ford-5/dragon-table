@@ -622,7 +622,7 @@ function squaresBetween(a, b) {
 }
 
 // Can token a see token b on the map? Follow the straight line between their centers:
-// a wall or a big tree/boulder in between blocks it (the same rule Solo Adventures uses).
+// a wall or a door in between blocks it (glass, fences and trees don't).
 // terrain: { "x,y": "wall" | "tree" | ... } as the map stores it.
 function tokensCanSee(terrain, a, b) {
   const sizeA = Math.max(Number(a.size) || 1, 1), sizeB = Math.max(Number(b.size) || 1, 1);
@@ -634,7 +634,7 @@ function tokensCanSee(terrain, a, b) {
     const insideA = x >= a.x && x < a.x + sizeA && y >= a.y && y < a.y + sizeA;
     const insideB = x >= b.x && x < b.x + sizeB && y >= b.y && y < b.y + sizeB;
     const kind = terrain ? terrain[x + "," + y] : "";
-    if (!insideA && !insideB && (kind === "wall" || kind === "tree")) return false;
+    if (!insideA && !insideB && kind && TERRAIN_INFO[kind] && TERRAIN_INFO[kind].blocksSight) return false;   // walls and doors; glass, fences and trees are see-through
   }
   return true;
 }

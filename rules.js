@@ -955,6 +955,29 @@ function readyMadeItems() {
 
 // One idea that fits each species (used after the class ideas)
 // =====================================================================
+// OBSTACLES ON THE BATTLE MAP (one list for the map, the players' map and line of sight)
+//   blocks:      nothing can enter it (walls, fences, glass...), and nobody cuts its corner
+//   blocksSight: you can't see through it (a pane of glass or a fence lets you see)
+//   difficult:   costs 2 squares of movement to enter
+//   cover:       you can walk into it, or stand on it (a tree, a bush): it gives cover
+// =====================================================================
+const TERRAIN_INFO = {
+  wall:   { name: "Wall",                           icon: "🧱", blocks: true, blocksSight: true },
+  fence:  { name: "Fence (you can see through it)", icon: "🚧", blocks: true },
+  glass:  { name: "Glass window or pane",           icon: "🪟", blocks: true },
+  force:  { name: "Magic force wall",               icon: "✨", blocks: true },
+  door:   { name: "Closed door",                    icon: "🚪", blocks: true, blocksSight: true },
+  tree:   { name: "Tree (walk in or on it: cover)", icon: "🌳", cover: true },
+  bush:   { name: "Bush (cover)",                   icon: "🌿", cover: true },
+  rubble: { name: "Rocks (difficult)",              icon: "🪨", difficult: true },
+  crate:  { name: "Crates and barrels (difficult)", icon: "📦", difficult: true },
+  web:    { name: "Spider web (difficult)",         icon: "🕸️", difficult: true },
+  water:  { name: "Water (difficult)",              icon: "🌊", difficult: true }
+};
+// The kinds of barrier you can draw between two points on the map
+const BARRIER_KINDS = ["wall", "fence", "glass", "force", "door"];
+
+// =====================================================================
 // ACHIEVEMENTS: badges a hero earns (character.achievements = { key: "2026-11-30" })
 // Some are earned by doing something (a natural 20, finishing a story, winning a fight),
 // others just by how the hero is (their level, their gold): checkAchievements finds those.

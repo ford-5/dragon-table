@@ -33,6 +33,7 @@
   <div class="panel map-tools">
     <div class="shop-tabs" id="modeButtons"></div>
     <p id="modeHint" class="hint"></p>
+    <div id="barrierBox" class="barrier-box hidden"></div>
     <button class="small-button" id="fogAllBtn">☁️ Cover the whole map in fog</button>
     <button class="small-button" id="revealAllBtn">🔦 Clear all fog</button>
   </div>
@@ -155,12 +156,7 @@
 
     // Terrain you can paint. "blocks": nothing can enter it, and you can't cut its corner
     // diagonally. "difficult": costs 2 squares to enter.
-    const TERRAIN = {
-      wall:   { name: "Wall",   icon: "🧱", blocks: true },
-      tree:   { name: "Big tree or boulder", icon: "🌳", blocks: true },
-      rubble: { name: "Rubble (difficult)", icon: "🪨", difficult: true },
-      water:  { name: "Water (difficult)",  icon: "🌊", difficult: true }
-    };
+    const TERRAIN = TERRAIN_INFO;   // rules.js: walls, fences, glass, trees, bushes, rocks...
 
     // Light you can paint ON TOP of the ground or terrain (SRD 5.2.1 "Vision and Light").
     // Marked so heroes with special items or features know: a shadow to hide in, darkness
@@ -186,6 +182,8 @@
     let mode = "move";           // "move", "range", a terrain key, "erase", or "fog" / "reveal"
     let selectedId = null;       // the token whose panel is open
     let rangeFrom = null;        // first token picked when measuring range
+    let barrierFrom = null;      // 🚧 Barrier tool: the first end that was clicked ({x, y})
+    let barrierTo = null;        // ...and the second end, while you choose what the barrier is
     let painting = false;        // holding the pointer down while painting terrain
 
     const el = function (id) {
@@ -592,6 +590,19 @@
         board.append(square);
       }
 
+      // The barrier tool's two ends (and the line between them), while you're choosing
+      if (barrierFrom) {
+        const ends = barrierTo ? lineSquares(barrierFrom, barrierTo) : [barrierFrom];
+        for (const q of ends) {
+          if (!inBounds(q.x, q.y)) continue;
+          const mark = document.createElement("div");
+          mark.className = "barrier-mark";
+          mark.style.left = q.x * cell + "px";
+          mark.style.top = q.y * cell + "px";
+          board.append(mark);
+        }
+      }
+
       // Light: three plain shades (rules.js mapShadeAt), from the painted marks and the time of day
       for (let x = 0; x < map.cols; x++) {
         for (let y = 0; y < map.rows; y++) {
@@ -752,6 +763,70 @@
     }
 
     // =====================================================================
+    // 🚧 THE BARRIER TOOL: click one end, click the other end, choose what it is.
+    // Every square on the straight line between the two ends becomes that barrier,
+    // and nothing can walk through it (rules.js TERRAIN_INFO "blocks").
+    // =====================================================================
+    function lineSquares(a, b) {
+      const steps = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+      const squares = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = steps === 0 ? 0 : i / steps;
+        squares.push({ x: Math.round(a.x + (b.x - a.x) * t), y: Math.round(a.y + (b.y - a.y) * t) });
+      }
+      return squares;
+    }
+
+    function barrierClick(x, y) {
+      if (!barrierFrom || barrierTo) {          // the first end (or starting again)
+        barrierFrom = { x: x, y: y };
+        barrierTo = null;
+        el("barrierBox").classList.add("hidden");
+        showStatus("↔️ One end is set. Now click the other end of the barrier.");
+        render();
+        return;
+      }
+      barrierTo = { x: x, y: y };               // the second end: what is it?
+      const box = el("barrierBox");
+      box.innerHTML = "";
+      box.append(Object.assign(document.createElement("strong"), { textContent: "What is the barrier? " }));
+      for (const kind of BARRIER_KINDS) {
+        const button = document.createElement("button");
+        button.className = "small-button";
+        button.textContent = TERRAIN[kind].icon + " " + TERRAIN[kind].name.replace(/ \(.*\)/, "");
+        button.title = TERRAIN[kind].name;
+        button.addEventListener("click", function () { drawBarrier(kind); });
+        box.append(button);
+      }
+      const cancel = document.createElement("button");
+      cancel.className = "small-button";
+      cancel.textContent = "✕ Cancel";
+      cancel.addEventListener("click", function () { barrierFrom = null; barrierTo = null; box.classList.add("hidden"); showStatus(""); render(); });
+      box.append(cancel);
+      box.classList.remove("hidden");
+      showStatus("↔️ Choose what the barrier is.");
+      render();
+    }
+
+    function drawBarrier(kind) {
+      let placed = 0, skipped = 0;
+      for (const q of lineSquares(barrierFrom, barrierTo)) {
+        if (!inBounds(q.x, q.y)) continue;
+        // not on top of someone standing there
+        if (map.tokens.some(function (t) { return q.x >= t.x && q.x < t.x + t.size && q.y >= t.y && q.y < t.y + t.size; })) { skipped++; continue; }
+        map.terrain[q.x + "," + q.y] = kind;
+        placed++;
+      }
+      barrierFrom = null;
+      barrierTo = null;
+      el("barrierBox").classList.add("hidden");
+      saveMap();
+      showStatus("✅ " + TERRAIN[kind].name.replace(/ \(.*\)/, "") + " built: " + placed + " square" + (placed === 1 ? "" : "s") +
+        (skipped ? " (" + skipped + " skipped: someone is standing there)" : "") + ". Nobody can walk through it.");
+      render();
+    }
+
+    // =====================================================================
     // PAINTING TERRAIN (tap or drag across squares)
     // =====================================================================
     // A quick swipe jumps several squares between two pointer events, so we also paint
@@ -814,6 +889,12 @@
     function connectBoard() {
       const board = el("board");
       board.addEventListener("pointerdown", function (event) {
+        if (mode === "barrier") {   // two clicks: the two ends of the barrier
+          event.preventDefault();
+          const [bx, by] = squareUnderPointer(event);
+          if (inBounds(bx, by)) barrierClick(bx, by);
+          return;
+        }
         if (mode === "move" || mode === "range") return;
         event.preventDefault();
         painting = true;
@@ -840,8 +921,12 @@
       { key: "move", label: "✋ Move", hint: "Drag a token to move it. Tap a token to see its HP and conditions. Scroll the map by dragging an empty spot." },
       { key: "range", label: "📏 Measure", hint: "Tap one token, then another, to see how far apart they are." },
       { key: "wall", label: "🧱 Wall", hint: "Tap or drag across squares to build walls. Nothing can move through them or cut their corners." },
-      { key: "tree", label: "🌳 Tree / boulder", hint: "Paint big trees or boulders. They block movement like walls." },
-      { key: "rubble", label: "🪨 Rubble", hint: "Paint difficult terrain: each square costs 2 squares (10 ft) of movement to enter." },
+      { key: "barrier", label: "↔️ Barrier (2 clicks)", hint: "Click one end, then the other end, then choose what the barrier is (wall, fence, glass, magic wall or door). Nobody can walk through it or cut its corner." },
+      { key: "tree", label: "🌳 Tree", hint: "Paint trees. Heroes and monsters can walk in or stand on them, and they give cover." },
+      { key: "bush", label: "🌿 Bush", hint: "Paint bushes: walk-in cover." },
+      { key: "rubble", label: "🪨 Rocks", hint: "Paint rocks: you can walk over them, but each square costs 2 squares (10 ft) of movement to enter." },
+      { key: "crate", label: "📦 Crates", hint: "Paint crates and barrels: you can climb over them (difficult terrain, 10 ft per square)." },
+      { key: "web", label: "🕸️ Web", hint: "Paint spider webs: difficult terrain, 10 ft per square." },
       { key: "water", label: "🌊 Water", hint: "Paint shallow water: difficult terrain, 10 ft per square." },
       { key: "dim", label: "▒ Shadow (light shade)", hint: "Paint shadows (Dim Light): a light shade. A creature there is Lightly Obscured: a good place to try to Hide. It goes on top of terrain." },
       { key: "dark", label: "▓ Darkness (dark shade)", hint: "Paint darkness (Heavily Obscured): a dark shade. Only creatures with Darkvision (or magic) see into it." },
@@ -856,6 +941,9 @@
     function setMode(key) {
       mode = key;
       rangeFrom = null;
+      barrierFrom = null;
+      barrierTo = null;
+      el("barrierBox").classList.add("hidden");
       el("modeButtons").innerHTML = "";
       for (const m of MODES) {
         const button = document.createElement("button");

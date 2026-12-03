@@ -179,3 +179,22 @@
     ]);
   }
 })();
+
+
+// =====================================================================
+// 👑 APP MASTER SHORTCUT: on a device unlocked with the App Master's code (am.html),
+// every page's top menu gets a "👑 App Master" link. Nobody else sees it.
+// =====================================================================
+(function addAppMasterLink() {
+  let unlocked = false;
+  try { unlocked = localStorage.getItem("appMaster") === "unlocked"; } catch (error) { /* storage blocked */ }
+  if (!unlocked) return;
+  const nav = document.querySelector(".top-nav");
+  if (!nav || nav.querySelector(".am-nav-link")) return;
+  const link = document.createElement("a");
+  link.href = "am.html";
+  link.className = "am-nav-link";
+  link.textContent = "👑 App Master";
+  if (/am\.html$/.test(location.pathname)) link.classList.add("active");
+  nav.append(link);
+})();

@@ -441,7 +441,7 @@ function cleanSharedCharacter(raw) {
 // ---------------------------------------------------------------------
 // THE SHARED BATTLE MAP (what the GM shows players)
 // ---------------------------------------------------------------------
-const MAP_TERRAIN_KEYS = ["wall", "tree", "rubble", "water"];
+const MAP_TERRAIN_KEYS = Object.keys(TERRAIN_INFO);   // rules.js: every obstacle the map knows
 const MAP_GROUNDS = ["stone", "grass", "sand", "wood"];
 const MAP_STATUSES = ["Unhurt", "Hurt", "Bloodied", "Down"];
 

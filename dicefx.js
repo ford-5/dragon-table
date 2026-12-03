@@ -109,5 +109,53 @@
     return button;
   }
 
-  window.DiceFx = { reveal: reveal, toss: toss, sound: sound, soundToggle: soundToggle };
+  // A BIG die in the middle of the screen. start() makes it tumble through numbers (with the
+  // clatter); land(number) stops it on the real roll. Used when you tap a weapon or spell.
+  //   DiceFx.bigDie.start("Longsword")        -> spinning
+  //   DiceFx.bigDie.land(17, "to hit", 7)     -> lands on 17 (gold for a 20, red for a 1), and shows 7 damage
+  //   DiceFx.bigDie.hide()                    -> gone (e.g. the action didn't work)
+  let bigDieBox = null, bigDieTimer = null, bigDieHide = null;
+  function bigDieStart(label) {
+    sound();
+    bigDieHideNow();
+    if (lessMotion()) return;
+    bigDieBox = document.createElement("div");
+    bigDieBox.className = "big-die rolling";
+    bigDieBox.setAttribute("role", "status");
+    const name = document.createElement("div");
+    name.className = "big-die-label";
+    name.textContent = label || "Rolling…";
+    const face = document.createElement("div");
+    face.className = "big-die-face";
+    face.textContent = String(1 + Math.floor(Math.random() * 20));
+    const note = document.createElement("div");
+    note.className = "big-die-note";
+    bigDieBox.append(name, face, note);
+    document.body.append(bigDieBox);
+    bigDieTimer = setInterval(function () { face.textContent = String(1 + Math.floor(Math.random() * 20)); if (Math.random() < 0.4) sound(); }, 90);
+    bigDieHide = setTimeout(bigDieHideNow, 12000);   // never stuck on screen
+  }
+  function bigDieLand(number, what, damage) {
+    if (!bigDieBox) return;
+    clearInterval(bigDieTimer);
+    const face = bigDieBox.querySelector(".big-die-face");
+    const note = bigDieBox.querySelector(".big-die-note");
+    bigDieBox.classList.remove("rolling");
+    bigDieBox.classList.add("landed");
+    if (number === 20) bigDieBox.classList.add("crit");
+    if (number === 1) bigDieBox.classList.add("fumble");
+    face.textContent = number ? String(number) : "🎲";
+    note.textContent = (what || "") + (damage ? "  💥 " + damage + " damage" : "");
+    sound();
+    clearTimeout(bigDieHide);
+    bigDieHide = setTimeout(bigDieHideNow, 2600);
+  }
+  function bigDieHideNow() {
+    clearInterval(bigDieTimer);
+    clearTimeout(bigDieHide);
+    if (bigDieBox) { bigDieBox.remove(); bigDieBox = null; }
+  }
+
+  window.DiceFx = { reveal: reveal, toss: toss, sound: sound, soundToggle: soundToggle,
+                    bigDie: { start: bigDieStart, land: bigDieLand, hide: bigDieHideNow } };
 })();

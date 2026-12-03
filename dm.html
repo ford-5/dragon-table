@@ -99,7 +99,15 @@
             <p id="mapStatus" class="hint">Players can't see the map yet. Set it up in the middle, then press the button.</p>
           </div>
 
+          <h3 class="section-label">⚔️ Fight rules</h3>
           <label class="hint"><input type="checkbox" id="autoNextBox" checked> ⏭️ After a player acts, go to the next turn automatically</label>
+          <label class="hint">⏱ Wait before the next turn
+            <select id="autoNextDelay"><option value="2500">Quick (2½ seconds)</option><option value="6000">Slow (6 seconds)</option></select></label>
+          <label class="hint">🚶 Players may move <select id="moveWhen"><option value="any">any time</option><option value="turn">only on their turn</option></select></label>
+          <label class="hint"><input type="checkbox" id="ruleSpeed" checked> 🛑 Stop players at their Speed (Dash doubles it)</label>
+          <label class="hint"><input type="checkbox" id="ruleOpp" checked> ⚡ Opportunity attacks: monsters get a free swing at a hero who walks away (not after Disengage)</label>
+          <label class="hint"><input type="checkbox" id="ruleFriendly" checked> 🔥 Area spells hit friends inside the circle too (the real rule)</label>
+          <label class="hint"><input type="checkbox" id="rulePlayerDice"> 🎲 Players roll their own attack dice (otherwise your screen rolls, so nobody can fake it)</label>
           <label class="hint"><input type="checkbox" id="itemPowersBox" checked> ✨ Let players add a power to their special item when they level up (you approve each one)</label>
           <h3 class="section-label">✨ Item power requests</h3>
           <ul id="itemRequests" class="request-list"><li class="hint">None yet.</li></ul>
@@ -501,16 +509,19 @@
       if (now) {
         now.acted = false;            // a new turn: they can act again
         now.bonusActed = false;       // ...and use a bonus action
+        now.reactionUsed = false;     // ...and their reaction comes back (opportunity attacks)
         startFeatureTurn(now.state);  // Sneak Attack, Steady Aim, Action Surge: once per turn
       }
       panelActorId = currentId;       // show their actions
       panelActionKey = null;
       panelTargets = [];
       lastResult = "";
-      if (window.turnMoves) {          // Dash and teleports only last for the turn they were used in
+      if (window.turnMoves) {          // Dash, Disengage and teleports only last for the turn they were used in
         window.turnMoves.dashed = "";
+        window.turnMoves.disengaged = "";
         window.turnMoves.teleport = null;
       }
+      if (typeof mapChannel !== "undefined" && mapChannel) mapChannel.postMessage({ type: "newTurn" });   // the map starts counting movement again
       render();
     }
 
@@ -1109,8 +1120,12 @@
       const tooFar = rangeProblem(member, action, targets);
       if (tooFar) return reply(false, tooFar);
 
-      const result = resolveAction(member.name, action, targets.map(targetInfo), { mode: "normal", slotLevel: slot ? slot.level : 0, profile: profile,
-        state: me.state, selfId: me.id, allyNear: data.allyNear === true });
+      // Advantage / disadvantage: the player chooses (e.g. they're hidden); their own dice only if the GM allows it
+      const mode = ["normal", "advantage", "disadvantage"].includes(data.mode) ? data.mode : "normal";
+      const ownDice = fightRule("playerDice") === true && Array.isArray(data.d20s) ? data.d20s : [];
+      const result = resolveAction(member.name, action, targets.map(targetInfo), { mode: mode, slotLevel: slot ? slot.level : 0, profile: profile,
+        state: me.state, selfId: me.id, allyNear: data.allyNear === true, forcedD20s: ownDice });
+      if (/disengage/i.test(action.name || action.key || "")) turnMoves.disengaged = member.name;   // no opportunity attacks this turn
       const slotUsed = slot && (!action.rider || result.riderUsed);
       if (slotUsed) spendSlotFor(member, slot, false);   // their device marks it when it gets the reply
       markTurnUsed(me, result);
@@ -1144,13 +1159,13 @@
             talk("⏭️ " + member.name + " has acted. Next turn!");
             nextTurn();
           }
-        }, 2500);
+        }, autoNextDelay());
       }
     }
 
     // Moves earned this turn: { dashed: hero name, teleport: { name, squares } }. Cleared every new turn.
     // (On window, because nextTurn() can run while the page is still loading.)
-    window.turnMoves = { dashed: "", teleport: null };
+    window.turnMoves = { dashed: "", disengaged: "", teleport: null };
     const turnMoves = window.turnMoves;
 
     // "Teleport up to 30 feet" in a spell's text (Misty Step) → 30. 0 when it doesn't teleport you.
@@ -1278,6 +1293,32 @@
     function autoNextTurnOn() {
       const box = document.getElementById("autoNextBox");
       return !box || box.checked;
+    }
+    function autoNextDelay() { return Number(document.getElementById("autoNextDelay").value) || 2500; }
+
+    // ⚔️ FIGHT RULES (remembered in this browser, localStorage "fightRules")
+    const FIGHT_RULE_IDS = { delay: "autoNextDelay", moveWhen: "moveWhen", speed: "ruleSpeed", opp: "ruleOpp", friendly: "ruleFriendly", playerDice: "rulePlayerDice" };
+    function fightRule(name) {
+      const box = document.getElementById(FIGHT_RULE_IDS[name]);
+      if (!box) return null;
+      return box.type === "checkbox" ? box.checked : box.value;
+    }
+    // Players need two of them: who rolls the dice, and whether area spells hit friends
+    function fightRulesMessage() { return { type: "fightRules", playerDice: fightRule("playerDice") === true, friendly: fightRule("friendly") === true }; }
+    {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem("fightRules")) || {}; } catch (error) { saved = {}; }
+      for (const name in FIGHT_RULE_IDS) {
+        const box = document.getElementById(FIGHT_RULE_IDS[name]);
+        if (!box) continue;
+        if (name in saved) { if (box.type === "checkbox") box.checked = saved[name] === true; else box.value = String(saved[name]); }
+        box.addEventListener("change", function () {
+          const now = {};
+          for (const n in FIGHT_RULE_IDS) now[n] = fightRule(n);
+          try { localStorage.setItem("fightRules", JSON.stringify(now)); } catch (error) { /* fine */ }
+          for (const connection of liveConns.values()) if (connection.open) connection.send(fightRulesMessage());
+        });
+      }
     }
 
     render();   // draw the empty tracker when the page first loads
@@ -2276,6 +2317,7 @@
 
       conn.send({ type: "accepted", game: openGameName, gm: gmName(), hp: member.hp, maxHp: member.maxHp });
       conn.send({ type: "itemPowers", on: itemPowersOn() });   // may they ask for a new item power when they level up?
+      conn.send(fightRulesMessage());   // who rolls the dice, and whether area spells hit friends
       if (voice.on) conn.send({ type: "voice", on: true });   // voice chat is already running
       if (mapShare.on) sendMapTo(character.key, conn);          // the map is already being shown
       if (tableMusic.on) conn.send({ type: "music", on: true, mood: tableMusic.mood });   // so is the music
@@ -2351,11 +2393,43 @@
     if (mapChannel) {
       mapChannel.onmessage = function (event) {
         const data = event.data;
+        if (data && data.type === "moveRefused") { tellPlayerNamed(data.name, "🛑 Too far: you have " + Math.max(0, Number(data.left) || 0) + " ft of movement left this turn" + (data.dash ? "" : " (Dash doubles it)") + "."); return; }
+        if (data && data.type === "leftReach") { opportunityAttacks(String(data.name || ""), Array.isArray(data.tokenIds) ? data.tokenIds : []); return; }
         if (!data || data.type !== "state" || !data.map) return;
         mapShare.latest = data.map;
         if (mapShare.on) sendMapToAll();
         renderMapControls();
       };
+    }
+
+    // A message to one player, found by their hero's name
+    function tellPlayerNamed(name, text) {
+      const member = party.find(function (m) { return m.name === name && m.remoteKey; });
+      const conn = member ? liveConns.get(member.remoteKey) : null;
+      if (conn && conn.open) conn.send({ type: "log", text: text });
+      talk(text.replace(/^🛑 Too far: you have/, "🛑 " + name + " tried to move too far: they have"));
+    }
+
+    // ⚡ OPPORTUNITY ATTACKS: a hero walked out of a monster's reach. Each of those monsters
+    // (if alive, and it hasn't used its reaction since its last turn) swings once with its best
+    // single attack, rolled here. Not if the hero took the Disengage action this turn.
+    function opportunityAttacks(heroName, tokenIds) {
+      if (fightRule("opp") !== true || currentId === null || !tokenIds.length) return;
+      if (turnMoves.disengaged === heroName) return;
+      const hero = combatants.find(function (c) { return c.partyId && c.name === heroName && c.hp > 0; });
+      if (!hero) return;
+      for (const id of tokenIds) {
+        const monster = combatants.find(function (c) { return c.mapTokenId === id && !c.partyId && c.hp > 0 && !c.reactionUsed; });
+        if (!monster) continue;
+        const info = combatInfo(monster);
+        const single = info.actions.filter(function (a) { return a.kind === "monster" && a.key !== "multi"; })
+          .sort(function (a, b) { return averageDamage(b.attack.dmg) - averageDamage(a.attack.dmg); })[0];
+        if (!single) continue;
+        monster.reactionUsed = true;
+        const result = resolveAction(monster.name, single, [targetInfo(hero)], { mode: "normal" });
+        result.lines = result.lines.map(function (line) { return "⚡ Opportunity attack! " + line; });
+        applyResult(monster, result);
+      }
     }
 
     // One message to one player. "you" is their hero's name, so they can see which token is theirs.
@@ -2421,7 +2495,18 @@
         sendMapToAll();   // moving goes back to normal for them
         return;
       }
-      mapChannel.postMessage({ type: "playerMove", name: member.name, x: x, y: y, dash: turnMoves.dashed === member.name });
+      // "Only on their turn": in a fight, it must be this hero's turn
+      if (fightRule("moveWhen") === "turn" && currentId !== null) {
+        const now = findCombatant(currentId);
+        if (!now || now.partyId !== member.id) {
+          const conn = liveConns.get(key);
+          if (conn && conn.open) conn.send({ type: "log", text: "⏳ You can only move on your own turn." });
+          sendMapToAll();
+          return;
+        }
+      }
+      mapChannel.postMessage({ type: "playerMove", name: member.name, x: x, y: y, dash: turnMoves.dashed === member.name,
+                               limit: fightRule("speed") === true && currentId !== null });
       talk("🚶 " + member.name + " moved on the map.");
     }
 

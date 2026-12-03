@@ -361,12 +361,21 @@ function maxTargets(action, profile, slotLevel) {
 //    applies the changes (negative = damage, positive = healing).
 //    targets: [{ id, name, ac, saves }]   mode: "normal" | "advantage" | "disadvantage"
 // ---------------------------------------------------------------------
+// Dice a PLAYER rolled on their own screen (only when the GM allows it: "Players roll their own
+// attack dice"). resolveAction fills this list from options.forcedD20s; each attack roll takes the
+// next number(s) from it, and when it runs out the dice are rolled here as usual.
+let forcedD20Queue = [];
+function nextD20() {
+  return forcedD20Queue.length ? forcedD20Queue.shift() : rollOneDie(20);
+}
+
 function rollD20Plus(bonus, mode) {
   if (mode === "advantage" || mode === "disadvantage") {
-    const r = rollD20WithMode(mode);
-    return { d20: r.kept, total: r.kept + bonus, shown: r.kept + " (" + r.rolls.join(" & ") + ")" };
+    const a = nextD20(), b = nextD20();
+    const kept = mode === "advantage" ? Math.max(a, b) : Math.min(a, b);
+    return { d20: kept, total: kept + bonus, shown: kept + " (" + a + " & " + b + ")" };
   }
-  const d20 = rollOneDie(20);
+  const d20 = nextD20();
   return { d20: d20, total: d20 + bonus, shown: String(d20) };
 }
 
@@ -408,6 +417,15 @@ function attackOnce(what, bonus, dice, type, target, mode, result, onHit) {
 }
 
 function resolveAction(actorName, action, targets, options) {
+  // The player's own dice, if the GM allows it (whole numbers 1 to 20 only)
+  forcedD20Queue = (options && Array.isArray(options.forcedD20s) ? options.forcedD20s : [])
+    .filter(function (n) { return Number.isInteger(n) && n >= 1 && n <= 20; }).slice(0, 20);
+  const result = resolveActionInner(actorName, action, targets, options);
+  forcedD20Queue = [];
+  return result;
+}
+
+function resolveActionInner(actorName, action, targets, options) {
   const result = { lines: [], changes: [] };
   const mode = (options && options.mode) || "normal";
   const slotLevel = options && options.slotLevel;
@@ -550,7 +568,8 @@ function resolveAction(actorName, action, targets, options) {
       ", " + spell.save + " save DC " + caster.dc + (halfOnSave ? " (half on a success)" : "") + ".");
     for (const target of targets) {
       const bonus = (target.saves && target.saves[key]) || 0;
-      const save = rollD20Plus(bonus, "normal");
+      const saveDie = rollOneDie(20);   // the MONSTER's own save: never the player's dice
+      const save = { d20: saveDie, total: saveDie + bonus, shown: String(saveDie) };
       const saved = save.total >= caster.dc;
       const taken = saved ? (halfOnSave ? Math.floor(rolled.total / 2) : 0) : rolled.total;
       if (taken) result.changes.push({ id: target.id, amount: -taken });

@@ -298,6 +298,7 @@
         if (data.type === "hello") broadcastMap();                 // the GM Screen asks for the latest map
         if (data.type === "playerMove") applyPlayerMove(data);     // a player moved their own hero
         if (data.type === "setHp") applyHpFromScreen(data);        // the GM Screen's turn cards dealt damage
+        if (data.type === "newTurn") movedThisTurn = {};           // a new turn: everyone's movement starts again
       };
     }
 
@@ -309,6 +310,15 @@
       token.hp = Math.min(Math.max(hp, 0), token.maxHp);
       saveMap();
       render();
+    }
+
+    // How many squares each hero has moved this turn (the GM Screen says when a new turn starts)
+    let movedThisTurn = {};
+    // Is a monster right next to a hero standing at pos? (edge to edge, diagonals count)
+    function nextTo(monster, pos, size) {
+      const dx = Math.max(0, monster.x - (pos.x + size - 1), pos.x - (monster.x + monster.size - 1));
+      const dy = Math.max(0, monster.y - (pos.y + size - 1), pos.y - (monster.y + monster.size - 1));
+      return Math.max(dx, dy) <= 1;
     }
 
     // A player dragged their own hero. The GM Screen has already checked WHO they are
@@ -338,6 +348,21 @@
         broadcastMap();
         return;
       }
+      // 🛑 The Speed limit (when the GM switched it on): this turn's moves added up
+      const squaresAllowed = token.speed ? Math.floor(token.speed * (data.dash === true ? 2 : 1) / FEET_PER_SQUARE) : 0;
+      const usedSoFar = movedThisTurn[token.name] || 0;
+      if (data.limit === true && squaresAllowed && usedSoFar + cost.cost > squaresAllowed) {
+        broadcastMap();   // back to where they were
+        if (channel) channel.postMessage({ type: "moveRefused", name: token.name, left: (squaresAllowed - usedSoFar) * FEET_PER_SQUARE, dash: data.dash === true });
+        return;
+      }
+      movedThisTurn[token.name] = usedSoFar + cost.cost;
+      // ⚡ Walking away from a monster that was right next to you: tell the GM Screen (opportunity attacks)
+      const before = { x: token.x, y: token.y };
+      const leaving = map.tokens.filter(function (m) {
+        return m.side === "monster" && m.hp > 0 && nextTo(m, before, token.size) && !nextTo(m, { x: x, y: y }, token.size);
+      }).map(function (m) { return m.id; });
+      if (leaving.length && channel) setTimeout(function () { channel.postMessage({ type: "leftReach", name: token.name, tokenIds: leaving }); }, 50);
       token.x = x;
       token.y = y;
       saveMap();

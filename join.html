@@ -139,9 +139,15 @@
         </label>
       </div>
       <!-- 🎯 Area spells: shows who's inside the circle, with Cast / Cancel -->
+      <label class="hint attack-mode-row">🎯 Attack with
+        <select id="attackMode" aria-label="Attack roll">
+          <option value="normal">a normal roll</option>
+          <option value="advantage">advantage (roll 2, keep the higher)</option>
+          <option value="disadvantage">disadvantage (roll 2, keep the lower)</option>
+        </select>
+      </label>
       <div id="aimBar" class="aim-bar hidden">
         <span id="aimText"></span>
-        <button class="small-button" id="aimCastBtn" disabled>💥 Cast here</button>
         <button class="small-button" id="aimCancelBtn">✕ Cancel</button>
       </div>
       <div class="map-scroll"><div class="map-board" id="playerBoard"></div></div>
@@ -498,6 +504,9 @@
         renderItemPowerBox();
       } else if (data.type === "itemPowerReply" && joined) {
         handleItemPowerReply(data);
+      } else if (data.type === "fightRules" && joined) {
+        fightRules = { playerDice: data.playerDice === true, friendly: data.friendly !== false };
+        if (area && area.center) updateAreaCenter(area.center.x, area.center.y);
       } else if (data.type === "chest" && joined) {
         el("chestText").textContent = "🎁 A loot chest appeared! Be the first to open it.";
         el("chestOpenBtn").disabled = false;
@@ -944,11 +953,11 @@
         return;
       }
       const ally = el("allyNearBox");
+      const d20s = rollMyDice(action.label || action.name);
       send({ type: "action", action: action.key, slotKind: slotKind, slotLevel: Number(slotLevel) || 0, targets: targets,
-             allyNear: Boolean(ally && ally.checked && !ally.closest(".hidden")) });
+             allyNear: Boolean(ally && ally.checked && !ally.closest(".hidden")), mode: attackMode(), d20s: d20s });
       waitingForGm = true;
-      showMyResult("⏳ Sent! Your GM's screen is rolling the dice…");
-      DiceFx.bigDie.start(action.label || action.name);
+      showMyResult("⏳ Rolling…");
       renderCombat();
     }
 
@@ -1289,7 +1298,7 @@
     // real radius follows your finger, enemies inside light up, and a dashed ring shows how far
     // you can aim. Let go, check the circle, and press "Cast here".
     // =====================================================================
-    let area = null;   // { plan, radius, rangeSq, center: {x, y} | null, targets: [entry ids], friends: [names] }
+    let area = null;   // { plan, radius, rangeSq, center: {x, y}, targets: [entry ids], friends: [names], tooFar }
 
     // The radius in squares of an area spell, from its own rules text ("a 20-foot-radius Sphere"), or 0
     function areaRadiusSquares(action) {
@@ -1299,14 +1308,20 @@
       return m ? Math.max(1, Math.round(Number(m[1]) / 5)) : 0;
     }
 
+    // Tapping an area spell that's in range: the glowing circle appears straight away (on the
+    // nearest enemy), with a 💥 button in its middle. Drag the button to move the blast; it goes
+    // grey when it's out of range; tap it (without dragging) to cast.
     function startAreaAim(plan) {
       const radius = areaRadiusSquares(plan.action);
-      if (!radius || !sharedMap || !myToken()) return false;
-      area = { plan: plan, radius: radius, rangeSq: actionMaxSquares(plan.action), center: null, targets: [], friends: [] };
+      const me = myToken();
+      if (!radius || !sharedMap || !me) return false;
+      area = { plan: plan, radius: radius, rangeSq: actionMaxSquares(plan.action), center: null, targets: [], friends: [], tooFar: false };
+      // Start on the nearest enemy in range (or the planned target), else just in front of me
+      const first = (plan.targets || []).map(function (id) { return combat.order.find(function (o) { return o.id === id; }); }).filter(Boolean)[0];
+      const token = first ? tokenForEntry(first) : null;
+      const start = token ? { x: token.x, y: token.y } : { x: Math.min(me.x + 2, sharedMap.map.cols - 1), y: me.y };
       el("aimBar").classList.remove("hidden");
-      el("aimText").textContent = "🎯 " + plan.action.name + ": drag on the map to place the " + radius * 5 + " ft blast, then press \"Cast here\".";
-      el("aimCastBtn").disabled = true;
-      renderPlayerMap();
+      updateAreaCenter(start.x, start.y);
       el("mapBox").scrollIntoView({ behavior: "smooth", block: "center" });
       return true;
     }
@@ -1317,7 +1332,7 @@
       renderPlayerMap();
     }
 
-    // Who is inside the circle if it lands on this square?
+    // Who is inside the circle? Enemies are hit; friends (and you) too if the GM's rule says so.
     function areaTargets(center) {
       const inside = [], friends = [];
       for (const entry of combat ? combat.order : []) {
@@ -1326,35 +1341,37 @@
         if (!token) continue;
         const dx = token.x + (token.size - 1) / 2 - center.x, dy = token.y + (token.size - 1) / 2 - center.y;
         if (Math.sqrt(dx * dx + dy * dy) > area.radius + 0.01) continue;
-        if (entry.side === "hero") friends.push(entry.name); else inside.push(entry.id);
+        if (entry.side === "hero") {
+          friends.push(entry.name);
+          if (fightRules.friendly) inside.push(entry.id);   // the real rule: the blast hits everyone inside
+        } else inside.push(entry.id);
       }
-      return { inside: inside, friends: friends };
+      return { inside: inside.slice(0, 8), friends: friends };
     }
 
     function updateAreaCenter(x, y) {
       const me = myToken();
-      const far = me ? Math.max(Math.abs(x - me.x), Math.abs(y - me.y)) > area.rangeSq : false;
       area.center = { x: x, y: y };
-      area.tooFar = far;
+      area.tooFar = me ? Math.max(Math.abs(x - me.x), Math.abs(y - me.y)) > area.rangeSq : false;
       const found = areaTargets(area.center);
       area.targets = found.inside;
       area.friends = found.friends;
-      el("aimCastBtn").disabled = far || !area.targets.length;
-      const names = area.targets.map(function (id) { const e = combat.order.find(function (o) { return o.id === id; }); return e ? e.name : ""; }).filter(Boolean);
-      el("aimText").textContent = far
-        ? "🎯 Too far: you can aim up to " + area.rangeSq * 5 + " ft away. Drag closer."
-        : "🎯 " + (names.length ? "Hits: " + names.join(", ") : "Nobody inside yet: drag onto the enemies.") +
-          (area.friends.length ? "  ⚠️ Friends inside (they won't be hit): " + area.friends.join(", ") : "");
+      const enemies = area.targets.map(function (id) { return combat.order.find(function (o) { return o.id === id; }); })
+        .filter(function (e) { return e && e.side !== "hero"; }).map(function (e) { return e.name; });
+      el("aimText").textContent = area.tooFar
+        ? "🎯 Out of range: drag the 💥 back inside the dashed ring (" + area.rangeSq * 5 + " ft)."
+        : "🎯 " + area.plan.action.name + ": " + (enemies.length ? "hits " + enemies.join(", ") : "nobody yet: drag the 💥 onto the enemies") +
+          (area.friends.length ? (fightRules.friendly ? "  ⚠️ ALSO hits your friends: " : "  (friends inside are safe: ") + area.friends.join(", ") + (fightRules.friendly ? "" : ")") : "") +
+          ". Tap the 💥 to cast.";
       renderPlayerMap();
     }
 
     function drawAreaLayer(board, cell) {
-      if (!area) return;
+      if (!area || !area.center) return;
       const me = myToken();
       const layer = document.createElement("div");
       layer.className = "area-layer";
-      // The dashed ring: how far the spell reaches from you
-      if (me) {
+      if (me) {   // the dashed ring: how far the spell reaches from you
         const r = area.rangeSq + 0.5;
         const ring = document.createElement("div");
         ring.className = "area-range";
@@ -1363,33 +1380,65 @@
         ring.style.top = (me.y + 0.5 - r) * cell + "px";
         layer.append(ring);
       }
-      if (area.center) {
-        const r = area.radius + 0.5;
-        const circle = document.createElement("div");
-        circle.className = "area-circle" + (area.tooFar ? " too-far" : "");
-        circle.style.width = circle.style.height = (r * 2) * cell + "px";
-        circle.style.left = (area.center.x + 0.5 - r) * cell + "px";
-        circle.style.top = (area.center.y + 0.5 - r) * cell + "px";
-        layer.append(circle);
-      }
+      const r = area.radius + 0.5;
+      const circle = document.createElement("div");
+      circle.className = "area-circle" + (area.tooFar ? " too-far" : "");
+      circle.style.width = circle.style.height = (r * 2) * cell + "px";
+      circle.style.left = (area.center.x + 0.5 - r) * cell + "px";
+      circle.style.top = (area.center.y + 0.5 - r) * cell + "px";
+      layer.append(circle);
+      // The 💥 button in the middle: drag it to move the blast, tap it to cast
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "area-cast" + (area.tooFar || !area.targets.length ? " off" : "");
+      button.textContent = "💥";
+      button.title = "Drag to aim, tap to cast";
+      button.style.left = (area.center.x + 0.5) * cell + "px";
+      button.style.top = (area.center.y + 0.5) * cell + "px";
+      layer.append(button);
       const square = function (e) {
         const box = board.getBoundingClientRect();
         return [Math.floor((e.clientX - box.left) / cell), Math.floor((e.clientY - box.top) / cell)];
       };
-      const move = function (e) {
+      let dragged = false, downAt = null;
+      button.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        try { button.setPointerCapture(e.pointerId); } catch (error) { /* some pens and test tools can't: dragging still works */ }
+        dragged = false;
+        downAt = [e.clientX, e.clientY];
+      });
+      button.addEventListener("pointermove", function (e) {
+        if (!downAt) return;
+        if (Math.abs(e.clientX - downAt[0]) + Math.abs(e.clientY - downAt[1]) > 6) dragged = true;
+        if (!dragged) return;
         const [x, y] = square(e);
         if (x < 0 || y < 0 || x >= sharedMap.map.cols || y >= sharedMap.map.rows) return;
-        if (area.center && area.center.x === x && area.center.y === y) return;
-        updateAreaCenter(x, y);
-      };
-      layer.addEventListener("pointerdown", function (e) { e.preventDefault(); layer.setPointerCapture(e.pointerId); move(e); layer.dragging = true; });
-      layer.addEventListener("pointermove", function (e) { if (layer.dragging || e.pointerType === "mouse") move(e); });
-      layer.addEventListener("pointerup", function () { layer.dragging = false; });
+        if (area.center.x === x && area.center.y === y) return;
+        // move just the circle and the button while dragging (redrawing the map would drop the drag)
+        const me2 = myToken();
+        area.center = { x: x, y: y };
+        area.tooFar = me2 ? Math.max(Math.abs(x - me2.x), Math.abs(y - me2.y)) > area.rangeSq : false;
+        circle.style.left = (x + 0.5 - r) * cell + "px";
+        circle.style.top = (y + 0.5 - r) * cell + "px";
+        circle.classList.toggle("too-far", area.tooFar);
+        button.style.left = (x + 0.5) * cell + "px";
+        button.style.top = (y + 0.5) * cell + "px";
+        button.classList.toggle("off", area.tooFar);
+      });
+      button.addEventListener("pointerup", function () {
+        const wasDrag = dragged;
+        downAt = null;
+        if (wasDrag) updateAreaCenter(area.center.x, area.center.y);   // count who's inside now
+        else castHere();                                                // a tap: cast!
+      });
       board.append(layer);
     }
 
     function castHere() {
-      if (!area || !area.center || area.tooFar || !area.targets.length) return;
+      if (!area || !area.center) return;
+      if (area.tooFar) { DiceFx.flash("Out of range", "fail"); return; }
+      if (!area.targets.length) { el("aimText").textContent = "🎯 Nobody is inside the circle: drag the 💥 onto the enemies first."; return; }
       const plan = Object.assign({}, area.plan, { targets: area.targets });
       area = null;
       el("aimBar").classList.add("hidden");
@@ -1402,13 +1451,29 @@
       sendQuickAction(plan);
     }
 
+    // ⚔️ The GM's fight rules that matter on this screen
+    let fightRules = { playerDice: false, friendly: true };
+    // Normal, Advantage or Disadvantage (the player picks; e.g. hidden = advantage)
+    function attackMode() { const box = el("attackMode"); return box ? box.value : "normal"; }
+    // The player's own d20s, if the GM allows it: rolled here, shown on the big die, sent to the GM
+    function rollMyDice(label) {
+      if (!fightRules.playerDice) { DiceFx.bigDie.start(label); return []; }
+      const dice = [];
+      for (let i = 0; i < 20; i++) dice.push(rollOneDie(20));
+      const mode = attackMode();
+      const first = mode === "advantage" ? Math.max(dice[0], dice[1]) : mode === "disadvantage" ? Math.min(dice[0], dice[1]) : dice[0];
+      DiceFx.bigDie.start(label);
+      setTimeout(function () { DiceFx.bigDie.land(first, "You rolled", 0, mode === "normal" ? "" : "(" + dice[0] + " & " + dice[1] + ", " + mode + ")"); }, 700);
+      return dice;
+    }
+
     function sendQuickAction(plan) {
+      const d20s = rollMyDice(plan.action.label || plan.action.name);   // a big die you can see and hear
       send({ type: "action", action: plan.action.key, slotKind: plan.slot ? plan.slot.kind : "", slotLevel: plan.slot ? plan.slot.level : 0,
-             targets: plan.targets, allyNear: false });
+             targets: plan.targets, allyNear: false, mode: attackMode(), d20s: d20s });
       waitingForGm = true;
       aimId = null;
-      showMyResult("⏳ Sent! Your GM's screen is rolling the dice…");
-      DiceFx.bigDie.start(plan.action.label || plan.action.name);   // a big die you can see and hear, until the real number arrives
+      showMyResult("⏳ Rolling…");
       renderCombat();
     }
 
@@ -1487,11 +1552,29 @@
         if (damage) headline += damage + " damage dealt. ";
         if (/heals (\d+)/.test(text)) headline += "💚 Healed! ";
       }
-      // The big die lands on the REAL attack roll (the first 🎲 number in the result), and shows the damage
+      // The big die lands on the REAL roll, shows the whole sum and the damage (dealt straight away on
+      // the GM's screen). A miss flashes red; a critical hit flashes gold. A saving-throw spell (a DC)
+      // shows its damage and who failed their save.
       if (data.ok === true) {
-        const rolled = /🎲 (\d+)/.exec(text);
-        const what = /CRITICAL HIT/.test(text) ? "CRITICAL HIT!" : /natural 1/.test(text) ? "natural 1: miss" : /→ hit!/.test(text) ? "HIT!" : /→ miss/.test(text) ? "miss" : "";
-        DiceFx.bigDie.land(rolled ? Number(rolled[1]) : 0, what, damage);
+        const attack = /🎲 (\d+)(?: \(([^)]*)\))? ([+-]\d+) = (\d+) vs AC (\d+) → /.exec(text);
+        const save = /save DC (\d+)/.exec(text);
+        if (attack) {
+          const detail = attack[1] + (attack[2] ? " (" + attack[2] + ")" : "") + " " + attack[3] + " = " + attack[4] + " vs AC " + attack[5];
+          const crit = /CRITICAL HIT/.test(text), hit = /→ (hit!|CRITICAL HIT!)/.test(text);
+          DiceFx.bigDie.land(Number(attack[1]), crit ? "CRITICAL HIT!" : hit ? "HIT!" : "MISS", hit ? damage : 0, detail);
+          if (!hit) DiceFx.flash("❌ MISS", "fail");
+          else if (crit) DiceFx.flash("💥 CRITICAL!", "good");
+        } else if (save) {
+          const dealt = /: (\d+) [a-z]+ damage/.exec(text);
+          const failed = [], saved = [];
+          for (const m of text.matchAll(/^\s+(.+?) saves: 🎲[^→]*→ (success|fail)/gm)) (m[2] === "fail" ? failed : saved).push(m[1]);
+          DiceFx.bigDie.land(dealt ? Number(dealt[1]) : 0, "DC " + save[1] + " save", 0,
+            (failed.length ? "Failed: " + failed.join(", ") : "") + (saved.length ? (failed.length ? " · " : "") + "Saved: " + saved.join(", ") : ""));
+          if (!failed.length) DiceFx.flash("🛡️ They saved", "fail");
+        } else {
+          const healed = /heals (\d+)/.exec(text);
+          DiceFx.bigDie.land(healed ? Number(healed[1]) : damage, healed ? "💚 Healed" : damage ? "Hits!" : "Done", 0, "");
+        }
       } else {
         DiceFx.bigDie.hide();
       }
@@ -2073,7 +2156,6 @@
       el("chestText").textContent = "🎁 Opening…";
       if (window.DiceFx) DiceFx.toss();
     });
-    el("aimCastBtn").addEventListener("click", castHere);
     el("aimCancelBtn").addEventListener("click", stopAreaAim);
     el("viewMapBtn").addEventListener("click", function () { setMainView("map"); });
     el("itemPowerBtn").addEventListener("click", askForItemPower);

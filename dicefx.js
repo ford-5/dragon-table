@@ -128,15 +128,20 @@
     const face = document.createElement("div");
     face.className = "big-die-face";
     face.textContent = String(1 + Math.floor(Math.random() * 20));
+    const detail = document.createElement("div");
+    detail.className = "big-die-detail";
     const note = document.createElement("div");
     note.className = "big-die-note";
-    bigDieBox.append(name, face, note);
+    bigDieBox.append(name, face, detail, note);
     document.body.append(bigDieBox);
     bigDieTimer = setInterval(function () { face.textContent = String(1 + Math.floor(Math.random() * 20)); if (Math.random() < 0.4) sound(); }, 90);
     bigDieHide = setTimeout(bigDieHideNow, 12000);   // never stuck on screen
   }
-  function bigDieLand(number, what, damage) {
+  // detail (optional): the whole sum, like "17 +5 = 22 vs AC 13"
+  function bigDieLand(number, what, damage, detail) {
+    if (!bigDieBox) bigDieStart("");   // (a roll that arrived without a tap: show it anyway)
     if (!bigDieBox) return;
+    bigDieBox.querySelector(".big-die-detail").textContent = detail || "";
     clearInterval(bigDieTimer);
     const face = bigDieBox.querySelector(".big-die-face");
     const note = bigDieBox.querySelector(".big-die-note");
@@ -156,6 +161,17 @@
     if (bigDieBox) { bigDieBox.remove(); bigDieBox = null; }
   }
 
-  window.DiceFx = { reveal: reveal, toss: toss, sound: sound, soundToggle: soundToggle,
+  // A quick full-screen flash, like a red "❌ MISS" when an attack fails.
+  function flash(text, kind) {
+    if (lessMotion()) return;
+    const box = document.createElement("div");
+    box.className = "dice-flash " + (kind || "fail");
+    box.textContent = text;
+    box.setAttribute("aria-hidden", "true");
+    document.body.append(box);
+    setTimeout(function () { box.remove(); }, 750);
+  }
+
+  window.DiceFx = { reveal: reveal, toss: toss, sound: sound, soundToggle: soundToggle, flash: flash,
                     bigDie: { start: bigDieStart, land: bigDieLand, hide: bigDieHideNow } };
 })();

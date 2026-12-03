@@ -243,3 +243,6 @@ stories.js CAMPAIGN_PATHS: 5 story chains (Dragon Saga, Shadow Over Valoria, Gia
 
 ### Username first (2026-11-30)
 index.html: no "Skip for now". Until a username is saved, only the welcome box shows (#homeMain and the top menu are hidden). Changing a name shows "Keep my old one". Reserved names get "That name is taken".
+
+### No bottomless gold (2026-12-03)
+character.html: removed the "Treasure found" box with ➕ Add to purse / ➖ Take out of purse. equipment.html: removed the repeatable "Top up 1,000,000 gp" button (the one-time App Master purse per hero stays). campaign.html: gold is fixed to what the story pays (read-only), XP capped at double the suggestion, and each adventure pays once per campaign. Gold now comes only from Solo stories, campaign rewards, starting kits and the one-time App Master purse, and goes down only by buying.

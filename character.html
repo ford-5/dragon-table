@@ -276,11 +276,7 @@
     <div class="panel" id="shopPanel">
       <h2>💰 Gold &amp; shop day</h2>
       <p class="coin-purse">Your purse: <strong id="purseText">0 cp</strong></p>
-      <div class="settings add-form">
-        <label class="sheet-field">Treasure found (gp) <input id="treasureGp" type="number" min="0" step="1" value="10"></label>
-        <button class="small-button" id="addTreasureBtn">➕ Add to purse</button>
-        <button class="small-button" id="spendGpBtn">➖ Take out of purse</button>
-      </div>
+      <p class="hint">Gold comes from finishing adventures (Solo stories and the 📈 Campaign page) and goes down when you buy things. It can't be typed in or out, so every coin is earned.</p>
       <h3 class="section-label">🛒 Shop day (between adventures)</h3>
       <div class="settings add-form">
         <select id="shopKind" aria-label="What kind of thing">
@@ -2836,40 +2832,12 @@
         const fresh = list.find(function (c) { return c.id === currentCharacter.id; });
         if (fresh) { currentCharacter.coins = fresh.coins; currentCharacter.creatorPurse = true; }
       }
-      const endless = false;
       document.getElementById("purseText").textContent = formatCoins(coinsOf(currentCharacter)) + (creatorMode() ? " (App Master purse)" : "");
-      document.getElementById("spendGpBtn").classList.toggle("hidden", endless);
-      document.getElementById("addTreasureBtn").classList.toggle("hidden", endless);
-      document.getElementById("treasureGp").parentElement.classList.toggle("hidden", endless);
     }
 
     function shopSays(text) {
       document.getElementById("shopStatus").textContent = text;
     }
-
-    function treasureAmount() {
-      const gp = Math.round(Number(document.getElementById("treasureGp").value));
-      return gp > 0 && gp <= 1000000 ? gp : 0;
-    }
-
-    document.getElementById("addTreasureBtn").addEventListener("click", function () {
-      const gp = treasureAmount();
-      if (!gp) { shopSays("Type how many gold pieces you found."); return; }
-      currentCharacter.coins = coinsOf(currentCharacter) + gp * 100;
-      persist();
-      renderShop();
-      shopSays("➕ " + gp + " gp added to the purse.");
-    });
-
-    document.getElementById("spendGpBtn").addEventListener("click", function () {
-      const gp = treasureAmount();
-      if (!gp) { shopSays("Type how many gold pieces to take out."); return; }
-      if (gp * 100 > coinsOf(currentCharacter)) { shopSays("The purse only has " + formatCoins(coinsOf(currentCharacter)) + "."); return; }
-      currentCharacter.coins = coinsOf(currentCharacter) - gp * 100;
-      persist();
-      renderShop();
-      shopSays("➖ " + gp + " gp taken out of the purse.");
-    });
 
     document.getElementById("shopKind").addEventListener("change", fillShopItems);
 

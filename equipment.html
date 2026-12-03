@@ -382,14 +382,6 @@
     function renderGear() {
       const hero = gearHero();
       el("gearPurse").textContent = "👛 " + hero.name + "'s purse: " + formatCoins(coinsOf(hero)) + (creatorModeOn() ? " (App Master purse)" : "");
-      if (creatorModeOn()) {
-        el("gearPurse").append(" ", makeButton("💰 Top up 1,000,000 gp", "small-button", function () {
-          hero.coins = coinsOf(hero) + CREATOR_PURSE_GP * 100;
-          saveCharacters(gearHeroes);
-          el("gearStatus").textContent = "💰 " + hero.name + " found another 1,000,000 gp. (App Master purse.)";
-          renderGear();
-        }));
-      }
 
       el("gearTabs").innerHTML = "";
       for (const tab of GEAR_KINDS) {

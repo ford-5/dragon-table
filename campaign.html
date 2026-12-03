@@ -78,8 +78,8 @@
       <h2>✅ Finished an adventure?</h2>
       <label class="sheet-field">Which adventure <select id="doneStory"></select></label>
       <div class="sheet-grid">
-        <label class="sheet-field">XP for each hero <input id="doneXp" type="number" min="0" max="100000" class="wide-input"></label>
-        <label class="sheet-field">Gold for the whole party (gp) <input id="doneGp" type="number" min="0" max="1000000" class="wide-input"></label>
+        <label class="sheet-field">XP for each hero <input id="doneXp" type="number" min="0" class="wide-input"></label>
+        <label class="sheet-field">Gold for the whole party (gp) <input id="doneGp" type="number" class="wide-input" readonly title="Fixed: what the adventure pays"></label>
       </div>
       <p class="hint" id="doneHint"></p>
       <button id="doneBtn">🎉 Give out the rewards</button>
@@ -327,14 +327,25 @@
       let gp = 0;
       if (tale) for (const name in tale.nodes) if (tale.nodes[name].gain && tale.nodes[name].gain.gp) gp += tale.nodes[name].gain.gp;
       camEl("doneGp").value = gp;
-      camEl("doneHint").textContent = "Suggested for a level " + level + " party. Change the numbers if your game went differently (fights skipped by clever talking still count!).";
+      const already = current.played.some(function (p) { return p.key === camEl("doneStory").value; });
+      camEl("doneBtn").disabled = already;
+      camEl("doneHint").textContent = already
+        ? "🔒 You already got the rewards for this adventure in this campaign. Pick another one."
+        : "Suggested for a level " + level + " party. The gold is what the adventure pays, so it can't be changed. You can lower the XP (up to double it if you did extra) if your game went differently.";
     }
     camEl("doneStory").addEventListener("change", suggestRewards);
 
     camEl("doneBtn").addEventListener("click", function () {
       const key = camEl("doneStory").value;
-      const xp = Math.max(0, Math.min(100000, Math.round(Number(camEl("doneXp").value) || 0)));
-      const gp = Math.max(0, Math.min(1000000, Math.round(Number(camEl("doneGp").value) || 0)));
+      // The gold is fixed (what the story pays), the XP can only go up to double the suggestion,
+      // and each adventure pays once per campaign: so rewards can't be typed in forever.
+      if (current.played.some(function (p) { return p.key === key; })) return;
+      const tale = STORY_ADVENTURES[key];
+      let gp = 0;
+      if (tale) for (const name in tale.nodes) if (tale.nodes[name].gain && tale.nodes[name].gain.gp) gp += tale.nodes[name].gain.gp;
+      const budget = XP_BUDGET[Math.min(Math.max(partyLevel(campaignHeroes(current)), 1), 20)];
+      const suggested = budget[0] * 2 + budget[1];
+      const xp = Math.max(0, Math.min(suggested * 2, Math.round(Number(camEl("doneXp").value) || 0)));
       const all = loadCharacters();
       const heroes = all.filter(function (c) { return current.heroIds.includes(c.id); });
       if (!heroes.length) return;

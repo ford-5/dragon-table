@@ -618,6 +618,32 @@ function getModifier(score) {
 // The effects of the character's special item, but ONLY if it is working right now.
 // Rules (SRD "Attunement"): an item that requires attunement only gives its magical
 // benefits while you are attuned to it. A custom item has no automatic effects.
+// =====================================================================
+// 🌱 ITEM GROWTH: special items level up with their owner. A hero's "item level" is 1 at
+// levels 1-4, 2 at level 5, 3 at level 11 and 4 at level 17. As it grows, an item's numbers get
+// stronger: a +1 weapon becomes +2 (item level 3) and +3 (item level 4), and +1 Armor Class or
+// +1 to saving throws becomes +2 at item level 4. (The most a weapon gets is +3, like the rules.)
+// =====================================================================
+const ITEM_GROWTH_LEVELS = [5, 11, 17];
+function itemLevelFor(character) {
+  const level = Number(character && character.level) || 1;
+  return 1 + ITEM_GROWTH_LEVELS.filter(function (l) { return level >= l; }).length;
+}
+function growItemEffects(effects, itemLevel) {
+  const out = Object.assign({}, effects);
+  if (out.weaponBonus) out.weaponBonus = Math.min(3, out.weaponBonus + Math.max(0, itemLevel - 2));
+  if (out.ac) out.ac = out.ac + (itemLevel >= 4 ? 1 : 0);
+  if (out.saves) out.saves = out.saves + (itemLevel >= 4 ? 1 : 0);
+  return out;
+}
+// One line about how the hero's items have grown, for the sheet (and the level-up message)
+function describeItemGrowth(character) {
+  const level = itemLevelFor(character);
+  const next = ITEM_GROWTH_LEVELS.find(function (l) { return (Number(character.level) || 1) < l; });
+  return "🌱 Item level " + level + " of 4: your special items grow stronger as you level up (at levels 5, 11 and 17)." +
+    (next ? " Next growth at level " + next + "." : " They're fully grown!");
+}
+
 function getActiveItemEffects(character) {
   // The main item (an SRD item counts only while attuned), plus every item made in the
   // Special Item Workshop (its powers come from ITEM_POWERS, never from typed text)
@@ -625,10 +651,10 @@ function getActiveItemEffects(character) {
   const item = character.specialItem;
   if (item && item.source === "srd") {
     const data = findByName(MAGIC_ITEMS, item.name);
-    if (data && data.effects && !(data.attunement && item.attuned === false)) total = mergeItemEffects(total, data.effects);
+    if (data && data.effects && !(data.attunement && item.attuned === false)) total = mergeItemEffects(total, growItemEffects(data.effects, itemLevelFor(character)));
   }
   for (const each of getSpecialItems(character)) {
-    if (each.source === "shop") total = mergeItemEffects(total, shopItemEffects(each));
+    if (each.source === "shop") total = mergeItemEffects(total, growItemEffects(shopItemEffects(each), itemLevelFor(character)));
   }
   return total;
 }
@@ -954,6 +980,101 @@ function readyMadeItems() {
 }
 
 // One idea that fits each species (used after the class ideas)
+// =====================================================================
+// 🎁 LOOT CHESTS after a battle. One roll (d100) decides what's inside:
+//   1-10   🪤 Trapped!   a monster ambushes the hero: another attack (a low chance)
+//   11-50  📦 Small      some gold
+//   51-80  🎁 Medium     more gold and a healing potion
+//   81-95  💎 Rare       lots of gold and better potions
+//   96-100 ✨ Magical    a special item that fits the hero's level (really rare)
+// Gold grows with the hero's level, and so does the price of the magic item.
+// =====================================================================
+const CHEST_AMBUSHERS = [
+  { from: 1,  monsters: ["Giant Rat", "Stirge"] },
+  { from: 3,  monsters: ["Mimic", "Giant Spider"] },
+  { from: 6,  monsters: ["Gargoyle", "Phase Spider"] },
+  { from: 10, monsters: ["Wraith", "Hell Hound"] },
+  { from: 15, monsters: ["Vampire Spawn", "Mummy"] }
+];
+function chestDice(count, sides) {
+  let total = 0;
+  for (let i = 0; i < count; i++) total += rollOneDie(sides);
+  return total;
+}
+// The ambush: a monster attacks the hero (their Armor Class: heroAc). Returns { monster, text, damage, hit }.
+function rollChestAmbush(level, heroAc) {
+  let group = CHEST_AMBUSHERS[0];
+  for (const g of CHEST_AMBUSHERS) if (level >= g.from) group = g;
+  const name = group.monsters[rollOneDie(group.monsters.length) - 1];
+  const monster = typeof MONSTERS !== "undefined" ? MONSTERS.find(function (m) { return m.n === name; }) : null;
+  const attack = monster && monster.atk && monster.atk[0];
+  const bonus = attack ? attack.hit : 4;
+  const d20 = rollOneDie(20);
+  const hit = d20 === 20 || (d20 !== 1 && d20 + bonus >= (heroAc || 10));
+  let damage = 0;
+  if (hit) damage = attack ? rollDiceText(attack.dice, d20 === 20).total : chestDice(1, 6) + 2;
+  return {
+    monster: name, hit: hit, damage: damage,
+    text: "🪤 It's a trap! A " + name + " jumps out and attacks: 🎲 " + d20 + (bonus >= 0 ? " +" : " ") + bonus + " vs AC " + (heroAc || 10) +
+          (hit ? " → hit! " + damage + " damage." : " → miss!")
+  };
+}
+// Roll a chest for a hero of this level. ownedNames: special items they already have (not given twice).
+// Returns { tier, icon, title, gp, potions: [names], special: item|null, ambush: {...}|null, lines: [text] }
+function rollChest(level, ownedNames, heroAc) {
+  level = Math.min(Math.max(Math.round(level) || 1, 1), 20);
+  const d = rollOneDie(100);
+  const out = { tier: "small", icon: "📦", title: "A small chest", gp: 0, potions: [], special: null, ambush: null, lines: [] };
+  if (d <= 10) {
+    out.tier = "trap"; out.icon = "🪤"; out.title = "A trapped chest!";
+    out.ambush = rollChestAmbush(level, heroAc);
+    out.lines.push(out.ambush.text);
+    return out;
+  }
+  if (d <= 50) {
+    out.gp = Math.max(5, chestDice(2, 6) * level);
+  } else if (d <= 80) {
+    out.tier = "medium"; out.icon = "🎁"; out.title = "A medium chest";
+    out.gp = (chestDice(4, 6) + 10) * level;
+    out.potions.push("Potion of Healing");
+  } else if (d <= 95) {
+    out.tier = "rare"; out.icon = "💎"; out.title = "A RARE chest!";
+    out.gp = (chestDice(6, 6) + 30) * level;
+    out.potions.push(level >= 5 ? "Potion of Greater Healing" : "Potion of Healing", "Potion of Healing");
+  } else {
+    // A magic item that fits this level: the price cap grows with the hero
+    const cap = 150 * Math.pow(level, 1.6);
+    const owned = ownedNames || [];
+    const all = typeof readyMadeItems === "function" ? readyMadeItems().filter(function (it) { return it.gp <= cap && !owned.includes(it.name); }) : [];
+    const grand = all.filter(function (it) { return it.gp >= cap * 0.1; });   // close to the hero's level, not a 30 gp candle at level 20
+    const choices = grand.length ? grand : all;
+    if (choices.length) {
+      out.tier = "magic"; out.icon = "✨"; out.title = "A MAGICAL chest!!";
+      out.special = choices[rollOneDie(choices.length) - 1];
+      out.gp = chestDice(2, 6) * level;
+    } else {
+      out.tier = "rare"; out.icon = "💎"; out.title = "A RARE chest!";   // nothing fitting: gold instead
+      out.gp = (chestDice(6, 6) + 30) * level;
+    }
+  }
+  out.lines.push(out.icon + " " + out.title);
+  if (out.gp) out.lines.push("💰 " + out.gp + " gp");
+  for (const p of out.potions) out.lines.push("🧪 " + p);
+  if (out.special) out.lines.push("✨ " + out.special.name + " (" + out.special.rarity + "): " + describeItemPicks(out.special.picks));
+  return out;
+}
+// Put a chest's loot on a hero's sheet. share: what part of the gold this hero gets (1 = all of it).
+// Returns the lines to show. (The ambush's damage is the page's job: Solo and the GM handle HP.)
+function giveChestLoot(hero, chest, share) {
+  const gp = Math.floor((chest.gp || 0) * (share || 1));
+  if (gp) hero.coins = coinsOf(hero) + gp * 100;
+  if (chest.potions && chest.potions.length) {
+    hero.inventory = (hero.inventory && hero.inventory.trim() ? hero.inventory.trim() + "\n" : "") + chest.potions.join("\n");
+  }
+  if (chest.special) addSpecialItem(hero, chest.special);
+  return gp;
+}
+
 // =====================================================================
 // OBSTACLES ON THE BATTLE MAP (one list for the map, the players' map and line of sight)
 //   blocks:      nothing can enter it (walls, fences, glass...), and nobody cuts its corner

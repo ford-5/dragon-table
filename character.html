@@ -1615,6 +1615,7 @@
       const item = currentCharacter.specialItem;
       const display = document.getElementById("itemDisplay");
       display.innerHTML = "";
+      if (item) display.append(Object.assign(document.createElement("p"), { className: "hint item-growth", textContent: describeItemGrowth(currentCharacter) }));   // 🌱 rules.js
 
       if (!item) {
         const intro = document.createElement("p");
@@ -1864,8 +1865,12 @@
           c.secondClass = chosen;
           c.secondClassLevel = 0;
         }
+        const itemLevelBefore = itemLevelFor(c);
         c.level = c.level + 1;
         if (chosen === c.secondClass) c.secondClassLevel = (Number(c.secondClassLevel) || 0) + 1;
+        if (itemLevelFor(c) > itemLevelBefore && getSpecialItems(c).length) {
+          setTimeout(function () { showToast("🌱 Your special items grew! They're item level " + itemLevelFor(c) + " now."); }, 400);
+        }
       } else {
         if (c.level <= 1) return;
         const inSecond = chosen === c.secondClass && levels.length > 1;

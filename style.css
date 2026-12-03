@@ -4155,3 +4155,8 @@ body.book-open {
 .map-token.in-area { outline: 3px solid #ffd24a; box-shadow: 0 0 12px 3px rgba(255, 210, 74, 0.9); z-index: 9; }
 .aim-bar { margin: 6px 0; padding: 8px; border: 2px solid #ffd24a; border-radius: 10px; background: rgba(255, 210, 74, 0.12); }
 .aim-bar.hidden { display: none; }
+
+/* Loot chests (join.html) */
+.chest-box { margin: 8px 0; padding: 10px; border: 3px solid #c9a227; border-radius: 12px; background: rgba(201, 162, 39, 0.15); text-align: center; animation: chestGlow 1.4s infinite alternate; }
+.chest-box.hidden { display: none; }
+@keyframes chestGlow { from { box-shadow: 0 0 6px 1px rgba(255, 210, 74, 0.4); } to { box-shadow: 0 0 22px 6px rgba(255, 210, 74, 0.9); } }

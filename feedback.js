@@ -129,6 +129,21 @@ window.DragonCount = (function () {
     }
   }
 
+  // CLAIM a one-time thing: the first device in the world to ask gets 1 back and wins; everyone after
+  // gets a bigger number and loses. (Used for one-time codes.) On test copies it always wins.
+  async function claim(key) {
+    if (!/^[a-z0-9-]{1,40}$/.test(key)) return { ok: false, error: true };
+    if (!counting) return { ok: true, test: true };
+    try {
+      const reply = await fetch(BASE + "/hit/" + SPACE + "/" + key, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
+      const data = await reply.json();
+      const n = Math.round(Number(data && data.value));
+      return n === 1 ? { ok: true } : { ok: false, used: true };
+    } catch (error) {
+      return { ok: false, error: true };
+    }
+  }
+
   // This page was opened
   hit("visits");
   hit("visits-" + today());
@@ -146,7 +161,7 @@ window.DragonCount = (function () {
   setInterval(markOnline, 60 * 1000);
   document.addEventListener("visibilitychange", markOnline);
 
-  return { hit: hit, get: get, today: today, slot: slot };
+  return { hit: hit, get: get, today: today, slot: slot, claim: claim };
 })();
 
 // =====================================================================

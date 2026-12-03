@@ -105,6 +105,11 @@
         </details>
       </div>
       <pre id="myResult" class="action-result hidden"></pre>
+      <!-- 🎁 A loot chest the GM revealed after a battle -->
+      <div id="chestBox" class="chest-box hidden">
+        <strong id="chestText">🎁 A loot chest appeared!</strong>
+        <button id="chestOpenBtn">🎁 Open it!</button>
+      </div>
     </div>
 
     <!-- ✨ Levelled up? Ask your GM for a new power for your special item (only if the GM allows it) -->
@@ -493,6 +498,13 @@
         renderItemPowerBox();
       } else if (data.type === "itemPowerReply" && joined) {
         handleItemPowerReply(data);
+      } else if (data.type === "chest" && joined) {
+        el("chestText").textContent = "🎁 A loot chest appeared! Be the first to open it.";
+        el("chestOpenBtn").disabled = false;
+        el("chestBox").classList.remove("hidden");
+        addToFeed("🎁 A loot chest appeared!");
+      } else if (data.type === "chestResult" && joined) {
+        handleChestResult(data);
       } else if (data.type === "actionResult" && joined) {
         handleActionResult(data);
       } else if (data.type === "slotUsed" && joined) {
@@ -1489,6 +1501,41 @@
       renderMySheet();
     }
 
+    // 🎁 A chest was opened (the GM rolled it). Everything from the internet is cleaned first.
+    // Gold and potions go to my hero; a magic item only to the player who opened it.
+    function handleChestResult(data) {
+      el("chestBox").classList.add("hidden");
+      const gp = cleanNumber(data.gpEach, 0, 100000, 0);
+      const potions = (Array.isArray(data.potions) ? data.potions : []).slice(0, 3).map(function (p) { return cleanText(p, 40); });
+      const opener = cleanText(data.opener, 40) || "Someone";
+      const lines = ["🎁 " + opener + " opened the chest: " + cleanText(data.title, 60)];
+      const list = loadCharacters();
+      const hero = list.find(function (h) { return h.id === Number(el("heroSelect").value); });
+      const myKey = hero ? makeSharedCharacter(hero).key : "";
+      if (data.ambush && typeof data.ambush === "object") {
+        lines.push(cleanText(data.ambush.text, 200));   // the GM took the HP off the opener
+      } else if (hero) {
+        if (gp) hero.coins = coinsOf(hero) + gp * 100;
+        if (gp) lines.push("💰 +" + gp + " gp for you");
+        if (potions.length) {
+          hero.inventory = (hero.inventory && hero.inventory.trim() ? hero.inventory.trim() + "\n" : "") + potions.join("\n");
+          for (const p of potions) lines.push("🧪 " + p);
+        }
+        if (data.special && typeof data.special === "object" && data.openerKey === myKey) {
+          const item = makeShopItem(cleanText(data.special.name, 60), cleanText(data.special.itemType, 30),
+            cleanItemPicks(data.special.picks), cleanText(data.special.appearance, 200));   // rebuilt by our own rules
+          if (item.picks.length) { addSpecialItem(hero, item); lines.push("✨ You got " + item.name + "! It's on your sheet."); }
+        } else if (data.special) {
+          lines.push("✨ A magic item! " + opener + " found it.");
+        }
+        saveCharacters(list);
+        renderMySheet();
+      }
+      for (const line of lines) addToFeed(line);
+      showMyResult(lines.join("\n"));
+      if (window.DiceFx) DiceFx.sound();
+    }
+
     // The GM's screen spent one of my spell slots: mark it on my sheet too, and send the GM my sheet.
     function markSlotUsed(slot) {
       const kind = slot && slot.kind === "pact" ? "pact" : "slot";
@@ -2020,6 +2067,12 @@
       tableMusic.setVolume(Number(el("musicVol").value) / 100);
     });
     el("sayBtn").addEventListener("click", say);
+    el("chestOpenBtn").addEventListener("click", function () {
+      send({ type: "openChest" });
+      el("chestOpenBtn").disabled = true;
+      el("chestText").textContent = "🎁 Opening…";
+      if (window.DiceFx) DiceFx.toss();
+    });
     el("aimCastBtn").addEventListener("click", castHere);
     el("aimCancelBtn").addEventListener("click", stopAreaAim);
     el("viewMapBtn").addEventListener("click", function () { setMainView("map"); });

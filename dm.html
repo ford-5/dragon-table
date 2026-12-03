@@ -215,6 +215,7 @@
             <button class="small-button" onclick="startFight()">⚔️ Roll initiative</button>
             <button class="small-button" onclick="takeRest('short')" title="Second Wind, Action Surge, Focus and some Rage come back; Warlock slots too">☕ Short rest</button>
             <button class="small-button" onclick="takeRest('long')" title="Everyone back to full HP, spell slots and feature uses">🌙 Long rest</button>
+            <button class="small-button" onclick="revealChest()" title="After a battle: a loot chest appears for the players. One of them opens it.">🎁 Loot chest</button>
           </span>
         </div>
         <div id="turnCards" class="turn-cards"></div>
@@ -774,6 +775,40 @@
         if (connection.open) connection.send({ type: "announce", from: gmName(), text: kind === "long" ? "🌙 Long rest! You're back to full HP and spell slots." : "☕ Short rest! Short-rest features are back." });
       }
       render();
+    }
+
+    // =====================================================================
+    // 🎁 LOOT CHESTS (rules.js rollChest). After a battle the GM presses "🎁 Loot chest": every
+    // player's screen shows a chest, and the first to open it rolls it (here, so nobody can fake
+    // it). Gold is shared between the players; potions go to everyone's pack; a magic item goes
+    // to whoever opened it; a trap is an ambush that hurts the opener (never knocks them out).
+    // =====================================================================
+    let chestWaiting = false;
+    function liveMembers() { return party.filter(function (m) { return m.remoteKey && liveConns.get(m.remoteKey) && liveConns.get(m.remoteKey).open; }); }
+    function sendToPlayers(message) {
+      for (const connection of liveConns.values()) if (connection.open) connection.send(message);
+    }
+    function revealChest() {
+      if (!liveMembers().length) { talk("🎁 Open a live game with players first: then a chest can appear on their screens."); return; }
+      if (chestWaiting) { talk("🎁 A chest is already waiting. A player has to open it."); return; }
+      chestWaiting = true;
+      sendToPlayers({ type: "chest", state: "closed" });
+      talk("🎁 A loot chest appeared! The first player to open it rolls what's inside.");
+    }
+    function handleOpenChest(key, member) {
+      if (!chestWaiting) return;
+      chestWaiting = false;
+      const players = liveMembers();
+      const levels = players.map(function (m) { return Number(m.level) || 1; });
+      const level = Math.round(levels.reduce(function (a, b) { return a + b; }, 0) / Math.max(levels.length, 1)) || 1;
+      const chest = rollChest(level, [], member.ac);
+      const message = { type: "chestResult", opener: member.name, openerKey: key, tier: chest.tier, icon: chest.icon, title: chest.title,
+        gpEach: Math.floor(chest.gp / Math.max(players.length, 1)), potions: chest.potions,
+        special: chest.special ? { name: chest.special.name, itemType: chest.special.type, picks: chest.special.picks, appearance: chest.special.appearance } : null,
+        ambush: chest.ambush ? { text: chest.ambush.text, damage: chest.ambush.damage } : null };
+      sendToPlayers(message);
+      talk("🎁 " + member.name + " opened the chest: " + chest.lines.join(" · "));
+      if (chest.ambush && chest.ambush.damage) setPartyHp(member.id, Math.max(1, member.hp - chest.ambush.damage));   // never knocked out by a chest
     }
 
     // The obstacles bar controls the battle map in the middle (map.html listens for these).
@@ -2143,6 +2178,8 @@
         // The GM can have players' messages read out loud to the table (voice.js)
         const readBox = document.getElementById("readPlayers");
         if (readBox && readBox.checked && said.trim()) Voice.speak(member.name + " says: " + said);
+      } else if (data.type === "openChest") {
+        handleOpenChest(key, member);
       } else if (data.type === "voice-ready") {
         if (voice.on) callPlayer(key, conn);      // they chose to join voice: ring them
       } else if (data.type === "voice-leave") {
@@ -2165,6 +2202,7 @@
     // Copy a shared character's details onto a party member. The GM's tracked HP is kept.
     function applyCharacterToMember(member, character) {
       member.name = character.name;
+      member.level = character.level;       // for loot chests that fit the party's level
       member.user = character.user || "";   // their Dragon Table username
       member.ac = character.ac;
       member.maxHp = character.maxHp;

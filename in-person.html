@@ -116,6 +116,14 @@
       <button id="talkCallBtn">📞 Call</button>
     </div>
     <p id="talkStatus" class="hint" aria-live="polite"></p>
+    <!-- 🎁 Gold power: unlocked once by a secret code typed in the username box (talk.js) -->
+    <div id="talkGold" class="info-box hidden">
+      <strong>🎁 Gold power</strong>
+      <p class="hint">You unlocked it. Give gold to yourself, or to a friend during a call (they have to accept).</p>
+      <label class="sheet-field">Which hero gets it <select id="talkGoldHero"></select></label>
+      <button class="small-button" id="talkGoldSelf">💰 Give myself 50 gp</button>
+      <p id="talkGoldStatus" class="hint" aria-live="polite"></p>
+    </div>
     <div id="talkRinging" class="talk-ringing hidden">
       <strong id="talkRingText"></strong>
       <button id="talkAnswer">✅ Answer</button>
@@ -125,6 +133,8 @@
       <p><strong id="talkWith"></strong></p>
       <button class="small-button" id="talkMute">🔇 Mute</button>
       <button class="small-button" id="talkHang">📴 Hang up</button>
+      <button class="small-button hidden" id="talkGiveGold">🎁 Give 50 gp to them</button>
+      <div id="talkGift" class="info-box hidden"></div>
       <div id="talkLog" class="chat-log talk-log"></div>
       <div class="add-form">
         <input id="talkText" type="text" maxlength="300" placeholder="Type a message" aria-label="Message">

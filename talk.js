@@ -112,8 +112,89 @@
     peer.on("disconnected", function () { if (peer && !peer.destroyed) peer.reconnect(); });
   }
 
+  // =====================================================================
+  // 🎁 THE GOLD CODE. Typing the secret code in the "Their username" box (not case-sensitive)
+  // unlocks the gold power, ONE time: the first device in the world to type it wins and the
+  // code is used up for everyone else (DragonCount.claim). Once unlocked on a device it stays:
+  // that player can give themselves 50 gp as often as they like, and offer 50 gp to the friend
+  // they're talking to (who must press Accept). The offer is always exactly 50 gp.
+  // =====================================================================
+  const GOLD_CODE = "amg";
+  const GOLD_GIFT_CP = 50 * 100;   // 50 gp in copper pieces
+  let giftCooldown = 0;
+  function goldPowerOn() { try { return localStorage.getItem("amgPower") === "on"; } catch (error) { return false; } }
+  function giveGold(heroId) {
+    const heroes = loadCharacters();
+    const hero = heroes.find(function (h) { return h.id === Number(heroId); });
+    if (!hero) return null;
+    hero.coins = coinsOf(hero) + GOLD_GIFT_CP;
+    saveCharacters(heroes);
+    return hero;
+  }
+  function fillGoldHeroes(select) {
+    const keep = select.value;
+    select.innerHTML = "";
+    for (const hero of loadCharacters()) select.append(new Option(hero.name + " (level " + (hero.level || 1) + ")", String(hero.id)));
+    if (keep) select.value = keep;
+  }
+  function renderGold() {
+    const on = goldPowerOn();
+    show("talkGold", on);
+    show("talkGiveGold", on && talking);
+    if (on) fillGoldHeroes(el("talkGoldHero"));
+  }
+  async function tryGoldCode() {
+    if (goldPowerOn()) { status("🎁 You already unlocked the gold power. It's right below."); renderGold(); return; }
+    status("🔑 Checking the code…");
+    const result = await DragonCount.claim("code-amg");
+    if (result.ok) {
+      try { localStorage.setItem("amgPower", "on"); } catch (error) { /* can't remember: it lasts until the page closes */ }
+      el("talkTo").value = "";
+      status("🎉 Code accepted! It's used up now: nobody else can use it. Your gold power is unlocked.");
+      renderGold();
+    } else {
+      status(result.used ? "That code was already used." : "Couldn't check the code right now. Try again in a moment.");
+    }
+  }
+  el("talkGoldSelf").addEventListener("click", function () {
+    if (!goldPowerOn()) return;
+    const hero = giveGold(el("talkGoldHero").value);
+    el("talkGoldStatus").textContent = hero ? "💰 " + hero.name + " now has " + formatCoins(coinsOf(hero)) + "." : "Pick a hero first (make one on the Characters page).";
+  });
+  el("talkGiveGold").addEventListener("click", function () {
+    if (!goldPowerOn() || !talking || !conn || Date.now() < giftCooldown) return;
+    giftCooldown = Date.now() + 3000;
+    conn.send({ type: "gold-offer" });
+    addLine("🎁", "You offered " + (talkingTo || "them") + " 50 gp. Waiting for them to accept…");
+  });
+
+  // Someone offers ME 50 gp: I choose a hero and press Accept, or say no
+  function showGoldOffer() {
+    const box = el("talkGift");
+    box.innerHTML = "";
+    box.append(Object.assign(document.createElement("strong"), { textContent: "🎁 " + (talkingTo || "Your friend") + " wants to give you 50 gp!" }));
+    const pick = document.createElement("select");
+    fillGoldHeroes(pick);
+    const yes = Object.assign(document.createElement("button"), { className: "small-button", textContent: "✅ Accept" });
+    const no = Object.assign(document.createElement("button"), { className: "small-button", textContent: "No thanks" });
+    const done = function (accepted) {
+      box.classList.add("hidden");
+      let hero = null;
+      if (accepted) hero = giveGold(pick.value);
+      if (accepted && !hero) { addLine("🎁", "You need a hero first (make one on the Characters page)."); }
+      else addLine("🎁", accepted ? "You accepted: " + hero.name + " now has " + formatCoins(coinsOf(hero)) + "." : "You said no thanks.");
+      if (conn && conn.open) conn.send({ type: "gold-answer", ok: Boolean(accepted && hero) });
+    };
+    yes.addEventListener("click", function () { done(true); });
+    no.addEventListener("click", function () { done(false); });
+    box.append(" ", pick, " ", yes, no);
+    box.classList.remove("hidden");
+  }
+
   // ---------- Calling someone ----------
+  el("talkTo").addEventListener("keydown", function (event) { if (event.key === "Enter") el("talkCallBtn").click(); });
   el("talkCallBtn").addEventListener("click", async function () {
+    if (el("talkTo").value.trim().toLowerCase() === GOLD_CODE) { tryGoldCode(); return; }   // the secret code
     const name = DragonInbox.cleanUsername(el("talkTo").value);
     if (!DragonInbox.isValidUsername(name)) { status("Type their username: 2 to 20 letters or numbers."); return; }
     if (name === DragonInbox.getUsername()) { status("That's you! Type a friend's username."); return; }
@@ -192,6 +273,14 @@
     else if (data.type === "decline" && line === conn) endTalk("🙅 " + talkingTo + " can't talk right now.");
     else if (data.type === "busy" && line === conn) endTalk("📵 " + talkingTo + " is already talking to someone.");
     else if (data.type === "hangup" && line === conn) endTalk("📴 " + talkingTo + " hung up.");
+    else if (data.type === "gold-offer" && line === conn && talking) {
+      if (Date.now() < giftCooldown) return;   // not too many offers at once
+      giftCooldown = Date.now() + 3000;
+      showGoldOffer();
+    }
+    else if (data.type === "gold-answer" && line === conn && talking) {
+      addLine("🎁", data.ok ? (talkingTo || "They") + " accepted your 50 gp!" : (talkingTo || "They") + " didn't take the gold.");
+    }
     else if (data.type === "text" && line === conn && talking) {
       const text = clean(data.text, 300);
       if (text) addLine(talkingTo || "Them", text);
@@ -205,6 +294,7 @@
     el("talkLog").innerHTML = "";
     if (!micStream) addLine("🎤", "No microphone on your side, so you can only type (they can still talk to you).");
     show("talkLive", true);
+    renderGold();
     status("");
     el("talkMute").textContent = "🔇 Mute";
   }
@@ -221,6 +311,8 @@
     talking = false;
     dialing = "";
     show("talkLive", false);
+    el("talkGift").classList.add("hidden");
+    renderGold();
     status(message || "🟢 Ready.");
   }
 
@@ -247,6 +339,7 @@
     if (asked) el("talkTo").value = asked;
   }
   renderMe();
+  renderGold();
   listen();
-  window.DragonTalk = { listen: listen };   // for testing
+  window.DragonTalk = { listen: listen, showGoldOffer: showGoldOffer, giveGold: giveGold };   // for testing
 })();

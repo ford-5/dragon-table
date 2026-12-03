@@ -1307,6 +1307,10 @@
           buttons.append(b);
         }
       }
+      // 🎁 A loot chest after a won fight (not in practice or the tutorial). One chest per fight.
+      if (game.over === "won" && !game.practice && !game.practiceHero && !game.tutorial && !game.chestOpened) {
+        buttons.append(makeChip("🎁 Open the chest", openChest));
+      }
       if (game.over && game.practice) {
         buttons.append(makeChip("🔁 Practice again", startPractice));
         buttons.append(makeChip("⚔️ Back to the Battle Simulator", function () { forgetSave(); location.href = "battle.html"; }));
@@ -1319,6 +1323,30 @@
         }
       }
       el("endTurnBtn").classList.toggle("hidden", !game.inCombat || !myTurn);
+    }
+
+    // 🎁 Open the chest (rules.js rollChest): gold, potions, or even a magic item. Or a trap:
+    // a monster attacks (it can hurt, but never knocks you out).
+    function openChest() {
+      if (!game || game.over !== "won" || game.chestOpened) return;
+      game.chestOpened = true;
+      let chest = null, fresh = [];
+      updateHeroRecord(function (c) {
+        chest = rollChest(c.level || 1, getSpecialItems(c).map(function (i) { return i.name; }), getAc(c));
+        if (chest.ambush) {
+          const scale = game.hpScale || 1;
+          game.hero.hp = Math.max(1, game.hero.hp - chest.ambush.damage * scale);   // never knocked out by a chest
+          c.hp = sheetHp(c);
+        } else {
+          giveChestLoot(c, chest, 1);
+          fresh = checkAchievements(c);
+        }
+      });
+      for (const line of chest.lines) log(line);
+      if (chest.tier === "magic" && window.DiceFx) { DiceFx.sound(); setTimeout(DiceFx.sound, 250); }
+      if (chest.special) log("It's on your character sheet now.");
+      DragonBadge.show(fresh);
+      render();
     }
 
     // =====================================================================

@@ -189,3 +189,21 @@ window.DragonBadge = {
     });
   }
 };
+
+// ---------------------------------------------------------------------
+// EDIT MODE: only on your own computer, when the helper server was started
+// with "ruby server.rb --edit". Then the Claude bar (editmode.js) is added.
+// On the real website this does nothing.
+// ---------------------------------------------------------------------
+(function loadEditMode() {
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  fetch("/api/status", { cache: "no-store" })
+    .then(function (response) { return response.ok ? response.json() : {}; })
+    .then(function (status) {
+      if (!status || status.edit !== true) return;
+      const script = document.createElement("script");
+      script.src = "editmode.js";
+      document.body.append(script);
+    })
+    .catch(function () { /* no helper server: no edit mode */ });
+})();

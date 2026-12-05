@@ -2,3 +2,6 @@
 
 # macOS creates this hidden file in folders you open in Finder. It's not part of the app.
 .DS_Store
+
+# Edit mode keeps copies of files here before Claude changes them (local only).
+.edit-backups/

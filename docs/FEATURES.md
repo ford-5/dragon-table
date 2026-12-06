@@ -313,3 +313,5 @@ character.html: removed the "Treasure found" box with ➕ Add to purse / ➖ Tak
 - 🃏 Hero cards (`herocard.html`, linked from the character sheet): trading-card size (63 × 88 mm), class colour, portrait or class icon, HP/AC/speed, ability modifiers, best attack, best skill, first special item; one hero or all, print button.
 - 🎥 Video mode (feedback.js, every page, not inside frames): a small switch bottom-left; `body.video-mode` makes text 20% bigger and hides menus, the feedback link, the update bar, footers and back links (localStorage `videoMode`).
 - Tested in the browser: two hero cards, Video mode on/off, Tower shop buy → potion on the next floor → drunk and gone from the sheet, three encounter rolls onto the map, Liza's attack with a shout.
+
+- 🎭 Name maker (dm.html, right side drawer, added 2026-12-06 in auto mode): `NAME_PARTS` + `makeName(kind)` for a person, villain, town, inn or shop, pet or monster; 5 names per tap; tapping a name adds "Kind: Name" to DM Notes.

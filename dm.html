@@ -365,6 +365,20 @@
     <aside class="gm-side">
 
 
+      <!-- 🎭 NAME MAKER: instant names when the players ask "what's your name?" -->
+      <details class="panel drawer" id="nameMaker">
+        <summary>🎭 Name maker</summary>
+        <p class="hint">Need a name fast? Tap a kind. Tap a name to put it in your DM Notes.</p>
+        <div class="name-kinds">
+          <button class="small-button" data-names="person">🧑 Person</button>
+          <button class="small-button" data-names="villain">😈 Villain</button>
+          <button class="small-button" data-names="town">🏘️ Town</button>
+          <button class="small-button" data-names="inn">🍺 Inn or shop</button>
+          <button class="small-button" data-names="pet">🐾 Pet or monster</button>
+        </div>
+        <div id="nameResults" class="name-results"></div>
+      </details>
+
       <!-- MUSIC -->
       <details class="panel drawer">
         <summary>🎵 Music for the table</summary>
@@ -3456,6 +3470,54 @@
       if (actor.hp <= actor.maxHp / 4) tip = "It's badly hurt: a smart monster might run away next time. " + tip;
       lizaSay("🧙‍♀️ Liza: " + actor.name + " used " + pick.action.name + " on " + target.name + " (" + why + "). " + tip,
               "💬 " + actor.name + ": " + monsterShout(info.monster, target.name));
+    }
+
+    // =====================================================================
+    // 🎭 NAME MAKER: names put together from pieces (made up for Dragon Table)
+    // =====================================================================
+    const NAME_PARTS = {
+      first: ["Ari", "Bel", "Cor", "Dag", "El", "Fen", "Gar", "Hal", "Isa", "Jor", "Kel", "Lia", "Mar", "Nor", "Ola", "Pip", "Quin", "Ros", "Sel", "Tam", "Ulf", "Vera", "Wen", "Yara", "Zed", "Bryn", "Cass", "Dov", "Mira", "Tobin"],
+      end: ["a", "an", "en", "ia", "ic", "in", "o", "or", "ra", "wyn", "ric", "ella", "ius", "ard", "ette", ""],
+      family: ["Ashdown", "Brightwater", "Copperkettle", "Dunmore", "Emberfield", "Fairweather", "Greenhill", "Hollowell", "Ironwood", "Lightfoot", "Mossbank", "Oakheart", "Quickstep", "Rivers", "Stonebrook", "Thistle", "Underbough", "Whitlock"],
+      villainStart: ["Mal", "Vor", "Zar", "Grim", "Mor", "Skar", "Vex", "Nox", "Drak", "Thul"],
+      villainEnd: ["gath", "ion", "ax", "eth", "us", "ora", "zul", "rak", "iss", "omir"],
+      villainTitle: ["the Cruel", "the Hollow", "of the Black Tower", "the Unforgiven", "Shadowhand", "the Iron Mask", "the Whisperer", "Bonecrown"],
+      townStart: ["Ash", "Briar", "Cold", "Deep", "Elder", "Fox", "Gold", "High", "Mill", "Oak", "Raven", "Salt", "Stone", "Thorn", "Willow", "Wolf"],
+      townEnd: ["brook", "ford", "haven", "hollow", "mere", "moor", "stead", "vale", "wick", "watch", "crossing", "bury"],
+      innAdj: ["Prancing", "Sleepy", "Golden", "Rusty", "Merry", "Drowned", "Laughing", "Crooked", "Silver", "Hungry", "Lucky", "Muddy"],
+      innNoun: ["Pony", "Dragon", "Goblet", "Owl", "Anvil", "Kettle", "Griffon", "Barrel", "Lantern", "Toad", "Crown", "Boot"],
+      innKind: ["Inn", "Tavern", "Trading Post", "Bakery", "Smithy", "Potion Shop", "Market"],
+      pet: ["Biscuit", "Snaggletooth", "Pickles", "Grumble", "Sir Fluffington", "Mudpie", "Thunder", "Sprocket", "Nibbles", "Gnasher", "Buttons", "Crumb", "Wiggles", "Old Stinky"]
+    };
+    function pickName(list) { return list[rollOneDie(list.length) - 1]; }
+    function makeName(kind) {
+      const P = NAME_PARTS;
+      if (kind === "villain") return pickName(P.villainStart) + pickName(P.villainEnd) + " " + pickName(P.villainTitle);
+      if (kind === "town") return pickName(P.townStart) + pickName(P.townEnd);
+      if (kind === "inn") return "The " + pickName(P.innAdj) + " " + pickName(P.innNoun) + (rollOneDie(3) === 1 ? " " + pickName(P.innKind) : "");
+      if (kind === "pet") return pickName(P.pet);
+      return pickName(P.first) + pickName(P.end) + " " + pickName(P.family);
+    }
+    for (const button of document.querySelectorAll("#nameMaker [data-names]")) {
+      button.addEventListener("click", function () {
+        const box = document.getElementById("nameResults");
+        box.textContent = "";
+        const seen = [];
+        while (seen.length < 5) { const n = makeName(button.dataset.names); if (!seen.includes(n)) seen.push(n); }
+        for (const name of seen) {
+          const chip = makeEl("button", "small-button notes-chip", name);
+          chip.title = "Put " + name + " in your DM Notes";
+          chip.addEventListener("click", function () {
+            const notes = document.getElementById("notes");
+            notes.value = (notes.value.trim() ? notes.value.trim() + "\n" : "") + button.textContent.replace(/^\S+\s/, "") + ": " + name;
+            notes.dispatchEvent(new Event("input"));
+            document.getElementById("notesBig").value = notes.value;
+            chip.textContent = "✅ " + name;
+            chip.disabled = true;
+          });
+          box.append(chip);
+        }
+      });
     }
 
     // =====================================================================

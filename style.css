@@ -4332,3 +4332,5 @@ body.video-mode .small-button { font-size: 1.05em; }
 body.video-mode .turn-card { transform: scale(1.06); }
 body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 @media print { .video-mode-btn { display: none !important; } }
+.name-kinds, .name-results { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.name-kinds .small-button { margin: 0; padding: 3px 8px; }

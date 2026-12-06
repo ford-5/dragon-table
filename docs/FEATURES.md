@@ -333,3 +333,7 @@ Counts natural 20s and 1s per browser tab (sessionStorage `diceStreak`). The 3rd
 
 ## Tower leaderboard (2026-12-06, `solo.html` `showTowerBoard`)
 Under the Tower button: the top 10 heroes on this computer who have been in the Tower (from `character.tower`), sorted by times conquered, then best floor, then current floor, with 🥇🥈🥉. Hidden until someone has cleared a floor. Refreshed whenever `showTowerInfo` runs.
+
+
+## Daily challenge (2026-12-06, `solo.html` `startDaily`, `dailyPlan`, `withSeededDice`)
+Under the Tower: one special floor per day. The map, theme and champion come from dice seeded by the date and the hero's level (`withSeededDice` swaps `rollOneDie` for a mulberry32 generator only while the layout is built), so everyone of that level gets the same floor today. Played on a rested copy at the hero's real level (`towerCopy`), one High-budget champion (`towerMonsters(floor, {theme, boss:true})`). First win of the day: 25 gp × level on the real sheet (`character.dailyChallenge` = date). `game.daily` handles the end (`dailyOver`).

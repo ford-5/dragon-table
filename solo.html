@@ -65,6 +65,11 @@
       </select>
       <button class="small-button" id="arenaBtn">🎯 Train</button>
     </div>
+
+    <h2>5. 🗼 The Tower</h2>
+    <p class="hint">Climb the Tower floor by floor. Inside, your hero is <strong>level 1</strong> on your first try, or the level of the floor you reached last time. Every floor you clear makes you one level stronger and opens a chest (watch out for traps!). If you fall, you go all the way back to floor 1, <strong>but you keep everything you found</strong>: gold, potions and magic items go on your real sheet.</p>
+    <p id="towerInfo" class="tower-info"></p>
+    <button id="towerBtn">🗼 Enter the Tower</button>
   </div>
 
   <!-- ===================== A STORY (stories.js) ===================== -->
@@ -173,8 +178,10 @@
     let busy = false;       // monsters are taking their turns
 
     // ---------- Your hero (saved on the Characters page) ----------
+    let towerCopyPending = null;   // the Tower: the levelled-down copy of the hero, while the floor is being set up
     function heroRecord() {
       if (game && game.practiceHero) return game.practiceHero;   // practice: a copy, the real sheet stays as it is
+      if (towerCopyPending) return towerCopyPending;
       const id = game ? game.heroId : Number(el("heroPick").value);
       return loadCharacters().find(function (c) { return c.id === id; }) || null;
     }
@@ -612,6 +619,7 @@
       }
       if (game.hero.hp <= 0) {
         game.over = "lost";
+        if (game.tower) { towerFell(); render(); return true; }
         log("💀 " + game.hero.name + " falls! The adventure is over. Take a long rest and try again.");
         forgetSave();
         render();
@@ -619,6 +627,7 @@
       }
       if (!living().length) {
         game.over = "won";
+        if (game.tower) { towerFloorCleared(); render(); return true; }
         log("🏆 Victory! Every monster is defeated. You earned " + game.xp + " XP.");
         // Achievements (rules.js): wins, and special monsters. Practice fights don't count.
         if (!game.practice && !game.practiceHero) {
@@ -1136,6 +1145,7 @@
       fillAdventures();
       fillStories();
       renderContinue();
+      showTowerInfo();
     }
 
     // =====================================================================
@@ -1261,7 +1271,10 @@
       }
 
       let hint;
-      if (game.over && game.practice) hint = game.over === "won" ? "🏆 You won the practice fight! Go again, or back to the Battle Simulator." : "💀 You fell. Practice makes perfect: try it again!";
+      if (game.over && game.tower) hint = game.over === "won"
+        ? (game.tower.floor >= TOWER_TOP ? "👑 You conquered the whole Tower!" : "🏆 Floor " + game.tower.floor + " cleared! Open the chest, then climb on: you'll be level " + (game.tower.floor + 1) + ".")
+        : "💀 You fell on floor " + game.tower.floor + ". Back to floor 1 (level 1), but you keep everything you found.";
+      else if (game.over && game.practice) hint = game.over === "won" ? "🏆 You won the practice fight! Go again, or back to the Battle Simulator." : "💀 You fell. Practice makes perfect: try it again!";
       else if (game.over === "won" && game.story) hint = "🏆 You won the fight! Press 📖 Back to the story.";
       else if (game.over === "lost" && game.story) hint = "💀 You fell. Rest and try the fight again, or leave the story for now.";
       else if (game.over === "won") hint = "🏆 You won! Leave the adventure to pick another, or take on a training fight.";
@@ -1310,6 +1323,12 @@
       // 🎁 A loot chest after a won fight (not in practice or the tutorial). One chest per fight.
       if (game.over === "won" && !game.practice && !game.practiceHero && !game.tutorial && !game.chestOpened) {
         buttons.append(makeChip("🎁 Open the chest", openChest));
+      }
+      if (game.over && game.tower) {
+        if (game.over === "won" && !game.chestOpened) buttons.append(makeChip("🎁 Open the chest", towerChest));
+        if (game.over === "won" && game.tower.floor < TOWER_TOP) buttons.append(makeChip("⬆️ Climb to floor " + (game.tower.floor + 1), startTower));
+        if (game.over === "lost") buttons.append(makeChip("🗼 Start again from floor 1", startTower));
+        buttons.append(makeChip("🚪 Leave the Tower", function () { forgetSave(); backToMenu(); }));
       }
       if (game.over && game.practice) {
         buttons.append(makeChip("🔁 Practice again", startPractice));
@@ -1796,10 +1815,158 @@
     }
 
     // =====================================================================
+    // 🗼 THE TOWER: floor N = your hero at level N (a copy: the real sheet keeps its level).
+    // The real hero remembers the floor they reached: character.tower = { floor, best, tops }.
+    // Clear a floor: +1 level and a chest (its loot goes on the REAL sheet too).
+    // Fall: back to floor 1, keeping everything found. Every 5th floor has a boss.
+    // =====================================================================
+    const TOWER_TOP = 20;
+    function towerOf(c) {
+      const t = c && c.tower && typeof c.tower === "object" ? c.tower : {};
+      return { floor: Math.min(Math.max(Math.round(Number(t.floor)) || 1, 1), TOWER_TOP), best: Math.max(Number(t.best) || 0, 0), tops: Math.max(Number(t.tops) || 0, 0) };
+    }
+    function realHero() {
+      const id = game ? game.heroId : Number(el("heroPick").value);
+      return loadCharacters().find(function (c) { return c.id === id; }) || null;
+    }
+    function changeRealHero(change) {
+      const list = loadCharacters();
+      const c = list.find(function (h) { return h.id === (game ? game.heroId : Number(el("heroPick").value)); });
+      if (!c) return;
+      change(c);
+      saveCharacters(list);
+    }
+    function showTowerInfo() {
+      const c = realHero();
+      if (!c) { el("towerInfo").textContent = ""; return; }
+      const t = towerOf(c);
+      el("towerInfo").textContent = (t.best ? "🗼 " + c.name + " is on floor " + t.floor + " (level " + t.floor + " in the Tower). Highest floor cleared: " + t.best + "." +
+        (t.tops ? " 👑 Conquered the Tower " + t.tops + "×!" : "") : "🗼 " + c.name + " has never been in the Tower: you'll start on floor 1, at level 1.");
+      el("towerBtn").textContent = t.floor > 1 ? "🗼 Climb on: floor " + t.floor : "🗼 Enter the Tower (floor 1)";
+    }
+
+    // Monsters for a floor: a Moderate fight for one hero of that level (a High one on boss floors)
+    function towerMonsters(floor) {
+      const row = XP_BUDGET[Math.min(Math.max(floor, 1), 20)];
+      const boss = floor % 5 === 0;
+      const budget = boss ? row[2] : row[1];
+      const fighters = MONSTERS.filter(function (m) { return Array.isArray(m.atk) && m.atk.length && m.xp > 0 && !/Ancient/.test(m.n); });
+      if (boss) {
+        const big = fighters.filter(function (m) { return m.xp <= budget && m.xp >= budget * 0.45; });
+        const pick = big.length ? big[rollOneDie(big.length) - 1] : fighters.filter(function (m) { return m.xp <= budget; }).sort(function (a, b) { return b.xp - a.xp; })[0];
+        return [[pick.n, 1]];
+      }
+      const fits = fighters.filter(function (m) { return m.xp <= budget / 2 && m.xp >= budget / 5; });
+      const pool = fits.length ? fits : fighters.filter(function (m) { return m.xp <= budget; });
+      const pick = pool[rollOneDie(pool.length) - 1];
+      return [[pick.n, Math.min(Math.max(Math.floor(budget / pick.xp), 1), 4)]];
+    }
+
+    function towerLayout(floor) {
+      const cols = 14, rows = 10;
+      const terrain = {};
+      const grounds = ["stone", "stone", "wood", "grass"];
+      for (let i = 0; i < 7; i++) {
+        const x = 3 + rollOneDie(7), y = rollOneDie(rows) - 1;
+        terrain[x + "," + y] = i % 3 === 0 ? "tree" : "rubble";
+      }
+      const layout = { cols: cols, rows: rows, ground: grounds[floor % grounds.length], terrain: terrain, light: {}, time: "day",
+                       start: { x: 1, y: Math.floor(rows / 2) }, potions: [], monsters: [] };
+      const wanted = towerMonsters(floor);
+      let y = 2;
+      for (const [name, count] of wanted) {
+        for (let i = 0; i < count; i++) {
+          layout.monsters.push({ name: name, x: 11 - (i % 2), y: Math.min(y, rows - 2) });
+          y += 2;
+        }
+      }
+      for (const m of layout.monsters) delete terrain[m.x + "," + m.y];
+      return layout;
+    }
+
+    // The hero at the Tower's level: a rested copy (the real sheet keeps its own level)
+    function towerCopy(real, level) {
+      const copy = JSON.parse(JSON.stringify(real));
+      copy.level = level;
+      takeLongRest(copy);
+      copy.hp = getMaxHp(copy);
+      return copy;
+    }
+
+    function startTower() {
+      const real = realHero();
+      if (!real) { alert("Choose a hero first (or make one on the Characters page)."); return; }
+      if (!game && savedGame() && !confirm("Enter the Tower? Your saved adventure will be replaced.")) return;
+      const floor = towerOf(real).floor;
+      towerCopyPending = towerCopy(real, floor);
+      game = null;
+      const boss = floor % 5 === 0;
+      startAdventure("🗼 The Tower, floor " + floor + (boss ? " (👹 boss floor!)" : ""), towerLayout(floor), false, false, true);
+      const copy = towerCopyPending;
+      towerCopyPending = null;
+      if (!game) return;
+      game.practiceHero = copy;
+      game.story = false;
+      game.tower = { floor: floor };
+      log("🗼 Floor " + floor + ": " + game.hero.name + " is level " + floor + " here" + (floor === 1 && !towerOf(real).best ? " (everyone starts at level 1 in the Tower)" : "") +
+          ". " + (boss ? "A boss guards this floor!" : "Defeat every monster to climb higher."));
+      saveGameNow();
+      render();
+    }
+
+    function towerFloorCleared() {
+      const floor = game.tower.floor;
+      changeRealHero(function (c) {
+        const t = towerOf(c);
+        t.best = Math.max(t.best, floor);
+        if (floor >= TOWER_TOP) { t.tops += 1; t.floor = TOWER_TOP; } else t.floor = floor + 1;
+        c.tower = t;
+      });
+      log(floor >= TOWER_TOP ? "👑 You cleared the top floor! You conquered the Tower!" :
+          "🏆 Floor " + floor + " cleared! ⬆️ Next: floor " + (floor + 1) + ", where you'll be level " + (floor + 1) + ". Open the chest first!");
+      forgetSave();
+    }
+
+    function towerFell() {
+      const floor = game.tower.floor;
+      changeRealHero(function (c) { const t = towerOf(c); t.floor = 1; c.tower = t; });
+      log("💀 " + game.hero.name + " falls on floor " + floor + "! Back to the bottom of the Tower (floor 1, level 1)... but everything you found stays on your sheet.");
+      forgetSave();
+    }
+
+    // The Tower's chest: mostly treasure, sometimes a trap with treasure, now and then only a big trap.
+    // Its treasure goes on the REAL hero (you keep it, even if you fall later) and on the copy you're playing.
+    function towerChest() {
+      if (!game || !game.tower || game.over !== "won" || game.chestOpened) return;
+      game.chestOpened = true;
+      const d = rollOneDie(100);
+      const kind = d <= 10 ? "trap" : d <= 30 ? "lootTrap" : "loot";
+      const copy = game.practiceHero;
+      const real = realHero();
+      const owned = real ? getSpecialItems(real).map(function (i) { return i.name; }) : [];
+      const chest = openMadeChest({ kind: kind, trap: "random", loot: "random", name: kind === "trap" ? "A suspicious chest" : "A Tower chest" },
+        copy.level, owned, getAc(copy), function (ability) { return getSaveBonus(copy, ability); });
+      for (const line of chest.lines) log(line);
+      if (chest.ambush && chest.ambush.damage) {
+        const scale = game.hpScale || 1;
+        game.hero.hp = Math.max(1, game.hero.hp - chest.ambush.damage * scale);   // a chest never knocks you out
+      }
+      if (chest.tier !== "trap" || chest.lootToo) {
+        giveChestLoot(copy, chest, 1);
+        changeRealHero(function (c) { giveChestLoot(c, chest, 1); });
+        for (const p of chest.potions || []) game.potionBag.push(/Greater/.test(p) ? "greater" : /Superior/.test(p) ? "superior" : "healing");
+        if (chest.gp || (chest.potions && chest.potions.length) || chest.special) log("🎒 You keep it all, on your real sheet too.");
+      }
+      if (chest.tier === "magic" && window.DiceFx) { DiceFx.sound(); setTimeout(DiceFx.sound, 250); }
+      render();
+    }
+
+    // =====================================================================
     // BUTTONS
     // =====================================================================
     el("heroPick").addEventListener("change", function () {
       showHeroInfo();
+      showTowerInfo();
       fillAdventures();   // the level labels follow the hero
       fillStories();
     });
@@ -1815,6 +1982,7 @@
       });
     }
     el("arenaBtn").addEventListener("click", startArena);
+    el("towerBtn").addEventListener("click", startTower);
     el("endTurnBtn").addEventListener("click", endHeroTurn);
     el("soloZoom").addEventListener("change", render);
     el("saveQuitBtn").addEventListener("click", function () {
@@ -1846,6 +2014,7 @@
     fillAdventures();
     fillStories();
     renderContinue();
+    showTowerInfo();
     // solo.html?story=eclipse (from the starter adventure page) starts or continues that story
     {
       const asked = new URLSearchParams(location.search).get("story");

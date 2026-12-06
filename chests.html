@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chest Maker</title>
+  <meta name="description" content="Make treasure chests for your game: loot chests, trapped loot chests and trap chests that your players open.">
+  <link rel="stylesheet" href="style.css">
+  <!-- App icon, colors, and the file that makes Dragon Table installable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+
+  <h1>🎁 Chest Maker</h1>
+  <p class="lead">Make chests for your game. In a live game, pick one next to 🎁 Loot chest on the GM Screen, and the first player to open it finds out what's inside.</p>
+
+  <div class="panel">
+    <h2>1. What kind of chest?</h2>
+    <div id="kindPick" class="difficulty-pick"></div>
+
+    <label class="sheet-field">Name (the players see it) <input id="chestName" maxlength="50" placeholder="e.g. The Dusty Captain's Chest"></label>
+
+    <div id="trapBox">
+      <h3 class="section-label">🪤 The trap</h3>
+      <select id="trapPick" aria-label="Which trap"></select>
+      <p class="hint" id="trapHint"></p>
+    </div>
+
+    <div id="lootBox">
+      <h3 class="section-label">💰 The treasure</h3>
+      <label class="hint"><input type="radio" name="lootMode" value="random" checked> 🎲 Random, fitting the heroes' level (gold, potions, maybe a magic item)</label><br>
+      <label class="hint"><input type="radio" name="lootMode" value="set"> ✏️ I choose what's inside</label>
+      <div id="setLoot" class="sheet-grid hidden">
+        <label class="sheet-field">Gold (shared out) <input type="number" id="lootGp" min="0" max="100000" value="50"></label>
+        <label class="sheet-field">Potions of Healing <input type="number" id="lootPotions" min="0" max="5" value="1"></label>
+        <label class="sheet-field">A special item (for the opener) <select id="lootItem"></select></label>
+      </div>
+    </div>
+
+    <label class="sheet-field">Note for you (players don't see it) <input id="chestNote" maxlength="300" placeholder="e.g. In the goblin boss's room"></label>
+    <button id="saveChestBtn">💾 Save this chest</button>
+    <p id="saveNote" class="hint" role="status"></p>
+  </div>
+
+  <div class="panel">
+    <h2>2. Your chests</h2>
+    <p class="hint">Try one out: it's opened by a pretend hero of the level you pick (nothing changes on any sheet).</p>
+    <label class="hint">Pretend hero level <input type="number" id="testLevel" min="1" max="20" value="3" style="width: 64px;"></label>
+    <div id="chestList"></div>
+    <pre id="testResult" class="action-result hidden"></pre>
+  </div>
+
+  <p><a href="create.html" class="back-link">← Create</a> · <a href="dm.html" class="back-link">🛡️ GM Screen</a></p>
+
+  <script src="dice.js"></script>
+  <script src="rules.js"></script>
+  <script src="monsters.js"></script>
+  <script>
+    const el = function (id) { return document.getElementById(id); };
+    let chests = loadMadeChests();
+    let editingId = null;
+
+    // ----- the form -----
+    for (const key of Object.keys(CHEST_KINDS)) {
+      const k = CHEST_KINDS[key];
+      const label = document.createElement("label");
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "kind";
+      radio.value = key;
+      if (key === "loot") radio.checked = true;
+      radio.addEventListener("change", showParts);
+      const strong = document.createElement("strong");
+      strong.textContent = k.name;
+      label.append(radio, " " + k.icon + " ", strong, ": " + k.hint);
+      el("kindPick").append(label);
+    }
+    el("trapPick").append(new Option("🎲 A random trap", "random"));
+    for (const t of CHEST_TRAPS) el("trapPick").append(new Option(t.icon + " " + t.name, t.key));
+    el("lootItem").append(new Option("None", ""));
+    for (const it of readyMadeItems().sort(function (a, b) { return a.gp - b.gp; })) {
+      el("lootItem").append(new Option(it.name + " (" + it.rarity + ")", it.name));
+    }
+
+    function kind() { return document.querySelector('input[name="kind"]:checked').value; }
+    function lootMode() { return document.querySelector('input[name="lootMode"]:checked').value; }
+
+    function showParts() {
+      el("trapBox").classList.toggle("hidden", kind() === "loot");
+      el("lootBox").classList.toggle("hidden", kind() === "trap");
+      el("setLoot").classList.toggle("hidden", lootMode() !== "set");
+      const t = CHEST_TRAPS.find(function (x) { return x.key === el("trapPick").value; });
+      el("trapHint").textContent = (t ? t.text + " " : "A different trap each time. ") +
+        (t && t.key === "ambush" ? "A monster that fits the heroes' level attacks the opener." :
+         t && t.condition ? "On a failed save: " + t.condition + "." :
+         "A saving throw halves the damage.") +
+        (kind() === "trap" ? " A trap chest's trap is BIG: more damage, and it hits everyone near the chest." : "") +
+        " (A chest never knocks a hero out: they stay on at least 1 HP.)";
+    }
+    for (const r of document.querySelectorAll('input[name="lootMode"]')) r.addEventListener("change", showParts);
+    el("trapPick").addEventListener("change", showParts);
+
+    function readForm() {
+      return cleanMadeChest({
+        id: editingId || "c" + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), name: el("chestName").value, kind: kind(), trap: el("trapPick").value,
+        loot: lootMode() === "set" ? { gp: el("lootGp").value, potions: el("lootPotions").value, item: el("lootItem").value } : "random",
+        note: el("chestNote").value
+      });
+    }
+
+    function fillForm(chest) {
+      editingId = chest.id;
+      el("chestName").value = chest.name;
+      document.querySelector('input[name="kind"][value="' + chest.kind + '"]').checked = true;
+      el("trapPick").value = chest.trap;
+      document.querySelector('input[name="lootMode"][value="' + (chest.loot === "random" ? "random" : "set") + '"]').checked = true;
+      if (chest.loot !== "random") {
+        el("lootGp").value = chest.loot.gp;
+        el("lootPotions").value = chest.loot.potions;
+        el("lootItem").value = chest.loot.item;
+      }
+      el("chestNote").value = chest.note;
+      el("saveChestBtn").textContent = "💾 Save changes";
+      showParts();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    el("saveChestBtn").addEventListener("click", function () {
+      const chest = readForm();
+      const at = chests.findIndex(function (c) { return c.id === chest.id; });
+      if (at >= 0) chests[at] = chest; else chests.push(chest);
+      chests = chests.slice(-40);
+      el("saveNote").textContent = saveMadeChests(chests) ? "✅ Saved " + chest.name + "." : "⚠️ This browser won't let the page save.";
+      editingId = null;
+      el("saveChestBtn").textContent = "💾 Save this chest";
+      el("chestName").value = "";
+      el("chestNote").value = "";
+      renderList();
+    });
+
+    // ----- the list -----
+    function describe(chest) {
+      const k = CHEST_KINDS[chest.kind];
+      const trap = chest.trap === "random" ? "a random trap" : (CHEST_TRAPS.find(function (t) { return t.key === chest.trap; }) || {}).name;
+      const loot = chest.loot === "random" ? "random treasure" :
+        [chest.loot.gp ? chest.loot.gp + " gp" : "", chest.loot.potions ? chest.loot.potions + " potion" + (chest.loot.potions > 1 ? "s" : "") : "", chest.loot.item].filter(Boolean).join(", ") || "nothing";
+      if (chest.kind === "loot") return k.icon + " " + loot;
+      if (chest.kind === "lootTrap") return k.icon + " " + loot + " + " + trap;
+      return k.icon + " BIG " + trap + ", no treasure";
+    }
+
+    function renderList() {
+      const box = el("chestList");
+      box.textContent = "";
+      if (!chests.length) {
+        const p = document.createElement("p");
+        p.className = "hint";
+        p.textContent = "No chests yet. Make one above.";
+        box.append(p);
+        return;
+      }
+      for (const chest of chests) {
+        const row = document.createElement("div");
+        row.className = "monster-row";
+        const info = document.createElement("span");
+        info.className = "monster-info";
+        const name = document.createElement("strong");
+        name.textContent = chest.name;
+        const what = document.createElement("span");
+        what.className = "hint";
+        what.textContent = " · " + describe(chest) + (chest.note ? " · 📝 " + chest.note : "");
+        info.append(name, what);
+        const test = document.createElement("button");
+        test.className = "small-button";
+        test.textContent = "🎲 Try it";
+        test.addEventListener("click", function () {
+          const level = Math.min(Math.max(Number(el("testLevel").value) || 1, 1), 20);
+          const result = openMadeChest(chest, level, [], 14, function () { return 2; });
+          el("testResult").textContent = "A pretend level " + level + " hero (AC 14, +2 to saves) opens " + chest.name + ":\n" + result.lines.join("\n");
+          el("testResult").classList.remove("hidden");
+        });
+        const edit = document.createElement("button");
+        edit.className = "small-button";
+        edit.textContent = "✏️";
+        edit.title = "Change it";
+        edit.addEventListener("click", function () { fillForm(chest); });
+        const remove = document.createElement("button");
+        remove.className = "small-button";
+        remove.textContent = "🗑";
+        remove.title = "Delete it";
+        remove.addEventListener("click", function () {
+          if (!confirm("Delete " + chest.name + "?")) return;
+          chests = chests.filter(function (c) { return c.id !== chest.id; });
+          saveMadeChests(chests);
+          renderList();
+        });
+        row.append(info, test, edit, remove);
+        box.append(row);
+      }
+    }
+
+    showParts();
+    renderList();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

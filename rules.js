@@ -1172,6 +1172,125 @@ function giveChestLoot(hero, chest, share) {
 }
 
 // =====================================================================
+// 🪤 CHEST TRAPS and 🎁 CHESTS THE GM MAKES (Create → 🎁 Chest maker)
+// A trap: the hero makes a saving throw (the trap's DC). Fail = full damage
+// (and maybe a condition), pass = half damage. Damage and DC grow with the
+// hero's tier, like the SRD's trap examples (levels 1-4, 5-10, 11-16, 17-20).
+// "Big" traps (a chest that's ONLY a trap) hit harder and catch everyone near it.
+// Dragon Table table rule: a chest never knocks a hero out (they stay on 1 HP).
+// =====================================================================
+const CHEST_TRAPS = [
+  { key: "needle",    icon: "💉", name: "Poison needle",  save: "con", type: "poison",    text: "A tiny needle jabs out of the lock!" },
+  { key: "fire",      icon: "🔥", name: "Fire burst",     save: "dex", type: "fire",      text: "Flames roar out of the chest!" },
+  { key: "blades",    icon: "🗡️", name: "Spring blades",  save: "dex", type: "slashing",  text: "Blades snap out of the lid!" },
+  { key: "lightning", icon: "⚡", name: "Lightning rune", save: "dex", type: "lightning", text: "A glowing rune on the lid crackles with lightning!" },
+  { key: "frost",     icon: "❄️", name: "Frost glyph",    save: "con", type: "cold",      text: "Freezing mist bursts out!" },
+  { key: "gas",       icon: "💤", name: "Sleeping gas",   save: "con", type: "",          text: "Sweet-smelling gas puffs out!", condition: "Poisoned until the end of your next turn" },
+  { key: "net",       icon: "🕸️", name: "Falling net",    save: "dex", type: "",          text: "A heavy net drops from above!", condition: "Restrained (an action and a DC 12 Strength check to get free)" },
+  { key: "ambush",    icon: "👾", name: "Monster inside", save: "",    type: "",          text: "Something was hiding in the chest!" }
+];
+const CHEST_KINDS = {
+  loot:     { icon: "🎁", name: "Loot chest",       hint: "Just treasure." },
+  lootTrap: { icon: "🪤", name: "Trapped loot chest", hint: "Treasure, but opening it sets off a trap." },
+  trap:     { icon: "💥", name: "Trap chest",       hint: "No treasure at all: a big trap that hits everyone nearby." }
+};
+function chestTier(level) { return level >= 17 ? 3 : level >= 11 ? 2 : level >= 5 ? 1 : 0; }
+
+// Roll a trap. saveBonus(abilityKey) gives the opener's saving throw bonus.
+// Returns { key, icon, name, text, damage, condition, saved, big }.
+function rollChestTrap(trapKey, level, saveBonus, heroAc, big) {
+  level = Math.min(Math.max(Math.round(level) || 1, 1), 20);
+  let trap = CHEST_TRAPS.find(function (t) { return t.key === trapKey; });
+  if (!trap) trap = CHEST_TRAPS[rollOneDie(CHEST_TRAPS.length) - 1];   // "random"
+  if (trap.key === "ambush") {
+    const a = rollChestAmbush(level, heroAc);
+    return { key: trap.key, icon: trap.icon, name: trap.name + ": " + a.monster, text: a.text, damage: a.damage * (big ? 2 : 1), condition: "", saved: !a.hit, big: Boolean(big) };
+  }
+  const tier = chestTier(level);
+  const dc = (big ? 14 : 12) + tier * 2;
+  const dice = (big ? [2, 4, 10, 18] : [1, 2, 4, 6])[tier];
+  const bonus = trap.save && saveBonus ? Number(saveBonus(trap.save)) || 0 : 0;
+  const d20 = rollOneDie(20);
+  const saved = Boolean(trap.save) && d20 + bonus >= dc;
+  let damage = trap.type ? chestDice(dice, 10) : 0;
+  if (saved) damage = Math.floor(damage / 2);
+  const abilityName = { dex: "Dexterity", con: "Constitution", str: "Strength", wis: "Wisdom" }[trap.save] || "";
+  let text = trap.icon + " " + trap.name + (big ? " (a BIG trap!)" : "") + ": " + trap.text + " " + abilityName + " save: 🎲 " + d20 + formatBonus(bonus) +
+    " vs DC " + dc + (saved ? " → saved!" : " → failed!");
+  if (damage) text += (saved ? " Only half: " : " ") + damage + " " + trap.type + " damage" + (big ? " to everyone nearby" : "") + ".";
+  const condition = !saved && trap.condition ? trap.condition : "";
+  if (condition) text += " " + condition + ".";
+  if (!damage && !condition) text += " Nothing happens.";
+  return { key: trap.key, icon: trap.icon, name: trap.name, text: text, damage: damage, condition: condition, saved: saved, big: Boolean(big) };
+}
+
+// Treasure only (rollChest, but never its surprise ambush).
+function rollLootOnly(level, ownedNames, heroAc) {
+  let chest = rollChest(level, ownedNames, heroAc);
+  for (let i = 0; i < 12 && chest.tier === "trap"; i++) chest = rollChest(level, ownedNames, heroAc);
+  if (chest.tier === "trap") chest = { tier: "small", icon: "📦", title: "A small chest", gp: 5 * level, potions: [], special: null, ambush: null, lines: ["📦 A small chest", "💰 " + 5 * level + " gp"] };
+  return chest;
+}
+
+// A chest the GM made: { id, name, kind: "loot" | "lootTrap" | "trap", trap: key or "random",
+//   loot: "random" or { gp, potions: number, item: name of a ready-made special item } }.
+function cleanMadeChest(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const kind = CHEST_KINDS[raw.kind] ? raw.kind : "loot";
+  const trap = raw.trap === "random" || CHEST_TRAPS.some(function (t) { return t.key === raw.trap; }) ? raw.trap : "random";
+  let loot = "random";
+  if (raw.loot && typeof raw.loot === "object") {
+    const itemName = typeof raw.loot.item === "string" && readyMadeItems().some(function (it) { return it.name === raw.loot.item; }) ? raw.loot.item : "";
+    loot = { gp: Math.min(Math.max(Math.round(Number(raw.loot.gp)) || 0, 0), 100000), potions: Math.min(Math.max(Math.round(Number(raw.loot.potions)) || 0, 0), 5), item: itemName };
+  }
+  return { id: String(raw.id || ("c" + Date.now().toString(36))).slice(0, 20), name: String(raw.name || "").trim().slice(0, 50) || CHEST_KINDS[kind].name,
+           kind: kind, trap: trap, loot: loot, note: String(raw.note || "").slice(0, 300) };
+}
+function loadMadeChests() {
+  try {
+    const list = JSON.parse(localStorage.getItem("gmChests") || "[]");
+    return (Array.isArray(list) ? list : []).map(cleanMadeChest).filter(Boolean);
+  } catch (error) {
+    return [];
+  }
+}
+function saveMadeChests(list) {
+  try { localStorage.setItem("gmChests", JSON.stringify(list)); return true; } catch (error) { return false; }
+}
+
+// Open a chest the GM made. Same shape as rollChest, plus trap: {...} (its text is also in ambush.text,
+// so older players' screens still show it) and lootToo: true when there's treasure AND a trap.
+function openMadeChest(made, level, ownedNames, heroAc, saveBonus) {
+  const chest = cleanMadeChest(made);
+  level = Math.min(Math.max(Math.round(level) || 1, 1), 20);
+  let out;
+  if (chest.kind === "trap") {
+    out = { tier: "trap", icon: "💥", title: chest.name, gp: 0, potions: [], special: null, ambush: null, lines: [] };
+  } else if (chest.loot === "random") {
+    out = rollLootOnly(level, ownedNames, heroAc);
+    out.title = chest.name + " (" + out.title.replace(/^A /, "a ") + ")";
+    out.lines[0] = out.icon + " " + out.title;
+  } else {
+    const special = chest.loot.item ? readyMadeItems().find(function (it) { return it.name === chest.loot.item && !(ownedNames || []).includes(it.name); }) : null;
+    out = { tier: special ? "magic" : "medium", icon: special ? "✨" : "🎁", title: chest.name, gp: chest.loot.gp, potions: [], special: special || null, ambush: null, lines: [] };
+    for (let i = 0; i < chest.loot.potions; i++) out.potions.push("Potion of Healing");
+    out.lines.push(out.icon + " " + out.title);
+    if (out.gp) out.lines.push("💰 " + out.gp + " gp");
+    for (const p of out.potions) out.lines.push("🧪 " + p);
+    if (out.special) out.lines.push("✨ " + out.special.name + " (" + out.special.rarity + "): " + describeItemPicks(out.special.picks));
+  }
+  if (chest.kind !== "loot") {
+    const trap = rollChestTrap(chest.trap, level, saveBonus, heroAc, chest.kind === "trap");
+    out.trap = trap;
+    out.ambush = { text: trap.text, damage: trap.damage, monster: trap.name, hit: !trap.saved };
+    out.lootToo = chest.kind === "lootTrap";
+    out.lines.push(trap.text);
+    if (chest.kind === "trap") out.lines.unshift("💥 " + chest.name + ": it's a trap chest, there's no treasure!");
+  }
+  return out;
+}
+
+// =====================================================================
 // OBSTACLES ON THE BATTLE MAP (one list for the map, the players' map and line of sight)
 //   blocks:      nothing can enter it (walls, fences, glass...), and nobody cuts its corner
 //   blocksSight: you can't see through it (a pane of glass or a fence lets you see)

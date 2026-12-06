@@ -508,7 +508,7 @@
         fightRules = { playerDice: data.playerDice === true, friendly: data.friendly !== false };
         if (area && area.center) updateAreaCenter(area.center.x, area.center.y);
       } else if (data.type === "chest" && joined) {
-        el("chestText").textContent = "🎁 A loot chest appeared! Be the first to open it.";
+        el("chestText").textContent = "🎁 " + (cleanText(data.name, 50) || "A loot chest") + " appeared! Be the first to open it.";
         el("chestOpenBtn").disabled = false;
         el("chestBox").classList.remove("hidden");
         addToFeed("🎁 A loot chest appeared!");
@@ -1595,9 +1595,9 @@
       const list = loadCharacters();
       const hero = list.find(function (h) { return h.id === Number(el("heroSelect").value); });
       const myKey = hero ? makeSharedCharacter(hero).key : "";
-      if (data.ambush && typeof data.ambush === "object") {
-        lines.push(cleanText(data.ambush.text, 200));   // the GM took the HP off the opener
-      } else if (hero) {
+      if (data.ambush && typeof data.ambush === "object") lines.push(cleanText(data.ambush.text, 300));   // the GM took the HP off
+      // Treasure: when there's no trap, or a trapped chest that still has loot inside
+      if ((!data.ambush || data.lootToo === true) && hero) {
         if (gp) hero.coins = coinsOf(hero) + gp * 100;
         if (gp) lines.push("💰 +" + gp + " gp for you");
         if (potions.length) {

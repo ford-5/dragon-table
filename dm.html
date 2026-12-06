@@ -251,6 +251,7 @@
             <button class="small-button" onclick="takeRest('short')" title="Second Wind, Action Surge, Focus and some Rage come back; Warlock slots too">☕ Short rest</button>
             <button class="small-button" onclick="takeRest('long')" title="Everyone back to full HP, spell slots and feature uses">🌙 Long rest</button>
             <button class="small-button" onclick="revealChest()" title="After a battle: a loot chest appears for the players. One of them opens it.">🎁 Loot chest</button>
+            <select id="chestPick" class="chest-pick" aria-label="Which chest" title="A random chest, or one you made in Create → 🎁 Chests"></select>
           </span>
         </div>
         <div id="turnCards" class="turn-cards"></div>
@@ -847,12 +848,32 @@
     function sendToPlayers(message) {
       for (const connection of liveConns.values()) if (connection.open) connection.send(message);
     }
+    // The chests the GM made (Create → 🎁 Chests), to pick next to the 🎁 Loot chest button
+    let chestWaitingMade = null;   // the made chest waiting to be opened (null = a random one)
+    function fillChestPick() {
+      const pick = document.getElementById("chestPick");
+      const was = pick.value;
+      pick.innerHTML = "";
+      pick.append(new Option("🎲 Random chest", ""));
+      for (const c of loadMadeChests()) pick.append(new Option(CHEST_KINDS[c.kind].icon + " " + c.name, c.id));
+      pick.append(new Option("✏️ Make a chest…", "make"));
+      pick.value = Array.from(pick.options).some(function (o) { return o.value === was; }) ? was : "";
+    }
+    document.getElementById("chestPick").addEventListener("change", function (event) {
+      if (event.target.value === "make") { event.target.value = ""; window.open("chests.html", "_blank"); }
+    });
+    document.getElementById("chestPick").addEventListener("focus", fillChestPick);
+    fillChestPick();
+
     function revealChest() {
       if (!liveMembers().length) { talk("🎁 Open a live game with players first: then a chest can appear on their screens."); return; }
       if (chestWaiting) { talk("🎁 A chest is already waiting. A player has to open it."); return; }
+      const pickedId = document.getElementById("chestPick").value;
+      chestWaitingMade = loadMadeChests().find(function (c) { return c.id === pickedId; }) || null;
       chestWaiting = true;
-      sendToPlayers({ type: "chest", state: "closed" });
-      talk("🎁 A loot chest appeared! The first player to open it rolls what's inside.");
+      sendToPlayers({ type: "chest", state: "closed", name: chestWaitingMade ? chestWaitingMade.name : "" });
+      talk("🎁 " + (chestWaitingMade ? chestWaitingMade.name + " (" + CHEST_KINDS[chestWaitingMade.kind].name.toLowerCase() + ")" : "A loot chest") +
+           " appeared! The first player to open it finds out what's inside.");
     }
     function handleOpenChest(key, member) {
       if (!chestWaiting) return;
@@ -860,14 +881,22 @@
       const players = liveMembers();
       const levels = players.map(function (m) { return Number(m.level) || 1; });
       const level = Math.round(levels.reduce(function (a, b) { return a + b; }, 0) / Math.max(levels.length, 1)) || 1;
-      const chest = rollChest(level, [], member.ac);
-      const message = { type: "chestResult", opener: member.name, openerKey: key, tier: chest.tier, icon: chest.icon, title: chest.title,
+      // A chest the GM made (a trap uses the opener's saving throws), or a random one
+      const profile = profileOfMember(member);
+      const saveBonus = function (ability) { return profile && profile.saves ? Number(profile.saves[ability]) || 0 : 0; };
+      const chest = chestWaitingMade ? openMadeChest(chestWaitingMade, level, [], member.ac, saveBonus) : rollChest(level, [], member.ac);
+      chestWaitingMade = null;
+      const message = { type: "chestResult", opener: member.name, openerKey: key, tier: chest.tier, icon: chest.icon, title: chest.title, lootToo: Boolean(chest.lootToo),
         gpEach: Math.floor(chest.gp / Math.max(players.length, 1)), potions: chest.potions,
         special: chest.special ? { name: chest.special.name, itemType: chest.special.type, picks: chest.special.picks, appearance: chest.special.appearance } : null,
         ambush: chest.ambush ? { text: chest.ambush.text, damage: chest.ambush.damage } : null };
       sendToPlayers(message);
       talk("🎁 " + member.name + " opened the chest: " + chest.lines.join(" · "));
-      if (chest.ambush && chest.ambush.damage) setPartyHp(member.id, Math.max(1, member.hp - chest.ambush.damage));   // never knocked out by a chest
+      if (chest.ambush && chest.ambush.damage) {
+        // A BIG trap hits everyone at the table; any other trap hits the one who opened it. Never knocked out by a chest.
+        const hit = chest.trap && chest.trap.big ? players : [member];
+        for (const m of hit) setPartyHp(m.id, Math.max(1, m.hp - chest.ambush.damage));
+      }
     }
 
     // The obstacles bar controls the battle map in the middle (map.html listens for these).

@@ -4268,3 +4268,5 @@ body.book-open {
 @media (max-width: 999px) {
   .gm-strip .gm-search { flex: 1 1 100%; order: -1; }
 }
+.chest-pick { padding: 3px 6px; font-size: 13px; max-width: 170px; }
+.tower-info { font-weight: bold; color: #e8c86a; }

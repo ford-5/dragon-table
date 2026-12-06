@@ -58,6 +58,18 @@
     <div id="battleList" class="premade-list"></div>
   </div>
 
+  <!-- ===================== CHESTS ===================== -->
+  <div class="panel create-section">
+    <h2>🎁 Chests</h2>
+    <p class="hint">Treasure chests for your players to open in a live game: plain loot, loot with a trap, or a chest that's only a big trap.</p>
+    <div class="premade-list">
+      <a class="premade-card" href="chests.html">
+        <strong>✏️ Make a chest</strong>
+        <span class="hint" id="chestCount">Loot chests, trapped loot chests and trap chests. Then pick one next to 🎁 Loot chest on the GM Screen.</span>
+      </a>
+    </div>
+  </div>
+
   <!-- ===================== HEROES ===================== -->
   <div class="panel create-section">
     <h2>🧙 Ready-made heroes</h2>
@@ -237,5 +249,11 @@
   </script>
   <script src="pwa.js"></script>
   <script src="feedback.js"></script>
+  <script>
+    (function () {
+      const made = typeof loadMadeChests === "function" ? loadMadeChests() : [];
+      if (made.length) document.getElementById("chestCount").textContent = "You've made " + made.length + " chest" + (made.length === 1 ? "" : "s") + ": " + made.map(function (c) { return c.name; }).slice(0, 4).join(", ") + (made.length > 4 ? "…" : "") + ". Tap to make more.";
+    })();
+  </script>
 </body>
 </html>

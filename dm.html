@@ -166,6 +166,10 @@
         <summary>⚔️ Party &amp; Initiative</summary>
 
         <h3 class="section-label">🧑‍🤝‍🧑 The Party</h3>
+        <div class="party-banner-edit">
+          <label class="hint">🚩 Party name <input id="partyName" maxlength="40" placeholder="e.g. The Brave Badgers"></label>
+          <label class="hint">Flag <select id="partyFlag"></select></label>
+        </div>
         <p class="hint">Filled in from the heroes saved in this browser and from players who join your live game.</p>
         <button class="small-button" onclick="importCharacters()">📥 Refresh from saved characters</button>
         <button class="small-button" onclick="setStage('characters')">🧙 See full sheets in the middle</button>
@@ -850,7 +854,8 @@
     }
 
     function renderPartyCards() {
-      document.getElementById("turnRound").textContent = party.length ? "🧑‍🤝‍🧑 The players" : "🧑‍🤝‍🧑 No players yet";
+      const banner = loadPartyBanner();
+      document.getElementById("turnRound").textContent = party.length ? (banner.name ? banner.flag + " " + banner.name : "🧑‍🤝‍🧑 The players") : "🧑‍🤝‍🧑 No players yet";
       const row = document.getElementById("turnCards");
       row.innerHTML = "";
       document.getElementById("actionPanel").innerHTML = "";
@@ -3514,6 +3519,35 @@
       if (actor.hp <= actor.maxHp / 4) tip = "It's badly hurt: a smart monster might run away next time. " + tip;
       lizaSay("🧙‍♀️ Liza: " + actor.name + " used " + pick.action.name + " on " + target.name + " (" + why + "). " + tip,
               "💬 " + actor.name + ": " + monsterShout(info.monster, target.name));
+    }
+
+    // =====================================================================
+    // 🚩 PARTY NAME AND FLAG (localStorage "partyBanner"): shown over the players' cards,
+    // and on hero cards printed in this browser.
+    // =====================================================================
+    const PARTY_FLAGS = ["🚩", "🐉", "🦡", "🦊", "🐺", "🦁", "🦅", "🐻", "🦄", "🐙", "⚔️", "🛡️", "🔥", "❄️", "🌙", "⭐", "👑", "🍀", "🌈", "💀"];
+    function loadPartyBanner() {
+      try {
+        const b = JSON.parse(localStorage.getItem("partyBanner") || "{}");
+        return { name: String(b.name || "").slice(0, 40), flag: PARTY_FLAGS.includes(b.flag) ? b.flag : "🚩" };
+      } catch (error) {
+        return { name: "", flag: "🚩" };
+      }
+    }
+    {
+      const flagPick = document.getElementById("partyFlag");
+      for (const f of PARTY_FLAGS) flagPick.append(new Option(f, f));
+      const banner = loadPartyBanner();
+      document.getElementById("partyName").value = banner.name;
+      flagPick.value = banner.flag;
+      const saveBanner = function () {
+        try {
+          localStorage.setItem("partyBanner", JSON.stringify({ name: document.getElementById("partyName").value.trim().slice(0, 40), flag: flagPick.value }));
+        } catch (error) { /* this visit only */ }
+        render();
+      };
+      document.getElementById("partyName").addEventListener("input", saveBanner);
+      flagPick.addEventListener("change", saveBanner);
     }
 
     // =====================================================================

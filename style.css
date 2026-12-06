@@ -4341,3 +4341,5 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 .word-of-day p { margin: 4px 0 0; }
 .weather-result { margin-top: 6px; }
 .weather-result p { margin: 2px 0 4px; }
+.party-banner-edit { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+.party-banner-edit input { width: 150px; }

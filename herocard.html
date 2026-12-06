@@ -45,6 +45,12 @@
   <script>
     const el = function (id) { return document.getElementById(id); };
     const heroes = loadCharacters();
+    // The party's name and flag, if the GM gave the party one (GM Screen → Party & Initiative)
+    let partyBanner = { name: "", flag: "" };
+    try {
+      const b = JSON.parse(localStorage.getItem("partyBanner") || "{}");
+      partyBanner = { name: String(b.name || "").slice(0, 40), flag: String(b.flag || "🚩").slice(0, 4) };
+    } catch (error) { /* no banner */ }
 
     // One colour per class, so a table of cards looks like a set
     const CARD_COLORS = {
@@ -102,7 +108,7 @@
       if (skills[0]) add(card, "p", "hc-line", "⭐ Best at " + skills[0].name + " " + formatBonus(skills[0].bonus));
       const items = getSpecialItems(c);
       if (items[0]) add(card, "p", "hc-line hc-item", "✨ " + items[0].name + (items.length > 1 ? " +" + (items.length - 1) + " more" : ""));
-      add(card, "p", "hc-foot", "🐉 Dragon Table");
+      add(card, "p", "hc-foot", (partyBanner.name ? partyBanner.flag + " " + partyBanner.name + " · " : "") + "🐉 Dragon Table");
       return card;
     }
 

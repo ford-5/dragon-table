@@ -554,6 +554,8 @@
       const everyone = [game.hero].concat(monsters).sort(function (a, b) { return b.init - a.init; });
       game.order = everyone.map(function (w) { return w.id; });
       game.inCombat = true;
+      game.fightFrom = Number(game.logCount) || 0;   // 🎬 the highlight reel starts here
+      game.lowestHp = game.hero.hp;
       game.round = 1;
       game.turn = 0;
       log("⚔️ Roll for initiative! " + everyone.map(function (w) { return w.name + " " + w.init; }).join(", ") + ".");
@@ -628,6 +630,7 @@
       }
       if (game.hero.hp <= 0) {
         game.over = "lost";
+        highlightReel(false);
         if (game.tower) { towerFell(); render(); return true; }
         if (game.daily) { dailyOver(false); render(); return true; }
         log("💀 " + game.hero.name + " falls! The adventure is over. Take a long rest and try again.");
@@ -637,6 +640,7 @@
       }
       if (!living().length) {
         game.over = "won";
+        highlightReel(true);
         if (game.tower) { towerFloorCleared(); render(); return true; }
         if (game.daily) { dailyOver(true); render(); return true; }
         log("🏆 Victory! Every monster is defeated. You earned " + game.xp + " XP.");
@@ -673,6 +677,29 @@
     }
 
     // ---------- Damage ----------
+    // 🎬 HIGHLIGHT REEL: after a fight, the best moments from the log, to read out loud
+    // (critical hits, the biggest hit, natural 1s, and a close call if you nearly fell).
+    function highlightReel(won) {
+      const count = (Number(game.logCount) || 0) - (Number(game.fightFrom) || 0);
+      if (count <= 0) return;
+      const lines = game.log.slice(-Math.min(count, game.log.length));
+      const damageOf = function (line) { const m = /→ (?:hit!|CRITICAL HIT!) (\d+)/.exec(line); return m ? Number(m[1]) : 0; };
+      const short = function (line) { return line.length > 110 ? line.slice(0, 107) + "…" : line; };
+      const crits = lines.filter(function (l) { return /CRITICAL HIT/.test(l); });
+      const ones = lines.filter(function (l) { return /natural 1/.test(l); });
+      const biggest = lines.reduce(function (best, l) { return damageOf(l) > damageOf(best || "") ? l : best; }, "");
+      const reel = [];
+      if (biggest) reel.push("💥 Biggest hit (" + damageOf(biggest) + " damage): " + short(biggest));
+      if (crits.length) reel.push("🎯 " + crits.length + " critical hit" + (crits.length > 1 ? "s" : "") + "!" + (crits[0] !== biggest ? " " + short(crits[0]) : ""));
+      if (ones.length) reel.push("🙈 " + ones.length + " natural 1" + (ones.length > 1 ? "s" : "") + ": the dice had a nap.");
+      const hero = game.hero;
+      if (won && game.lowestHp !== undefined && game.lowestHp > 0 && game.lowestHp <= hero.maxHp / 4) reel.push("😰 Close call! " + hero.name + " was down to " + game.lowestHp + " HP.");
+      if (won && game.lowestHp === hero.maxHp) reel.push("🛡️ Flawless! " + hero.name + " didn't lose a single HP.");
+      if (!reel.length) reel.push("A steady, careful fight. No big moments this time.");
+      log("🎬 Highlight reel (" + Math.max(1, game.round || 1) + " round" + ((game.round || 1) > 1 ? "s" : "") + "):");
+      for (const line of reel) log("   " + line);
+    }
+
     function applyChanges(result) {
       for (const line of result.lines) log(line);
       for (const change of result.changes) {
@@ -680,6 +707,7 @@
         if (!target) continue;
         const before = target.hp;
         target.hp = Math.min(Math.max(target.hp + change.amount, 0), target.maxHp);
+        if (target === game.hero) game.lowestHp = Math.min(game.lowestHp === undefined ? target.maxHp : game.lowestHp, target.hp);
         if (target.side === "monster" && change.amount < 0) target.awake = true;   // you hit it: it knows you're there
         if (target === game.hero && change.amount < 0) {
           coach("hurt", "Ouch! Monsters attack too: they roll against YOUR Armor Class. Your HP is at the top. At 0 HP you fall.");
@@ -1215,6 +1243,7 @@
     // =====================================================================
     function log(text) {
       if (!game) return;
+      game.logCount = (Number(game.logCount) || 0) + 1;   // counts every line ever (the list itself keeps the last 120)
       game.log.push(text);
       if (game.log.length > 120) game.log.shift();
       const box = el("soloLog");

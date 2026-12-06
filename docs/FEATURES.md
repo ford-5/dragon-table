@@ -349,3 +349,7 @@ Floors 5, 10, 15 and 20: the boss monster (stats from the SRD as before) gets a 
 
 ## Dice skins (2026-12-06, `dicefx.js` `DiceFx.skinPicker`)
 Classic, Gold, Ice, Lava and Galaxy looks for the big die and the tumbling die (CSS classes `skin-*`), saved in localStorage `diceSkin`. The picker sits next to the 🔊 dice sounds button on the character sheet and the live-game player screen; choosing one shows a quick preview roll.
+
+
+## Highlight reel (2026-12-06, `solo.html` `highlightReel`)
+When a Solo fight ends (won or lost, also Tower and daily challenge), the log gets a 🎬 Highlight reel from that fight's lines (`game.logCount` / `game.fightFrom`): the biggest hit, critical hits, natural 1s, a close call (hero at 25% HP or less, `game.lowestHp`) or a flawless win. Live games don't have it yet.

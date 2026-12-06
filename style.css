@@ -4357,3 +4357,13 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 @keyframes levelup-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .backstory-text { font-style: italic; line-height: 1.5; }
 .backstory-questions { display: grid; gap: 6px; margin: 8px 0; }
+
+/* Dice streaks (dicefx.js DiceFx.streak): a banner for the 3rd/5th natural 20 or 1 in one game */
+.dice-streak { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 9998; max-width: min(90vw, 520px);
+  padding: 14px 20px; border-radius: 14px; font-size: 1.25rem; font-weight: bold; text-align: center;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.45); animation: dice-streak-pop 4.5s ease forwards; pointer-events: none; }
+.dice-streak.lucky { background: linear-gradient(135deg, #ffd24a, #ff9f1c); color: #3a2200; }
+.dice-streak.unlucky { background: linear-gradient(135deg, #6b7a99, #3b4560); color: #fff; }
+@keyframes dice-streak-pop { 0% { opacity: 0; transform: translateX(-50%) scale(0.6); } 10% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+  16% { transform: translateX(-50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dice-streak { animation: none; } }

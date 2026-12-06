@@ -172,6 +172,34 @@
     setTimeout(function () { box.remove(); }, 750);
   }
 
-  window.DiceFx = { reveal: reveal, toss: toss, sound: sound, soundToggle: soundToggle, flash: flash,
+  // Dice streaks: when someone rolls their 3rd (or 5th) natural 20, or their 3rd natural 1, in one game,
+  // a fun line pops up. "One game" = this browser tab (sessionStorage forgets when the tab closes).
+  //   DiceFx.streak(20)  -> "" most of the time, or the fun line (also shown as a banner) when it's a streak
+  const STREAK_LINES = {
+    20: { 3: "🔥 THREE natural 20s this game! The dice must really like you today.",
+          5: "🌟 FIVE natural 20s! Is that die made of pure luck? (The GM may want to check it… 😄)" },
+    1:  { 3: "🙈 Three natural 1s this game… the dice are taking a nap. Next roll is due a big one!",
+          5: "🐌 FIVE natural 1s! That die needs a time-out in the dice jail." }
+  };
+  function streak(d20, who) {
+    const n = Number(d20);
+    if (n !== 20 && n !== 1) return "";
+    let counts = { 20: 0, 1: 0 };
+    try { counts = Object.assign(counts, JSON.parse(sessionStorage.getItem("diceStreak") || "{}")); } catch (error) { /* start fresh */ }
+    counts[n] = (Number(counts[n]) || 0) + 1;
+    try { sessionStorage.setItem("diceStreak", JSON.stringify({ 20: counts[20], 1: counts[1] })); } catch (error) { /* private mode */ }
+    let line = STREAK_LINES[n][counts[n]] || "";
+    if (!line) return "";
+    if (who) line = who + ": " + line;
+    const banner = document.createElement("div");
+    banner.className = "dice-streak " + (n === 20 ? "lucky" : "unlucky");
+    banner.setAttribute("role", "status");
+    banner.textContent = line;   // textContent: a hero's name is never treated as HTML
+    document.body.append(banner);
+    setTimeout(function () { banner.remove(); }, 4500);
+    return line;
+  }
+
+  window.DiceFx = { reveal: reveal, toss: toss, sound: sound, soundToggle: soundToggle, flash: flash, streak: streak,
                     bigDie: { start: bigDieStart, land: bigDieLand, hide: bigDieHideNow } };
 })();

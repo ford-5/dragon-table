@@ -325,3 +325,7 @@ character.html: removed the "Treasure found" box with ➕ Add to purse / ➖ Tak
 - 🎉 Level-up celebration (character.html `celebrateLevelUp`, auto mode 2026-12-06): after Level up, a big card with confetti (skipped with reduced motion) and what's new: HP gained, a higher proficiency bonus, and the class features gained at the new class level (CLASS_FEATURES).
 - 📜 Backstory helper (character.html, auto mode 2026-12-06): `BACKSTORY_QUESTIONS` (where they grew up, family, what they want, a fear, a secret; 6 answers each) build a short story saved as `character.backstory` (max 2000 characters, shown with textContent); 🎲 picks answers at random.
 - 💡 What can I do? (solo.html `whatCanIDo`, auto mode 2026-12-06): on the hero's turn in a fight, a button logs up to three ideas: the strongest attack or spell (with a slot) that reaches the nearest awake monster (avg damage × attacks), or how far to walk; a potion as a Bonus Action when under 40% HP; finish off a monster under 30%.
+
+
+## Dice streaks (2026-12-06, `dicefx.js` `DiceFx.streak(d20, who)`)
+Counts natural 20s and 1s per browser tab (sessionStorage `diceStreak`). The 3rd and 5th natural 20, and the 3rd and 5th natural 1, show a fun banner (`.dice-streak`) and return the line. Called from `join.html` (attack results and GM-decides rolls, line added to the table feed) and `solo.html` (every hero d20 in a fight, added to the log; story-mode checks, added to the roll line).

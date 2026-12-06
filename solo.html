@@ -946,6 +946,11 @@
       if (riderSlot && result.riderUsed) updateHeroRecord(function (h) { spendSpellSlot(h, riderSlot.kind, riderSlot.level); });
       applyChanges(result);
       picked = null;
+      // Dice streaks (dicefx.js): every d20 the hero rolled in this action
+      for (const found of result.lines.join(" ").matchAll(/🎲 (\d+)/g)) {
+        const streakLine = window.DiceFx ? DiceFx.streak(Number(found[1])) : "";
+        if (streakLine) log(streakLine);
+      }
       if (action.kind === "weapon" || (spell && spell.atk)) {
         coach("attacked", "🎲 That's how attacks work: a d20 plus your attack bonus. If the total meets or beats the monster's Armor Class (AC), " +
           "you hit and roll damage. You've used your action, but you can still move. Press \"End my turn\" when you're done.");
@@ -1711,8 +1716,9 @@
         const total = d20 + info.bonus;
         const pass = total >= choice.dc;
         if (window.DiceFx) DiceFx.toss();
+        const streakLine = window.DiceFx ? DiceFx.streak(d20) : "";
         story.roll = "🎲 " + info.label + ": " + d20 + " " + formatBonus(info.bonus) + " = " + total + " vs DC " + choice.dc +
-          (pass ? "  ✅ Success!" : "  ❌ Not this time.");
+          (pass ? "  ✅ Success!" : "  ❌ Not this time.") + (streakLine ? "  " + streakLine : "");
         if (!pass && choice.tick && tale.clock) {
           story.clock = Math.min(story.clock + 1, tale.clock.max);
           story.roll += "  ⏳ " + tale.clock.label + ": one more.";   // every story with a clock has its own label

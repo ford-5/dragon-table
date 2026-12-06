@@ -789,6 +789,8 @@
         for (let i = 0; i < times; i++) {
           const d20 = rollOneDie(20);
           const damage = rollDiceText(dice, d20 === 20);
+          const streakLine = DiceFx.streak(d20);
+          if (streakLine) addToFeed(streakLine);
           parts.push("🎲 " + (d20 + bonus) + " to hit (" + d20 + " " + formatBonus(bonus) + ")" + (d20 === 20 ? " CRITICAL!" : d20 === 1 ? " natural 1!" : "") +
             ", " + damage.total + " damage if it hits");
         }
@@ -1564,6 +1566,8 @@
           DiceFx.bigDie.land(Number(attack[1]), crit ? "CRITICAL HIT!" : hit ? "HIT!" : "MISS", hit ? damage : 0, detail);
           if (!hit) DiceFx.flash("❌ MISS", "fail");
           else if (crit) DiceFx.flash("💥 CRITICAL!", "good");
+          const streakLine = DiceFx.streak(Number(attack[1]));
+          if (streakLine) addToFeed(streakLine);
         } else if (save) {
           const dealt = /: (\d+) [a-z]+ damage/.exec(text);
           const failed = [], saved = [];

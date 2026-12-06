@@ -1320,6 +1320,11 @@ const BARRIER_KINDS = ["wall", "fence", "glass", "force", "door"];
 // =====================================================================
 const ACHIEVEMENTS = [
   { key: "nat20", icon: "🎉", name: "Natural 20", how: "Roll a natural 20 on the character sheet." },
+  { key: "tower5", icon: "🗼", name: "Tower Climber", how: "Clear floor 5 of the Tower." },
+  { key: "tower10", icon: "🏯", name: "Halfway Up", how: "Clear floor 10 of the Tower." },
+  { key: "tower15", icon: "🌩️", name: "Above the Clouds", how: "Clear floor 15 of the Tower." },
+  { key: "tower20", icon: "👑", name: "Master of the Tower", how: "Clear the top floor (20) of the Tower." },
+  { key: "towerNoPotion", icon: "💪", name: "No Potions Needed", how: "Clear a Tower boss floor without drinking a potion." },
   { key: "nat1", icon: "💀", name: "Oops!", how: "Roll a natural 1 (it happens to everyone)." },
   { key: "firstwin", icon: "⚔️", name: "First Victory", how: "Win a fight in Solo Adventures." },
   { key: "wins10", icon: "🛡️", name: "Seasoned Fighter", how: "Win 10 Solo fights." },

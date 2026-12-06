@@ -1015,6 +1015,7 @@
         }
       });
       if (game.tower) {
+        game.tower.drank = true;
         changeRealHero(function (c) {
           const lines = String(c.inventory || "").split("\n");
           const i = lines.findIndex(function (line) { return line.trim() === potion.name; });
@@ -1956,7 +1957,11 @@
 
     function towerFloorCleared() {
       const floor = game.tower.floor;
+      let fresh = [];
       changeRealHero(function (c) {
+        // 🏅 Badges for big floors, and for a boss beaten without potions
+        for (const step of [5, 10, 15, 20]) if (floor >= step) { const b = awardAchievement(c, "tower" + step); if (b) fresh.push(b); }
+        if (floor % 5 === 0 && !game.tower.drank) { const b = awardAchievement(c, "towerNoPotion"); if (b) fresh.push(b); }
         const t = towerOf(c);
         t.best = Math.max(t.best, floor);
         if (floor >= TOWER_TOP) { t.tops += 1; t.floor = TOWER_TOP; } else t.floor = floor + 1;
@@ -1965,6 +1970,7 @@
       log(floor >= TOWER_TOP ? "👑 You cleared the top floor! You conquered the Tower!" :
           "🏆 Floor " + floor + " cleared! ⬆️ Next: floor " + (floor + 1) + ", where you'll be level " + (floor + 1) + ". Open the chest first!");
       forgetSave();
+      if (fresh.length) DragonBadge.show(fresh);
     }
 
     function towerFell() {

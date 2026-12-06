@@ -798,6 +798,43 @@
       return list;
     }
 
+    // 💡 WHAT CAN I DO? Up to three good ideas for this turn, in plain words:
+    // the strongest attack that reaches, a potion when you're hurt, or where to move.
+    function whatCanIDo() {
+      if (!game || !game.inCombat || current() !== game.hero) return;
+      const hero = game.hero;
+      const foes = living().filter(function (m) { return m.awake; });
+      if (!foes.length) return;
+      foes.sort(function (a, b) { return distance(hero, a) - distance(hero, b) || a.hp - b.hp; });
+      const near = foes[0];
+      const d = distance(hero, near);
+      const tips = [];
+      if (!game.actionUsed) {
+        const attacks = heroActionsWithRange().filter(function (o) {
+          const a = o.action;
+          if (a.kind === "feature") return false;
+          if (a.kind === "spell" && a.spell.level > 0 && !lowestSlot(o)) return false;
+          return Math.max(o.reach, o.range) >= d;
+        }).map(function (o) {
+          const a = o.action;
+          const dice = a.kind === "spell" ? String(a.spell.dmg || "") : String(a.attack && a.attack.dmg || "");
+          return { o: o, avg: averageDamage(dice.split(" ")[0] || "0") * (a.times || 1) };
+        }).sort(function (x, y) { return y.avg - x.avg; });
+        if (attacks.length) {
+          const best = attacks[0].o.action;
+          tips.push("⚔️ Attack " + near.name + " with " + (best.name || (best.attack && best.attack.n) || (best.spell && best.spell.n)) +
+            " (your strongest choice that reaches it" + (attacks[0].avg ? ", about " + Math.round(attacks[0].avg) + " damage" : "") + ").");
+        } else {
+          tips.push("🏃 " + near.name + " is " + d * 5 + " ft away: walk closer first (you have " + game.moveLeft * 5 + " ft of movement left), then attack.");
+        }
+      }
+      if (hero.hp <= hero.maxHp * 0.4 && bag().length && !game.bonusUsed) tips.push("🧪 You're hurt: drink a potion as your Bonus Action (you can still attack).");
+      if (near.hp <= near.maxHp * 0.3) tips.push("🎯 " + near.name + " is almost beaten: finish it off!");
+      if (game.actionUsed && !tips.length) tips.push("⏭️ Your action is used. Move somewhere safe, then press End my turn.");
+      log("💡 Ideas: " + tips.slice(0, 3).join(" "));
+      render();
+    }
+
     // A spell's range in squares: "120 feet" = 24, "Touch" = 1, "Self (15-foot cone)" = 3.
     function spellRange(spell) {
       const range = String(spell.range || "");
@@ -1317,6 +1354,7 @@
           buttons.append(drink);
         }
       }
+      if (myTurn && game.inCombat && !game.over) buttons.append(makeChip("💡 What can I do?", whatCanIDo));
       if (myTurn) {
         for (const option of heroActionsWithRange()) {
           const a = option.action;

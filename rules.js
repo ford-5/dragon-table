@@ -1254,6 +1254,28 @@ function loadMadeChests() {
     return [];
   }
 }
+// ⭐ CHEST OF THE WEEK: a ready-made chest that changes every week (the same for everyone).
+const WEEKLY_CHESTS = [
+  { name: "The Dragon's Spare Change", kind: "lootTrap", trap: "fire", loot: { gp: 250, potions: 1, item: "" } },
+  { name: "The Giggling Box", kind: "loot", loot: "random" },
+  { name: "A Suspiciously Nice Chest", kind: "trap", trap: "ambush" },
+  { name: "The Captain's Sea Chest", kind: "lootTrap", trap: "needle", loot: { gp: 120, potions: 2, item: "" } },
+  { name: "The Frosty Coffer", kind: "lootTrap", trap: "frost", loot: "random" },
+  { name: "Grandma's Biscuit Tin", kind: "loot", loot: { gp: 15, potions: 3, item: "" } },
+  { name: "The Box That Hums", kind: "lootTrap", trap: "lightning", loot: "random" },
+  { name: "Totally Not a Mimic", kind: "trap", trap: "ambush" },
+  { name: "The Wizard's Lost Luggage", kind: "loot", loot: { gp: 60, potions: 1, item: "Wand of the Bright Circle" } },
+  { name: "The Sleepy Chest", kind: "lootTrap", trap: "gas", loot: "random" },
+  { name: "The Spider's Pantry", kind: "lootTrap", trap: "net", loot: "random" },
+  { name: "The Treasure Hunter's Prize", kind: "loot", loot: { gp: 100, potions: 1, item: "Lucky Lockpick" } }
+];
+function chestOfTheWeek(date) {
+  const week = Math.floor((date || new Date()).getTime() / (7 * 24 * 3600 * 1000));
+  const chest = cleanMadeChest(Object.assign({ id: "weekly" }, WEEKLY_CHESTS[week % WEEKLY_CHESTS.length]));
+  chest.name = "⭐ " + chest.name;
+  return chest;
+}
+
 function saveMadeChests(list) {
   try { localStorage.setItem("gmChests", JSON.stringify(list)); return true; } catch (error) { return false; }
 }

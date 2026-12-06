@@ -921,6 +921,8 @@
       const was = pick.value;
       pick.innerHTML = "";
       pick.append(new Option("🎲 Random chest", ""));
+      const weekly = chestOfTheWeek();
+      pick.append(new Option(weekly.name + " (chest of the week)", "weekly"));
       for (const c of loadMadeChests()) pick.append(new Option(CHEST_KINDS[c.kind].icon + " " + c.name, c.id));
       pick.append(new Option("✏️ Make a chest…", "make"));
       pick.value = Array.from(pick.options).some(function (o) { return o.value === was; }) ? was : "";
@@ -935,7 +937,7 @@
       if (!liveMembers().length) { talk("🎁 Open a live game with players first: then a chest can appear on their screens."); return; }
       if (chestWaiting) { talk("🎁 A chest is already waiting. A player has to open it."); return; }
       const pickedId = document.getElementById("chestPick").value;
-      chestWaitingMade = loadMadeChests().find(function (c) { return c.id === pickedId; }) || null;
+      chestWaitingMade = pickedId === "weekly" ? chestOfTheWeek() : (loadMadeChests().find(function (c) { return c.id === pickedId; }) || null);
       chestWaiting = true;
       sendToPlayers({ type: "chest", state: "closed", name: chestWaitingMade ? chestWaitingMade.name : "" });
       talk("🎁 " + (chestWaitingMade ? chestWaitingMade.name + " (" + CHEST_KINDS[chestWaitingMade.kind].name.toLowerCase() + ")" : "A loot chest") +

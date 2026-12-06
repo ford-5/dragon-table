@@ -53,6 +53,13 @@
     <p id="saveNote" class="hint" role="status"></p>
   </div>
 
+  <div class="panel weekly-chest">
+    <h2>⭐ Chest of the week</h2>
+    <p id="weeklyText"></p>
+    <p class="hint">A new ready-made chest every week. On the GM Screen it's in the list next to 🎁 Loot chest.</p>
+    <button class="small-button" id="weeklyTry">🎲 Try it</button>
+  </div>
+
   <div class="panel">
     <h2>2. Your chests</h2>
     <p class="hint">Try one out: it's opened by a pretend hero of the level you pick (nothing changes on any sheet).</p>
@@ -212,6 +219,17 @@
 
     showParts();
     renderList();
+    {
+      const weekly = chestOfTheWeek();
+      el("weeklyText").textContent = weekly.name + ": " + describe(weekly) + ".";
+      el("weeklyTry").addEventListener("click", function () {
+        const level = Math.min(Math.max(Number(el("testLevel").value) || 1, 1), 20);
+        const result = openMadeChest(weekly, level, [], 14, function () { return 2; });
+        el("testResult").textContent = "A pretend level " + level + " hero (AC 14, +2 to saves) opens " + weekly.name + ":\n" + result.lines.join("\n");
+        el("testResult").classList.remove("hidden");
+        el("testResult").scrollIntoView({ block: "nearest" });
+      });
+    }
   </script>
   <script src="pwa.js"></script>
   <script src="feedback.js"></script>

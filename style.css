@@ -4343,3 +4343,15 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 .weather-result p { margin: 2px 0 4px; }
 .party-banner-edit { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
 .party-banner-edit input { width: 150px; }
+
+/* 🎉 Level-up celebration (character.html) */
+.levelup-overlay { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; background: rgba(10, 6, 4, 0.75); overflow: hidden; padding: 16px; }
+.levelup-card { position: relative; z-index: 1; max-width: 460px; width: 100%; padding: 18px 20px; text-align: left;
+  background: #2b1d14; border: 3px solid #c9a227; border-radius: 16px; box-shadow: 0 0 40px rgba(201, 162, 39, 0.5); animation: levelup-pop 0.5s ease-out; }
+.levelup-card h2 { text-align: center; font-size: 34px; margin: 0 0 6px; color: #f2d06b; }
+.levelup-card ul { padding-left: 18px; }
+.levelup-card li { margin: 6px 0; }
+.levelup-card button { display: block; margin: 10px auto 0; }
+.confetti { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: confetti-fall linear forwards; }
+@keyframes confetti-fall { to { transform: translateY(105vh) rotate(720deg); } }
+@keyframes levelup-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }

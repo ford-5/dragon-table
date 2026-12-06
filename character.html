@@ -1868,6 +1868,7 @@
           c.secondClassLevel = 0;
         }
         const itemLevelBefore = itemLevelFor(c);
+        var profBefore = getProficiencyBonus(c.level);
         c.level = c.level + 1;
         if (chosen === c.secondClass) c.secondClassLevel = (Number(c.secondClassLevel) || 0) + 1;
         if (itemLevelFor(c) > itemLevelBefore && getSpecialItems(c).length) {
@@ -1894,7 +1895,54 @@
       document.getElementById("sheetHp").value = c.hp;
       buildSheet();   // features may have changed (a new class)
       persist();
-      if (amount > 0) showToast("⬆️ " + c.name + " is now level " + c.level + " (" + classSummary(c) + ")! Max HP " + newMax + ".");
+      if (amount > 0) {
+        showToast("⬆️ " + c.name + " is now level " + c.level + " (" + classSummary(c) + ")! Max HP " + newMax + ".");
+        celebrateLevelUp(c, chosen, newMax - oldMax, profBefore);
+      }
+    }
+
+    // 🎉 LEVEL-UP CELEBRATION: confetti, and what's new at this level in big friendly words
+    function celebrateLevelUp(c, className, hpGain, profBefore) {
+      const classLevel = (getClassLevels(c).find(function (e) { return e.name === className; }) || { levels: c.level }).levels;
+      const fresh = (CLASS_FEATURES[className] || []).filter(function (f) { return f[0] === classLevel; });
+      const box = document.createElement("div");
+      box.className = "levelup-overlay";
+      box.setAttribute("role", "dialog");
+      const card = document.createElement("div");
+      card.className = "levelup-card";
+      const title = document.createElement("h2");
+      title.textContent = "🎉 Level " + c.level + "!";
+      const who = document.createElement("p");
+      who.textContent = c.name + " is now a level " + classLevel + " " + className + (c.secondClass ? " (" + classSummary(c) + ")" : "") + ".";
+      const list = document.createElement("ul");
+      const add = function (text) { const li = document.createElement("li"); li.textContent = text; list.append(li); };
+      add("❤️ +" + hpGain + " max HP (now " + getMaxHp(c) + ")");
+      const prof = getProficiencyBonus(c.level);
+      if (prof > profBefore) add("⭐ Proficiency bonus goes up to +" + prof + ": you're better at everything you're trained in!");
+      for (const f of fresh) add("✨ " + f[1] + ": " + f[2]);
+      if (!fresh.length) add("📈 No new class feature this level, but you're tougher than ever.");
+      const close = document.createElement("button");
+      close.textContent = "Awesome! 🎉";
+      close.addEventListener("click", function () { box.remove(); });
+      card.append(title, who, list, close);
+      box.append(card);
+      // Confetti (only for people who don't ask their device for less motion)
+      if (!window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const colors = ["#c9a227", "#c0504d", "#4a8fd8", "#4caf50", "#e08ad1", "#ffffff"];
+        for (let i = 0; i < 60; i++) {
+          const bit = document.createElement("span");
+          bit.className = "confetti";
+          bit.style.left = Math.random() * 100 + "vw";
+          bit.style.backgroundColor = colors[i % colors.length];
+          bit.style.animationDelay = Math.random() * 0.8 + "s";
+          bit.style.animationDuration = 1.8 + Math.random() * 1.5 + "s";
+          box.append(bit);
+        }
+      }
+      box.addEventListener("click", function (event) { if (event.target === box) box.remove(); });
+      document.body.append(box);
+      close.focus();
+      if (window.DiceFx && DiceFx.sound) { try { DiceFx.sound(); setTimeout(DiceFx.sound, 180); } catch (error) { /* quiet */ } }
     }
 
     function clampHp(hp, maxHp) {

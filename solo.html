@@ -2018,6 +2018,37 @@
       return copy;
     }
 
+    // 👹 TOWER BOSSES: every 5th floor's boss has a name, an opening speech and last words.
+    // The monster and its stats still come from the rules; only its name and voice are added.
+    const TOWER_BOSSES = {
+      5:  { title: "Grimjaw the Gatekeeper", hello: "Nobody climbs past MY floor! Turn back, little hero, or be squashed flat!",
+            bye: "Ugh... fine... go on up. But the next one is much meaner than me..." },
+      10: { title: "Madame Hush of the Silent Hall", hello: "Shhh. You are far too loud for my Tower. Let me make you very, very quiet.",
+            bye: "So noisy... and so brave. Climb, then. The halls above are listening." },
+      15: { title: "Old King Cinder", hello: "Fifteen floors! I have burned braver heroes than you to toast. Kneel, or burn!",
+            bye: "My fire... goes out. Remember my name when you reach the top, hero." },
+      20: { title: "The Tower Heart", hello: "I AM the Tower. Every floor, every stone, every trap: me. You came all this way just to fall?",
+            bye: "The Tower... bows to you. Your name will be carved on every stone. You are the CONQUEROR." }
+    };
+    function bossShout(text) {
+      const banner = document.createElement("div");
+      banner.className = "boss-shout";
+      banner.setAttribute("role", "status");
+      banner.textContent = text;   // textContent: plain words, never HTML
+      document.body.append(banner);
+      setTimeout(function () { banner.remove(); }, 5000);
+    }
+    function nameTheBoss(floor) {
+      const boss = TOWER_BOSSES[floor];
+      const monster = game && game.monsters[0];
+      if (!boss || !monster) return;
+      monster.name = boss.title + " (" + monster.monster.n + ")";
+      monster.label = shortLabel(boss.title.replace(/\b(the|of)\b/gi, " "));   // "Grimjaw the Gatekeeper" → "GG"
+      game.tower.boss = boss.title;
+      log("👹 " + boss.title + " says: \"" + boss.hello + "\"");
+      bossShout("👹 " + boss.title + ": \"" + boss.hello + "\"");
+    }
+
     function startTower() {
       const real = realHero();
       if (!real) { alert("Choose a hero first (or make one on the Characters page)."); return; }
@@ -2033,6 +2064,7 @@
       game.practiceHero = copy;
       game.story = false;
       game.tower = { floor: floor };
+      nameTheBoss(floor);
       log("🗼 Floor " + floor + ": " + game.hero.name + " is level " + floor + " here" + (floor === 1 && !towerOf(real).best ? " (everyone starts at level 1 in the Tower)" : "") +
           ". " + (boss ? "A boss guards this floor!" : "Defeat every monster to climb higher."));
       saveGameNow();
@@ -2112,6 +2144,10 @@
 
     function towerFloorCleared() {
       const floor = game.tower.floor;
+      if (TOWER_BOSSES[floor] && game.tower.boss) {
+        log("👹 " + game.tower.boss + "'s last words: \"" + TOWER_BOSSES[floor].bye + "\"");
+        bossShout("👹 " + TOWER_BOSSES[floor].bye);
+      }
       let fresh = [];
       changeRealHero(function (c) {
         // 🏅 Badges for big floors, and for a boss beaten without potions

@@ -4380,3 +4380,10 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 .outfit-swatch { width: 34px; height: 34px; min-width: 0; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35);
   background: #5a4636; color: #fff; font-size: 0.9rem; cursor: pointer; }
 .outfit-swatch.chosen { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* 👹 Tower boss speeches (solo.html bossShout) */
+.boss-shout { position: fixed; left: 50%; top: 16%; transform: translateX(-50%); z-index: 9998; max-width: min(90vw, 560px);
+  padding: 16px 22px; border-radius: 14px; font-size: 1.2rem; font-weight: bold; text-align: center; color: #fff3e0;
+  background: linear-gradient(135deg, #7a1f1f, #3a0d0d); border: 2px solid #e8c86a; box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  animation: dice-streak-pop 5s ease forwards; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .boss-shout { animation: none; } }

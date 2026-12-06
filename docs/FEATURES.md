@@ -341,3 +341,7 @@ Under the Tower: one special floor per day. The map, theme and champion come fro
 
 ## Outfit colors (2026-12-06, `rules.js` `HERO_COLORS`, `heroColor`)
 On the character sheet (Miniature panel): 10 color swatches plus "Class color", saved as `character.color` (a key from `HERO_COLORS`, never a free value). Used on the hero card (`herocard.html`, instead of the class color) and the hero's token in Solo (`solo.html`, `game.hero.color`). Not yet sent in live games.
+
+
+## Tower bosses (2026-12-06, `solo.html` `TOWER_BOSSES`, `nameTheBoss`, `bossShout`)
+Floors 5, 10, 15 and 20: the boss monster (stats from the SRD as before) gets a name (Grimjaw the Gatekeeper, Madame Hush of the Silent Hall, Old King Cinder, The Tower Heart), an opening speech when the floor starts and last words when it's cleared, in the log and as a big banner (`.boss-shout`).

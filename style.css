@@ -4355,3 +4355,5 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 .confetti { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: confetti-fall linear forwards; }
 @keyframes confetti-fall { to { transform: translateY(105vh) rotate(720deg); } }
 @keyframes levelup-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.backstory-text { font-style: italic; line-height: 1.5; }
+.backstory-questions { display: grid; gap: 6px; margin: 8px 0; }

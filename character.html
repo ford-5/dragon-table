@@ -398,6 +398,20 @@
       <a id="cardLink" class="plain-button" href="herocard.html">🃏 Print a hero card</a>
     </div>
 
+    <!-- 📜 BACKSTORY: five quick questions write a short story of where the hero comes from -->
+    <div class="panel">
+      <h2>📜 Backstory</h2>
+      <p id="backstoryText" class="backstory-text"></p>
+      <details id="backstoryHelper">
+        <summary><strong>✍️ Write it with 5 quick questions</strong></summary>
+        <div id="backstoryQuestions" class="backstory-questions"></div>
+        <div class="roll-row">
+          <button class="small-button" id="backstoryRandom">🎲 Pick answers for me</button>
+          <button class="small-button" id="backstorySave">💾 Write my backstory</button>
+        </div>
+      </details>
+    </div>
+
     <div class="panel">
       <h2>Inventory & Notes</h2>
       <textarea id="sheetInventory" class="notes-box" placeholder="Longsword, 50 ft of rope, 12 gold pieces..."></textarea>
@@ -1382,6 +1396,7 @@
       document.getElementById("sheetAc").value = c.ac;
       document.getElementById("sheetHp").value = c.hp;
       document.getElementById("sheetInventory").value = c.inventory || "";
+      showBackstory(c);
       document.getElementById("miniLink").href = "mini.html?hero=" + c.id;
       document.getElementById("cardLink").href = "herocard.html?hero=" + c.id;
       document.getElementById("printLink").href = "sheet.html?hero=" + c.id;
@@ -1944,6 +1959,91 @@
       close.focus();
       if (window.DiceFx && DiceFx.sound) { try { DiceFx.sound(); setTimeout(DiceFx.sound, 180); } catch (error) { /* quiet */ } }
     }
+
+    // 📜 BACKSTORY HELPER: each question's answers are pieces of a sentence.
+    // {name} is the hero, {kind} their species, {cls} their class.
+    const BACKSTORY_QUESTIONS = [
+      ["Where did {name} grow up?", [
+        ["in a sleepy farming village", "{name} grew up in a sleepy farming village, where the most exciting thing was the yearly pumpkin contest."],
+        ["in a big, busy city", "{name} grew up in the crowded streets of a big city, learning to be quick and clever."],
+        ["deep in a forest", "{name} grew up deep in a forest, with more animal friends than people friends."],
+        ["on a ship at sea", "{name} grew up on a ship, sailing from port to port and never staying anywhere long."],
+        ["in the mountains", "{name} grew up high in the mountains, where the wind is cold and the stars are close."],
+        ["in a temple or library", "{name} grew up among dusty books and quiet halls, always reading about faraway adventures."]
+      ]],
+      ["Who was family?", [
+        ["a big, noisy family", "There were always cousins underfoot and someone cooking something."],
+        ["one wise grandparent", "A wise old grandparent raised {name}, full of stories and good advice."],
+        ["a famous hero parent", "One of {name}'s parents was a famous hero, and that's a lot to live up to."],
+        ["no family at all", "{name} never knew any family, and learned early to look after themself."],
+        ["a mentor who found them", "A wandering mentor found {name} young and taught them the ways of the {cls}."],
+        ["a pet who's like family", "{name}'s closest family was a loyal animal friend who still visits in dreams."]
+      ]],
+      ["What does {name} want most?", [
+        ["to become famous", "Now {name} wants one thing: to become so famous that bards sing songs about them."],
+        ["to find a lost treasure", "Now {name} is searching for a treasure that was lost long ago."],
+        ["to protect their home", "Now {name} adventures to keep their home and friends safe from danger."],
+        ["to learn every secret", "Now {name} wants to learn every secret the world is hiding."],
+        ["to find a missing friend", "Now {name} is looking for a friend who vanished without a word."],
+        ["to make things right", "Now {name} wants to make up for a mistake from long ago."]
+      ]],
+      ["What is {name} afraid of?", [
+        ["spiders", "Even brave adventurers have fears, and {name} really, REALLY doesn't like spiders."],
+        ["deep water", "{name} keeps quiet about one thing: deep water is terrifying."],
+        ["being alone", "{name}'s biggest fear is being left alone, so friends mean everything."],
+        ["thunderstorms", "When thunder rumbles, {name} jumps every single time."],
+        ["letting friends down", "{name} worries most about letting their friends down when it matters."],
+        ["absolutely nothing (they say)", "{name} claims to be afraid of nothing. Nobody believes this."]
+      ]],
+      ["What secret does {name} keep?", [
+        ["a map they can't read yet", "And in a pocket, {name} carries a strange map they can't read... yet."],
+        ["a royal relative", "Secretly, {name} is related to a king or queen and hasn't told anyone."],
+        ["a talking item", "{name} has an old item that sometimes whispers, and only they can hear it."],
+        ["a promise to a dragon", "Long ago, {name} made a promise to a dragon, and the dragon remembers."],
+        ["they can't cook at all", "{name}'s deepest secret? They can't cook anything without burning it."],
+        ["a twin somewhere", "Somewhere out there, {name} has a twin they've never met."]
+      ]]
+    ];
+    function fillBackstory(text, c) {
+      return text.replace(/\{name\}/g, c.name).replace(/\{kind\}/g, String(c.species || "").toLowerCase()).replace(/\{cls\}/g, String(c.className || "").toLowerCase());
+    }
+    function showBackstory(c) {
+      const text = String(c.backstory || "").slice(0, 2000);
+      const p = document.getElementById("backstoryText");
+      p.textContent = text || "No backstory yet. Answer five quick questions below and it writes one for you!";
+      p.classList.toggle("hint", !text);
+      const box = document.getElementById("backstoryQuestions");
+      box.textContent = "";
+      BACKSTORY_QUESTIONS.forEach(function (q, i) {
+        const label = document.createElement("label");
+        label.className = "sheet-field";
+        label.textContent = fillBackstory(q[0], c) + " ";
+        const pick = document.createElement("select");
+        pick.dataset.q = String(i);
+        pick.append(new Option("Choose…", ""));
+        q[1].forEach(function (a, j) { pick.append(new Option(a[0], String(j))); });
+        label.append(pick);
+        box.append(label);
+      });
+    }
+    document.getElementById("backstoryRandom").addEventListener("click", function () {
+      for (const pick of document.querySelectorAll("#backstoryQuestions select")) pick.value = String(rollOneDie(pick.options.length - 1) - 1);
+    });
+    document.getElementById("backstorySave").addEventListener("click", function () {
+      const c = currentCharacter;
+      if (!c) return;
+      const parts = [];
+      for (const pick of document.querySelectorAll("#backstoryQuestions select")) {
+        if (pick.value === "") continue;
+        parts.push(fillBackstory(BACKSTORY_QUESTIONS[Number(pick.dataset.q)][1][Number(pick.value)][1], c));
+      }
+      if (!parts.length) { showToast("Answer at least one question first (or press 🎲 Pick answers for me)."); return; }
+      c.backstory = parts.join(" ").slice(0, 2000);
+      persist();
+      showBackstory(c);
+      document.getElementById("backstoryHelper").open = false;
+      showToast("📜 " + c.name + "'s backstory is written!");
+    });
 
     function clampHp(hp, maxHp) {
       return Math.min(Math.max(hp, 0), maxHp);

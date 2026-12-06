@@ -430,7 +430,7 @@
     // =====================================================================
     function inBounds(x, y) { return x >= 0 && y >= 0 && x < game.cols && y < game.rows; }
     function blocksAt(x, y) { const t = game.terrain[x + "," + y]; return t === "wall" || t === "tree"; }
-    function difficultAt(x, y) { const t = game.terrain[x + "," + y]; return t === "rubble" || t === "water"; }
+    function difficultAt(x, y) { const t = game.terrain[x + "," + y]; return t === "rubble" || t === "water" || t === "web" || t === "crate"; }
     function living() { return game.monsters.filter(function (m) { return m.hp > 0; }); }
 
     // Squares between two creatures (5 ft each); diagonals count as 1, like the map.
@@ -1867,12 +1867,30 @@
       el("towerBtn").textContent = t.floor > 1 ? "🗼 Climb on: floor " + t.floor : "🗼 Enter the Tower (floor 1)";
     }
 
+    // 🎨 Floor themes: each floor of the Tower has its own look and kind of monster
+    // (if nothing of that kind fits the floor's level, any monster that fits will do).
+    const TOWER_THEMES = [
+      { name: "🕸️ Spider floor",  ground: "stone", terrain: "web",    match: /spider|ettercap/i },
+      { name: "💀 Crypt floor",   ground: "stone", terrain: "rubble", match: /undead/i },
+      { name: "🌲 Forest floor",  ground: "grass", terrain: "tree",   match: /beast|plant|fey/i },
+      { name: "🔥 Fire floor",    ground: "stone", terrain: "rubble", match: /fire|fiend|salamander|hell hound|red/i },
+      { name: "❄️ Ice floor",     ground: "stone", terrain: "water",  match: /cold|ice|frost|winter|white|yeti/i },
+      { name: "👺 Goblin floor",  ground: "wood",  terrain: "crate",  match: /goblin|kobold|orc|gnoll|bugbear|hobgoblin/i },
+      { name: "🧪 Ooze floor",    ground: "stone", terrain: "water",  match: /ooze|jelly|pudding|cube/i },
+      { name: "🗿 Stone floor",   ground: "stone", terrain: "rubble", match: /construct|golem|gargoyle|elemental/i }
+    ];
+    function towerTheme(floor) { return TOWER_THEMES[(floor - 1) % TOWER_THEMES.length]; }
+
     // Monsters for a floor: a Moderate fight for one hero of that level (a High one on boss floors)
     function towerMonsters(floor) {
       const row = XP_BUDGET[Math.min(Math.max(floor, 1), 20)];
       const boss = floor % 5 === 0;
       const budget = boss ? row[2] : row[1];
-      const fighters = MONSTERS.filter(function (m) { return Array.isArray(m.atk) && m.atk.length && m.xp > 0 && !/Ancient/.test(m.n); });
+      const all = MONSTERS.filter(function (m) { return Array.isArray(m.atk) && m.atk.length && m.xp > 0 && !/Ancient/.test(m.n); });
+      // The floor's theme, if enough of its monsters fit this level
+      const themed = all.filter(function (m) { return towerTheme(floor).match.test(m.n + " " + m.type + " " + m.atk.map(function (a) { return a.type; }).join(" ")); });
+      const themeFits = themed.filter(function (m) { return m.xp <= budget && m.xp >= budget / 12; });
+      const fighters = themeFits.length ? themed : all;
       if (boss) {
         const big = fighters.filter(function (m) { return m.xp <= budget && m.xp >= budget * 0.45; });
         const pick = big.length ? big[rollOneDie(big.length) - 1] : fighters.filter(function (m) { return m.xp <= budget; }).sort(function (a, b) { return b.xp - a.xp; })[0];
@@ -1887,12 +1905,12 @@
     function towerLayout(floor) {
       const cols = 14, rows = 10;
       const terrain = {};
-      const grounds = ["stone", "stone", "wood", "grass"];
+      const theme = towerTheme(floor);
       for (let i = 0; i < 7; i++) {
         const x = 3 + rollOneDie(7), y = rollOneDie(rows) - 1;
-        terrain[x + "," + y] = i % 3 === 0 ? "tree" : "rubble";
+        terrain[x + "," + y] = i % 3 === 0 ? theme.terrain : "rubble";
       }
-      const layout = { cols: cols, rows: rows, ground: grounds[floor % grounds.length], terrain: terrain, light: {}, time: "day",
+      const layout = { cols: cols, rows: rows, ground: theme.ground, terrain: terrain, light: {}, time: "day",
                        start: { x: 1, y: Math.floor(rows / 2) }, potions: [], monsters: [] };
       const wanted = towerMonsters(floor);
       let y = 2;
@@ -1923,7 +1941,7 @@
       towerCopyPending = towerCopy(real, floor);
       game = null;
       const boss = floor % 5 === 0;
-      startAdventure("🗼 The Tower, floor " + floor + (boss ? " (👹 boss floor!)" : ""), towerLayout(floor), false, false, true);
+      startAdventure("🗼 The Tower, floor " + floor + ": " + towerTheme(floor).name + (boss ? " (👹 boss floor!)" : ""), towerLayout(floor), false, false, true);
       const copy = towerCopyPending;
       towerCopyPending = null;
       if (!game) return;

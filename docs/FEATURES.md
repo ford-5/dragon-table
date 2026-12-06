@@ -316,3 +316,4 @@ character.html: removed the "Treasure found" box with ➕ Add to purse / ➖ Tak
 
 - 🎭 Name maker (dm.html, right side drawer, added 2026-12-06 in auto mode): `NAME_PARTS` + `makeName(kind)` for a person, villain, town, inn or shop, pet or monster; 5 names per tap; tapping a name adds "Kind: Name" to DM Notes.
 - 😮‍💨 Rest reminder (dm.html, auto mode 2026-12-06): `fightsSinceRest` (localStorage) counts fights ended with End combat; `restReminder` makes Liza suggest a rest after 3 fights or when the party is under 50% HP, and makes the rest buttons glow; any rest resets it.
+- 🎨 Tower floor themes (solo.html, auto mode 2026-12-06): `TOWER_THEMES` (spider, crypt, forest, fire, ice, goblin, ooze, stone) cycle by floor; each sets the ground and the obstacles, and `towerMonsters` prefers monsters matching the theme (name, type or damage type) that fit the budget, otherwise any. Webs and crates now cost double movement in Solo too.

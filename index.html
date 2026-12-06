@@ -59,6 +59,12 @@
     </div>
   </div>
 
+  <!-- 📖 WORD OF THE DAY: one rules word, explained simply (a different one each day) -->
+  <div class="panel word-of-day" id="wordOfDay">
+    <strong>📖 Word of the day: <span id="wodWord"></span></strong>
+    <p id="wodText"></p>
+  </div>
+
   <!-- Everything else appears once there's a username (showWelcome below) -->
   <div id="homeMain" class="hidden">
   <p class="lead">Who's sitting down at the table?</p>
@@ -201,6 +207,48 @@
       event.preventDefault();
       shareApp(document.getElementById("shareStatus"));
     });
+  </script>
+  <script>
+    // The words, in our own words (the rules they come from are in the free SRD 5.2.1).
+    // The same word for everyone on the same day; tomorrow brings the next one.
+    (function wordOfTheDay() {
+      const WORDS = [
+        ["Advantage", "Roll two d20s and keep the higher one. Good things give you Advantage, like attacking a monster that can't see you."],
+        ["Disadvantage", "Roll two d20s and keep the lower one. Bad luck, like shooting an arrow at someone right next to you."],
+        ["Armor Class (AC)", "How hard you are to hit. An attack has to roll this number or higher to hit you."],
+        ["Hit Points (HP)", "How much damage you can take. At 0 HP you fall down and start making death saving throws."],
+        ["Initiative", "Who goes first in a fight. Everyone rolls a d20 + their Dexterity bonus, highest first."],
+        ["Saving throw", "A roll to avoid something bad, like dodging fire (Dexterity) or shaking off poison (Constitution)."],
+        ["Ability check", "Rolling a d20 + a bonus to see if you manage something tricky, like climbing a wall or picking a lock."],
+        ["Proficiency bonus", "The extra bonus you add to things you're trained in. It grows from +2 at level 1 to +6 at level 17."],
+        ["Bonus Action", "A small extra thing you can do on your turn, like drinking a potion, if a rule says it's a Bonus Action."],
+        ["Reaction", "Something you can do on someone else's turn, once per round, like an Opportunity Attack."],
+        ["Opportunity Attack", "If an enemy walks out of your reach, you can use your Reaction to make one attack at them."],
+        ["Concentration", "Some spells last only while you focus. Taking damage might break it; you make a Constitution save to keep it."],
+        ["Cantrip", "A tiny spell you can cast as often as you like, without using a spell slot."],
+        ["Spell slot", "Your magic energy for bigger spells. Cast a spell, use a slot; a Long Rest gets them back."],
+        ["Short Rest", "About an hour of rest. You can spend Hit Dice to heal, and some powers come back."],
+        ["Long Rest", "A night's sleep. You get back all your HP, spell slots and most of your powers."],
+        ["Hit Dice", "Dice you can roll during a Short Rest to heal. You have one per level."],
+        ["Critical hit", "Rolling a natural 20 on an attack. It always hits, and you roll the damage dice twice!"],
+        ["Natural 1", "Rolling a 1 on the d20 for an attack. It always misses, no matter your bonus."],
+        ["Difficulty Class (DC)", "The number you need to reach on a check or save. Easy is 10, hard is 20."],
+        ["Cover", "Hiding behind something. Half cover gives +2 AC, three-quarters cover +5; total cover means they can't target you."],
+        ["Difficult terrain", "Mud, rubble, deep snow: every foot you move there costs an extra foot."],
+        ["Prone", "Lying on the ground. Getting up costs half your movement, and attacks next to you get Advantage."],
+        ["Grappled", "Being held. Your Speed becomes 0 until you break free."],
+        ["Death saving throw", "At 0 HP, roll a d20 each turn: 10 or more is a success. Three successes and you're stable; three failures is bad news."],
+        ["Darkvision", "Seeing in the dark as if it were dim light, out to a distance like 60 feet. Many species have it."],
+        ["Multiattack", "A monster's action that lets it attack more than once on its turn."],
+        ["Challenge Rating (CR)", "How tough a monster is. A CR 1 monster is a fair fight for a few level 1 heroes."],
+        ["Inspiration", "A reward from the Game Master for great play. Spend it to get Advantage on a roll."],
+        ["Speed", "How far you can move on your turn, in feet. Most heroes have 30 feet: six squares on the map."]
+      ];
+      const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+      const word = WORDS[day % WORDS.length];
+      document.getElementById("wodWord").textContent = word[0];
+      document.getElementById("wodText").textContent = word[1];
+    })();
   </script>
   <script src="pwa.js"></script>
   <script src="feedback.js"></script>

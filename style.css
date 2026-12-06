@@ -4339,3 +4339,5 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 @media (prefers-reduced-motion: reduce) { #peaceButtons .small-button.nudge { animation: none; } }
 .word-of-day { max-width: 560px; margin: 10px auto; padding: 10px 16px; text-align: left; }
 .word-of-day p { margin: 4px 0 0; }
+.weather-result { margin-top: 6px; }
+.weather-result p { margin: 2px 0 4px; }

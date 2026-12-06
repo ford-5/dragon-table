@@ -365,6 +365,20 @@
     <aside class="gm-side">
 
 
+      <!-- 🌦️ WEATHER WHEEL: today's weather and what it changes -->
+      <details class="panel drawer" id="weatherDrawer">
+        <summary>🌦️ Weather wheel</summary>
+        <p class="hint">Spin for today's weather. Each kind says what it changes at the table.</p>
+        <label class="hint">Season
+          <select id="weatherSeason">
+            <option value="any">Any</option><option value="spring">🌱 Spring</option><option value="summer">☀️ Summer</option>
+            <option value="autumn">🍂 Autumn</option><option value="winter">❄️ Winter</option>
+          </select>
+        </label>
+        <button class="small-button" id="weatherSpin">🎡 Spin the weather</button>
+        <div id="weatherResult" class="weather-result"></div>
+      </details>
+
       <!-- 🎭 NAME MAKER: instant names when the players ask "what's your name?" -->
       <details class="panel drawer" id="nameMaker">
         <summary>🎭 Name maker</summary>
@@ -3499,6 +3513,52 @@
       lizaSay("🧙‍♀️ Liza: " + actor.name + " used " + pick.action.name + " on " + target.name + " (" + why + "). " + tip,
               "💬 " + actor.name + ": " + monsterShout(info.monster, target.name));
     }
+
+    // =====================================================================
+    // 🌦️ WEATHER WHEEL: the effects follow the free rules (SRD 5.2.1: heavy rain and fog
+    // obscure sight, strong wind troubles ranged attacks and flying, extreme heat and cold
+    // call for Constitution saves); the friendly wording is ours.
+    // =====================================================================
+    const WEATHER = [
+      { icon: "☀️", name: "Clear and sunny", seasons: "spring summer autumn", effect: "A lovely day. No changes: perfect for travelling." },
+      { icon: "⛅", name: "Cloudy and calm", seasons: "any", effect: "Grey skies, nothing more. No changes." },
+      { icon: "🌦️", name: "Light rain", seasons: "spring autumn summer", effect: "Everyone gets a bit wet. Open fires are hard to light." },
+      { icon: "🌧️", name: "Heavy rain", seasons: "spring autumn", effect: "Everything farther away is lightly obscured; Wisdom (Perception) checks that rely on sight or hearing have Disadvantage. Fires go out." },
+      { icon: "🌫️", name: "Thick fog", seasons: "spring autumn winter", effect: "The area is heavily obscured beyond a short distance: you can't see well past 30 feet. Great for sneaking (and ambushes)!" },
+      { icon: "💨", name: "Strong wind", seasons: "any", effect: "Ranged weapon attacks have Disadvantage, flying is hard, and torches and candles blow out." },
+      { icon: "⛈️", name: "Thunderstorm", seasons: "spring summer", effect: "Heavy rain AND strong wind: Disadvantage on ranged attacks and on Perception that relies on hearing. Lightning lights up the sky (and sometimes strikes a tall tree)!" },
+      { icon: "🔥", name: "Scorching heat", seasons: "summer", effect: "Without water, travellers make a Constitution saving throw each hour (DC 5, +1 each hour) or gain a level of Exhaustion. Heavy armor makes it worse." },
+      { icon: "🌨️", name: "Light snow", seasons: "winter", effect: "Pretty and quiet. Tracks are easy to follow in the fresh snow." },
+      { icon: "❄️", name: "Freezing cold", seasons: "winter", effect: "Without warm clothes, travellers make a DC 10 Constitution saving throw each hour or gain a level of Exhaustion." },
+      { icon: "🌬️", name: "Blizzard", seasons: "winter", effect: "Heavy snow and wind: heavily obscured, travel is slow (difficult terrain everywhere), and freezing cold rules apply." },
+      { icon: "🌈", name: "Rainbow after the rain", seasons: "spring summer", effect: "No rules change. Maybe a friendly NPC says it brings luck..." }
+    ];
+    function spinWeather() {
+      const season = document.getElementById("weatherSeason").value;
+      const options = WEATHER.filter(function (w) { return season === "any" || w.seasons === "any" || w.seasons.includes(season); });
+      const w = options[rollOneDie(options.length) - 1];
+      const box = document.getElementById("weatherResult");
+      box.textContent = "";
+      box.append(makeEl("strong", "", w.icon + " " + w.name), makeEl("p", "hint", w.effect));
+      const tell = makeEl("button", "small-button", "📣 Tell the players");
+      tell.addEventListener("click", function () {
+        sendToPlayers({ type: "announce", from: gmName(), text: "🌦️ The weather: " + w.icon + " " + w.name + ". " + w.effect });
+        talk("📣 You told the players: " + w.icon + " " + w.name);
+        tell.textContent = "✅ Told them";
+        tell.disabled = true;
+      });
+      const note = makeEl("button", "small-button", "📝 Add to notes");
+      note.addEventListener("click", function () {
+        const notes = document.getElementById("notes");
+        notes.value = (notes.value.trim() ? notes.value.trim() + "\n" : "") + "Weather: " + w.icon + " " + w.name;
+        notes.dispatchEvent(new Event("input"));
+        document.getElementById("notesBig").value = notes.value;
+        note.textContent = "✅ Added";
+        note.disabled = true;
+      });
+      box.append(tell, note);
+    }
+    document.getElementById("weatherSpin").addEventListener("click", spinWeather);
 
     // =====================================================================
     // 🎭 NAME MAKER: names put together from pieces (made up for Dragon Table)

@@ -315,3 +315,4 @@ character.html: removed the "Treasure found" box with ➕ Add to purse / ➖ Tak
 - Tested in the browser: two hero cards, Video mode on/off, Tower shop buy → potion on the next floor → drunk and gone from the sheet, three encounter rolls onto the map, Liza's attack with a shout.
 
 - 🎭 Name maker (dm.html, right side drawer, added 2026-12-06 in auto mode): `NAME_PARTS` + `makeName(kind)` for a person, villain, town, inn or shop, pet or monster; 5 names per tap; tapping a name adds "Kind: Name" to DM Notes.
+- 😮‍💨 Rest reminder (dm.html, auto mode 2026-12-06): `fightsSinceRest` (localStorage) counts fights ended with End combat; `restReminder` makes Liza suggest a rest after 3 fights or when the party is under 50% HP, and makes the rest buttons glow; any rest resets it.

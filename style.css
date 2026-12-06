@@ -4334,3 +4334,6 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 @media print { .video-mode-btn { display: none !important; } }
 .name-kinds, .name-results { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
 .name-kinds .small-button { margin: 0; padding: 3px 8px; }
+#peaceButtons .small-button.nudge { background-color: #c9a227; color: #1a1424; animation: nudge-glow 1.4s ease-in-out infinite; }
+@keyframes nudge-glow { 50% { box-shadow: 0 0 10px #c9a227; } }
+@media (prefers-reduced-motion: reduce) { #peaceButtons .small-button.nudge { animation: none; } }

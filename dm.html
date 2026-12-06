@@ -592,11 +592,36 @@
 
     function endCombat() {
       if (!confirm("End combat and clear everyone?")) return;
+      const hadFight = round > 0;
       combatants = [];
       currentId = null;
       round = 0;
       lizaSay("");
       render();
+      if (hadFight) restReminder();
+    }
+
+    // 😮‍💨 REST REMINDER: count the fights since the last rest (kept in this browser).
+    // After 3 fights, or when the party is badly hurt, Liza suggests a rest.
+    function fightsSinceRest(change) {
+      let n = 0;
+      try { n = Number(localStorage.getItem("fightsSinceRest")) || 0; } catch (error) { /* 0 */ }
+      if (change !== undefined) {
+        n = change === 0 ? 0 : n + change;
+        try { localStorage.setItem("fightsSinceRest", String(n)); } catch (error) { /* this visit only */ }
+      }
+      return n;
+    }
+    function restReminder() {
+      const n = fightsSinceRest(1);
+      const standing = party.filter(function (m) { return m.maxHp > 0; });
+      const hurt = standing.length ? standing.reduce(function (t, m) { return t + m.hp / m.maxHp; }, 0) / standing.length : 1;
+      let text = "";
+      if (hurt < 0.5) text = "🧙‍♀️ Liza: the party is down to about " + Math.round(hurt * 100) + "% of their HP. 👉 A ☕ Short rest would help a lot before the next fight.";
+      else if (n >= 3) text = "🧙‍♀️ Liza: that's " + n + " fights in a row without a rest! The heroes are probably tired and low on spells. 👉 Think about a ☕ Short rest or a 🌙 Long rest.";
+      if (!text) return;
+      lizaSay(text);
+      for (const b of document.querySelectorAll("#peaceButtons button")) if (/rest/i.test(b.textContent)) b.classList.add("nudge");
     }
 
     // A helper that makes a small button which runs "onClick" when clicked.
@@ -839,6 +864,9 @@
     function takeRest(kind) {
       if (combatants.length) return;
       if (kind === "long" && !confirm("Long rest: everyone back to full HP, spell slots and feature uses?")) return;
+      fightsSinceRest(0);
+      lizaSay("");
+      for (const b of document.querySelectorAll("#peaceButtons .nudge")) b.classList.remove("nudge");
       const list = loadCharacters();
       let changedSaved = false;
       for (const member of party) {

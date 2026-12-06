@@ -35,21 +35,27 @@
   </header>
   <p id="sessionNote" class="session-note hidden" role="status"></p>
 
+  <!-- 📅 SESSIONS: shown first when the GM Screen opens. Get the next game night ready
+       (notes, monsters, Easy/Hard), then press Play to open everything else. -->
+  <div id="sessionsScreen" class="sessions-screen hidden" role="dialog" aria-label="Your game sessions">
+    <div class="sessions-box">
+      <h2>📅 Your game sessions</h2>
+      <p class="hint">Get your next game night ready here: write what will happen, pick the monsters, and choose Easy or Hard. Then press ▶ Play.</p>
+      <div class="roll-row">
+        <button class="small-button" id="newSessionBtn">➕ New session</button>
+        <button class="small-button" id="skipSessionsBtn">Skip: just open the GM Screen</button>
+      </div>
+      <div id="sessionList"></div>
+    </div>
+  </div>
+
   <!-- TURN CARDS: one card per creature in the fight, in initiative order. Click a card to
        see what it can do; pick an attack or spell and a target, and the dice do the rest. -->
 
   <!-- ONE screen in three parts: tools on the LEFT and RIGHT sides, and the
        STAGE in the middle (battle map, adventure or library). Each side tool is a
        <details> "drawer": click its title to pull it open or push it closed. -->
-  <div class="gm-layout">
-    <!-- BOOKS on the left edge (and the Map), like the drawing -->
-    <nav class="book-edge" aria-label="Books">
-<button class="book-spine" data-book="rules" style="background-color:#7a2a2a" title="The rules in brief, and the conditions">📕 The Rules</button>
-<button class="book-spine" data-book="spells" style="background-color:#2f5e34" title="All 339 spells">📗 Spellbook</button>
-<button class="book-spine" data-book="monsters" style="background-color:#1f3550" title="All 288 monsters">📘 Bestiary</button>
-<button class="book-spine" data-book="items" style="background-color:#8a5a12" title="Magic items">📙 Magic Items</button>
-<button class="book-spine map-spine" id="mapSpine" title="Back to the battle map">🗺️ Map</button>
-    </nav>
+  <div class="gm-layout no-books">
 
     <!-- ===================== LEFT SIDE ===================== -->
     <aside class="gm-side">
@@ -202,16 +208,37 @@
     <main class="gm-stage">
       <!-- TOP STRIP (from the drawing): the DM Notes button, and a search bar over ALL the books.
            Below it: the player cards, then the obstacles, then the map (or notes, or a search result). -->
-      <div class="gm-topbar">
+      <div class="gm-topbar gm-strip">
+        <button class="small-button gm-notes-btn" id="sessionsBtn" title="Your game sessions: get the next one ready">📅 Sessions</button>
         <button class="small-button gm-notes-btn" id="notesBtn" title="Open your notes in the middle">📝 DM Notes</button>
         <div class="gm-search">
           <input id="gmSearch" type="search" class="wide-input" placeholder="🔎 Search every book: spells, monsters, items, rules, classes…" autocomplete="off" aria-label="Search all the books">
           <div id="gmSearchList" class="gm-search-list hidden" role="listbox"></div>
         </div>
+        <label class="gm-difficulty" title="How tough the monsters are: pick it before the game">
+          <select id="difficultyPick" aria-label="Monster difficulty">
+            <option value="easy">😊 Easy</option>
+            <option value="normal">😐 Normal</option>
+            <option value="hard">😈 Hard</option>
+          </select>
+        </label>
+        <div class="stage-tabs" id="stageTabs">
+          <button class="small-button" data-stage="map" title="Battle map">🗺️ Map</button>
+          <button class="small-button" data-stage="adventure" title="Starter adventure">📜 Adventure</button>
+          <button class="small-button" data-stage="battle" title="Battle Simulator">⚔️ Simulator</button>
+          <button class="small-button" data-stage="characters" title="Characters">🧙 Heroes</button>
+          <button class="small-button" data-stage="learn" title="Learn to be a GM">🎓 Learn</button>
+          <button class="small-button" data-stage="shop" title="Equipment shop">🛒 Shop</button>
+          <button class="small-button" data-stage="monsters" title="Ready-made monsters: put them in with one click">👹 Monsters</button>
+          <button class="small-button" data-stage="none" title="Show table talk and voice here">🙈 Hide</button>
+        </div>
       </div>
+      <p id="sessionPill" class="hint session-pill hidden"></p>
 
       <!-- THE PLAYERS: AC and HP, in order of initiative in a fight. These stay put when the
            middle changes, and come back to full on a long rest. -->
+      <div class="gm-tophalf">
+      <div class="gm-tophalf-main">
       <section id="turnBar" class="turn-bar">
         <div class="turn-head">
           <strong id="turnRound"></strong>
@@ -227,6 +254,7 @@
           </span>
         </div>
         <div id="turnCards" class="turn-cards"></div>
+        <p id="lizaLine" class="liza-line hidden" role="status"></p>
         <div id="actionPanel" class="action-panel"></div>
       </section>
 
@@ -257,17 +285,25 @@
         <button class="small-button" data-map-action="fogAll" title="Cover the whole map in fog">☁️ All</button>
         <button class="small-button" data-map-action="revealAll" title="Clear all fog">🔦 All</button>
       </div>
-
-      <!-- One button per thing that can fill the middle. setStage() does the work. -->
-      <div class="stage-tabs" id="stageTabs">
-        <button class="small-button" data-stage="map" title="Battle map">🗺️ Map</button>
-        <button class="small-button" data-stage="adventure" title="Starter adventure">📜 Adventure</button>
-        <button class="small-button" data-stage="battle" title="Battle Simulator">⚔️ Simulator</button>
-        <button class="small-button" data-stage="characters" title="Characters">🧙 Heroes</button>
-        <button class="small-button" data-stage="learn" title="Learn to be a GM">🎓 Learn</button>
-        <button class="small-button" data-stage="shop" title="Equipment shop">🛒 Shop</button>
-        <button class="small-button" data-stage="none" title="Show table talk and voice here">🙈 Hide</button>
       </div>
+      <!-- SECRET ROLLS: next to the players, for rolls they shouldn't see -->
+      <section class="gm-secret" aria-label="Secret roll">
+        <strong>🤫 Secret Roll</strong>
+        <p class="hint">For rolls the players shouldn't see: hidden checks, monster saves, random encounters.</p>
+
+        <button class="small-button" onclick="secretRoll(4)">d4</button>
+        <button class="small-button" onclick="secretRoll(6)">d6</button>
+        <button class="small-button" onclick="secretRoll(8)">d8</button>
+        <button class="small-button" onclick="secretRoll(10)">d10</button>
+        <button class="small-button" onclick="secretRoll(12)">d12</button>
+        <button class="small-button" onclick="secretRoll(20)">d20</button>
+        <button class="small-button" onclick="secretRoll(100)">d100</button>
+
+        <div id="secretResult" class="big-result">–</div>
+        <p id="secretLabel" class="hint"></p>
+      </section>
+      </div>
+
       <!-- Each page gets its own frame, made the first time it's shown and then kept,
            so switching back doesn't lose your place. -->
       <div id="stagePanes">
@@ -283,11 +319,26 @@
           <h3 class="section-label">📝 DM Notes</h3>
           <textarea id="notesBig" class="notes-big" placeholder="NPC names, plot hooks, what the party did last session..."></textarea>
           <p id="notesBigStatus" class="hint">Saved as you type, in this browser.</p>
+          <div class="notes-links" id="notesBigLinks"></div>
           <button class="small-button" id="notesCloseBtn">⬅ Back to the map</button>
         </div>
         <div class="stage-pane hidden" id="stage-search">
           <div id="searchCard"></div>
           <button class="small-button" id="searchCloseBtn">⬅ Back to the map</button>
+        </div>
+        <div class="stage-pane monster-pane hidden" id="stage-monsters">
+          <h3 class="section-label">👹 Monsters</h3>
+          <p class="hint">Tap ➕ to put a monster on the battle map (and into the fight, if one is going). In a fight, click a monster's card on its turn and <strong>🧙‍♀️ Liza</strong> plays it: she picks its most likely move, rolls it, and tells you what to do next.</p>
+          <div class="roll-row">
+            <label class="hint"><input type="checkbox" id="lizaOn" checked> 🧙‍♀️ Liza plays a monster when I click its card on its turn</label>
+          </div>
+          <div class="roll-row">
+            <input type="search" id="monsterFind" class="wide-input" placeholder="🔎 Find any monster (288 of them)…" autocomplete="off" aria-label="Find a monster">
+            <label class="hint">How many <input type="number" id="monsterHowMany" min="1" max="10" value="1" style="width: 56px;"></label>
+          </div>
+          <p id="monsterAddNote" class="hint" role="status"></p>
+          <div id="monsterLists"></div>
+          <button class="small-button" id="monstersCloseBtn">⬅ Back to the map</button>
         </div>
         <div class="stage-pane stage-empty hidden" id="stage-none"></div>
       </div>
@@ -302,22 +353,6 @@
     <!-- ===================== RIGHT SIDE ===================== -->
     <aside class="gm-side">
 
-      <!-- SECRET ROLLS -->
-      <details class="panel drawer" open>
-        <summary>🤫 Secret Roll</summary>
-        <p class="hint">For rolls the players shouldn't see: hidden checks, monster saves, random encounters.</p>
-
-        <button class="small-button" onclick="secretRoll(4)">d4</button>
-        <button class="small-button" onclick="secretRoll(6)">d6</button>
-        <button class="small-button" onclick="secretRoll(8)">d8</button>
-        <button class="small-button" onclick="secretRoll(10)">d10</button>
-        <button class="small-button" onclick="secretRoll(12)">d12</button>
-        <button class="small-button" onclick="secretRoll(20)">d20</button>
-        <button class="small-button" onclick="secretRoll(100)">d100</button>
-
-        <div id="secretResult" class="big-result">–</div>
-        <p id="secretLabel" class="hint"></p>
-      </details>
 
       <!-- MUSIC -->
       <details class="panel drawer">
@@ -336,6 +371,7 @@
         <summary>📝 Session Notes</summary>
         <textarea id="notes" placeholder="NPC names, plot hooks, what the party did last session..."></textarea>
         <p id="notesStatus" class="hint">Notes save automatically in this browser.</p>
+        <div class="notes-links" id="notesLinks"></div>
       </details>
 
       <!-- CONDITIONS -->
@@ -358,14 +394,6 @@
       </details>
     </aside>
 
-    <!-- BOOKS on the right edge -->
-    <nav class="book-edge" aria-label="More books">
-<button class="book-spine" data-book="gear" style="background-color:#5a4630" title="Weapons and armor">📒 Weapons &amp; Armor</button>
-<button class="book-spine" data-book="heroes" style="background-color:#34244a" title="Classes, features by level, species and backgrounds">📓 Classes</button>
-<button class="book-spine" data-stage-book="adventure" style="background-color:#6b2f4a" title="The free starter adventure">🔔 Sunken Bell</button>
-<button class="book-spine" data-stage-book="learn" style="background-color:#2f4a5e" title="Learn to be a Game Master">🎓 GM Guide</button>
-<a class="book-spine" href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener" style="background-color:#444" title="The full free rules (SRD 5.2.1), in a new tab">📄 Full SRD</a>
-    </nav>
   </div>
 
   <!-- Shared dice helpers (rollOneDie). Must load BEFORE the script below. -->
@@ -399,6 +427,18 @@
 
     // STATE: the data the tracker remembers. Everything on screen is drawn from these.
     // "let" (instead of "const") because these values will change.
+    // How tough the monsters are (Easy / Normal / Hard): see the 😊😐😈 part near the end.
+    const DIFFICULTIES = {
+      easy:   { hp: 0.7, hit: -2, label: "😊 Easy" },
+      normal: { hp: 1,   hit: 0,  label: "😐 Normal" },
+      hard:   { hp: 1.3, hit: 2,  label: "😈 Hard" }
+    };
+    function difficultyKey() {
+      let key = "normal";
+      try { key = localStorage.getItem("gmDifficulty") || "normal"; } catch (error) { /* normal */ }
+      return DIFFICULTIES[key] ? key : "normal";
+    }
+    function difficulty() { return DIFFICULTIES[difficultyKey()]; }
     let combatants = [];     // a list of OBJECTS, one per creature
     let currentId = null;    // the id of whoever's turn it is (null = combat hasn't started)
     let round = 0;
@@ -530,6 +570,7 @@
       combatants = [];
       currentId = null;
       round = 0;
+      lizaSay("");
       render();
     }
 
@@ -640,7 +681,7 @@
       }
       const monster = c.monster ? monsterByName(c.monster) : null;
       if (monster) {
-        return { side: "monster", ac: monster.ac, monster: monster, saves: monsterSaves(monster), actions: monsterActions(monster) };
+        return { side: "monster", ac: monster.ac, monster: monster, saves: monsterSaves(monster), actions: withDifficulty(monsterActions(monster)) };
       }
       return { side: "other", ac: c.ac || 10, saves: {}, actions: [] };
     }
@@ -720,8 +761,15 @@
           panelTargets = [];
           lastResult = "";
           renderTurnCards();
+          // 🧙‍♀️ A monster's card on its own turn: Liza plays its most likely move
+          if (info.side === "monster" && c.id === currentId && c.lizaRound !== round && document.getElementById("lizaOn").checked) lizaTurn(c);
         });
         row.append(card);
+      }
+      // Liza's nudge when a monster's turn comes up
+      const now = findCombatant(currentId);
+      if (now && now.monster && now.lizaRound !== round && document.getElementById("lizaOn").checked) {
+        lizaSay("🧙‍♀️ Liza: it's " + now.name + "'s turn. Click its card and I'll play it.");
       }
       renderActionPanel();
     }
@@ -881,6 +929,12 @@
         ? "pick an attack or spell, then the target."
         : "no attacks or spells known. Use Damage / Heal in the Party & Initiative drawer."));
       panel.append(head);
+      if (info.side === "monster" && actor.hp > 0) {
+        const ask = makeEl("button", "small-button liza-btn", "🧙‍♀️ Liza, play it");
+        ask.title = "Liza picks its most likely move, rolls it and tells you what to do next";
+        ask.addEventListener("click", function () { lizaTurn(actor); });
+        panel.append(ask);
+      }
 
       const chips = makeEl("div", "action-chips");
       if (actor.partyId && actor.id === currentId) {
@@ -1538,19 +1592,8 @@
         rolls.push(member.name + " " + (d20 + bonus));
       }
 
-      if (document.getElementById("fightMapMonsters").checked) {
-        for (const token of mapMonsters()) {
-          if (combatants.some(function (c) { return c.mapTokenId === token.id; })) continue;
-          const monster = MONSTERS.find(function (m) { return m.n === token.monster; });
-          const bonus = monster ? monster.init : 0;
-          const d20 = rollOneDie(20);
-          combatants.push({ id: nextId, mapTokenId: token.id, name: token.name, monster: token.monster,
-                            secret: Boolean(token.hidden),   // hidden on the map = hidden from players here too
-                            initiative: d20 + bonus, hp: token.hp, maxHp: token.maxHp });
-          nextId++;
-          rolls.push(token.name + " " + (d20 + bonus));
-        }
-      }
+      // The monsters on the Battle Map (their HP follows Easy / Normal / Hard)
+      if (document.getElementById("fightMapMonsters").checked) joinMapMonsters(rolls);
 
       const status = document.getElementById("fightStatus");
       if (rolls.length === 0) {
@@ -2040,6 +2083,8 @@
     function saveSession() {
       saveFight();
       saveParty();
+      const playing = typeof currentSession === "function" ? currentSession() : null;
+      if (playing) { playing.done = true; saveSessions(); showSessionPill(); }
       const hadGame = Boolean(gameCode);
       if (hadGame) {
         rememberSession();
@@ -2543,12 +2588,14 @@
     const STAGE_TITLES = { map: "Battle map", adventure: "Starter adventure", library: "Library",
                            battle: "Battle Simulator", characters: "Characters", learn: "Learn to be a GM", book: "Book",
                            shop: "Equipment shop" };
+    // Panes drawn by this page itself (not a page in a frame)
+    const NATIVE_STAGES = ["none", "notes", "search", "monsters"];
     let stageNow = "map";
     let stageBeforeNative = "map";   // what was in the middle before notes or a search result opened
 
     // libraryTab (optional) opens one Library tab, e.g. "monsters".
     function setStage(name, libraryTab) {
-      if (!STAGE_PAGES[name] && name !== "none" && name !== "notes" && name !== "search") name = "map";
+      if (!STAGE_PAGES[name] && !NATIVE_STAGES.includes(name)) name = "map";
       stageNow = name;
       try { localStorage.setItem("dmStage", name); } catch (error) { /* private mode: just don't remember */ }
 
@@ -2568,8 +2615,8 @@
         }
       }
 
-      if (name !== "notes" && name !== "search") stageBeforeNative = name;   // where "Back to the map" goes
-      for (const key of Object.keys(STAGE_PAGES).concat(["none", "notes", "search"])) {
+      if (name !== "notes" && name !== "search" && name !== "monsters") stageBeforeNative = name;   // where "Back to the map" goes
+      for (const key of Object.keys(STAGE_PAGES).concat(NATIVE_STAGES)) {
         document.getElementById("stage-" + key).classList.toggle("hidden", key !== name);
       }
       for (const button of document.querySelectorAll("#stageTabs button")) {
@@ -2614,10 +2661,6 @@
       setStage(stageBeforeBook || "map");
     }
 
-    document.getElementById("mapSpine").addEventListener("click", function () {
-      markSpine(null);
-      setStage("map");
-    });
 
     for (const spine of document.querySelectorAll(".book-spine[data-book], .book-spine[data-stage-book]")) {
       spine.addEventListener("click", function () {
@@ -3062,6 +3105,490 @@
 
     // Last of all (it needs the live-game part above): offer to reopen a saved game.
     renderReopen();
+    // =====================================================================
+    // 😊😐😈 EASY / NORMAL / HARD: how tough the monsters are (pick it before the game).
+    // Easy monsters have less HP and miss more; Hard ones have more HP and hit more.
+    // =====================================================================
+    function setDifficulty(key) {
+      if (!DIFFICULTIES[key]) return;
+      try { localStorage.setItem("gmDifficulty", key); } catch (error) { /* this visit only */ }
+      document.getElementById("difficultyPick").value = key;
+      render();
+    }
+    document.getElementById("difficultyPick").value = difficultyKey();
+    document.getElementById("difficultyPick").addEventListener("change", function (event) { setDifficulty(event.target.value); });
+
+    // A monster's attacks with the difficulty's bonus (or penalty) to hit.
+    function withDifficulty(actions) {
+      const shift = difficulty().hit;
+      if (!shift) return actions;
+      return actions.map(function (action) {
+        const attack = Object.assign({}, action.attack, { toHit: action.attack.toHit + shift });
+        const label = action.key === "multi"
+          ? "⚔️ Multiattack (" + action.times + "× " + attack.n + ")"
+          : "🐾 " + attack.n + " (" + formatBonus(attack.toHit) + ", " + attack.dmg + ")";
+        return Object.assign({}, action, { attack: attack, label: label });
+      });
+    }
+
+    // Monsters standing on the map join a fight that's already going (and when it starts).
+    // Their HP follows Easy / Normal / Hard.
+    function joinMapMonsters(rolls) {
+      const scale = difficulty().hp;
+      for (const token of mapMonsters()) {
+        if (combatants.some(function (c) { return c.mapTokenId === token.id; })) continue;
+        const monster = MONSTERS.find(function (m) { return m.n === token.monster; });
+        const bonus = monster ? monster.init : 0;
+        const d20 = rollOneDie(20);
+        const maxHp = Math.max(1, Math.round(token.maxHp * scale));
+        const hp = Math.max(1, Math.round(token.hp * scale));
+        const c = { id: nextId, mapTokenId: token.id, name: token.name, monster: token.monster,
+                    secret: Boolean(token.hidden), initiative: d20 + bonus, hp: Math.min(hp, maxHp), maxHp: maxHp };
+        combatants.push(c);
+        nextId++;
+        if (rolls) rolls.push(token.name + " " + (d20 + bonus));
+        if (scale !== 1) syncMapHp(c);
+      }
+    }
+
+    // =====================================================================
+    // 👹 MONSTERS: ready-made monsters to put in with one click
+    // =====================================================================
+    const READY_MONSTERS = [
+      ["🐀 Small fry", ["Goblin Minion", "Goblin Warrior", "Kobold Warrior", "Giant Rat", "Stirge", "Wolf", "Skeleton", "Zombie", "Cultist", "Guard", "Gnoll Warrior", "Hobgoblin Warrior"]],
+      ["🐻 Tough ones", ["Giant Spider", "Bugbear Warrior", "Ghoul", "Dire Wolf", "Brown Bear", "Harpy", "Ogre", "Mimic", "Gelatinous Cube", "Wererat", "Owlbear", "Wight", "Werewolf"]],
+      ["🐉 Bosses", ["Ghost", "Troll", "Hill Giant", "Vampire Spawn", "Young Red Dragon", "Lich"]]
+    ];
+
+    // The map lives in a frame; make it (hidden) if it isn't there yet, then send it a message.
+    function postToMapFrame(message) {
+      const pane = document.getElementById("stage-map");
+      let frame = pane.querySelector("iframe");
+      const send = function () { frame.contentWindow.postMessage(message, location.origin); };
+      if (frame) { send(); return; }
+      frame = document.createElement("iframe");
+      frame.title = STAGE_TITLES.map;
+      frame.className = "stage-frame";
+      frame.src = STAGE_PAGES.map;
+      frame.addEventListener("load", function () { setTimeout(send, 300); }, { once: true });
+      pane.append(frame);
+    }
+
+    function putMonsterIn(name) {
+      const monster = monsterByName(name);
+      if (!monster) return;
+      const count = Math.min(Math.max(Math.round(Number(document.getElementById("monsterHowMany").value)) || 1, 1), 10);
+      postToMapFrame({ type: "addMonster", name: monster.n, count: count });
+      const note = document.getElementById("monsterAddNote");
+      note.textContent = "✅ " + count + " × " + monster.n + " put on the battle map" + (currentId !== null ? " and into the fight." : ". They join the fight when you press ⚔️ Roll initiative.");
+      // A fight is going: they join it as soon as the map has saved them
+      if (currentId !== null) setTimeout(function () { joinMapMonsters(null); render(); }, 900);
+    }
+
+    function monsterRow(monster, ready) {
+      const row = makeEl("div", "monster-row");
+      const info = makeEl("span", "monster-info");
+      info.append(makeEl("strong", "", (ready ? "⭐ " : "") + monster.n));
+      info.append(makeEl("span", "hint", " CR " + monster.cr + " · ❤️ " + monster.hp + " · 🛡️ " + monster.ac));
+      const add = makeEl("button", "small-button", "➕ Put in");
+      add.addEventListener("click", function () { putMonsterIn(monster.n); });
+      const look = makeEl("button", "small-button", "📘");
+      look.title = "Read its page";
+      look.addEventListener("click", function () {
+        if (!searchIndex) searchIndex = buildSearchIndex();
+        const entry = searchIndex.find(function (e) { return e.type === "monster" && e.name === monster.n; });
+        if (entry) { showSearchEntry(entry); setStage("search"); }
+      });
+      row.append(info, add, look);
+      return row;
+    }
+
+    function renderMonsterLists() {
+      const box = document.getElementById("monsterLists");
+      box.innerHTML = "";
+      const find = document.getElementById("monsterFind").value.trim().toLowerCase();
+      if (find.length >= 2) {
+        const found = MONSTERS.filter(function (m) { return m.n.toLowerCase().includes(find); }).slice(0, 30);
+        box.append(makeEl("h4", "section-label", "🔎 Found " + found.length + (found.length === 30 ? "+" : "")));
+        for (const m of found) box.append(monsterRow(m, false));
+        return;
+      }
+      const session = currentSession();
+      const ready = session ? (session.monsters || []).map(monsterByName).filter(Boolean) : [];
+      if (ready.length) {
+        box.append(makeEl("h4", "section-label", "⭐ Ready for " + session.name));
+        for (const m of ready) box.append(monsterRow(m, true));
+      }
+      for (const group of READY_MONSTERS) {
+        box.append(makeEl("h4", "section-label", group[0]));
+        for (const name of group[1]) {
+          const m = monsterByName(name);
+          if (m) box.append(monsterRow(m, false));
+        }
+      }
+    }
+    document.getElementById("monsterFind").addEventListener("input", renderMonsterLists);
+    document.getElementById("monstersCloseBtn").addEventListener("click", function () { setStage(stageBeforeNative || "map"); });
+    try { document.getElementById("lizaOn").checked = localStorage.getItem("lizaOn") !== "off"; } catch (error) { /* on */ }
+    document.getElementById("lizaOn").addEventListener("change", function (event) {
+      try { localStorage.setItem("lizaOn", event.target.checked ? "on" : "off"); } catch (error) { /* this visit only */ }
+    });
+
+    // =====================================================================
+    // 🧙‍♀️ LIZA: plays a monster's turn with its most likely move.
+    // Monsters usually go for the CLOSEST hero they can reach (on the battle map),
+    // or the most hurt one when there's no map. She uses the best attack that
+    // reaches (Multiattack first), rolls it, and says what to do next.
+    // =====================================================================
+    function lizaSay(text) {
+      const line = document.getElementById("lizaLine");
+      line.textContent = text;
+      line.classList.toggle("hidden", !text);
+    }
+
+    function reachOfAttack(raw) {
+      let best = 1;
+      const text = String(raw && raw.reach || "");
+      const reach = /reach (\d+)/.exec(text);
+      const range = /range (\d+)/.exec(text);
+      if (reach) best = Math.max(best, Math.floor(Number(reach[1]) / 5));
+      if (range) best = Math.max(best, Math.floor(Number(range[1]) / 5));
+      return best;
+    }
+
+    function mapTokensNow() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("battleMap") || "null");
+        return saved && Array.isArray(saved.tokens) ? saved.tokens : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    // Squares between two tokens (counting from their nearest edges, big creatures too)
+    function squaresBetween(a, b) {
+      const gap = function (p, sizeP, q, sizeQ) { return Math.max(0, p - (q + sizeQ), q - (p + sizeP)); };   // empty squares between
+      const dx = gap(a.x, a.size || 1, b.x, b.size || 1);
+      const dy = gap(a.y, a.size || 1, b.y, b.size || 1);
+      return Math.max(dx, dy) + 1;   // 1 = right next to each other
+    }
+
+    function lizaTurn(actor) {
+      const info = combatInfo(actor);
+      if (info.side !== "monster") return;
+      if (actor.hp <= 0) { lizaSay("🧙‍♀️ Liza: " + actor.name + " is down. 👉 Press Next turn ▶."); return; }
+      const heroes = combatants.filter(function (c) { return c.partyId && c.hp > 0; });
+      if (!heroes.length) { lizaSay("🧙‍♀️ Liza: there's no hero left standing to attack. 👉 Press End combat, or Next turn ▶."); return; }
+      if (!info.actions.length) { lizaSay("🧙‍♀️ Liza: " + actor.name + " has no attacks I know about. Read its page in the 📘 Bestiary."); return; }
+
+      // Where is everyone on the map?
+      const tokens = mapTokensNow();
+      const me = actor.mapTokenId ? tokens.find(function (t) { return t.id === actor.mapTokenId; }) : null;
+      const where = function (hero) { return tokens.find(function (t) { return t.side === "hero" && t.name === hero.name && typeof t.x === "number"; }); };
+      const distanceTo = function (hero) {
+        const spot = where(hero);
+        return me && spot && typeof me.x === "number" ? squaresBetween(me, spot) : null;
+      };
+      const withReach = info.actions.map(function (action) {
+        const raw = (info.monster.atk || []).find(function (a) { return a.n === action.attack.n; });
+        return { action: action, reach: reachOfAttack(raw), avg: averageDamage(action.attack.dmg) * (action.times || 1) };
+      });
+      const longest = Math.max.apply(null, withReach.map(function (o) { return o.reach; }));
+
+      // The target: the closest hero it can reach (ties: the most hurt); no map: the most hurt hero
+      let target = null, distance = null;
+      const ranked = heroes.map(function (h) { return { hero: h, d: distanceTo(h) }; });
+      const known = ranked.filter(function (r) { return r.d !== null; });
+      if (known.length) {
+        known.sort(function (a, b) { return a.d - b.d || a.hero.hp - b.hero.hp; });
+        const reachable = known.filter(function (r) { return r.d <= longest; });
+        if (!reachable.length) {
+          const goal = known[0];
+          const speed = parseInt(info.monster.speed, 10) || 30;
+          lizaSay("🧙‍♀️ Liza: " + actor.name + " can't reach anyone yet. 👉 Move it up to " + speed + " ft (" + Math.floor(speed / 5) +
+                  " squares) toward " + goal.hero.name + " on the map, then press Next turn ▶. (Click its card again after moving and I'll attack if it's close enough.)");
+          return;
+        }
+        target = reachable[0].hero;
+        distance = reachable[0].d;
+      } else {
+        // No map: the most hurt hero (ties: the easiest to hit)
+        target = heroes.slice().sort(function (a, b) {
+          return a.hp / Math.max(a.maxHp, 1) - b.hp / Math.max(b.maxHp, 1) || combatInfo(a).ac - combatInfo(b).ac;
+        })[0];
+      }
+
+      // The attack: the strongest one that reaches (Multiattack counts all its hits)
+      const usable = withReach.filter(function (o) { return distance === null || o.reach >= distance; });
+      // Strongest first; right next to someone, a sword beats a bow (shooting up close is harder)
+      usable.sort(function (a, b) { return b.avg - a.avg || (distance !== null && distance <= 1 ? a.reach - b.reach : 0); });
+      const pick = usable[0];
+      const result = resolveAction(actor.name, pick.action, [targetInfo(target)], { mode: "normal", slotLevel: 0, profile: null, state: null, selfId: actor.id });
+      markTurnUsed(actor, result);
+      actor.lizaRound = round;
+      applyResult(actor, result);
+
+      const hurt = target.hp < target.maxHp;
+      const why = distance === null ? (hurt ? "the most hurt hero" : "the easiest hero to hit")
+        : (distance <= 1 ? "the closest hero, right next to it" : "the closest hero it can reach");
+      let tip = "👉 Next: press Next turn ▶.";
+      if (actor.hp <= actor.maxHp / 4) tip = "It's badly hurt: a smart monster might run away next time. " + tip;
+      lizaSay("🧙‍♀️ Liza: " + actor.name + " used " + pick.action.name + " on " + target.name + " (" + why + "). " + tip);
+    }
+
+    // =====================================================================
+    // 🔗 THINGS IN YOUR NOTES: every monster, spell, item, condition, class...
+    // named in the notes becomes a button that opens its page in the middle.
+    // =====================================================================
+    const LINKABLE = ["monster", "spell", "item", "special", "condition", "weapon", "armor", "class", "species"];
+    function thingsInText(text) {
+      if (!searchIndex) searchIndex = buildSearchIndex();
+      const low = String(text || "").toLowerCase();
+      if (low.trim().length < 3) return [];
+      const found = [];
+      for (const entry of searchIndex) {
+        if (!LINKABLE.includes(entry.type) || entry.name.length < 4) continue;
+        const name = entry.name.toLowerCase();
+        let at = low.indexOf(name);
+        while (at >= 0) {
+          const before = at === 0 ? " " : low[at - 1];
+          const after = low[at + name.length] || " ";
+          if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) break;   // a whole word, not part of one
+          at = low.indexOf(name, at + 1);
+        }
+        if (at >= 0 && !found.some(function (f) { return f.name === entry.name; })) found.push(entry);
+        if (found.length >= 30) break;
+      }
+      return found;
+    }
+
+    function renderThings(box, text, beforeOpen) {
+      box.innerHTML = "";
+      const things = thingsInText(text);
+      if (!things.length) return;
+      box.append(makeEl("span", "hint", "🔗 In your notes: "));
+      for (const entry of things) {
+        const chip = makeEl("button", "small-button notes-chip", entry.kind.split(" ")[0] + " " + entry.name);
+        chip.title = "Open " + entry.name;
+        chip.addEventListener("click", function () {
+          if (beforeOpen) beforeOpen();
+          showSearchEntry(entry);
+          setStage("search");
+        });
+        box.append(chip);
+      }
+    }
+
+    {
+      const side = document.getElementById("notes");
+      const big = document.getElementById("notesBig");
+      let timer = 0;
+      const refresh = function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          renderThings(document.getElementById("notesLinks"), side.value);
+          renderThings(document.getElementById("notesBigLinks"), big.value || side.value);
+        }, 400);
+      };
+      side.addEventListener("input", refresh);
+      big.addEventListener("input", refresh);
+      document.getElementById("notesBtn").addEventListener("click", refresh);
+      refresh();
+    }
+
+    // =====================================================================
+    // 📅 SESSIONS: shown first. Each game night can be got ready ahead of time:
+    // a name and date, what will happen (notes), the monsters, and Easy / Hard.
+    // Saved in this browser (localStorage "gmSessions").
+    // =====================================================================
+    function loadSessions() {
+      try {
+        const list = JSON.parse(localStorage.getItem("gmSessions") || "[]");
+        return Array.isArray(list) ? list.filter(function (x) { return x && typeof x === "object" && x.id; }) : [];
+      } catch (error) {
+        return [];
+      }
+    }
+    let sessions = loadSessions();
+    function saveSessions() {
+      try { localStorage.setItem("gmSessions", JSON.stringify(sessions)); } catch (error) { /* this visit only */ }
+    }
+    function currentSession() {
+      let id = "";
+      try { id = localStorage.getItem("gmCurrentSession") || ""; } catch (error) { /* none */ }
+      return sessions.find(function (x) { return x.id === id; }) || null;
+    }
+
+    function newSession() {
+      const today = new Date();
+      const next = new Date(today.getTime() + 7 * 24 * 3600 * 1000);   // a week from today
+      const session = {
+        id: "s" + Date.now().toString(36), name: "Session " + (sessions.length + 1),
+        date: next.toISOString().slice(0, 10), difficulty: difficultyKey(), prep: "", monsters: [], done: false
+      };
+      sessions.push(session);
+      saveSessions();
+      renderSessions(session.id);
+    }
+
+    function playSession(session) {
+      try { localStorage.setItem("gmCurrentSession", session.id); } catch (error) { /* this visit only */ }
+      setDifficulty(session.difficulty || "normal");
+      hideSessions();
+      showSessionPill();
+      renderMonsterLists();
+    }
+
+    function showSessionPill() {
+      const pill = document.getElementById("sessionPill");
+      const session = currentSession();
+      pill.classList.toggle("hidden", !session);
+      if (session) pill.textContent = "📅 Playing: " + session.name + " · " + DIFFICULTIES[session.difficulty || "normal"].label +
+        ((session.monsters || []).length ? " · ⭐ " + session.monsters.length + " monster" + (session.monsters.length === 1 ? "" : "s") + " ready in 👹 Monsters" : "");
+    }
+
+    function showSessions() {
+      sessions = loadSessions();
+      renderSessions();
+      document.getElementById("sessionsScreen").classList.remove("hidden");
+    }
+    function hideSessions() { document.getElementById("sessionsScreen").classList.add("hidden"); }
+
+    function sessionCard(session, open) {
+      const card = makeEl("details", "panel session-card" + (session.done ? " done" : ""));
+      if (open) card.open = true;
+      const current = currentSession();
+      card.append(makeEl("summary", "", (session.done ? "✅ " : "🗓️ ") + session.name + " · " + (session.date || "no date") +
+        " · " + DIFFICULTIES[session.difficulty || "normal"].label + (current && current.id === session.id ? " · ▶ playing now" : "")));
+      const save = function () { saveSessions(); };
+
+      const grid = makeEl("div", "sheet-grid");
+      const nameLabel = makeEl("label", "sheet-field", "Name ");
+      const name = makeEl("input");
+      name.value = session.name;
+      name.maxLength = 60;
+      name.addEventListener("input", function () { session.name = name.value.slice(0, 60) || "Session"; save(); });
+      nameLabel.append(name);
+      const dateLabel = makeEl("label", "sheet-field", "Date ");
+      const date = makeEl("input");
+      date.type = "date";
+      date.value = session.date || "";
+      date.addEventListener("change", function () { session.date = date.value; save(); });
+      dateLabel.append(date);
+      const diffLabel = makeEl("label", "sheet-field", "Monsters are ");
+      const diff = makeEl("select");
+      for (const key in DIFFICULTIES) diff.append(new Option(DIFFICULTIES[key].label, key));
+      diff.value = session.difficulty || "normal";
+      diff.addEventListener("change", function () { session.difficulty = diff.value; save(); renderSessions(session.id); });
+      diffLabel.append(diff);
+      grid.append(nameLabel, dateLabel, diffLabel);
+      card.append(grid);
+
+      const prepLabel = makeEl("label", "sheet-field", "📝 What will happen (names, places, plot twists, which adventure…)");
+      const prep = makeEl("textarea", "session-prep");
+      prep.value = session.prep || "";
+      prep.maxLength = 8000;
+      const links = makeEl("div", "notes-links");
+      let timer = 0;
+      prep.addEventListener("input", function () {
+        session.prep = prep.value;
+        save();
+        clearTimeout(timer);
+        timer = setTimeout(function () { renderThings(links, prep.value, hideSessions); }, 400);
+      });
+      prepLabel.append(prep);
+      card.append(prepLabel, links);
+      setTimeout(function () { renderThings(links, prep.value, hideSessions); }, 0);
+
+      // ⭐ Monsters ready for this session
+      card.append(makeEl("strong", "", "⭐ Monsters ready for this session"));
+      const chips = makeEl("div", "notes-links");
+      const drawChips = function () {
+        chips.innerHTML = "";
+        if (!(session.monsters || []).length) chips.append(makeEl("span", "hint", "None yet: add some below. They'll be at the top of 👹 Monsters."));
+        (session.monsters || []).forEach(function (m, i) {
+          const chip = makeEl("button", "small-button notes-chip", "👹 " + m + " ✖");
+          chip.title = "Take " + m + " off the list";
+          chip.addEventListener("click", function () { session.monsters.splice(i, 1); save(); drawChips(); });
+          chips.append(chip);
+        });
+      };
+      drawChips();
+      const addRow = makeEl("div", "roll-row");
+      const pick = makeEl("input", "wide-input");
+      pick.placeholder = "Type a monster, like Goblin Warrior";
+      pick.setAttribute("list", "allMonsterNames");
+      const add = makeEl("button", "small-button", "➕ Add");
+      const addIt = function () {
+        const m = MONSTERS.find(function (x) { return x.n.toLowerCase() === pick.value.trim().toLowerCase(); });
+        if (!m) { pick.value = ""; pick.placeholder = "Pick a name from the list"; return; }
+        session.monsters = (session.monsters || []).concat([m.n]).slice(0, 30);
+        pick.value = "";
+        save();
+        drawChips();
+      };
+      add.addEventListener("click", addIt);
+      pick.addEventListener("keydown", function (event) { if (event.key === "Enter") addIt(); });
+      addRow.append(pick, add);
+      card.append(chips, addRow);
+
+      const buttons = makeEl("div", "roll-row");
+      const play = makeEl("button", "", "▶ Play this session");
+      play.addEventListener("click", function () { playSession(session); });
+      const done = makeEl("button", "small-button", session.done ? "↩ Not played yet" : "✅ Played it");
+      done.addEventListener("click", function () { session.done = !session.done; save(); renderSessions(session.id); });
+      const copy = makeEl("button", "small-button", "📄 Copy for next time");
+      copy.title = "A new session with the same monsters and Easy / Hard";
+      copy.addEventListener("click", function () {
+        const twin = Object.assign({}, session, { id: "s" + Date.now().toString(36), name: session.name + " (next)", prep: "", done: false, monsters: (session.monsters || []).slice() });
+        sessions.push(twin);
+        save();
+        renderSessions(twin.id);
+      });
+      const remove = makeEl("button", "small-button", "🗑 Delete");
+      remove.addEventListener("click", function () {
+        if (!confirm("Delete " + session.name + "? Its notes and monster list will be gone.")) return;
+        sessions = sessions.filter(function (x) { return x.id !== session.id; });
+        save();
+        renderSessions();
+      });
+      buttons.append(play, done, copy, remove);
+      card.append(buttons);
+      return card;
+    }
+
+    function renderSessions(openId) {
+      const list = document.getElementById("sessionList");
+      list.innerHTML = "";
+      if (!document.getElementById("allMonsterNames")) {
+        const names = makeEl("datalist");
+        names.id = "allMonsterNames";
+        for (const m of MONSTERS) names.append(new Option(m.n));
+        document.body.append(names);
+      }
+      if (!sessions.length) {
+        list.append(makeEl("p", "hint", "No sessions yet. Press ➕ New session to get your first game night ready."));
+        return;
+      }
+      // Not played yet first (soonest first), then the played ones (newest first)
+      const order = sessions.slice().sort(function (a, b) {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        return a.done ? String(b.date).localeCompare(String(a.date)) : String(a.date).localeCompare(String(b.date));
+      });
+      const firstOpen = openId || (order.find(function (x) { return !x.done; }) || {}).id;
+      for (const session of order) list.append(sessionCard(session, session.id === firstOpen));
+    }
+
+    document.getElementById("sessionsBtn").addEventListener("click", showSessions);
+    document.getElementById("newSessionBtn").addEventListener("click", newSession);
+    document.getElementById("skipSessionsBtn").addEventListener("click", hideSessions);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !document.getElementById("sessionsScreen").classList.contains("hidden")) hideSessions();
+    });
+    renderMonsterLists();
+    showSessionPill();
+    showSessions();   // the Sessions tab comes first
+
   </script>
   <!-- The "Send feedback" link at the bottom of the page -->
   <script src="pwa.js"></script>

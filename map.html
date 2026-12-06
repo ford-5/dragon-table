@@ -1114,6 +1114,11 @@
       if (data.type === "fogAll") el("fogAllBtn").click();
       if (data.type === "setTime") setTimeOfDay(data.time);
       if (data.type === "revealAll") el("revealAllBtn").click();
+      // 👹 The GM Screen's Monsters button: put ready-made monsters on the map
+      if (data.type === "addMonster" && typeof data.name === "string") {
+        const monster = MONSTERS.find(function (m) { return m.n === data.name; });
+        if (monster) addMonster(monster, Math.min(Math.max(Math.round(Number(data.count)) || 1, 1), 10));
+      }
     });
 
     el("monsterSearch").addEventListener("input", fillMonsterPick);

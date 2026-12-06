@@ -2604,6 +2604,19 @@ function saveCharacters(characters) {
 // A hero's picture (character.portrait): a small JPEG made on the character page, kept as a
 // "data:" address (the picture itself, written as text). Only that exact shape is accepted,
 // so nothing else can sneak into a page or a style.
+// 🎨 Outfit colors: a hero's own color, used on their map token (Solo) and their hero card.
+// Only colors from this list are allowed (a shared sheet can't sneak in anything else).
+const HERO_COLORS = [
+  { key: "gold", name: "Gold", hex: "#e8c25a" }, { key: "red", name: "Red", hex: "#d9534f" }, { key: "orange", name: "Orange", hex: "#f0883e" },
+  { key: "green", name: "Green", hex: "#5cb85c" }, { key: "teal", name: "Teal", hex: "#2fb3a6" }, { key: "blue", name: "Blue", hex: "#4a8fe0" },
+  { key: "purple", name: "Purple", hex: "#9b6bd6" }, { key: "pink", name: "Pink", hex: "#e87fb8" }, { key: "silver", name: "Silver", hex: "#c9ced6" },
+  { key: "black", name: "Black", hex: "#3b3b46" }
+];
+function heroColor(character) {
+  const found = HERO_COLORS.find(function (h) { return character && h.key === character.color; });
+  return found ? found.hex : "";
+}
+
 function heroPortrait(character) {
   const picture = character && character.portrait;
   return typeof picture === "string" && picture.length < 200000 &&

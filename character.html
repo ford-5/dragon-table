@@ -396,6 +396,8 @@
       <p class="hint">Make a 3D-print file of this hero, or order one printed.</p>
       <a id="miniLink" class="plain-button" href="mini.html">🖨️ Open the Mini Maker</a>
       <a id="cardLink" class="plain-button" href="herocard.html">🃏 Print a hero card</a>
+      <p class="hint">🎨 Outfit color (used on this hero's map token in Solo and on the hero card):</p>
+      <div id="outfitColors" class="outfit-colors" role="radiogroup" aria-label="Outfit color"></div>
     </div>
 
     <!-- 📜 BACKSTORY: five quick questions write a short story of where the hero comes from -->
@@ -1397,6 +1399,7 @@
       document.getElementById("sheetHp").value = c.hp;
       document.getElementById("sheetInventory").value = c.inventory || "";
       showBackstory(c);
+      showOutfit(c);
       document.getElementById("miniLink").href = "mini.html?hero=" + c.id;
       document.getElementById("cardLink").href = "herocard.html?hero=" + c.id;
       document.getElementById("printLink").href = "sheet.html?hero=" + c.id;
@@ -2006,6 +2009,28 @@
     ];
     function fillBackstory(text, c) {
       return text.replace(/\{name\}/g, c.name).replace(/\{kind\}/g, String(c.species || "").toLowerCase()).replace(/\{cls\}/g, String(c.className || "").toLowerCase());
+    }
+    function showOutfit(c) {
+      const box = document.getElementById("outfitColors");
+      box.textContent = "";
+      const choices = [{ key: "", name: "Class color", hex: "" }].concat(HERO_COLORS);
+      for (const choice of choices) {
+        const swatch = document.createElement("button");
+        swatch.type = "button";
+        swatch.className = "outfit-swatch" + ((c.color || "") === choice.key ? " chosen" : "");
+        swatch.title = choice.name;
+        swatch.setAttribute("aria-label", choice.name);
+        swatch.setAttribute("role", "radio");
+        swatch.setAttribute("aria-checked", String((c.color || "") === choice.key));
+        if (choice.hex) swatch.style.background = choice.hex; else swatch.textContent = "✖";
+        swatch.addEventListener("click", function () {
+          if (choice.key) c.color = choice.key; else delete c.color;
+          persist();
+          showOutfit(c);
+          showToast("🎨 " + c.name + (choice.key ? " now wears " + choice.name.toLowerCase() + "!" : " uses the class color again."));
+        });
+        box.append(swatch);
+      }
     }
     function showBackstory(c) {
       const text = String(c.backstory || "").slice(0, 2000);

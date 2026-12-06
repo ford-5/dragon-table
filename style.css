@@ -4374,3 +4374,9 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 .tower-board ol { margin: 0; padding-left: 0; list-style: none; }
 .tower-board li { padding: 4px 0; border-bottom: 1px dashed rgba(232, 200, 106, 0.25); }
 .tower-board li:last-child { border-bottom: none; }
+
+/* 🎨 Outfit colors (character.html) */
+.outfit-colors { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.outfit-swatch { width: 34px; height: 34px; min-width: 0; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35);
+  background: #5a4636; color: #fff; font-size: 0.9rem; cursor: pointer; }
+.outfit-swatch.chosen { outline: 3px solid #fff; outline-offset: 2px; }

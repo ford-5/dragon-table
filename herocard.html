@@ -71,7 +71,7 @@
     function makeCard(c) {
       const card = document.createElement("article");
       card.className = "hero-card";
-      card.style.setProperty("--card", CARD_COLORS[c.className] || "#7a5230");
+      card.style.setProperty("--card", heroColor(c) || CARD_COLORS[c.className] || "#7a5230");
 
       const top = add(card, "div", "hc-top");
       add(top, "strong", "hc-name", c.name);

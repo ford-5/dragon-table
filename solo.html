@@ -391,7 +391,7 @@
         conMod: getModifier(getAbilityScore(c, "con")),
         // Easy: double HP for this adventure (hpScale 2). The character sheet keeps its real HP.
         easy: chosenDifficulty() === "easy", hpScale: chosenDifficulty() === "easy" ? 2 : 1,
-        hero: { id: "hero", side: "hero", name: c.name, label: shortLabel(c.name), x: layout.start.x, y: layout.start.y, size: 1,
+        hero: { id: "hero", side: "hero", name: c.name, label: shortLabel(c.name), color: heroColor(c), x: layout.start.x, y: layout.start.y, size: 1,
                 hp: hp * (chosenDifficulty() === "easy" ? 2 : 1), maxHp: maxHp * (chosenDifficulty() === "easy" ? 2 : 1),
                 ac: getAc(c), speed: Math.floor(getSpeed(c) / 5) },
         monsters: []
@@ -1285,6 +1285,7 @@
         if (w.side === "monster" && (w.hp <= 0 || isHidden(w))) continue;
         const piece = document.createElement("div");
         piece.className = "map-token side-" + w.side;
+        if (w.side === "hero" && w.color) piece.style.backgroundColor = w.color;   // 🎨 the hero's outfit color
         if (w === current() && game.inCombat) piece.classList.add("selected");
         if (picked && w.side === "monster") piece.classList.add("solo-target");
         piece.style.left = w.x * cell + "px";

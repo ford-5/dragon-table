@@ -337,3 +337,7 @@ Under the Tower button: the top 10 heroes on this computer who have been in the 
 
 ## Daily challenge (2026-12-06, `solo.html` `startDaily`, `dailyPlan`, `withSeededDice`)
 Under the Tower: one special floor per day. The map, theme and champion come from dice seeded by the date and the hero's level (`withSeededDice` swaps `rollOneDie` for a mulberry32 generator only while the layout is built), so everyone of that level gets the same floor today. Played on a rested copy at the hero's real level (`towerCopy`), one High-budget champion (`towerMonsters(floor, {theme, boss:true})`). First win of the day: 25 gp × level on the real sheet (`character.dailyChallenge` = date). `game.daily` handles the end (`dailyOver`).
+
+
+## Outfit colors (2026-12-06, `rules.js` `HERO_COLORS`, `heroColor`)
+On the character sheet (Miniature panel): 10 color swatches plus "Class color", saved as `character.color` (a key from `HERO_COLORS`, never a free value). Used on the hero card (`herocard.html`, instead of the class color) and the hero's token in Solo (`solo.html`, `game.hero.color`). Not yet sent in live games.

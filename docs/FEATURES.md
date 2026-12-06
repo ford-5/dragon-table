@@ -329,3 +329,7 @@ character.html: removed the "Treasure found" box with ➕ Add to purse / ➖ Tak
 
 ## Dice streaks (2026-12-06, `dicefx.js` `DiceFx.streak(d20, who)`)
 Counts natural 20s and 1s per browser tab (sessionStorage `diceStreak`). The 3rd and 5th natural 20, and the 3rd and 5th natural 1, show a fun banner (`.dice-streak`) and return the line. Called from `join.html` (attack results and GM-decides rolls, line added to the table feed) and `solo.html` (every hero d20 in a fight, added to the log; story-mode checks, added to the roll line).
+
+
+## Tower leaderboard (2026-12-06, `solo.html` `showTowerBoard`)
+Under the Tower button: the top 10 heroes on this computer who have been in the Tower (from `character.tower`), sorted by times conquered, then best floor, then current floor, with 🥇🥈🥉. Hidden until someone has cleared a floor. Refreshed whenever `showTowerInfo` runs.

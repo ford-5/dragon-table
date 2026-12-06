@@ -70,6 +70,10 @@
     <p class="hint">Climb the Tower floor by floor. Inside, your hero is <strong>level 1</strong> on your first try, or the level of the floor you reached last time. Every floor you clear makes you one level stronger and opens a chest (watch out for traps!). If you fall, you go all the way back to floor 1, <strong>but you keep everything you found</strong>: gold, potions and magic items go on your real sheet.</p>
     <p id="towerInfo" class="tower-info"></p>
     <button id="towerBtn">🗼 Enter the Tower</button>
+    <div id="towerBoardBox" class="tower-board hidden">
+      <h3>🏆 Tower leaderboard <span class="hint">(heroes on this computer)</span></h3>
+      <ol id="towerBoard"></ol>
+    </div>
   </div>
 
   <!-- ===================== A STORY (stories.js) ===================== -->
@@ -1903,7 +1907,28 @@
       change(c);
       saveCharacters(list);
     }
+    // 🏆 Leaderboard: every hero on this computer who has been in the Tower, best first
+    // (Tower conquered most times, then highest floor cleared, then the floor they're on now).
+    function showTowerBoard() {
+      const ranked = loadCharacters().map(function (h) { return { hero: h, t: towerOf(h) }; })
+        .filter(function (r) { return r.t.best > 0 || r.t.tops > 0; })
+        .sort(function (a, b) { return b.t.tops - a.t.tops || b.t.best - a.t.best || b.t.floor - a.t.floor; })
+        .slice(0, 10);
+      el("towerBoardBox").classList.toggle("hidden", !ranked.length);
+      const list = el("towerBoard");
+      list.textContent = "";
+      const medals = ["🥇", "🥈", "🥉"];
+      ranked.forEach(function (r, i) {
+        const item = document.createElement("li");
+        const name = document.createElement("strong");
+        name.textContent = (medals[i] || "🗼") + " " + r.hero.name;   // textContent: names are never HTML
+        item.append(name, " (" + r.hero.species + " " + classSummary(r.hero) + ") · best floor " + r.t.best +
+          (r.t.tops ? " · 👑 ×" + r.t.tops : "") + " · now on floor " + r.t.floor);
+        list.append(item);
+      });
+    }
     function showTowerInfo() {
+      showTowerBoard();
       const c = realHero();
       if (!c) { el("towerInfo").textContent = ""; return; }
       const t = towerOf(c);

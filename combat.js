@@ -23,6 +23,7 @@ function makeCombatProfile(character) {
     if (features.radiantStrikes && melee) dmg += "+1d8";   // Paladin 11: Radiant Strikes
     return {
       n: a.name, toHit: a.toHit, dmg: dmg, type: a.type,
+      b: weapon && weapon.name !== a.name ? weapon.name : undefined,   // a special weapon: the ordinary weapon it's built on
       melee: melee,                                       // melee weapon (or an unarmed strike)
       str: a.ability === "str",                           // uses Strength (Rage adds damage)
       finesse: Boolean(weapon && (weapon.props.includes("Finesse") || weapon.kind === "Ranged"))   // Sneak Attack works
@@ -81,11 +82,15 @@ function cleanCombatProfile(raw) {
   const attacks = [];
   for (const a of (Array.isArray(raw.attacks) ? raw.attacks : []).slice(0, 12)) {
     if (!a || typeof a !== "object") continue;
-    const realWeapon = a.n === "Unarmed Strike" || WEAPONS.some(function (w) { return w.name === a.n; });
+    // A real weapon, or a hero's special weapon (any name, built on a real weapon)
+    const isReal = function (name) { return WEAPONS.some(function (w) { return w.name === name; }); };
+    const base = typeof a.b === "string" && isReal(a.b) ? a.b : "";
+    const name = base ? cleanText(a.n, 60) : a.n;
+    const realWeapon = name && (name === "Unarmed Strike" || isReal(name) || base);
     const dmg = cleanDiceText(a.dmg);
     if (!realWeapon || !dmg || averageDamage(dmg) > 20) continue;
-    if (attacks.some(function (x) { return x.n === a.n; })) continue;
-    attacks.push({ n: a.n, toHit: cleanNumber(a.toHit, -5, maxBonus, 0), dmg: dmg, type: cleanText(a.type, 20),
+    if (attacks.some(function (x) { return x.n === name; })) continue;
+    attacks.push({ n: name, b: base || undefined, toHit: cleanNumber(a.toHit, -5, maxBonus, 0), dmg: dmg, type: cleanText(a.type, 20),
                    melee: a.melee !== false, str: a.str === true, finesse: a.finesse === true });
   }
 
@@ -606,7 +611,7 @@ function actionRangeSquares(action) {
     return { reach: 0, range: 0, self: true };
   }
   if (action.kind === "weapon") {
-    const weapon = findByName(WEAPONS, action.attack.n);
+    const weapon = findByName(WEAPONS, action.attack.b || action.attack.n);   // a special weapon reaches like its base weapon
     if (!weapon) return { reach: 1, range: 0, self: false };            // an unarmed strike
     let reach = weapon.props.includes("Reach") ? 2 : 1;                 // 10 feet with a Reach weapon
     if (weapon.kind === "Ranged") reach = 0;                             // a bow can't hit like a club

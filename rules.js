@@ -682,6 +682,75 @@ function getSpecialItems(character) {
   });
 }
 
+// ---------------------------------------------------------------------
+// Special items show up everywhere the hero looks: every special item is
+// written in the inventory (as "✨ Name"), and a special WEAPON is also on
+// the weapon list, so it's one of the hero's attacks straight away.
+// ---------------------------------------------------------------------
+// Words in a weapon's name or looks → the ordinary weapon it's built on (longest words first).
+const SPECIAL_WEAPON_WORDS = [
+  ["hand crossbow", "Hand Crossbow"], ["heavy crossbow", "Heavy Crossbow"], ["light hammer", "Light Hammer"], ["war pick", "War Pick"],
+  ["greatsword", "Greatsword"], ["longsword", "Longsword"], ["shortsword", "Shortsword"], ["greataxe", "Greataxe"], ["battleaxe", "Battleaxe"],
+  ["handaxe", "Handaxe"], ["warhammer", "Warhammer"], ["greatclub", "Greatclub"], ["quarterstaff", "Quarterstaff"], ["morningstar", "Morningstar"],
+  ["longbow", "Longbow"], ["shortbow", "Shortbow"], ["crossbow", "Light Crossbow"], ["blowgun", "Blowgun"],
+  ["rapier", "Rapier"], ["scimitar", "Scimitar"], ["cutlass", "Scimitar"], ["sabre", "Scimitar"], ["saber", "Scimitar"],
+  ["glaive", "Glaive"], ["halberd", "Halberd"], ["pike", "Pike"], ["lance", "Lance"], ["trident", "Trident"], ["javelin", "Javelin"],
+  ["spear", "Spear"], ["maul", "Maul"], ["mace", "Mace"], ["flail", "Flail"], ["sickle", "Sickle"], ["whip", "Whip"], ["club", "Club"],
+  ["sling", "Sling"], ["dart", "Dart"], ["dagger", "Dagger"], ["knife", "Dagger"], ["musket", "Musket"], ["pistol", "Pistol"],
+  ["hammer", "Warhammer"], ["axe", "Battleaxe"], ["staff", "Quarterstaff"], ["bow", "Longbow"], ["sword", "Longsword"], ["blade", "Longsword"]
+];
+
+function isSpecialWeapon(item) {
+  return Boolean(item && /^weapon/i.test(String(item.type || "")));
+}
+
+// Which ordinary weapon a special weapon fights like (its dice, range and so on).
+function specialWeaponBase(item) {
+  if (!isSpecialWeapon(item)) return null;
+  const chosen = item.baseWeapon && findByName(WEAPONS, item.baseWeapon);
+  if (chosen) return chosen;
+  const words = (String(item.name || "") + " " + String(item.appearance || "")).toLowerCase();
+  for (const pair of SPECIAL_WEAPON_WORDS) {
+    if (new RegExp("\\b" + pair[0]).test(words)) return findByName(WEAPONS, pair[1]);
+  }
+  return findByName(WEAPONS, "Longsword");
+}
+
+// The hero's special weapon with this name, if any.
+function findSpecialWeapon(character, name) {
+  return getSpecialItems(character).find(function (item) { return item.name === name && isSpecialWeapon(item); }) || null;
+}
+
+// Put every special item in the inventory (and special weapons on the weapon list),
+// and take out the ones the hero no longer has. character.itemGear remembers what was added.
+function syncSpecialItemGear(character) {
+  if (!character || typeof character !== "object") return character;
+  const items = getSpecialItems(character);
+  const names = items.map(function (item) { return item.name; });
+  const before = Array.isArray(character.itemGear) ? character.itemGear : [];
+  let lines = String(character.inventory || "").split("\n");
+  let weapons = Array.isArray(character.weapons) ? character.weapons.slice() : [];
+
+  for (const old of before) {
+    if (names.includes(old)) continue;
+    lines = lines.filter(function (line) { return line.trim() !== "✨ " + old; });
+    weapons = weapons.filter(function (w) { return w !== old; });
+    if (character.magicWeapon === old) character.magicWeapon = "";
+  }
+  for (const item of items) {
+    if (!lines.some(function (line) { return line.trim() === "✨ " + item.name; })) lines.push("✨ " + item.name);
+    if (isSpecialWeapon(item) && !weapons.includes(item.name)) {
+      weapons.unshift(item.name);   // first on the list: it's the hero's best weapon now
+      const powers = Array.isArray(item.picks) ? item.picks.map(function (p) { return p.key; }) : [];
+      if (powers.includes("weapon") && !character.magicWeapon) character.magicWeapon = item.name;
+    }
+  }
+  character.inventory = lines.filter(function (line, i) { return line.trim() || i < lines.length - 1; }).join("\n").replace(/^\n+/, "");
+  character.weapons = weapons;
+  character.itemGear = names;
+  return character;
+}
+
 // =====================================================================
 // THE SPECIAL ITEM WORKSHOP (Equipment page → In-game gear → ✨ Special items)
 // Pick powers from this list and the shop works out a (hefty) price and a rarity.
@@ -774,6 +843,7 @@ function makeShopItem(name, type, picks, appearance) {
 function addSpecialItem(character, item) {
   if (!character.specialItem) character.specialItem = item;
   else character.moreItems = (Array.isArray(character.moreItems) ? character.moreItems : []).concat([item]).slice(0, 12);
+  syncSpecialItemGear(character);
 }
 function buySpecialItem(character, item, free) {
   const cp = item.gp * 100;
@@ -980,7 +1050,20 @@ const ITEM_CATALOG = [
   ["Shield of the Second Chance", "Armor or shield", [["ac"], ["spell1", "Shield"]], "A battered round shield with a silver patch shaped like a star", "Front-line fighters"],
   ["Spider-Silk Gloves", "Wondrous item", [["climb"], ["resist", "Poison"]], "Soft white gloves that stick to walls (and to webs)", "Climbers and cave explorers"],
   ["The Quiet Bell", "Wondrous item", [["spell2", "Silence"], ["skill", "Stealth"]], "A bell with no clapper that makes the room go hush", "Sneaky heroes"],
-  ["Dice of the Dragon's Hoard", "Wondrous item", [["trinket", "Always lands on its highest number when you roll it for fun"], ["skill", "Persuasion"]], "A golden d20 that's warm in your hand", "Gamblers and storytellers"]
+  ["Dice of the Dragon's Hoard", "Wondrous item", [["trinket", "Always lands on its highest number when you roll it for fun"], ["skill", "Persuasion"]], "A golden d20 that's warm in your hand", "Gamblers and storytellers"],
+  // Batch 11 (auto mode): the travelling show, for bards, performers and party talkers
+  ["The Laughing Lute", "Wondrous item", [["spell1", "Hideous Laughter"], ["skill", "Performance"]], "A cherry-red lute with a grinning face carved on the back", "Bards who love a joke"],
+  ["Ringmaster's Top Hat", "Wondrous item", [["spell1", "Silent Image"], ["skill", "Persuasion"]], "A tall black hat with a gold band that shows tiny moving pictures", "Show-offs and storytellers"],
+  ["Lullaby Music Box", "Wondrous item", [["spell1", "Sleep"], ["trinket", "Plays any tune you hum to it"]], "A small wooden box with a twirling silver dragon inside", "Heroes who'd rather not fight"],
+  ["Drum of Brave Hearts", "Wondrous item", [["spell1", "Heroism"], ["saves"]], "A painted war drum that beats along with your heart", "Party leaders"],
+  ["The Peacemaker's Flute", "Wondrous item", [["spell2", "Calm Emotions"], ["skill", "Insight"]], "A white wooden flute with a dove carved at the end", "Healers and peacemakers"],
+  ["Mask of a Hundred Faces", "Wondrous item", [["spell1", "Disguise Self"], ["skill", "Deception"]], "A blank porcelain mask that copies the face of whoever you think of", "Spies and actors"],
+  ["Tightrope Slippers", "Wondrous item", [["skill", "Acrobatics"], ["spell1", "Feather Fall"]], "Soft pink slippers that never slip, even on ice", "Acrobats and climbers"],
+  ["The Jester's Mirror Bells", "Wondrous item", [["spell2", "Mirror Image"], ["trinket", "Jingles a little tune when someone lies to you"]], "A ring of tiny silver bells on a jester's stick", "Tricksters"],
+  ["Thunder-Clap Cymbals", "Wondrous item", [["spell1", "Thunderwave"], ["resist", "Thunder"]], "Two brass cymbals that are surprisingly heavy", "Loud heroes"],
+  ["Earmuffs of Quiet Thoughts", "Wondrous item", [["resist", "Psychic"], ["saves"]], "Fluffy purple earmuffs that block out other people's voices in your head", "Anyone tired of being charmed"],
+  ["Animal Trainer's Whistle", "Wondrous item", [["spell1", "Animal Friendship"], ["skill", "Animal Handling"]], "A tin whistle that only animals can hear", "Circus folk and rangers"],
+  ["The Encore Cape", "Wondrous item", [["spell1", "Healing Word"], ["skill", "Performance"]], "A sparkly red cape that flutters when the crowd cheers", "Bards who keep the party standing"]
 ];
 // The shelf, as items ready to buy (the "skill2" placeholder above is just a second skill pick)
 function readyMadeItems() {
@@ -1970,8 +2053,11 @@ function getArmorWarnings(character) {
 // Melee weapons use Strength, ranged use Dexterity, Finesse uses the better of the two.
 // A Monk can use Dexterity with Monk weapons and roll the Martial Arts die instead.
 function getWeaponAttack(character, weaponName) {
-  const weapon = findByName(WEAPONS, weaponName);
+  // An ordinary weapon, or one of the hero's special weapons (it fights like the weapon it's built on)
+  const special = findByName(WEAPONS, weaponName) ? null : findSpecialWeapon(character, weaponName);
+  const weapon = special ? specialWeaponBase(special) : findByName(WEAPONS, weaponName);
   if (!weapon) return null;
+  const shownName = special ? special.name : weapon.name;
   const str = getModifier(getAbilityScore(character, "str"));
   const dex = getModifier(getAbilityScore(character, "dex"));
   const monk = monkLevel(character) > 0 && isMonkWeapon(weapon);
@@ -1981,7 +2067,7 @@ function getWeaponAttack(character, weaponName) {
 
   const proficient = isWeaponProficient(character, weapon);
   const effects = getActiveItemEffects(character);
-  const magic = effects.weaponBonus && character.magicWeapon === weapon.name ? effects.weaponBonus : 0;
+  const magic = effects.weaponBonus && character.magicWeapon === shownName ? effects.weaponBonus : 0;
   const archery = effects.archery && (weapon.name === "Longbow" || weapon.name === "Shortbow") ? effects.archery : 0;
 
   let die = weapon.damage;
@@ -2005,8 +2091,9 @@ function getWeaponAttack(character, weaponName) {
   if (weapon.range) notes.push((weapon.props.includes("Thrown") ? "thrown " : "range ") + weapon.range + " ft");
   if (weapon.props.includes("Reach")) notes.push("reach 10 ft");
 
+  if (special) notes.unshift("✨ special weapon (based on: " + weapon.name + ")");
   return {
-    name: weapon.name,
+    name: shownName,
     weapon: weapon,
     toHit: mod + (proficient ? getProficiencyBonus(character.level) : 0) + magic,
     damage: withBonus(die),
@@ -2347,7 +2434,11 @@ function getPassivePerception(character) {
 function loadCharacters() {
   try {
     const savedText = localStorage.getItem("characters");
-    if (savedText) return JSON.parse(savedText);
+    if (savedText) {
+      const list = JSON.parse(savedText);
+      // Special items always show in the inventory (and special weapons in the attacks)
+      return Array.isArray(list) ? list.map(syncSpecialItemGear) : list;
+    }
   } catch (error) {
     // Storage blocked: start with an empty list.
   }
@@ -2355,6 +2446,7 @@ function loadCharacters() {
 }
 
 function saveCharacters(characters) {
+  if (Array.isArray(characters)) characters.forEach(syncSpecialItemGear);
   try {
     localStorage.setItem("characters", JSON.stringify(characters));
     return true;

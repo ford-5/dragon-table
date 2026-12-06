@@ -641,6 +641,9 @@ function cleanSharedSheet(raw) {
     const more = raw.mi.slice(0, 12).map(unpackItem).filter(Boolean);
     if (more.length) c.moreItems = more;
   }
+  // Special weapons come back as attacks (rebuilt from the items above, not taken from the link)
+  syncSpecialItemGear(c);
+  if (!c.magicWeapon && typeof raw.mw === "string" && c.weapons.includes(raw.mw)) c.magicWeapon = raw.mw;
   c.hp = cleanNumber(raw.hp, 0, getMaxHp(c), getMaxHp(c));
   return c;
 }

@@ -391,7 +391,8 @@
       // A story fight: Potions of Healing the hero found in the story (on their sheet) come along
       if (storyFight) {
         for (const line of String(c.inventory || "").split("\n")) {
-          if (line.trim() === "Potion of Healing") game.potionBag.push("healing");
+          const kind = Object.keys(POTIONS).find(function (k) { return POTIONS[k].name === line.trim(); });
+          if (kind) game.potionBag.push(kind);
         }
       }
       const counts = {};
@@ -1013,6 +1014,13 @@
           if (i >= 0) { lines.splice(i, 1); c.inventory = lines.join("\n"); }
         }
       });
+      if (game.tower) {
+        changeRealHero(function (c) {
+          const lines = String(c.inventory || "").split("\n");
+          const i = lines.findIndex(function (line) { return line.trim() === potion.name; });
+          if (i >= 0) { lines.splice(i, 1); c.inventory = lines.join("\n"); }
+        });
+      }
       log(potion.icon + " " + game.hero.name + " drinks a " + potion.name + ": +" + heal.total + " " + heal.text + " → " + game.hero.hp + "/" + game.hero.maxHp + " HP" +
         (game.hero.hp - before < heal.total ? " (can't go above your maximum)" : "") + ".");
       render();
@@ -1326,6 +1334,20 @@
       }
       if (game.over && game.tower) {
         if (game.over === "won" && !game.chestOpened) buttons.append(makeChip("🎁 Open the chest", towerChest));
+        if (game.over === "won") {
+          const real = realHero();
+          const purse = real ? coinsOf(real) : 0;
+          const shopLabel = document.createElement("span");
+          shopLabel.className = "hint";
+          shopLabel.textContent = "🛒 Tower shop (you have " + formatCoins(purse) + "):";
+          buttons.append(shopLabel);
+          for (const kind of Object.keys(TOWER_SHOP)) {
+            const price = TOWER_SHOP[kind] * 100;
+            const chip = makeChip(POTIONS[kind].icon + " " + POTIONS[kind].name + " · " + TOWER_SHOP[kind] + " gp", function () { towerBuy(kind); });
+            chip.disabled = purse < price;
+            buttons.append(chip);
+          }
+        }
         if (game.over === "won" && game.tower.floor < TOWER_TOP) buttons.append(makeChip("⬆️ Climb to floor " + (game.tower.floor + 1), startTower));
         if (game.over === "lost") buttons.append(makeChip("🗼 Start again from floor 1", startTower));
         buttons.append(makeChip("🚪 Leave the Tower", function () { forgetSave(); backToMenu(); }));
@@ -1932,6 +1954,26 @@
       changeRealHero(function (c) { const t = towerOf(c); t.floor = 1; c.tower = t; });
       log("💀 " + game.hero.name + " falls on floor " + floor + "! Back to the bottom of the Tower (floor 1, level 1)... but everything you found stays on your sheet.");
       forgetSave();
+    }
+
+    // 🛒 The Tower shop, between floors: potions for gold (the Potion of Healing costs 50 gp in the
+    // SRD 5.2.1; the stronger ones are Dragon Table prices). Bought with the REAL hero's gold.
+    const TOWER_SHOP = { healing: 50, greater: 150, superior: 450 };
+    function towerBuy(kind) {
+      if (!game || !game.tower || game.over !== "won" || !TOWER_SHOP[kind]) return;
+      const price = TOWER_SHOP[kind] * 100;
+      let bought = false;
+      changeRealHero(function (c) {
+        if (coinsOf(c) < price) return;
+        c.coins = coinsOf(c) - price;
+        c.inventory = (c.inventory && c.inventory.trim() ? c.inventory.trim() + "\n" : "") + POTIONS[kind].name;
+        bought = true;
+      });
+      if (!bought) { log("🪙 Not enough gold for a " + POTIONS[kind].name + "."); render(); return; }
+      game.practiceHero.coins = Math.max(0, coinsOf(game.practiceHero) - price);
+      bag().push(kind);
+      log("🛒 You bought a " + POTIONS[kind].name + " for " + TOWER_SHOP[kind] + " gp. It comes with you up the Tower.");
+      render();
     }
 
     // The Tower's chest: mostly treasure, sometimes a trap with treasure, now and then only a big trap.

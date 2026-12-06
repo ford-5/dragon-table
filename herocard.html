@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hero Cards</title>
+  <meta name="description" content="Print your heroes as trading cards: picture, stats, best attack and special item.">
+  <link rel="stylesheet" href="style.css">
+  <!-- App icon, colors, and the file that makes Dragon Table installable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+</head>
+<body>
+  <nav class="top-nav no-print">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+
+  <div class="no-print">
+    <h1>🃏 Hero Cards</h1>
+    <p class="lead">Your heroes as trading cards. Print them, cut them out, and bring them to the table.</p>
+    <div class="panel">
+      <label class="sheet-field">Which hero? <select id="heroPick"></select></label>
+      <label class="hint"><input type="checkbox" id="allHeroes"> Show all my heroes (a whole page of cards)</label>
+      <div class="roll-row">
+        <button id="printBtn">🖨️ Print</button>
+      </div>
+      <p class="hint">Each card is the size of a real trading card (63 × 88 mm). Tip: in the print window, turn on "Background graphics" for the colors.</p>
+      <p id="noHeroes" class="hint hidden">You have no heroes yet. <a href="character.html">🧙 Make one first</a>.</p>
+    </div>
+  </div>
+
+  <div id="cards" class="hero-cards"></div>
+
+  <p class="no-print"><a href="character.html" class="back-link">← Characters</a></p>
+
+  <script src="dice.js"></script>
+  <script src="rules.js"></script>
+  <script>
+    const el = function (id) { return document.getElementById(id); };
+    const heroes = loadCharacters();
+
+    // One colour per class, so a table of cards looks like a set
+    const CARD_COLORS = {
+      Barbarian: "#a33b2b", Bard: "#9c3f8f", Cleric: "#c9a227", Druid: "#3f7f3a", Fighter: "#7a5230", Monk: "#2f7f86",
+      Paladin: "#d8b04a", Ranger: "#4a6b2f", Rogue: "#3b3b46", Sorcerer: "#c0504d", Warlock: "#5a3a8a", Wizard: "#2f4a8a"
+    };
+    const CLASS_ICONS = { Barbarian: "🪓", Bard: "🎻", Cleric: "✨", Druid: "🌿", Fighter: "⚔️", Monk: "👊", Paladin: "🛡️",
+                          Ranger: "🏹", Rogue: "🗡️", Sorcerer: "🔥", Warlock: "🔮", Wizard: "📘" };
+
+    function add(parent, tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+
+    function makeCard(c) {
+      const card = document.createElement("article");
+      card.className = "hero-card";
+      card.style.setProperty("--card", CARD_COLORS[c.className] || "#7a5230");
+
+      const top = add(card, "div", "hc-top");
+      add(top, "strong", "hc-name", c.name);
+      add(top, "span", "hc-level", "Lv " + c.level);
+
+      const picture = add(card, "div", "hc-picture");
+      const portrait = heroPortrait(c);
+      if (portrait) {
+        const img = add(picture, "img");
+        img.src = portrait;
+        img.alt = c.name;
+      } else {
+        add(picture, "span", "hc-icon", CLASS_ICONS[c.className] || "🐉");
+      }
+      add(card, "p", "hc-kind", c.species + " " + classSummary(c));
+
+      const stats = add(card, "div", "hc-stats");
+      const stat = function (label, value) { const box = add(stats, "div", "hc-stat"); add(box, "b", "", String(value)); add(box, "span", "", label); };
+      stat("❤️ HP", getMaxHp(c));
+      stat("🛡️ AC", getAc(c));
+      stat("🏃 ft", getSpeed(c));
+
+      const abilities = add(card, "div", "hc-abilities");
+      for (const a of ABILITIES) {
+        const box = add(abilities, "div", "hc-ability");
+        add(box, "span", "", a.key.toUpperCase());
+        add(box, "b", "", formatBonus(getModifier(getAbilityScore(c, a.key))));
+      }
+
+      // The best attack (the most damage on average), and the best skill
+      const attacks = getAttacks(c).slice().sort(function (a, b) { return averageDamage(b.damage) - averageDamage(a.damage); });
+      if (attacks[0]) add(card, "p", "hc-line", "⚔️ " + attacks[0].name + " " + formatBonus(attacks[0].toHit) + " · " + attacks[0].damage + " " + String(attacks[0].type || "").toLowerCase());
+      const skills = SKILLS.map(function (s) { return { name: s.name, bonus: getSkillBonus(c, s) }; }).sort(function (a, b) { return b.bonus - a.bonus; });
+      if (skills[0]) add(card, "p", "hc-line", "⭐ Best at " + skills[0].name + " " + formatBonus(skills[0].bonus));
+      const items = getSpecialItems(c);
+      if (items[0]) add(card, "p", "hc-line hc-item", "✨ " + items[0].name + (items.length > 1 ? " +" + (items.length - 1) + " more" : ""));
+      add(card, "p", "hc-foot", "🐉 Dragon Table");
+      return card;
+    }
+
+    function show() {
+      const box = el("cards");
+      box.textContent = "";
+      const list = el("allHeroes").checked ? heroes : heroes.filter(function (h) { return h.id === Number(el("heroPick").value); });
+      for (const c of list) box.append(makeCard(c));
+    }
+
+    if (!heroes.length) {
+      el("noHeroes").classList.remove("hidden");
+      el("heroPick").classList.add("hidden");
+    }
+    for (const c of heroes) el("heroPick").append(new Option(c.name + " (Level " + c.level + " " + c.species + " " + classSummary(c) + ")", c.id));
+    const wanted = Number(new URLSearchParams(location.search).get("hero"));
+    if (heroes.some(function (h) { return h.id === wanted; })) el("heroPick").value = String(wanted);
+    el("heroPick").addEventListener("change", show);
+    el("allHeroes").addEventListener("change", show);
+    el("printBtn").addEventListener("click", function () { window.print(); });
+    show();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

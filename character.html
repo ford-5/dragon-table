@@ -395,6 +395,7 @@
       <h2>🖨️ Miniature</h2>
       <p class="hint">Make a 3D-print file of this hero, or order one printed.</p>
       <a id="miniLink" class="plain-button" href="mini.html">🖨️ Open the Mini Maker</a>
+      <a id="cardLink" class="plain-button" href="herocard.html">🃏 Print a hero card</a>
     </div>
 
     <div class="panel">
@@ -1382,6 +1383,7 @@
       document.getElementById("sheetHp").value = c.hp;
       document.getElementById("sheetInventory").value = c.inventory || "";
       document.getElementById("miniLink").href = "mini.html?hero=" + c.id;
+      document.getElementById("cardLink").href = "herocard.html?hero=" + c.id;
       document.getElementById("printLink").href = "sheet.html?hero=" + c.id;
       showPortrait();
       document.getElementById("portraitPad").classList.add("hidden");

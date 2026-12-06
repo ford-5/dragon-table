@@ -4270,3 +4270,65 @@ body.book-open {
 }
 .chest-pick { padding: 3px 6px; font-size: 13px; max-width: 170px; }
 .tower-info { font-weight: bold; color: #e8c86a; }
+.liza-shout { font-style: italic; color: #fff; font-size: 15px; }
+.liza-line .small-button { padding: 1px 7px; margin: 0 2px; }
+.encounter-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; padding: 6px 8px; border: 1px dashed #9b7fd1; border-radius: 8px; }
+.encounter-box select { padding: 3px 6px; font-size: 13px; }
+
+/* =====================================================================
+   🃏 HERO CARDS (herocard.html): trading-card size, 63 × 88 mm
+   ===================================================================== */
+.hero-cards { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 16px 0; }
+.hero-card {
+  --card: #7a5230;
+  width: 63mm; height: 88mm; box-sizing: border-box; padding: 3mm;
+  display: flex; flex-direction: column; gap: 1.5mm; overflow: hidden;
+  border: 2.5mm solid var(--card); border-radius: 4mm;
+  background: linear-gradient(#fff8e8, #f1e2c4); color: #2b1d14;
+  font-family: Georgia, serif; text-align: left;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.hc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 2mm; }
+.hc-name { font-size: 4.2mm; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hc-level { flex: none; background: var(--card); color: #fff; border-radius: 2mm; padding: 0.3mm 1.6mm; font-size: 3mm; font-weight: bold; }
+.hc-picture { height: 30mm; border-radius: 2mm; background: var(--card); display: grid; place-items: center; overflow: hidden; }
+.hc-picture img { width: 100%; height: 100%; object-fit: cover; }
+.hc-icon { font-size: 14mm; }
+.hc-kind { margin: 0; font-size: 2.9mm; font-style: italic; text-align: center; }
+.hc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1mm; }
+.hc-stat { background: #fff; border: 0.3mm solid var(--card); border-radius: 1.5mm; text-align: center; line-height: 1.1; padding: 0.6mm 0; }
+.hc-stat b { display: block; font-size: 4mm; }
+.hc-stat span { font-size: 2.3mm; }
+.hc-abilities { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.6mm; }
+.hc-ability { text-align: center; line-height: 1.05; background: rgba(255, 255, 255, 0.6); border-radius: 1mm; padding: 0.4mm 0; }
+.hc-ability span { display: block; font-size: 2.1mm; }
+.hc-ability b { font-size: 3mm; }
+.hc-line { margin: 0; font-size: 2.7mm; line-height: 1.25; }
+.hc-item { color: #6b3a8a; font-weight: bold; }
+.hc-foot { margin: auto 0 0; font-size: 2.2mm; text-align: right; opacity: 0.6; }
+@media print {
+  .hero-cards { gap: 4mm; justify-content: flex-start; }
+  .hero-card { break-inside: avoid; }
+}
+
+/* =====================================================================
+   🎥 VIDEO MODE: bigger text, no clutter (menus, feedback link, update bar, footer)
+   ===================================================================== */
+.video-mode-btn {
+  position: fixed; left: 10px; bottom: 10px; z-index: 900;
+  padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(201, 162, 39, 0.6);
+  background: rgba(43, 29, 20, 0.85); color: #f3e6c8; font-size: 13px; cursor: pointer; opacity: 0.7;
+}
+.video-mode-btn:hover { opacity: 1; }
+body.video-mode { font-size: 120%; }
+body.video-mode .video-mode-btn { opacity: 0.35; }
+body.video-mode .top-nav,
+body.video-mode .feedback-link,
+body.video-mode .update-bar,
+body.video-mode .update-note,
+body.video-mode .site-footer,
+body.video-mode .back-link { display: none !important; }
+body.video-mode .small-button { font-size: 1.05em; }
+body.video-mode .turn-card { transform: scale(1.06); }
+body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
+@media print { .video-mode-btn { display: none !important; } }

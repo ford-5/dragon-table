@@ -207,3 +207,29 @@ window.DragonBadge = {
     })
     .catch(function () { /* no helper server: no edit mode */ });
 })();
+
+// ---------------------------------------------------------------------
+// 🎥 VIDEO MODE: a clean, big-text look for recording videos (for the App
+// Master channel). A small switch in the bottom-left corner of every page;
+// the choice is remembered in this browser (localStorage "videoMode").
+// ---------------------------------------------------------------------
+(function videoMode() {
+  if (window.top !== window) return;   // not inside the GM Screen's frames
+  let on = false;
+  try { on = localStorage.getItem("videoMode") === "on"; } catch (error) { /* off */ }
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "video-mode-btn";
+  const apply = function () {
+    document.body.classList.toggle("video-mode", on);
+    button.textContent = on ? "🎥 Video mode: ON" : "🎥";
+    button.title = on ? "Turn video mode off" : "Video mode: big, clean text for recording";
+  };
+  button.addEventListener("click", function () {
+    on = !on;
+    try { localStorage.setItem("videoMode", on ? "on" : "off"); } catch (error) { /* this visit only */ }
+    apply();
+  });
+  document.body.append(button);
+  apply();
+})();

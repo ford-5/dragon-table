@@ -337,6 +337,16 @@
             <input type="search" id="monsterFind" class="wide-input" placeholder="🔎 Find any monster (288 of them)…" autocomplete="off" aria-label="Find a monster">
             <label class="hint">How many <input type="number" id="monsterHowMany" min="1" max="10" value="1" style="width: 56px;"></label>
           </div>
+          <div class="encounter-box">
+            <strong>🎲 Encounter dice</strong>
+            <select id="encounterPlace" aria-label="Where are the heroes?"></select>
+            <select id="encounterHow" aria-label="How hard">
+              <option value="low">Easy-ish (Low)</option>
+              <option value="moderate" selected>Moderate</option>
+              <option value="high">Tough (High)</option>
+            </select>
+            <button class="small-button" id="encounterBtn">🎲 Roll an encounter</button>
+          </div>
           <p id="monsterAddNote" class="hint" role="status"></p>
           <div id="monsterLists"></div>
           <button class="small-button" id="monstersCloseBtn">⬅ Back to the map</button>
@@ -3203,10 +3213,10 @@
       pane.append(frame);
     }
 
-    function putMonsterIn(name) {
+    function putMonsterIn(name, howMany) {
       const monster = monsterByName(name);
       if (!monster) return;
-      const count = Math.min(Math.max(Math.round(Number(document.getElementById("monsterHowMany").value)) || 1, 1), 10);
+      const count = Math.min(Math.max(Math.round(Number(howMany || document.getElementById("monsterHowMany").value)) || 1, 1), 10);
       postToMapFrame({ type: "addMonster", name: monster.n, count: count });
       const note = document.getElementById("monsterAddNote");
       note.textContent = "✅ " + count + " × " + monster.n + " put on the battle map" + (currentId !== null ? " and into the fight." : ". They join the fight when you press ⚔️ Roll initiative.");
@@ -3257,6 +3267,60 @@
       }
     }
     document.getElementById("monsterFind").addEventListener("input", renderMonsterLists);
+
+    // 🎲 ENCOUNTER DICE: a random fight that fits the place and the party, by the rules'
+    // XP budgets (rules.js getEncounterBudgets: Low, Moderate or High for the party's level and size).
+    const ENCOUNTER_PLACES = {
+      forest:   { label: "🌲 Forest", names: ["Wolf", "Dire Wolf", "Brown Bear", "Black Bear", "Giant Spider", "Owlbear", "Goblin Warrior", "Goblin Boss", "Bugbear Warrior", "Dryad", "Sprite", "Werewolf", "Green Hag", "Treant", "Giant Boar", "Satyr", "Young Green Dragon", "Elk", "Panther"] },
+      cave:     { label: "🕳️ Cave or dungeon", names: ["Giant Rat", "Stirge", "Kobold Warrior", "Giant Spider", "Grick", "Gray Ooze", "Gelatinous Cube", "Ochre Jelly", "Roper", "Rust Monster", "Darkmantle", "Cloaker", "Mimic", "Bulette", "Ogre", "Troll", "Giant Centipede", "Swarm of Bats"] },
+      city:     { label: "🏘️ Town or city", names: ["Guard", "Spy", "Cultist", "Noble", "Mage", "Priest", "Giant Rat", "Swarm of Rats", "Wererat", "Doppelganger", "Gargoyle", "Vampire Spawn", "Knight", "Gladiator", "Scout", "Pirate", "Tough", "Warrior Infantry"] },
+      ruins:    { label: "🏚️ Ruins or graveyard", names: ["Skeleton", "Zombie", "Ghoul", "Ghast", "Wight", "Shadow", "Specter", "Wraith", "Mummy", "Gargoyle", "Gibbering Mouther", "Ghost", "Will-o'-Wisp", "Mimic", "Cultist", "Lich", "Mummy Lord", "Vampire"] },
+      swamp:    { label: "🐸 Swamp", names: ["Crocodile", "Giant Frog", "Giant Toad", "Green Hag", "Swarm of Insects", "Constrictor Snake", "Shambling Mound", "Will-o'-Wisp", "Hydra", "Troll", "Giant Crocodile", "Venomous Snake", "Swarm of Venomous Snakes"] },
+      mountain: { label: "⛰️ Mountains", names: ["Giant Goat", "Giant Eagle", "Griffon", "Harpy", "Hippogriff", "Manticore", "Ogre", "Hill Giant", "Stone Giant", "Frost Giant", "Cloud Giant", "Wyvern", "Young Red Dragon", "Gnoll Warrior", "Winter Wolf", "Roc"] },
+      sea:      { label: "🌊 Sea or coast", names: ["Merfolk Skirmisher", "Sahuagin Warrior", "Reef Shark", "Hunter Shark", "Giant Octopus", "Giant Crab", "Pirate", "Pirate Captain", "Sea Hag", "Water Elemental", "Plesiosaurus", "Killer Whale", "Kraken", "Dragon Turtle", "Giant Shark", "Merrow"] }
+    };
+    for (const key in ENCOUNTER_PLACES) document.getElementById("encounterPlace").append(new Option(ENCOUNTER_PLACES[key].label, key));
+
+    function rollEncounter() {
+      const placeKey = document.getElementById("encounterPlace").value;
+      const how = document.getElementById("encounterHow").value;
+      const heroes = party.filter(function (m) { return m.hp > 0; });
+      const size = heroes.length || 4;
+      const level = heroes.length ? Math.round(heroes.reduce(function (t, m) { return t + (Number(m.level) || 1); }, 0) / heroes.length) : 1;
+      const budget = getEncounterBudgets(level, size)[how];
+      const pool = ENCOUNTER_PLACES[placeKey].names.map(monsterByName).filter(function (m) { return m && m.xp > 0; });
+      const fits = pool.filter(function (m) { return m.xp <= budget; });
+      if (!fits.length) {
+        document.getElementById("monsterAddNote").textContent = "🎲 Nothing in " + ENCOUNTER_PLACES[placeKey].label + " is weak enough for this party. Try another place.";
+        return;
+      }
+      const pickFrom = function (list) { return list[rollOneDie(list.length) - 1]; };
+      const groups = [];
+      let left = budget;
+      // Half the time a leader with helpers; otherwise a pack of one kind
+      const leaders = fits.filter(function (m) { return m.xp >= budget * 0.35; });
+      if (leaders.length && rollOneDie(2) === 1) {
+        const boss = pickFrom(leaders);
+        groups.push([boss, 1]);
+        left -= boss.xp;
+      }
+      const helpers = fits.filter(function (m) { return m.xp <= left && m.xp >= budget / 12 && !groups.some(function (g) { return g[0] === m; }); });
+      if (helpers.length && left > 0) {
+        const helper = pickFrom(helpers);
+        const count = Math.min(Math.max(Math.floor(left / helper.xp), 1), 6);
+        groups.push([helper, count]);
+        left -= helper.xp * count;
+      }
+      if (!groups.length) groups.push([fits.slice().sort(function (a, b) { return b.xp - a.xp; })[0], 1]);
+      const xp = groups.reduce(function (t, g) { return t + g[0].xp * g[1]; }, 0);
+      groups.forEach(function (g, i) { setTimeout(function () { putMonsterIn(g[0].n, g[1]); }, i * 400); });
+      setTimeout(function () {
+        document.getElementById("monsterAddNote").textContent = "🎲 " + ENCOUNTER_PLACES[placeKey].label + " encounter for " + size + " level-" + level + " hero" + (size === 1 ? "" : "es") +
+          (heroes.length ? "" : " (no party yet, so I guessed)") + ": " + groups.map(function (g) { return g[1] + " × " + g[0].n; }).join(" + ") +
+          " (" + xp + " XP of a " + budget + " XP " + how + " budget). They're on the battle map" + (currentId !== null ? " and in the fight." : ": press ⚔️ Roll initiative when you're ready.");
+      }, groups.length * 400 + 100);
+    }
+    document.getElementById("encounterBtn").addEventListener("click", rollEncounter);
     document.getElementById("monstersCloseBtn").addEventListener("click", function () { setStage(stageBeforeNative || "map"); });
     try { document.getElementById("lizaOn").checked = localStorage.getItem("lizaOn") !== "off"; } catch (error) { /* on */ }
     document.getElementById("lizaOn").addEventListener("change", function (event) {
@@ -3269,10 +3333,38 @@
     // or the most hurt one when there's no map. She uses the best attack that
     // reaches (Multiattack first), rolls it, and says what to do next.
     // =====================================================================
-    function lizaSay(text) {
+    function lizaSay(text, shout) {
       const line = document.getElementById("lizaLine");
       line.textContent = text;
       line.classList.toggle("hidden", !text);
+      if (shout) {
+        // What the monster says, for the GM to read out in a monster voice (or press 🔊)
+        const said = makeEl("span", "liza-shout", " " + shout + " ");
+        const read = makeEl("button", "small-button", "🔊");
+        read.title = "Say it out loud";
+        read.addEventListener("click", function () { if (window.Voice) Voice.speak(shout.replace(/^💬 [^:]*: /, "")); });
+        line.append(document.createElement("br"), said, read);
+      }
+    }
+
+    // 💬 What monsters shout when Liza plays them: a few lines for each kind of creature.
+    // {who} = the hero they attack. Beasts and oozes make noises instead of talking.
+    const MONSTER_SHOUTS = [
+      [/goblin|kobold|hobgoblin|bugbear/i, ["Get the shiny ones!", "Mine! All mine!", "Stab the tall one!", "Ha! You smell like soap!", "Boss says no visitors!", "{who} looks crunchy!"]],
+      [/orc|gnoll|ogre|troll|giant/i, ["SMASH!", "You small. Me big. Me win.", "{who}! Come here!", "Dinner time!", "Nobody crosses my bridge!"]],
+      [/undead|zombie|skeleton|ghoul|wight|mummy|vampire|lich|ghost|wraith/i, ["Joooin uuus…", "Your bones will rattle with mine…", "So… warm… so… alive…", "The dark remembers your name, {who}…", "Rest? There is no rest…"]],
+      [/dragon/i, ["You dare enter MY lair?", "Your gold will look lovely on my pile.", "Bow, little {who}, or burn!", "I was ancient before your town was built.", "Hmm… you look like a snack."]],
+      [/fiend|demon|devil/i, ["Make a deal with me, {who}…", "Your fear tastes delicious.", "The fires below are waiting!", "Ha ha ha… run, little hero."]],
+      [/beast|ooze|plant|swarm/i, ["*GRRRRR*", "*hisssss*", "*snarls and snaps*", "*ROAR*", "*squelch… squelch…*", "*screech!*"]],
+      [/construct|elemental/i, ["INTRUDER. DETECTED.", "*grinding stone and rumbling*", "THE MASTER COMMANDS: STOP.", "*crackles and roars like a storm*"]],
+      [/fey|celestial/i, ["Oh, a game! I love games!", "Tee hee, catch me if you can, {who}!", "You shouldn't have come to the forest…"]],
+      [/humanoid|.*/i, ["Get them!", "You'll never take us alive!", "{who}, give up now!", "For the boss!", "Is that all you've got?", "Hold the line!"]]
+    ];
+    function monsterShout(monster, targetName) {
+      const what = (monster ? monster.n + " " + monster.type : "");
+      const group = MONSTER_SHOUTS.find(function (g) { return g[0].test(what); });
+      const lines = group ? group[1] : MONSTER_SHOUTS[MONSTER_SHOUTS.length - 1][1];
+      return lines[rollOneDie(lines.length) - 1].replace(/\{who\}/g, targetName || "you");
     }
 
     function reachOfAttack(raw) {
@@ -3352,17 +3444,18 @@
       // Strongest first; right next to someone, a sword beats a bow (shooting up close is harder)
       usable.sort(function (a, b) { return b.avg - a.avg || (distance !== null && distance <= 1 ? a.reach - b.reach : 0); });
       const pick = usable[0];
+      const hurt = target.hp < target.maxHp;   // (before this attack)
       const result = resolveAction(actor.name, pick.action, [targetInfo(target)], { mode: "normal", slotLevel: 0, profile: null, state: null, selfId: actor.id });
       markTurnUsed(actor, result);
       actor.lizaRound = round;
       applyResult(actor, result);
 
-      const hurt = target.hp < target.maxHp;
       const why = distance === null ? (hurt ? "the most hurt hero" : "the easiest hero to hit")
         : (distance <= 1 ? "the closest hero, right next to it" : "the closest hero it can reach");
       let tip = "👉 Next: press Next turn ▶.";
       if (actor.hp <= actor.maxHp / 4) tip = "It's badly hurt: a smart monster might run away next time. " + tip;
-      lizaSay("🧙‍♀️ Liza: " + actor.name + " used " + pick.action.name + " on " + target.name + " (" + why + "). " + tip);
+      lizaSay("🧙‍♀️ Liza: " + actor.name + " used " + pick.action.name + " on " + target.name + " (" + why + "). " + tip,
+              "💬 " + actor.name + ": " + monsterShout(info.monster, target.name));
     }
 
     // =====================================================================

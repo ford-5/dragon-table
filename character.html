@@ -2864,7 +2864,7 @@
     connectTarget();
     // Microphones: speak notes and item descriptions instead of typing.
     for (const id of ["sheetInventory", "itemAppearance", "itemPowers"]) Voice.micButton(document.getElementById(id));
-    document.getElementById("critBox").parentElement.after(DiceFx.soundToggle());   // 🔊 dice sounds on/off
+    document.getElementById("critBox").parentElement.after(DiceFx.soundToggle(), DiceFx.skinPicker());   // 🔊 dice sounds on/off, 🎨 dice skin
 
     // =====================================================================
     // HERO PORTRAIT: a picture you upload or draw. It's cropped to a square and shrunk

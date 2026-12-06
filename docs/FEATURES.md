@@ -345,3 +345,7 @@ On the character sheet (Miniature panel): 10 color swatches plus "Class color", 
 
 ## Tower bosses (2026-12-06, `solo.html` `TOWER_BOSSES`, `nameTheBoss`, `bossShout`)
 Floors 5, 10, 15 and 20: the boss monster (stats from the SRD as before) gets a name (Grimjaw the Gatekeeper, Madame Hush of the Silent Hall, Old King Cinder, The Tower Heart), an opening speech when the floor starts and last words when it's cleared, in the log and as a big banner (`.boss-shout`).
+
+
+## Dice skins (2026-12-06, `dicefx.js` `DiceFx.skinPicker`)
+Classic, Gold, Ice, Lava and Galaxy looks for the big die and the tumbling die (CSS classes `skin-*`), saved in localStorage `diceSkin`. The picker sits next to the 🔊 dice sounds button on the character sheet and the live-game player screen; choosing one shows a quick preview roll.

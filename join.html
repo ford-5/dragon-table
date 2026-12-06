@@ -2145,7 +2145,7 @@
       if (event.key === "Enter") requestJoin();
     });
     el("rollBtn").addEventListener("click", rollSelectedCheck);
-    el("rollBtn").after(DiceFx.soundToggle());   // 🔊 dice sounds on/off
+    el("rollBtn").after(DiceFx.soundToggle(), DiceFx.skinPicker());   // 🔊 dice sounds on/off, 🎨 dice skin
     connectTarget();
     el("mapZoom").addEventListener("change", renderPlayerMap);
     el("musicJoinBtn").addEventListener("click", joinMusic);

@@ -88,11 +88,37 @@
     sound();
     if (lessMotion()) return;
     const die = document.createElement("div");
-    die.className = "dice-toss";
+    die.className = "dice-toss skin-" + skin();
     die.textContent = "🎲";
     die.setAttribute("aria-hidden", "true");
     document.body.append(die);
     setTimeout(function () { die.remove(); }, 900);
+  }
+
+  // 🎨 Dice skins: how the big die (and the tumbling die) look. Saved on this device.
+  const SKINS = [
+    { key: "classic", name: "🎲 Classic" }, { key: "gold", name: "🥇 Gold" }, { key: "ice", name: "🧊 Ice" },
+    { key: "lava", name: "🌋 Lava" }, { key: "galaxy", name: "🌌 Galaxy" }
+  ];
+  function skin() {
+    let saved = "classic";
+    try { saved = localStorage.getItem("diceSkin") || "classic"; } catch (error) { /* classic */ }
+    return SKINS.some(function (s) { return s.key === saved; }) ? saved : "classic";
+  }
+  function skinPicker() {
+    const label = document.createElement("label");
+    label.className = "dice-skin-pick";
+    label.textContent = "Dice: ";
+    const pick = document.createElement("select");
+    for (const s of SKINS) pick.append(new Option(s.name, s.key));
+    pick.value = skin();
+    pick.addEventListener("change", function () {
+      try { localStorage.setItem("diceSkin", pick.value); } catch (error) { /* this visit only */ }
+      bigDieStart("A " + pick.options[pick.selectedIndex].text.replace(/^\S+\s/, "").toLowerCase() + " die!");   // a quick preview
+      setTimeout(function () { bigDieLand(20, "Looking good!", 0, ""); }, 600);
+    });
+    label.append(pick);
+    return label;
   }
 
   function soundToggle() {
@@ -120,7 +146,7 @@
     bigDieHideNow();
     if (lessMotion()) return;
     bigDieBox = document.createElement("div");
-    bigDieBox.className = "big-die rolling";
+    bigDieBox.className = "big-die rolling skin-" + skin();
     bigDieBox.setAttribute("role", "status");
     const name = document.createElement("div");
     name.className = "big-die-label";
@@ -200,6 +226,6 @@
     return line;
   }
 
-  window.DiceFx = { reveal: reveal, toss: toss, sound: sound, soundToggle: soundToggle, flash: flash, streak: streak,
+  window.DiceFx = { reveal: reveal, toss: toss, sound: sound, soundToggle: soundToggle, flash: flash, streak: streak, skinPicker: skinPicker,
                     bigDie: { start: bigDieStart, land: bigDieLand, hide: bigDieHideNow } };
 })();

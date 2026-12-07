@@ -687,6 +687,10 @@
         if (token.id === selectedId) piece.classList.add("selected");
         if (rangeFrom === token.id) piece.classList.add("range-from");
         if (token.hp <= 0) piece.classList.add("down");
+        // 💥 lost HP since the last picture: a quick shake (and a fade when it goes down)
+        const seenHp = window.mapSeenHp || (window.mapSeenHp = {});
+        if (seenHp[token.id] !== undefined && typeof token.hp === "number" && token.hp < seenHp[token.id]) piece.classList.add(token.hp <= 0 ? "token-falling-down" : "token-hit");
+        seenHp[token.id] = token.hp;
         if (token.hidden || (token.side !== "hero" && inFog(token))) piece.classList.add("secret");   // players can't see it
         piece.style.left = token.x * cell + "px";
         piece.style.top = token.y * cell + "px";

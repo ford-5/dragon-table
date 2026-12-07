@@ -401,3 +401,7 @@ Every monster put in from the 👹 Monsters pane is remembered in localStorage `
 
 ## Session recap (2026-12-07, `dm.html` `sessionEvent`, `writeRecap`)
 While a session from 📅 Sessions is being played, the GM Screen notes events in `session.events` (monsters put in, fights ended with who was beaten and which heroes went down, chests opened with traps and special items, the weather). 💾 Save & end session writes `session.recap`, a "📜 Last time on <session>:" paragraph (with the party name from the banner), shown on that session's card with a 🔊 Read it aloud button.
+
+
+## Animated tokens (2026-12-07, `solo.html` render, `map.html` render, `.token-hit` / `.token-falling`)
+A token that has lost HP since the last picture shakes with a red flash; a Solo monster that just fell is drawn one last time fading and spinning away; on the Battle Map a token going down shakes and dims (it stays on the map as before). Remembered per page in `window.soloSeenHp` / `window.mapSeenHp`. Off with reduced motion.

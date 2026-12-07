@@ -4477,3 +4477,18 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 .session-recap { margin: 8px 0; padding: 10px 12px; border-left: 4px solid #c9a227; background: rgba(232, 200, 106, 0.08);
   font-family: Georgia, serif; font-style: italic; }
 .session-recap p { margin: 0 0 6px; }
+
+/* 💥 Animated tokens (solo.html, map.html): shake when hit, fade when they fall */
+.map-token.token-hit { animation: token-shake 0.45s ease; }
+.map-token.token-falling { animation: token-fall 0.9s ease forwards; pointer-events: none; }
+.map-token.token-falling-down { animation: token-shake 0.45s ease, token-dim 0.9s ease; }
+@keyframes token-shake {
+  0%, 100% { transform: translateX(0); filter: none; }
+  20% { transform: translateX(-4px) rotate(-4deg); filter: drop-shadow(0 0 6px #ff3b3b) brightness(1.3); }
+  40% { transform: translateX(4px) rotate(4deg); }
+  60% { transform: translateX(-3px) rotate(-2deg); }
+  80% { transform: translateX(2px); }
+}
+@keyframes token-fall { 0% { opacity: 1; transform: scale(1); } 40% { transform: scale(1.1) rotate(8deg); } 100% { opacity: 0; transform: scale(0.4) rotate(40deg); } }
+@keyframes token-dim { from { opacity: 1; } to { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .map-token.token-hit, .map-token.token-falling, .map-token.token-falling-down { animation: none; } .map-token.token-falling { opacity: 0; } }

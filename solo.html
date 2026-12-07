@@ -1370,10 +1370,18 @@
         board.append(flask);
       }
 
+      // 💥 Animated tokens: a token that lost HP since the last picture shakes; a monster that
+      // just fell fades away (drawn one last time) instead of vanishing.
+      const seenHp = window.soloSeenHp || (window.soloSeenHp = {});
       for (const w of [game.hero].concat(game.monsters)) {
-        if (w.side === "monster" && (w.hp <= 0 || isHidden(w))) continue;
+        const before = seenHp[w.id];
+        seenHp[w.id] = w.hp;
+        const justFell = w.side === "monster" && w.hp <= 0 && before > 0;
+        if (w.side === "monster" && ((w.hp <= 0 && !justFell) || isHidden(w))) continue;
         const piece = document.createElement("div");
         piece.className = "map-token side-" + w.side;
+        if (justFell) piece.classList.add("token-falling");
+        else if (before !== undefined && w.hp < before) piece.classList.add("token-hit");
         if (w.side === "hero" && w.color) piece.style.backgroundColor = w.color;   // 🎨 the hero's outfit color
         if (w === current() && game.inCombat) piece.classList.add("selected");
         if (picked && w.side === "monster") piece.classList.add("solo-target");

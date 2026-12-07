@@ -30,8 +30,9 @@
       <label class="hint"><input type="checkbox" id="allHeroes"> Show all my heroes (a whole page of cards)</label>
       <div class="roll-row">
         <button id="printBtn">🖨️ Print</button>
+        <button id="pictureBtn">📷 Save as picture</button>
       </div>
-      <p class="hint">Each card is the size of a real trading card (63 × 88 mm). Tip: in the print window, turn on "Background graphics" for the colors.</p>
+      <p class="hint">📷 Save as picture makes an image of the chosen hero's card to post or send to friends. Each card is the size of a real trading card (63 × 88 mm). Tip: in the print window, turn on "Background graphics" for the colors.</p>
       <p id="noHeroes" class="hint hidden">You have no heroes yet. <a href="character.html">🧙 Make one first</a>.</p>
     </div>
   </div>
@@ -131,6 +132,98 @@
     el("heroPick").addEventListener("change", show);
     el("allHeroes").addEventListener("change", show);
     el("printBtn").addEventListener("click", function () { window.print(); });
+
+    // 📷 SAVE AS PICTURE: draws the chosen hero's card on a canvas (630 × 880 pixels, the card's
+    // shape) and saves it as a PNG you can post or send. Everything is drawn as text, never HTML.
+    function cardLines(c) {
+      const lines = [];
+      const attacks = getAttacks(c).slice().sort(function (a, b) { return averageDamage(b.damage) - averageDamage(a.damage); });
+      if (attacks[0]) lines.push("⚔️ " + attacks[0].name + " " + formatBonus(attacks[0].toHit) + " · " + attacks[0].damage);
+      const skills = SKILLS.map(function (sk) { return { name: sk.name, bonus: getSkillBonus(c, sk) }; }).sort(function (a, b) { return b.bonus - a.bonus; });
+      if (skills[0]) lines.push("⭐ Best at " + skills[0].name + " " + formatBonus(skills[0].bonus));
+      const items = getSpecialItems(c);
+      if (items[0]) lines.push("✨ " + items[0].name);
+      const pet = heroPet(c);
+      if (pet) lines.push(pet.icon + " " + pet.name);
+      return lines;
+    }
+    function fitText(ctx, text, maxWidth, size, weight) {
+      let px = size;
+      do { ctx.font = (weight || "") + " " + px + "px Georgia, serif"; px -= 2; } while (ctx.measureText(text).width > maxWidth && px > 12);
+    }
+    function drawCardPicture(c, done) {
+      const W = 630, H = 880;
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      const color = heroColor(c) || CARD_COLORS[c.className] || "#7a5230";
+      const round = function (x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+      // frame
+      ctx.fillStyle = color; round(0, 0, W, H, 36); ctx.fill();
+      ctx.fillStyle = "#f6ecd6"; round(22, 22, W - 44, H - 44, 24); ctx.fill();
+      // name bar
+      ctx.fillStyle = color; round(40, 40, W - 80, 70, 16); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.textBaseline = "middle";
+      fitText(ctx, c.name, W - 220, 38, "bold"); ctx.textAlign = "left"; ctx.fillText(c.name, 62, 76);
+      ctx.font = "bold 28px Georgia, serif"; ctx.textAlign = "right"; ctx.fillText("Lv " + c.level, W - 62, 76);
+      // picture box
+      ctx.fillStyle = "#e4d4b0"; round(60, 128, W - 120, 330, 18); ctx.fill();
+      const finish = function () {
+        ctx.textAlign = "center"; ctx.fillStyle = "#3a2a1e";
+        fitText(ctx, c.species + " " + classSummary(c), W - 120, 30, "italic");
+        ctx.fillText(c.species + " " + classSummary(c), W / 2, 490);
+        // three big stats
+        const stats = [["❤️ HP", getMaxHp(c)], ["🛡️ AC", getAc(c)], ["🏃 ft", getSpeed(c)]];
+        stats.forEach(function (st, i) {
+          const x = 60 + i * ((W - 120) / 3) + 8, w = (W - 120) / 3 - 16;
+          ctx.fillStyle = color; round(x, 520, w, 90, 14); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.font = "bold 40px Georgia, serif"; ctx.fillText(String(st[1]), x + w / 2, 552);
+          ctx.font = "20px Georgia, serif"; ctx.fillText(st[0], x + w / 2, 592);
+        });
+        // ability modifiers
+        ctx.fillStyle = "#3a2a1e";
+        ABILITIES.forEach(function (a, i) {
+          const x = 70 + i * ((W - 140) / 6) + (W - 140) / 12;
+          ctx.font = "bold 18px Georgia, serif"; ctx.fillText(a.key.toUpperCase(), x, 636);
+          ctx.font = "bold 26px Georgia, serif"; ctx.fillText(formatBonus(getModifier(getAbilityScore(c, a.key))), x, 666);
+        });
+        // best attack, skill, item, pet
+        ctx.textAlign = "left";
+        cardLines(c).slice(0, 4).forEach(function (line, i) { fitText(ctx, line, W - 130, 24, ""); ctx.fillText(line, 66, 712 + i * 34); });
+        // footer
+        ctx.textAlign = "center"; ctx.fillStyle = color; ctx.font = "bold 20px Georgia, serif";
+        ctx.fillText((partyBanner.name ? partyBanner.flag + " " + partyBanner.name + " · " : "") + "🐉 Dragon Table", W / 2, H - 46);
+        done(canvas);
+      };
+      const portrait = heroPortrait(c);
+      if (portrait) {
+        const img = new Image();
+        img.onload = function () {
+          const scale = Math.min((W - 140) / img.width, 310 / img.height);
+          const w = img.width * scale, h = img.height * scale;
+          ctx.drawImage(img, (W - w) / 2, 138 + (310 - h) / 2, w, h);
+          finish();
+        };
+        img.onerror = function () { finish(); };
+        img.src = portrait;
+      } else {
+        ctx.font = "180px serif"; ctx.textAlign = "center"; ctx.fillStyle = "#000";
+        ctx.fillText(CLASS_ICONS[c.className] || "🐉", W / 2, 300);
+        finish();
+      }
+    }
+    el("pictureBtn").addEventListener("click", function () {
+      const c = heroes.find(function (h) { return h.id === Number(el("heroPick").value); });
+      if (!c) return;
+      drawCardPicture(c, function (canvas) {
+        const link = document.createElement("a");
+        link.download = "hero-card-" + (String(c.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "hero") + ".png";
+        link.href = canvas.toDataURL("image/png");
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
     show();
   </script>
   <script src="pwa.js"></script>

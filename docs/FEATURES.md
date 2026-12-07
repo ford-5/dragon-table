@@ -373,3 +373,7 @@ A 🐾 Pet panel on the character sheet: 13 small animals from the SRD (cat, dog
 
 ## NPC cards (2026-12-07, `npcs.html`)
 Cards for the people the heroes meet: face (emoji), name, job, how they talk, what they want, a secret and the GM's notes. 🎲 makes a random one (10 jobs, each with its own faces and wishes; villains get villain names), any field can be typed. Saved in localStorage `gmNpcs` (cleaned with `cleanNpc`, max 100), edit/delete, printable with an option to hide the secrets. Linked from the Create hub.
+
+
+## Hero card as a picture (2026-12-07, `herocard.html` `drawCardPicture`)
+📷 Save as picture draws the chosen hero's card on a 630 × 880 canvas (outfit or class color, portrait or class icon, HP/AC/speed, ability modifiers, best attack, best skill, special item, pet, party banner) and downloads it as a PNG to post or send.

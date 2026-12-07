@@ -369,3 +369,7 @@ Three mini-games for a chosen hero: 💪 arm wrestling (best of three opposed At
 
 ## Hero pets (2026-12-06, `rules.js` `HERO_PETS`, `heroPet`)
 A 🐾 Pet panel on the character sheet: 13 small animals from the SRD (cat, dog/Mastiff, owl, hawk, bat, weasel, rat, frog, lizard, crab, badger, pony, little dragon/Pseudodragon) with their SRD AC, HP and speed and a fun trick line in our own words; name it and save (`character.pet = { kind, name }`). Shown as a little card on the sheet and as a line on the hero card. Story only: pets don't fight.
+
+
+## NPC cards (2026-12-07, `npcs.html`)
+Cards for the people the heroes meet: face (emoji), name, job, how they talk, what they want, a secret and the GM's notes. 🎲 makes a random one (10 jobs, each with its own faces and wishes; villains get villain names), any field can be typed. Saved in localStorage `gmNpcs` (cleaned with `cleanNpc`, max 100), edit/delete, printable with an option to hide the secrets. Linked from the Create hub.

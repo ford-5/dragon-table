@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NPC Cards</title>
+  <meta name="description" content="Make cards for the people your heroes meet: a face, a name, how they talk, what they want and a secret. Random or your own, saved and printable.">
+  <link rel="stylesheet" href="style.css">
+  <!-- App icon, colors, and the file that makes Dragon Table installable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+</head>
+<body>
+  <nav class="top-nav no-print">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+
+  <div class="no-print">
+    <h1>🧑‍🌾 NPC Cards</h1>
+    <p class="lead">The people your heroes meet: innkeepers, guards, wizards, villains. Each card tells you how to play them at the table.</p>
+
+    <div class="panel">
+      <div class="roll-row">
+        <button id="randomBtn">🎲 Make a random NPC</button>
+        <select id="roleHint" aria-label="What kind of NPC">
+          <option value="">Any kind</option>
+        </select>
+      </div>
+      <div class="npc-form">
+        <label class="sheet-field">Face <select id="npcFace"></select></label>
+        <label class="sheet-field">Name <input type="text" id="npcName" maxlength="40"></label>
+        <label class="sheet-field">Job <input type="text" id="npcRole" maxlength="40"></label>
+        <label class="sheet-field">How they talk <input type="text" id="npcVoice" maxlength="80"></label>
+        <label class="sheet-field">What they want <input type="text" id="npcWant" maxlength="100"></label>
+        <label class="sheet-field">Their secret 🤫 <input type="text" id="npcSecret" maxlength="100"></label>
+        <label class="sheet-field">Your notes <input type="text" id="npcNotes" maxlength="140" placeholder="e.g. met in session 2, likes the rogue"></label>
+      </div>
+      <div class="roll-row">
+        <button id="saveBtn">💾 Save this NPC</button>
+        <button id="printBtn" class="small-button">🖨️ Print my NPC cards</button>
+        <label class="hint"><input type="checkbox" id="hideSecrets"> Hide secrets when printing (to show players)</label>
+      </div>
+      <p id="saveNote" class="hint"></p>
+    </div>
+  </div>
+
+  <h2 class="no-print">📇 My NPCs <span id="npcCount" class="hint"></span></h2>
+  <div id="npcCards" class="npc-cards"></div>
+
+  <p class="no-print"><a href="create.html" class="back-link">← Create</a></p>
+
+  <script src="dice.js"></script>
+  <script src="rules.js"></script>
+  <script>
+    const el = function (id) { return document.getElementById(id); };
+    const pick = function (list) { return list[rollOneDie(list.length) - 1]; };
+
+    // Ideas to mix (all our own words)
+    const NPC_FACES = ["🧔", "👩", "👨‍🦳", "👵", "🧑‍🦰", "👱‍♀️", "🧕", "👴", "🧒", "🧝", "🧙", "🧛", "🧌", "🤴", "👸", "🥷", "👷", "🧑‍🍳", "💂", "🦹"];
+    const NPC_ROLES = {
+      "Innkeeper":  { faces: ["🧔", "👩", "🧑‍🍳"], wants: ["to get the rats out of the cellar", "a famous adventurer to stay the night", "the missing barrel of cider found"] },
+      "Guard":      { faces: ["💂", "👷", "🧔"], wants: ["a quiet night with no trouble", "to catch the thief everyone talks about", "to be promoted to captain"] },
+      "Merchant":   { faces: ["👨‍🦳", "👱‍♀️", "🧕"], wants: ["a safe road to the next town", "to sell one very strange item", "to find out who's copying their goods"] },
+      "Wizard":     { faces: ["🧙", "👴", "👵"], wants: ["a rare ingredient from a dangerous place", "their runaway spellbook back", "someone to test a new (safe-ish) spell on"] },
+      "Farmer":     { faces: ["🧑‍🦰", "👨‍🦳", "👩"], wants: ["the thing eating the crops stopped", "their lost goat found", "help before the big storm"] },
+      "Noble":      { faces: ["🤴", "👸", "🧝"], wants: ["the family ring returned", "a brave escort to a party", "to look important in front of the king"] },
+      "Child":      { faces: ["🧒"], wants: ["to become an adventurer", "their pet back from the woods", "someone to believe their story about the monster"] },
+      "Villain":    { faces: ["🦹", "🧛", "🥷", "🧌"], wants: ["the town's old treasure", "revenge on the heroes' mentor", "to rule the valley from the black tower"] },
+      "Priest":     { faces: ["👴", "🧕", "👵"], wants: ["the stolen holy relic back", "the sick villagers healed", "to stop the strange whispers in the crypt"] },
+      "Blacksmith": { faces: ["👷", "🧔", "👩"], wants: ["star-metal to forge a legendary blade", "a new apprentice who doesn't drop things", "to win the town's sword contest"] }
+    };
+    const NPC_VOICES = ["talks very fast and never finishes sentences", "whispers everything like a secret", "laughs at their own jokes", "speaks slowly and wisely", "says 'indeed' far too often",
+      "rhymes by accident", "is grumpy but kind underneath", "asks lots of nosy questions", "talks about their cat all the time", "sings little bits of songs",
+      "is very polite and bows a lot", "shouts because they're a bit deaf", "uses big fancy words (often wrongly)", "is nervous and looks over their shoulder"];
+    const NPC_SECRETS = ["is secretly a retired adventurer", "owes money to a goblin gang", "is a dragon in disguise (a small one)", "is spying for the villain", "found a treasure map and hid it",
+      "is afraid of chickens", "is the long-lost cousin of the mayor", "can't read but pretends to", "has a ghost living in their house", "knows a secret tunnel out of town",
+      "is the one who stole the thing everyone is looking for", "can talk to animals", "is under a curse that turns them into a frog at night"];
+    const FIRST = ["Ari", "Bel", "Cor", "Dag", "El", "Fen", "Gar", "Hal", "Isa", "Jor", "Kel", "Lia", "Mar", "Nor", "Ola", "Pip", "Quin", "Ros", "Sel", "Tam", "Ulf", "Vera", "Wen", "Yara", "Zed", "Bryn", "Cass", "Mira", "Tobin"];
+    const END = ["a", "an", "en", "ia", "ic", "in", "o", "or", "ra", "wyn", "ric", "ella", "ius", "", ""];
+    const FAMILY = ["Ashdown", "Brightwater", "Copperkettle", "Dunmore", "Emberfield", "Fairweather", "Greenhill", "Hollowell", "Ironwood", "Lightfoot", "Mossbank", "Oakheart", "Quickstep", "Stonebrook", "Thistle"];
+    const VILLAIN = ["Malgath", "Vorion", "Zarax", "Grimeth", "Morus", "Skarzul", "Vexrak", "Noxiss", "Drakomir"];
+
+    function randomNpc(roleWanted) {
+      const role = roleWanted && NPC_ROLES[roleWanted] ? roleWanted : pick(Object.keys(NPC_ROLES));
+      const info = NPC_ROLES[role];
+      const name = role === "Villain" ? pick(VILLAIN) + " " + pick(["the Cruel", "the Hollow", "Shadowhand", "the Whisperer"]) : pick(FIRST) + pick(END) + " " + pick(FAMILY);
+      return { face: pick(info.faces), name: name, role: role, voice: pick(NPC_VOICES), want: pick(info.wants), secret: pick(NPC_SECRETS), notes: "" };
+    }
+
+    // Saved NPCs: localStorage gmNpcs (everything checked as plain text when loaded)
+    function cleanNpc(n) {
+      if (!n || typeof n !== "object") return null;
+      const text = function (v, max) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max); };
+      const out = { id: text(n.id, 40) || ("n" + Date.now().toString(36) + rollOneDie(9999)), face: NPC_FACES.includes(n.face) ? n.face : "🧑",
+                    name: text(n.name, 40), role: text(n.role, 40), voice: text(n.voice, 80), want: text(n.want, 100), secret: text(n.secret, 100), notes: text(n.notes, 140) };
+      return out.name ? out : null;
+    }
+    function loadNpcs() {
+      try { const list = JSON.parse(localStorage.getItem("gmNpcs") || "[]"); return Array.isArray(list) ? list.map(cleanNpc).filter(Boolean).slice(0, 100) : []; }
+      catch (error) { return []; }
+    }
+    function saveNpcs(list) {
+      try { localStorage.setItem("gmNpcs", JSON.stringify(list.slice(0, 100))); return true; } catch (error) { return false; }
+    }
+
+    const FIELDS = { face: "npcFace", name: "npcName", role: "npcRole", voice: "npcVoice", want: "npcWant", secret: "npcSecret", notes: "npcNotes" };
+    let editingId = null;
+    function fillForm(n) { for (const key in FIELDS) el(FIELDS[key]).value = n[key] || ""; }
+    function readForm() { const n = {}; for (const key in FIELDS) n[key] = el(FIELDS[key]).value; n.id = editingId; return cleanNpc(n); }
+
+    function drawCards() {
+      const box = el("npcCards");
+      box.textContent = "";
+      const list = loadNpcs();
+      el("npcCount").textContent = list.length ? "(" + list.length + ")" : "";
+      if (!list.length) { const p = document.createElement("p"); p.className = "hint no-print"; p.textContent = "No NPCs saved yet. Press 🎲 to make one, then 💾 Save."; box.append(p); return; }
+      for (const n of list) {
+        const card = document.createElement("article");
+        card.className = "npc-card";
+        const add = function (tag, text, cls) { const node = document.createElement(tag); node.textContent = text; if (cls) node.className = cls; card.append(node); return node; };
+        add("div", n.face, "npc-face");
+        add("strong", n.name, "npc-name");
+        if (n.role) add("div", n.role, "npc-role");
+        if (n.voice) add("p", "🗣️ " + n.voice);
+        if (n.want) add("p", "🎯 Wants " + n.want);
+        if (n.secret) add("p", "🤫 " + n.secret, "npc-secret");
+        if (n.notes) add("p", "📝 " + n.notes, "hint");
+        const row = document.createElement("div");
+        row.className = "roll-row no-print";
+        const edit = document.createElement("button"); edit.className = "small-button"; edit.textContent = "✏️ Edit";
+        edit.addEventListener("click", function () { editingId = n.id; fillForm(n); el("saveNote").textContent = "Editing " + n.name + ". Press 💾 to save the changes."; window.scrollTo({ top: 0, behavior: "smooth" }); });
+        const del = document.createElement("button"); del.className = "small-button"; del.textContent = "🗑️";
+        del.title = "Delete this NPC";
+        del.addEventListener("click", function () {
+          if (!confirm("Delete " + n.name + "?")) return;
+          saveNpcs(loadNpcs().filter(function (x) { return x.id !== n.id; }));
+          drawCards();
+        });
+        row.append(edit, del);
+        card.append(row);
+        box.append(card);
+      }
+    }
+
+    for (const f of NPC_FACES) el("npcFace").append(new Option(f, f));
+    for (const r of Object.keys(NPC_ROLES)) el("roleHint").append(new Option(r, r));
+    el("randomBtn").addEventListener("click", function () { editingId = null; fillForm(randomNpc(el("roleHint").value)); el("saveNote").textContent = ""; });
+    el("saveBtn").addEventListener("click", function () {
+      const n = readForm();
+      if (!n) { el("saveNote").textContent = "Give your NPC a name first (or press 🎲)."; return; }
+      const list = loadNpcs();
+      const at = list.findIndex(function (x) { return x.id === n.id; });
+      if (at >= 0) list[at] = n; else list.unshift(n);
+      el("saveNote").textContent = saveNpcs(list) ? "💾 Saved " + n.name + "!" : "⚠️ This browser won't let the page save.";
+      editingId = n.id;
+      drawCards();
+    });
+    el("printBtn").addEventListener("click", function () {
+      document.body.classList.toggle("hide-secrets", el("hideSecrets").checked);
+      window.print();
+    });
+    fillForm(randomNpc(""));
+    drawCards();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

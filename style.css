@@ -4428,3 +4428,19 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 .pet-card { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; padding: 10px 12px; margin-bottom: 10px;
   border: 2px solid #c9a227; border-radius: 14px; background: rgba(232, 200, 106, 0.08); }
 .pet-card .pet-icon { grid-row: span 3; font-size: 44px; }
+
+/* 🧑‍🌾 NPC cards (npcs.html) */
+.npc-form { display: grid; gap: 6px 12px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); margin: 10px 0; }
+.npc-form input, .npc-form select { width: 100%; box-sizing: border-box; }
+.npc-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.npc-card { border: 2px solid #c9a227; border-radius: 14px; padding: 12px; background: rgba(232, 200, 106, 0.07); break-inside: avoid; }
+.npc-card p { margin: 4px 0; }
+.npc-face { font-size: 44px; float: right; }
+.npc-name { font-size: 1.15rem; display: block; }
+.npc-role { opacity: 0.8; font-style: italic; margin-bottom: 4px; }
+.npc-secret { color: #f0b0b0; }
+@media print {
+  .npc-card { color: #000; background: #fff; border-color: #888; }
+  .npc-secret { color: #700; }
+  body.hide-secrets .npc-secret { display: none; }
+}

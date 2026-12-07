@@ -412,6 +412,12 @@
       <p class="hint">Just for fun and for the story: your pet is shown on your hero card. (It doesn't fight in battles.)</p>
     </div>
 
+    <!-- 📔 DIARY: written by the hero after Solo fights (solo.html writeDiary) -->
+    <div class="panel">
+      <h2>📔 Diary</h2>
+      <div id="diaryList" class="diary-list"></div>
+    </div>
+
     <!-- 📜 BACKSTORY: five quick questions write a short story of where the hero comes from -->
     <div class="panel">
       <h2>📜 Backstory</h2>
@@ -1413,6 +1419,7 @@
       showBackstory(c);
       showOutfit(c);
       showPet(c);
+      showDiary(c);
       document.getElementById("miniLink").href = "mini.html?hero=" + c.id;
       document.getElementById("cardLink").href = "herocard.html?hero=" + c.id;
       document.getElementById("printLink").href = "sheet.html?hero=" + c.id;
@@ -2022,6 +2029,26 @@
     ];
     function fillBackstory(text, c) {
       return text.replace(/\{name\}/g, c.name).replace(/\{kind\}/g, String(c.species || "").toLowerCase()).replace(/\{cls\}/g, String(c.className || "").toLowerCase());
+    }
+    function showDiary(c) {
+      const box = document.getElementById("diaryList");
+      box.textContent = "";
+      const diary = Array.isArray(c.diary) ? c.diary.slice(0, 10) : [];
+      if (!diary.length) {
+        const p = document.createElement("p");
+        p.className = "hint";
+        p.textContent = c.name + " hasn't written anything yet. After a fight in Solo Adventures, they write a diary entry here.";
+        box.append(p);
+        return;
+      }
+      for (const entry of diary) {
+        const p = document.createElement("p");
+        p.className = "diary-entry";
+        const date = document.createElement("b");
+        date.textContent = String(entry && entry.date || "").slice(0, 20) + " ";
+        p.append(date, String(entry && entry.text || "").slice(0, 400));   // plain text, never HTML
+        box.append(p);
+      }
     }
     function showPet(c) {
       const kind = document.getElementById("petKind");

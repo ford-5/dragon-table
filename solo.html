@@ -699,6 +699,40 @@
       if (!reel.length) reel.push("A steady, careful fight. No big moments this time.");
       log("🎬 Highlight reel (" + Math.max(1, game.round || 1) + " round" + ((game.round || 1) > 1 ? "s" : "") + "):");
       for (const line of reel) log("   " + line);
+      writeDiary(won, damageOf(biggest), crits.length);
+    }
+
+    // 📔 HERO DIARY: after every fight (not practice) the hero writes a short entry in their own
+    // words, kept on the real sheet (character.diary, newest first, up to 30) and shown on the sheet.
+    function writeDiary(won, biggest, crits) {
+      if (game.practice) return;
+      const pickOne = function (list) { return list[rollOneDie(list.length) - 1]; };
+      const counts = {};
+      for (const m of game.monsters) counts[m.monster.n] = (counts[m.monster.n] || 0) + 1;
+      const plural = function (n) { return /[^aeiou]y$/i.test(n) ? n.slice(0, -1) + "ies" : /(s|x|ch|sh)$/i.test(n) ? n + "es" : n + "s"; };
+      const foes = Object.keys(counts).map(function (n) { return counts[n] > 1 ? counts[n] + " " + plural(n) : (/^[aeiou]/i.test(n) ? "an " : "a ") + n; });
+      const foeText = foes.length > 1 ? foes.slice(0, -1).join(", ") + " and " + foes[foes.length - 1] : (foes[0] || "a monster");
+      const place = String(game.name || "a dungeon").replace(/^[^A-Za-z]+/, "").split(":")[0].trim();
+      const hero = game.hero;
+      let text;
+      if (won) {
+        text = pickOne(["Dear diary!", "What a day!", "I have to write this down.", "Guess what, diary?"]) + " In " + place + "," + " I beat " + foeText + "." +
+          (biggest ? " My best hit did " + biggest + " damage!" : "") +
+          (crits ? " I even landed " + (crits > 1 ? crits + " critical hits" : "a critical hit") + "!" : "") +
+          (game.lowestHp > 0 && game.lowestHp <= hero.maxHp / 4 ? " I nearly fell (only " + game.lowestHp + " HP left!), but I made it." : "") +
+          (game.lowestHp === hero.maxHp ? " Not a single scratch on me!" : "") + " " +
+          pickOne(["I'm getting stronger every day.", "Time for a big dinner.", "I can't wait for the next adventure.", "My feet hurt, but it was worth it."]);
+      } else {
+        text = pickOne(["Dear diary, today was hard.", "Not my best day.", "Ouch."]) + " In " + place + ", " + foeText + " beat me." +
+          (biggest ? " At least I hit for " + biggest + " damage once." : "") + " " +
+          pickOne(["I'll train harder and come back.", "Next time I'll be ready.", "I need a long rest and a hot bath."]);
+      }
+      changeRealHero(function (c) {
+        const diary = Array.isArray(c.diary) ? c.diary : [];
+        diary.unshift({ date: new Date().toLocaleDateString(), text: text.slice(0, 400) });
+        c.diary = diary.slice(0, 30);
+      });
+      log("📔 " + hero.name + " wrote in their diary: \"" + text + "\"");
     }
 
     function applyChanges(result) {

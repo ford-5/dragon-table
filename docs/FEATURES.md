@@ -377,3 +377,7 @@ Cards for the people the heroes meet: face (emoji), name, job, how they talk, wh
 
 ## Hero card as a picture (2026-12-07, `herocard.html` `drawCardPicture`)
 📷 Save as picture draws the chosen hero's card on a 630 × 880 canvas (outfit or class color, portrait or class icon, HP/AC/speed, ability modifiers, best attack, best skill, special item, pet, party banner) and downloads it as a PNG to post or send.
+
+
+## Hero diary (2026-12-07, `solo.html` `writeDiary`, `character.html` `showDiary`)
+After every Solo fight (not practice), the hero writes a short first-person entry built from the fight: where, which monsters (plurals and a/an handled), the biggest hit, critical hits, a close call or a flawless win, or a defeat. Saved on the real sheet as `character.diary` (newest first, up to 30) and shown in a 📔 Diary panel on the character sheet (last 10, plain text).

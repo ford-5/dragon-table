@@ -4444,3 +4444,7 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
   .npc-secret { color: #700; }
   body.hide-secrets .npc-secret { display: none; }
 }
+
+/* 📔 Hero diary (character.html) */
+.diary-entry { font-family: Georgia, serif; font-style: italic; margin: 6px 0; padding: 8px 12px; border-left: 3px solid #c9a227; background: rgba(232, 200, 106, 0.06); }
+.diary-entry b { font-style: normal; opacity: 0.75; }

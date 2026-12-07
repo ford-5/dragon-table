@@ -108,6 +108,8 @@
       if (skills[0]) add(card, "p", "hc-line", "⭐ Best at " + skills[0].name + " " + formatBonus(skills[0].bonus));
       const items = getSpecialItems(c);
       if (items[0]) add(card, "p", "hc-line hc-item", "✨ " + items[0].name + (items.length > 1 ? " +" + (items.length - 1) + " more" : ""));
+      const pet = heroPet(c);
+      if (pet) add(card, "p", "hc-line", pet.icon + " " + pet.name + " the " + (pet.key === "dragon" ? "little dragon" : pet.srd.toLowerCase()));
       add(card, "p", "hc-foot", (partyBanner.name ? partyBanner.flag + " " + partyBanner.name + " · " : "") + "🐉 Dragon Table");
       return card;
     }

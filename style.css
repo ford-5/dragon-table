@@ -4423,3 +4423,8 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 .dart-zone { position: absolute; top: 0; bottom: 0; background: rgba(120, 200, 120, 0.45); }
 .dart-bull { position: absolute; left: calc(50% - 2%); width: 4%; top: 0; bottom: 0; background: #d9534f; }
 .dart-marker { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 6px #fff; left: 0; }
+
+/* 🐾 Hero pets (character.html) */
+.pet-card { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; padding: 10px 12px; margin-bottom: 10px;
+  border: 2px solid #c9a227; border-radius: 14px; background: rgba(232, 200, 106, 0.08); }
+.pet-card .pet-icon { grid-row: span 3; font-size: 44px; }

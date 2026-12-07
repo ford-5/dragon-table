@@ -400,6 +400,18 @@
       <div id="outfitColors" class="outfit-colors" role="radiogroup" aria-label="Outfit color"></div>
     </div>
 
+    <!-- 🐾 PET: a small animal friend from the free rules, with its own little card -->
+    <div class="panel">
+      <h2>🐾 Pet</h2>
+      <div id="petCard" class="pet-card hidden"></div>
+      <div class="roll-row">
+        <select id="petKind" aria-label="Kind of pet"></select>
+        <input type="text" id="petName" maxlength="30" placeholder="Pet's name (e.g. Whiskers)" aria-label="Pet's name">
+        <button class="small-button" id="petSave">🐾 Save pet</button>
+      </div>
+      <p class="hint">Just for fun and for the story: your pet is shown on your hero card. (It doesn't fight in battles.)</p>
+    </div>
+
     <!-- 📜 BACKSTORY: five quick questions write a short story of where the hero comes from -->
     <div class="panel">
       <h2>📜 Backstory</h2>
@@ -1400,6 +1412,7 @@
       document.getElementById("sheetInventory").value = c.inventory || "";
       showBackstory(c);
       showOutfit(c);
+      showPet(c);
       document.getElementById("miniLink").href = "mini.html?hero=" + c.id;
       document.getElementById("cardLink").href = "herocard.html?hero=" + c.id;
       document.getElementById("printLink").href = "sheet.html?hero=" + c.id;
@@ -2010,6 +2023,35 @@
     function fillBackstory(text, c) {
       return text.replace(/\{name\}/g, c.name).replace(/\{kind\}/g, String(c.species || "").toLowerCase()).replace(/\{cls\}/g, String(c.className || "").toLowerCase());
     }
+    function showPet(c) {
+      const kind = document.getElementById("petKind");
+      if (!kind.options.length) {
+        kind.append(new Option("No pet", ""));
+        for (const p of HERO_PETS) kind.append(new Option(p.icon + " " + (p.key === "dragon" ? "Little dragon (Pseudodragon)" : p.srd === "Mastiff" ? "Dog (Mastiff)" : p.srd), p.key));
+      }
+      const pet = heroPet(c);
+      kind.value = pet ? pet.key : "";
+      document.getElementById("petName").value = pet ? pet.name : "";
+      const card = document.getElementById("petCard");
+      card.textContent = "";
+      card.classList.toggle("hidden", !pet);
+      if (!pet) return;
+      const add = function (tag, text, cls) { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; card.append(n); return n; };
+      add("div", pet.icon, "pet-icon");
+      add("strong", pet.name + " the " + (pet.key === "dragon" ? "little dragon" : pet.srd.toLowerCase()));
+      add("div", "🛡️ AC " + pet.ac + " · ❤️ " + pet.hp + " HP · 🏃 " + pet.speed, "hint");
+      add("div", "✨ " + pet.trick);
+    }
+    document.getElementById("petSave").addEventListener("click", function () {
+      const c = currentCharacter;
+      if (!c) return;
+      const kind = document.getElementById("petKind").value;
+      if (!kind) delete c.pet;
+      else c.pet = { kind: kind, name: document.getElementById("petName").value.trim().slice(0, 30) };
+      persist();
+      showPet(c);
+      showToast(kind ? "🐾 " + heroPet(c).name + " joins " + c.name + "!" : "🐾 " + c.name + " has no pet now.");
+    });
     function showOutfit(c) {
       const box = document.getElementById("outfitColors");
       box.textContent = "";

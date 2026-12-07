@@ -365,3 +365,7 @@ When a Solo fight ends (won or lost, also Tower and daily challenge), the log ge
 
 ## The Tavern (2026-12-06, `tavern.html`)
 Three mini-games for a chosen hero: 💪 arm wrestling (best of three opposed Athletics checks vs Big Bruna, +5), 🎲 dragon dice (3d6 vs Old Tam, one reroll, three of a kind beats all), 🎯 darts (stop a moving marker; Dexterity widens the good zone; 3 throws, more than 20 wins). Optional 1 gp bet on the real sheet (never below 0). Linked from the top of Solo Adventures.
+
+
+## Hero pets (2026-12-06, `rules.js` `HERO_PETS`, `heroPet`)
+A 🐾 Pet panel on the character sheet: 13 small animals from the SRD (cat, dog/Mastiff, owl, hawk, bat, weasel, rat, frog, lizard, crab, badger, pony, little dragon/Pseudodragon) with their SRD AC, HP and speed and a fun trick line in our own words; name it and save (`character.pet = { kind, name }`). Shown as a little card on the sheet and as a line on the hero card. Story only: pets don't fight.

@@ -2604,6 +2604,31 @@ function saveCharacters(characters) {
 // A hero's picture (character.portrait): a small JPEG made on the character page, kept as a
 // "data:" address (the picture itself, written as text). Only that exact shape is accepted,
 // so nothing else can sneak into a page or a style.
+// 🐾 Hero pets: small animals from the SRD 5.2.1 (their AC, HP and speed come from its stat blocks).
+// The "trick" lines are our own words. character.pet = { kind, name }.
+const HERO_PETS = [
+  { key: "cat",     icon: "🐱", srd: "Cat",          ac: 12, hp: 2,  speed: "40 ft., climb 40 ft.", trick: "Sneaks into tiny places and always lands on its feet." },
+  { key: "dog",     icon: "🐶", srd: "Mastiff",      ac: 12, hp: 5,  speed: "40 ft.",               trick: "Sniffs out hidden things and barks at danger." },
+  { key: "owl",     icon: "🦉", srd: "Owl",          ac: 11, hp: 1,  speed: "5 ft., fly 60 ft.",    trick: "Sees in the dark and flies without a sound." },
+  { key: "hawk",    icon: "🦅", srd: "Hawk",         ac: 13, hp: 1,  speed: "10 ft., fly 60 ft.",   trick: "Spots things far away from high in the sky." },
+  { key: "bat",     icon: "🦇", srd: "Bat",          ac: 12, hp: 1,  speed: "5 ft., fly 30 ft.",    trick: "Finds its way in total darkness by listening." },
+  { key: "weasel",  icon: "🦦", srd: "Weasel",       ac: 13, hp: 1,  speed: "30 ft., climb 30 ft.", trick: "Quick, sneaky and very good at stealing snacks." },
+  { key: "rat",     icon: "🐀", srd: "Rat",          ac: 10, hp: 1,  speed: "20 ft., climb 20 ft.", trick: "Squeezes through any crack and smells everything." },
+  { key: "frog",    icon: "🐸", srd: "Frog",         ac: 11, hp: 1,  speed: "20 ft., swim 20 ft.",  trick: "Hops far and breathes underwater." },
+  { key: "lizard",  icon: "🦎", srd: "Lizard",       ac: 10, hp: 2,  speed: "20 ft., climb 20 ft.", trick: "Climbs walls and loves sunny rocks." },
+  { key: "crab",    icon: "🦀", srd: "Crab",         ac: 11, hp: 3,  speed: "20 ft., swim 20 ft.",  trick: "Pinches anyone who bothers you." },
+  { key: "badger",  icon: "🦡", srd: "Badger",       ac: 11, hp: 5,  speed: "20 ft., burrow 5 ft.", trick: "Digs holes and is braver than it looks." },
+  { key: "pony",    icon: "🐴", srd: "Pony",         ac: 10, hp: 11, speed: "40 ft.",               trick: "Carries your heavy bags (and sometimes you)." },
+  { key: "dragon",  icon: "🐉", srd: "Pseudodragon", ac: 14, hp: 10, speed: "15 ft., fly 60 ft.",   trick: "A tiny dragon that can talk to you without words." }
+];
+function heroPet(character) {
+  const pet = character && character.pet;
+  if (!pet || typeof pet !== "object") return null;
+  const kind = HERO_PETS.find(function (p) { return p.key === pet.kind; });
+  if (!kind) return null;
+  return Object.assign({ name: String(pet.name || "").trim().slice(0, 30) || kind.srd }, kind);
+}
+
 // 🎨 Outfit colors: a hero's own color, used on their map token (Solo) and their hero card.
 // Only colors from this list are allowed (a shared sheet can't sneak in anything else).
 const HERO_COLORS = [

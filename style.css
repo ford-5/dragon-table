@@ -4403,3 +4403,11 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 .dice-toss.skin-ice { filter: hue-rotate(180deg) saturate(1.6); }
 .dice-toss.skin-lava { filter: saturate(3) hue-rotate(-20deg); }
 .dice-toss.skin-galaxy { filter: hue-rotate(250deg) saturate(2); }
+
+/* 🧠 Rules Quiz (quiz.html) */
+.quiz-answers { display: grid; gap: 8px; margin: 10px 0; }
+.quiz-answer { text-align: left; padding: 12px 14px; font-size: 1rem; }
+.quiz-answer.right { background: #2f7f3a; color: #fff; border-color: #7fd17f; }
+.quiz-answer.wrong { background: #8a2b2b; color: #fff; border-color: #e07070; }
+.quiz-explain { min-height: 1.4em; font-weight: bold; }
+.quiz-badge { font-size: 1.4rem; font-weight: bold; }

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rules Quiz</title>
+  <meta name="description" content="A quick fun quiz about the fifth-edition rules: conditions, spells, dice and turns. Earn bronze, silver and gold badges.">
+  <link rel="stylesheet" href="style.css">
+  <!-- App icon, colors, and the file that makes Dragon Table installable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+
+  <h1>🧠 Rules Quiz</h1>
+  <p class="lead">10 quick questions about the rules. Get 6 right for 🥉 bronze, 8 for 🥈 silver and all 10 for 🥇 gold!</p>
+
+  <div class="panel" id="startBox">
+    <p id="badgeLine" class="hint"></p>
+    <button id="startBtn">▶️ Start the quiz</button>
+  </div>
+
+  <div class="panel hidden" id="quizBox">
+    <p id="quizCount" class="hint"></p>
+    <h2 id="question"></h2>
+    <div id="answers" class="quiz-answers"></div>
+    <p id="explain" class="quiz-explain"></p>
+    <button id="nextBtn" class="hidden">Next ➡️</button>
+  </div>
+
+  <div class="panel hidden" id="doneBox">
+    <h2 id="scoreLine"></h2>
+    <p id="badgeWon" class="quiz-badge"></p>
+    <button id="againBtn">🔁 Play again (new questions)</button>
+  </div>
+
+  <p><a href="learn-play.html" class="back-link">← Learn to Play</a></p>
+
+  <footer class="site-footer">
+    <p>Based on the System Reference Document 5.2.1 by Wizards of the Coast LLC, licensed under CC-BY-4.0 (see the Home page for the full notice). The questions are written in our own words.</p>
+  </footer>
+
+  <script src="dice.js"></script>
+  <script src="rules.js"></script>
+  <script src="spells.js"></script>
+  <script>
+    const el = function (id) { return document.getElementById(id); };
+
+    // Questions written in our own words. answer = the right one; wrong = three others; why = a short explanation.
+    const QUIZ_FIXED = [
+      { q: "You roll with advantage. What do you do?", answer: "Roll two d20s and keep the higher one", wrong: ["Add +2 to the roll", "Roll three d20s and add them", "Roll one d20 twice and add both"], why: "Advantage: roll 2d20, keep the higher. Disadvantage: keep the lower." },
+      { q: "What does a natural 20 on an attack roll mean?", answer: "A critical hit: roll the damage dice twice", wrong: ["You win the fight straight away", "The target loses all its HP", "You get another turn"], why: "A natural 20 always hits, and you roll the attack's damage dice twice." },
+      { q: "An attack hits when the total is…", answer: "Equal to or higher than the target's Armor Class", wrong: ["Higher than 10", "Lower than the target's AC", "Exactly the target's HP"], why: "Meet or beat the Armor Class (AC) to hit." },
+      { q: "How many actions do you get on your turn?", answer: "One action (plus moving, and maybe a bonus action)", wrong: ["Three actions", "As many as you like", "None, only movement"], why: "Each turn: move, one action, and a bonus action if something gives you one." },
+      { q: "What's a 'saving throw'?", answer: "A d20 roll to resist something bad, like a spell or a trap", wrong: ["Saving your game", "A roll to heal", "Throwing an item to a friend"], why: "You roll a save (d20 + the ability's save bonus) to avoid or lessen a danger." },
+      { q: "Your hero drops to 0 HP. What happens?", answer: "They fall unconscious and make death saving throws", wrong: ["They die straight away", "Nothing, they keep fighting", "They lose a level"], why: "At 0 HP you're unconscious and roll death saves: 3 successes = stable, 3 failures = you die." },
+      { q: "What does a long rest do?", answer: "Gets back all your HP and spell slots (8 hours)", wrong: ["Nothing, it's just for fun", "Gives you a new level", "Lets you take two turns"], why: "A long rest is about 8 hours and brings you back to full strength." },
+      { q: "What is 'initiative'?", answer: "A roll that decides the order of turns in a fight", wrong: ["How brave your hero is", "Your hero's speed", "A kind of spell"], why: "At the start of a fight everyone rolls a d20 + Dexterity to set the turn order." },
+      { q: "Concentration means…", answer: "You can only keep one concentration spell going, and getting hurt may break it", wrong: ["You think really hard for +5", "You can cast two spells at once", "The spell lasts forever"], why: "Take damage while concentrating and you make a Constitution save to keep the spell." },
+      { q: "Which die do you roll for most checks, attacks and saves?", answer: "A d20", wrong: ["A d6", "A d12", "A d100"], why: "The d20 is the main die: d20 + bonus vs a number." },
+      { q: "A 'cantrip' is…", answer: "A level 0 spell you can cast as often as you like", wrong: ["A small dragon", "A spell that costs gold", "A magic sword"], why: "Cantrips don't use spell slots." },
+      { q: "What does 'proficiency bonus' do?", answer: "Adds to rolls for things your hero is trained in", wrong: ["Gives extra HP each turn", "Lets you fly", "Makes monsters weaker"], why: "It's +2 at level 1 and grows as you level up." },
+      { q: "An ability score of 10 gives a modifier of…", answer: "+0", wrong: ["+10", "+5", "-1"], why: "Modifier = (score - 10) ÷ 2, rounded down. 10 → +0, 14 → +2, 8 → -1." },
+      { q: "What's an 'opportunity attack'?", answer: "A quick attack when an enemy walks out of your reach", wrong: ["An attack on your birthday", "Attacking twice in a row", "Throwing your weapon"], why: "It uses your reaction when a creature you can see leaves your reach." },
+      { q: "Moving through difficult terrain (like thick bushes) costs…", answer: "Double: every foot costs 2 feet of speed", wrong: ["Nothing extra", "All your speed", "Half as much"], why: "Difficult terrain doubles the cost of moving." }
+    ];
+
+    function shuffle(list) {
+      const out = list.slice();
+      for (let i = out.length - 1; i > 0; i--) { const j = rollOneDie(i + 1) - 1; const t = out[i]; out[i] = out[j]; out[j] = t; }
+      return out;
+    }
+    function pickOthers(all, right, count) { return shuffle(all.filter(function (x) { return x !== right; })).slice(0, count); }
+
+    // Questions made from the rules data (rules.js, spells.js), so they change every game
+    function conditionQuestion() {
+      const c = CONDITIONS[rollOneDie(CONDITIONS.length) - 1];
+      const names = CONDITIONS.map(function (x) { return x.name; });
+      return { q: "Which condition is this? \"" + c.text + "\"", answer: c.name, wrong: pickOthers(names, c.name, 3), why: c.name + ": " + c.text };
+    }
+    const WELL_KNOWN_SPELLS = ["Fire Bolt", "Magic Missile", "Cure Wounds", "Fireball", "Shield", "Healing Word", "Mage Hand", "Light", "Sleep",
+                               "Lightning Bolt", "Fly", "Invisibility", "Misty Step", "Thunderwave", "Bless", "Sacred Flame", "Eldritch Blast", "Counterspell"];
+    function spellQuestion() {
+      const known = SPELLS.filter(function (s) { return WELL_KNOWN_SPELLS.includes(s.n); });
+      const s = known[rollOneDie(known.length) - 1];
+      const label = function (n) { return n === 0 ? "A cantrip (level 0)" : "Level " + n; };
+      const levels = [0, 1, 2, 3, 4, 5].map(label);
+      return { q: "What level is the spell " + s.n + "?", answer: label(s.level), wrong: pickOthers(levels, label(s.level), 3),
+               why: s.n + " is " + (s.level === 0 ? "a cantrip" : "a level " + s.level + " spell") + " (" + s.school + ")." };
+    }
+
+    let questions = [], at = 0, score = 0;
+    function newQuiz() {
+      const fixed = shuffle(QUIZ_FIXED).slice(0, 6);
+      const made = [];   // 2 condition and 2 spell questions, never the same one twice
+      for (const maker of [conditionQuestion, conditionQuestion, spellQuestion, spellQuestion]) {
+        let item = maker();
+        for (let tries = 0; tries < 20 && made.some(function (m) { return m.q === item.q; }); tries++) item = maker();
+        made.push(item);
+      }
+      questions = shuffle(fixed.concat(made));
+      at = 0; score = 0;
+      el("startBox").classList.add("hidden");
+      el("doneBox").classList.add("hidden");
+      el("quizBox").classList.remove("hidden");
+      showQuestion();
+    }
+    function showQuestion() {
+      const item = questions[at];
+      el("quizCount").textContent = "Question " + (at + 1) + " of " + questions.length + " · ⭐ " + score;
+      el("question").textContent = item.q;
+      el("explain").textContent = "";
+      el("nextBtn").classList.add("hidden");
+      const box = el("answers");
+      box.textContent = "";
+      for (const choice of shuffle([item.answer].concat(item.wrong))) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "quiz-answer";
+        b.textContent = choice;
+        b.addEventListener("click", function () { answer(b, choice === item.answer); });
+        box.append(b);
+      }
+    }
+    function answer(button, right) {
+      const item = questions[at];
+      for (const b of el("answers").children) {
+        b.disabled = true;
+        if (b.textContent === item.answer) b.classList.add("right");
+      }
+      if (right) score++; else button.classList.add("wrong");
+      el("explain").textContent = (right ? "✅ Yes! " : "❌ Not quite. ") + item.why;
+      el("quizCount").textContent = "Question " + (at + 1) + " of " + questions.length + " · ⭐ " + score;
+      el("nextBtn").textContent = at + 1 < questions.length ? "Next ➡️" : "See my score 🏁";
+      el("nextBtn").classList.remove("hidden");
+    }
+    function badgeFor(n) { return n >= 10 ? "🥇 Gold" : n >= 8 ? "🥈 Silver" : n >= 6 ? "🥉 Bronze" : ""; }
+    function loadQuizStats() {
+      try { const s = JSON.parse(localStorage.getItem("quizStats") || "{}"); return { best: Number(s.best) || 0, played: Number(s.played) || 0, golds: Number(s.golds) || 0 }; }
+      catch (error) { return { best: 0, played: 0, golds: 0 }; }
+    }
+    function finish() {
+      const stats = loadQuizStats();
+      const newBest = score > stats.best;
+      stats.best = Math.max(stats.best, score);
+      stats.played += 1;
+      if (score >= 10) stats.golds += 1;
+      try { localStorage.setItem("quizStats", JSON.stringify(stats)); } catch (error) { /* this visit only */ }
+      el("quizBox").classList.add("hidden");
+      el("doneBox").classList.remove("hidden");
+      el("scoreLine").textContent = "You got " + score + " out of " + questions.length + "!" + (newBest ? " 🎉 New best!" : "");
+      const badge = badgeFor(score);
+      el("badgeWon").textContent = badge ? badge + " badge!" + (score === 10 ? " A perfect score: you know the rules!" : "") : "Keep going: 6 right wins a 🥉 bronze badge. Every try has new questions.";
+      showBadgeLine();
+    }
+    function showBadgeLine() {
+      const stats = loadQuizStats();
+      el("badgeLine").textContent = stats.played ? "Your best: " + stats.best + "/10 " + (badgeFor(stats.best) || "") + " · played " + stats.played + "×" + (stats.golds ? " · 🥇 " + stats.golds + " gold" + (stats.golds > 1 ? "s" : "") : "") : "You haven't played yet. Good luck!";
+    }
+    el("startBtn").addEventListener("click", newQuiz);
+    el("againBtn").addEventListener("click", newQuiz);
+    el("nextBtn").addEventListener("click", function () { at++; if (at < questions.length) showQuestion(); else finish(); });
+    showBadgeLine();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

@@ -357,3 +357,7 @@ When a Solo fight ends (won or lost, also Tower and daily challenge), the log ge
 
 ## More Tower floor themes (2026-12-06, `solo.html` `TOWER_THEMES`)
 12 themes now (added 🌊 Flooded floor, 🐺 Wolf den, 🦇 Bat cave, 🐉 Dragon floor). If a theme has no monster of the right strength for the floor, `towerMonsters` now picks any monster that fits the level instead of a too-weak themed one.
+
+
+## Rules Quiz (2026-12-06, `quiz.html`)
+10 questions a round: 6 from `QUIZ_FIXED` (rules basics in our own words) and 4 made from the data (2 conditions from `CONDITIONS`, 2 spell levels from well-known SRD spells), never the same question twice. Right/wrong colors and a short explanation after each answer. 🥉 6+, 🥈 8+, 🥇 10/10; best score, games played and golds in localStorage `quizStats`. Linked from Learn to Play.

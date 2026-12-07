@@ -353,3 +353,7 @@ Classic, Gold, Ice, Lava and Galaxy looks for the big die and the tumbling die (
 
 ## Highlight reel (2026-12-06, `solo.html` `highlightReel`)
 When a Solo fight ends (won or lost, also Tower and daily challenge), the log gets a 🎬 Highlight reel from that fight's lines (`game.logCount` / `game.fightFrom`): the biggest hit, critical hits, natural 1s, a close call (hero at 25% HP or less, `game.lowestHp`) or a flawless win. Live games don't have it yet.
+
+
+## More Tower floor themes (2026-12-06, `solo.html` `TOWER_THEMES`)
+12 themes now (added 🌊 Flooded floor, 🐺 Wolf den, 🦇 Bat cave, 🐉 Dragon floor). If a theme has no monster of the right strength for the floor, `towerMonsters` now picks any monster that fits the level instead of a too-weak themed one.

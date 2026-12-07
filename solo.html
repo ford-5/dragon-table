@@ -1989,7 +1989,12 @@
       { name: "❄️ Ice floor",     ground: "stone", terrain: "water",  match: /cold|ice|frost|winter|white|yeti/i },
       { name: "👺 Goblin floor",  ground: "wood",  terrain: "crate",  match: /goblin|kobold|orc|gnoll|bugbear|hobgoblin/i },
       { name: "🧪 Ooze floor",    ground: "stone", terrain: "water",  match: /ooze|jelly|pudding|cube/i },
-      { name: "🗿 Stone floor",   ground: "stone", terrain: "rubble", match: /construct|golem|gargoyle|elemental/i }
+      { name: "🗿 Stone floor",   ground: "stone", terrain: "rubble", match: /construct|golem|gargoyle|elemental/i },
+      // (added in auto mode, 2026-12-06)
+      { name: "🌊 Flooded floor", ground: "stone", terrain: "water",  match: /shark|crocodile|octopus|sahuagin|merfolk|quipper|plesiosaurus|hunter shark|water|sea|reef/i },
+      { name: "🐺 Wolf den",      ground: "grass", terrain: "bush",   match: /wolf|worg|hyena|jackal|dire/i },
+      { name: "🦇 Bat cave",      ground: "stone", terrain: "rubble", match: /bat|stirge|darkmantle|piercer|grick/i },
+      { name: "🐉 Dragon floor",  ground: "stone", terrain: "rubble", match: /dragon|wyrmling|wyvern|drake|kobold/i }
     ];
     function towerTheme(floor) { return TOWER_THEMES[(floor - 1) % TOWER_THEMES.length]; }
 
@@ -2011,7 +2016,9 @@
         return [[pick.n, 1]];
       }
       const fits = fighters.filter(function (m) { return m.xp <= budget / 2 && m.xp >= budget / 5; });
-      const pool = fits.length ? fits : fighters.filter(function (m) { return m.xp <= budget; });
+      // No themed monster the right strength? Any monster that fits this level (so high floors stay hard)
+      const anyFits = all.filter(function (m) { return m.xp <= budget / 2 && m.xp >= budget / 5; });
+      const pool = fits.length ? fits : anyFits.length ? anyFits : fighters.filter(function (m) { return m.xp <= budget; });
       const pick = pool[rollOneDie(pool.length) - 1];
       return [[pick.n, Math.min(Math.max(Math.floor(budget / pick.xp), 1), 4)]];
     }

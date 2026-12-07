@@ -75,6 +75,15 @@
     </div>
     <p id="saveMapStatus" class="hint"></p>
     <div id="savedMapList" class="premade-list"></div>
+    <details class="map-share">
+      <summary>🔗 Share maps with a code</summary>
+      <p class="hint">Press 🔗 Code on a saved map to copy its code, then send it to a friend (a message, an email…). To add a friend's map, paste their code here:</p>
+      <div class="settings add-form">
+        <input id="mapCodeBox" type="text" placeholder="Paste a map code (starts with DTMAP1:)" aria-label="Map code">
+        <button class="small-button" id="mapCodeAdd">📥 Add this map</button>
+      </div>
+      <p id="mapCodeStatus" class="hint"></p>
+    </details>
   </div>
 
   <!-- ===== Adding things ===== -->
@@ -1384,11 +1393,78 @@
           storeSavedMaps(loadSavedMaps().filter(function (m) { return m.key !== entry.key; }));
           renderSavedMaps();
         });
-        buttons.append(load, remove);
+        const share = document.createElement("button");
+        share.className = "small-button";
+        share.textContent = "🔗 Code";
+        share.title = "Copy a code a friend can paste to get this map";
+        share.addEventListener("click", function () {
+          const code = mapShareCode(entry);
+          const done = function (ok) {
+            el("mapCodeStatus").textContent = ok ? "🔗 Copied the code for \"" + entry.name + "\". Paste it in a message to a friend." : "Copy this code: " + code;
+            el("mapCodeBox").value = ok ? "" : code;
+          };
+          card.closest("details") || (document.querySelector(".map-share").open = true);
+          if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); });
+          else done(false);
+        });
+        buttons.append(load, share, remove);
         card.append(title, info, buttons);
         box.append(card);
       }
     }
+
+    // 🔗 MAP SHARING CODES: a saved map packed into text ("DTMAP1:" + base64 of a small JSON).
+    // A code from someone else is untrusted, so it's checked square by square before it's saved.
+    function mapShareCode(entry) {
+      const m = entry.map;
+      const data = { n: entry.name, c: m.cols, r: m.rows, g: m.ground, ti: m.time, t: m.terrain || {}, l: m.light || {},
+                     f: Object.keys(m.fog || {}),
+                     k: (m.tokens || []).map(function (t) { return { s: t.side, n: t.name, l: t.label, z: t.size, x: t.x, y: t.y, h: t.maxHp }; }) };
+      return "DTMAP1:" + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    }
+    function readMapShareCode(code) {
+      try {
+        const text = String(code || "").trim();
+        if (!/^DTMAP1:[A-Za-z0-9+/=]+$/.test(text) || text.length > 200000) return null;
+        const d = JSON.parse(decodeURIComponent(escape(atob(text.slice(7)))));
+        const num = function (v, lo, hi, dflt) { const n = Math.round(Number(v)); return isFinite(n) ? Math.min(Math.max(n, lo), hi) : dflt; };
+        const words = function (v, max) { return String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, "").trim().slice(0, max); };
+        const cols = num(d.c, 8, 40, 0), rows = num(d.r, 8, 40, 0);
+        if (!cols || !rows) return null;
+        const square = function (key) { const m = /^(\d{1,2}),(\d{1,2})$/.exec(key); return m && Number(m[1]) < cols && Number(m[2]) < rows; };
+        const terrain = {}, light = {}, fog = {};
+        for (const key of Object.keys(d.t || {}).slice(0, 1700)) if (square(key) && TERRAIN_INFO[d.t[key]]) terrain[key] = d.t[key];
+        for (const key of Object.keys(d.l || {}).slice(0, 1700)) if (square(key) && ["dim", "dark", "black", "bright"].includes(d.l[key])) light[key] = d.l[key];
+        for (const key of (Array.isArray(d.f) ? d.f : []).slice(0, 1700)) if (square(key)) fog[key] = 1;
+        const tokens = [];
+        let id = 1;
+        for (const t of (Array.isArray(d.k) ? d.k : []).slice(0, 120)) {
+          if (!t || !["hero", "monster", "other"].includes(t.s)) continue;
+          const token = { id: id++, side: t.s, name: words(t.n, 40) || "?", label: words(t.l, 4) || "?", size: num(t.z, 1, 4, 1),
+                          x: num(t.x, 0, cols - 1, 0), y: num(t.y, 0, rows - 1, 0), status: "Unhurt", conditions: [] };
+          if (t.s === "hero") { token.maxHp = num(t.h, 1, 999, 10); token.hp = token.maxHp; }
+          tokens.push(token);
+        }
+        const fresh = Object.assign(newMap(), { cols: cols, rows: rows, ground: ["stone", "grass", "sand", "wood"].includes(d.g) ? d.g : "stone",
+          time: ["day", "dusk", "night"].includes(d.ti) ? d.ti : "day", terrain: terrain, light: light, fog: fog, tokens: tokens });
+        return { name: words(d.n, 40) || "A shared map", map: fresh };
+      } catch (error) {
+        return null;
+      }
+    }
+    el("mapCodeAdd").addEventListener("click", function () {
+      const found = readMapShareCode(el("mapCodeBox").value);
+      const status = el("mapCodeStatus");
+      if (!found) { status.textContent = "⚠️ That doesn't look like a map code. It should start with DTMAP1: (copy the whole thing)."; return; }
+      const list = loadSavedMaps();
+      if (list.length >= MAX_SAVED_MAPS) { status.textContent = "You have " + MAX_SAVED_MAPS + " saved maps. Delete one to make room."; return; }
+      let name = found.name, n = 2;
+      while (list.some(function (m) { return m.name.toLowerCase() === name.toLowerCase(); })) name = found.name.slice(0, 34) + " (" + (n++) + ")";
+      list.push({ key: "my-" + Date.now(), name: name, solo: true, savedAt: new Date().toISOString().slice(0, 10), map: found.map });
+      status.textContent = storeSavedMaps(list) ? "📥 Added \"" + name + "\" to your saved maps. Press 📂 Load to open it." : "⚠️ This browser wouldn't save it.";
+      el("mapCodeBox").value = "";
+      renderSavedMaps();
+    });
 
     el("saveMapBtn").addEventListener("click", saveCurrentMap);
     renderSavedMaps();

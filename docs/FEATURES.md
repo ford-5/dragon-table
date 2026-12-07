@@ -361,3 +361,7 @@ When a Solo fight ends (won or lost, also Tower and daily challenge), the log ge
 
 ## Rules Quiz (2026-12-06, `quiz.html`)
 10 questions a round: 6 from `QUIZ_FIXED` (rules basics in our own words) and 4 made from the data (2 conditions from `CONDITIONS`, 2 spell levels from well-known SRD spells), never the same question twice. Right/wrong colors and a short explanation after each answer. 🥉 6+, 🥈 8+, 🥇 10/10; best score, games played and golds in localStorage `quizStats`. Linked from Learn to Play.
+
+
+## The Tavern (2026-12-06, `tavern.html`)
+Three mini-games for a chosen hero: 💪 arm wrestling (best of three opposed Athletics checks vs Big Bruna, +5), 🎲 dragon dice (3d6 vs Old Tam, one reroll, three of a kind beats all), 🎯 darts (stop a moving marker; Dexterity widens the good zone; 3 throws, more than 20 wins). Optional 1 gp bet on the real sheet (never below 0). Linked from the top of Solo Adventures.

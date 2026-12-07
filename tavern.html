@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Tavern</title>
+  <meta name="description" content="Mini-games at the tavern between adventures: arm wrestling, dragon dice and darts with your hero. Play for fun or for a gold piece.">
+  <link rel="stylesheet" href="style.css">
+  <!-- App icon, colors, and the file that makes Dragon Table installable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+
+  <h1>🍺 The Tavern</h1>
+  <p class="lead">Rest your feet between adventures and try the tavern games. Your hero's real skills count!</p>
+
+  <div class="panel">
+    <label class="sheet-field">Who's playing? <select id="heroPick" aria-label="Hero"></select></label>
+    <label class="hint"><input type="checkbox" id="bet"> 🪙 Play for 1 gold piece (win: +1 gp, lose: −1 gp on your real sheet)</label>
+    <p id="purse" class="hint"></p>
+    <p id="noHeroes" class="hint hidden">You have no heroes yet. <a href="character.html">🧙 Make one first</a>.</p>
+  </div>
+
+  <div class="tavern-games">
+    <div class="panel tavern-game">
+      <h2>💪 Arm wrestling</h2>
+      <p class="hint">Best of three against Big Bruna (Athletics +5). Each round you both roll a d20 + Athletics.</p>
+      <button id="armBtn">💪 Grab her hand!</button>
+      <div id="armLog" class="tavern-log"></div>
+    </div>
+
+    <div class="panel tavern-game">
+      <h2>🎲 Dragon dice</h2>
+      <p class="hint">You and Old Tam each roll 3d6. You may reroll ONE die once. Highest total wins (three of a kind beats everything!).</p>
+      <button id="diceBtn">🎲 Roll 3 dice</button>
+      <div id="diceRow" class="tavern-dice"></div>
+      <div id="diceLog" class="tavern-log"></div>
+    </div>
+
+    <div class="panel tavern-game">
+      <h2>🎯 Darts</h2>
+      <p class="hint">Stop the moving dart as close to the bullseye as you can. 3 throws; beat 20 points to win. Good Dexterity makes the middle bigger.</p>
+      <div class="dart-board" id="dartBoard" aria-hidden="true">
+        <div class="dart-zone" id="dartZone"></div><div class="dart-bull"></div><div class="dart-marker" id="dartMarker"></div>
+      </div>
+      <button id="dartBtn">🎯 Throw!</button>
+      <div id="dartLog" class="tavern-log"></div>
+    </div>
+  </div>
+
+  <p><a href="solo.html" class="back-link">← Solo Adventures</a></p>
+
+  <footer class="site-footer">
+    <p>Based on the System Reference Document 5.2.1 by Wizards of the Coast LLC, licensed under CC-BY-4.0 (see the Home page for the full notice). The tavern games are our own.</p>
+  </footer>
+
+  <script src="dice.js"></script>
+  <script src="dicefx.js"></script>
+  <script src="rules.js"></script>
+  <script>
+    const el = function (id) { return document.getElementById(id); };
+    const heroes = loadCharacters();
+
+    function hero() { return loadCharacters().find(function (c) { return c.id === Number(el("heroPick").value); }) || null; }
+    function changeHero(change) {
+      const list = loadCharacters();
+      const c = list.find(function (h) { return h.id === Number(el("heroPick").value); });
+      if (!c) return;
+      change(c);
+      saveCharacters(list);
+    }
+    function showPurse() {
+      const c = hero();
+      el("purse").textContent = c ? "👛 " + c.name + " has " + formatCoins(coinsOf(c)) + "." : "";
+    }
+    function say(box, text, kind) {
+      const line = document.createElement("p");
+      line.textContent = text;   // textContent: hero names are never HTML
+      if (kind) line.className = kind;
+      el(box).prepend(line);
+      while (el(box).children.length > 8) el(box).lastChild.remove();
+    }
+    // The bet: 1 gp (100 cp) if the box is ticked and the hero can pay
+    function settle(box, won) {
+      if (!el("bet").checked) return;
+      const c = hero();
+      if (!c) return;
+      if (!won && coinsOf(c) < 100) { say(box, "🪙 (Not enough gold to pay the bet, so the innkeeper lets it go this time.)"); return; }
+      changeHero(function (h) { h.coins = Math.max(0, coinsOf(h) + (won ? 100 : -100)); });
+      say(box, won ? "🪙 +1 gp!" : "🪙 −1 gp.", won ? "good" : "bad");
+      showPurse();
+    }
+    function needHero() {
+      if (hero()) return false;
+      alert("Pick a hero first (or make one on the Characters page).");
+      return true;
+    }
+
+    // 💪 ARM WRESTLING: best of three opposed Athletics checks
+    el("armBtn").addEventListener("click", function () {
+      if (needHero()) return;
+      const c = hero();
+      const athletics = SKILLS.find(function (s) { return s.name === "Athletics"; });
+      const mine = getSkillBonus(c, athletics), hers = 5;
+      let me = 0, her = 0, round = 0;
+      el("armLog").textContent = "";
+      while (me < 2 && her < 2 && round < 9) {
+        round++;
+        const a = rollOneDie(20) + mine, b = rollOneDie(20) + hers;
+        if (a === b) { say("armLog", "Round " + round + ": " + a + " vs " + b + ". Neither arm moves! Again!"); continue; }
+        if (a > b) me++; else her++;
+        say("armLog", "Round " + round + ": " + c.name + " " + a + " vs Bruna " + b + (a > b ? " → your point! 💪" : " → Bruna's point."));
+      }
+      if (window.DiceFx) DiceFx.toss();
+      const won = me > her;
+      say("armLog", won ? "🏆 " + c.name + " slams Bruna's hand on the table! The tavern cheers!" : "😅 Bruna wins " + her + "–" + me + ". \"Come back when you've eaten more porridge!\"", won ? "good" : "bad");
+      settle("armLog", won);
+    });
+
+    // 🎲 DRAGON DICE: 3d6 each, one reroll for you
+    let myDice = null, rerolled = false;
+    function diceScore(dice) {
+      const triple = dice[0] === dice[1] && dice[1] === dice[2];
+      return { total: dice[0] + dice[1] + dice[2], triple: triple, value: (triple ? 100 : 0) + dice[0] + dice[1] + dice[2] };
+    }
+    function drawMyDice() {
+      const row = el("diceRow");
+      row.textContent = "";
+      myDice.forEach(function (d, i) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tavern-die";
+        b.textContent = "⚀⚁⚂⚃⚄⚅"[d - 1] + " " + d;
+        b.title = rerolled ? "" : "Reroll this die";
+        b.disabled = rerolled;
+        b.addEventListener("click", function () {
+          if (rerolled) return;
+          rerolled = true;
+          myDice[i] = rollOneDie(6);
+          if (window.DiceFx) DiceFx.sound();
+          drawMyDice();
+        });
+        row.append(b);
+      });
+      const stay = document.createElement("button");
+      stay.type = "button";
+      stay.textContent = "✋ Done: let Tam roll";
+      stay.addEventListener("click", finishDice);
+      row.append(stay);
+    }
+    function finishDice() {
+      if (!myDice) return;
+      const c = hero();
+      const tam = [rollOneDie(6), rollOneDie(6), rollOneDie(6)];
+      const a = diceScore(myDice), b = diceScore(tam);
+      say("diceLog", "You: " + myDice.join(" + ") + " = " + a.total + (a.triple ? " (THREE OF A KIND!)" : "") + " · Tam: " + tam.join(" + ") + " = " + b.total + (b.triple ? " (three of a kind!)" : ""));
+      if (a.value === b.value) say("diceLog", "🤝 A tie! Tam buys you a drink instead.");
+      else {
+        const won = a.value > b.value;
+        say("diceLog", won ? "🏆 " + (c ? c.name : "You") + " wins! Tam grumbles into his beard." : "😅 Tam wins. \"The dragon dice like me today!\"", won ? "good" : "bad");
+        settle("diceLog", won);
+      }
+      myDice = null;
+      el("diceRow").textContent = "";
+    }
+    el("diceBtn").addEventListener("click", function () {
+      if (needHero()) return;
+      myDice = [rollOneDie(6), rollOneDie(6), rollOneDie(6)];
+      rerolled = false;
+      if (window.DiceFx) DiceFx.toss();
+      drawMyDice();
+      say("diceLog", "You rolled " + myDice.join(", ") + ". Tap one die to reroll it, or press Done.");
+    });
+
+    // 🎯 DARTS: a marker slides back and forth; press Throw to stop it
+    let dartPos = 0, dartDir = 1, dartTimer = 0, throwsLeft = 0, dartPoints = 0;
+    function zoneWidth() {   // Dexterity widens the good zone a little
+      const c = hero();
+      const dex = c ? getModifier(getAbilityScore(c, "dex")) : 0;
+      return Math.max(8, Math.min(26, 14 + dex * 2));   // in % of the board
+    }
+    function moveDart() {
+      dartPos += dartDir * 2.2;
+      if (dartPos >= 100) { dartPos = 100; dartDir = -1; }
+      if (dartPos <= 0) { dartPos = 0; dartDir = 1; }
+      el("dartMarker").style.left = dartPos + "%";
+    }
+    el("dartBtn").addEventListener("click", function () {
+      if (!dartTimer) {
+        if (needHero()) return;
+        throwsLeft = 3; dartPoints = 0;
+        el("dartLog").textContent = "";
+        el("dartZone").style.width = zoneWidth() + "%";
+        el("dartZone").style.left = (50 - zoneWidth() / 2) + "%";
+        dartTimer = setInterval(moveDart, 16);
+        el("dartBtn").textContent = "🎯 Throw! (3 left)";
+        return;
+      }
+      const off = Math.abs(dartPos - 50);
+      const half = zoneWidth() / 2;
+      const points = off <= 2 ? 10 : off <= half ? 7 : off <= half * 2 ? 4 : off <= 35 ? 1 : 0;
+      dartPoints += points;
+      throwsLeft--;
+      say("dartLog", (points === 10 ? "🎯 BULLSEYE! " : points ? "Thunk! " : "Missed the board! ") + points + " point" + (points === 1 ? "" : "s") + " (total " + dartPoints + ")");
+      if (throwsLeft > 0) { el("dartBtn").textContent = "🎯 Throw! (" + throwsLeft + " left)"; return; }
+      clearInterval(dartTimer); dartTimer = 0;
+      el("dartBtn").textContent = "🎯 Play darts again";
+      const won = dartPoints > 20;
+      say("dartLog", won ? "🏆 " + dartPoints + " points! You beat the tavern record keeper!" : "😅 " + dartPoints + " points. You need more than 20 to win.", won ? "good" : "bad");
+      settle("dartLog", won);
+    });
+
+    if (!heroes.length) el("noHeroes").classList.remove("hidden");
+    for (const c of heroes) el("heroPick").append(new Option(c.name + " (Level " + c.level + ")", c.id));
+    el("heroPick").addEventListener("change", showPurse);
+    showPurse();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

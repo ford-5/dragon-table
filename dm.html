@@ -3281,10 +3281,61 @@
       if (!monster) return;
       const count = Math.min(Math.max(Math.round(Number(howMany || document.getElementById("monsterHowMany").value)) || 1, 1), 10);
       postToMapFrame({ type: "addMonster", name: monster.n, count: count });
+      noteMonsterUsed(monster.n);
       const note = document.getElementById("monsterAddNote");
+      renderMonsterLists();
       note.textContent = "✅ " + count + " × " + monster.n + " put on the battle map" + (currentId !== null ? " and into the fight." : ". They join the fight when you press ⚔️ Roll initiative.");
       // A fight is going: they join it as soon as the map has saved them
       if (currentId !== null) setTimeout(function () { joinMapMonsters(null); render(); }, 900);
+    }
+
+    // 📓 THE GM'S MONSTER NOTEBOOK: every monster put in from here is remembered (how often, when)
+    // with the GM's own note ("my players hated this one!"). localStorage gmMonsterNotebook.
+    function loadNotebook() {
+      try {
+        const book = JSON.parse(localStorage.getItem("gmMonsterNotebook") || "{}");
+        return book && typeof book === "object" && !Array.isArray(book) ? book : {};
+      } catch (error) { return {}; }
+    }
+    function saveNotebook(book) {
+      try { localStorage.setItem("gmMonsterNotebook", JSON.stringify(book)); } catch (error) { /* full or blocked */ }
+    }
+    function noteMonsterUsed(name) {
+      const book = loadNotebook();
+      const page = book[name] && typeof book[name] === "object" ? book[name] : {};
+      book[name] = { used: (Number(page.used) || 0) + 1, last: new Date().toLocaleDateString(), note: String(page.note || "").slice(0, 200) };
+      saveNotebook(book);
+    }
+    function notebookRow(name, page) {
+      const monster = monsterByName(name);
+      if (!monster) return null;
+      const row = monsterRow(monster, false);
+      const used = makeEl("span", "hint", " · used " + (Number(page.used) || 0) + "× (last " + String(page.last || "").slice(0, 12) + ")");
+      row.querySelector(".monster-info").append(used);
+      const note = document.createElement("input");
+      note.type = "text";
+      note.className = "notebook-note";
+      note.maxLength = 200;
+      note.placeholder = "Your note (e.g. my players hated this one!)";
+      note.value = String(page.note || "").slice(0, 200);
+      note.setAttribute("aria-label", "Your note about " + monster.n);
+      note.addEventListener("change", function () {
+        const book = loadNotebook();
+        if (!book[name]) return;
+        book[name].note = note.value.trim().slice(0, 200);
+        saveNotebook(book);
+      });
+      const forget = makeEl("button", "small-button", "✖");
+      forget.title = "Take it out of the notebook";
+      forget.addEventListener("click", function () {
+        const book = loadNotebook();
+        delete book[name];
+        saveNotebook(book);
+        renderMonsterLists();
+      });
+      row.append(note, forget);
+      row.classList.add("notebook-row");
+      return row;
     }
 
     function monsterRow(monster, ready) {
@@ -3314,6 +3365,15 @@
         box.append(makeEl("h4", "section-label", "🔎 Found " + found.length + (found.length === 30 ? "+" : "")));
         for (const m of found) box.append(monsterRow(m, false));
         return;
+      }
+      const book = loadNotebook();
+      const names = Object.keys(book).sort(function (a, b) { return (Number(book[b].used) || 0) - (Number(book[a].used) || 0); }).slice(0, 12);
+      if (names.length) {
+        const details = makeEl("details", "monster-notebook");
+        details.open = names.length <= 4;
+        details.append(makeEl("summary", "section-label", "📓 My monster notebook (" + names.length + ")"));
+        for (const name of names) { const row = notebookRow(name, book[name]); if (row) details.append(row); }
+        box.append(details);
       }
       const session = currentSession();
       const ready = session ? (session.monsters || []).map(monsterByName).filter(Boolean) : [];

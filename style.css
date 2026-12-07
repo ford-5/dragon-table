@@ -4466,3 +4466,9 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
   background: linear-gradient(135deg, #d9f2c4, #b8e09a); border: 2px solid #5d8c3a; box-shadow: 0 8px 30px rgba(0,0,0,0.45);
   animation: dice-streak-pop 7s ease forwards; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .liza-bubble { animation: none; } }
+
+/* 📓 GM's monster notebook (dm.html) */
+.monster-notebook { margin: 6px 0 10px; padding: 6px 10px; border: 1px dashed #c9a227; border-radius: 10px; }
+.monster-notebook summary { cursor: pointer; }
+.notebook-row { flex-wrap: wrap; }
+.notebook-note { flex: 1 1 180px; min-width: 0; font-size: 0.85rem; }

@@ -393,3 +393,7 @@ A 🪤 Hidden trap tool (pick a chest trap from `CHEST_TRAPS` or 🎲, and a str
 
 ## Liza for players (2026-12-07, `solo.html` `lizaSays`, `whatCanIDo`)
 The 💡 button is now 🧙‍♀️ Ask Liza: on the hero's turn she gives up to 3 tips (best attack that reaches, walk closer, drink a potion, finish off a weak monster, too many monsters next to you), and while exploring she points at potions and warns about being seen. Shown in a green speech bubble and in the log.
+
+
+## GM's monster notebook (2026-12-07, `dm.html` `noteMonsterUsed`, `notebookRow`)
+Every monster put in from the 👹 Monsters pane is remembered in localStorage `gmMonsterNotebook` (times used, last date, the GM's own note). A 📓 My monster notebook list at the top of the pane shows the 12 most-used, each with ➕ Put in, 📘, a note box and ✖ to take it out.

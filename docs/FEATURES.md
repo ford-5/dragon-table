@@ -385,3 +385,7 @@ After every Solo fight (not practice), the hero writes a short first-person entr
 
 ## Map sharing codes (2026-12-07, `map.html` `mapShareCode`, `readMapShareCode`)
 Each saved map has 🔗 Code: copies `DTMAP1:` + base64 JSON (name, size, ground, time, terrain, light, fog squares, tokens without HP details). "🔗 Share maps with a code" takes a pasted code, checks it square by square (only known terrain/light, inside the map, max 120 tokens, plain-text names) and adds it to My saved maps (a number is added if the name is taken). Nothing is uploaded.
+
+
+## Hidden traps on the Battle Map (2026-12-07, `map.html` `springTraps`, `map.traps`)
+A 🪤 Hidden trap tool (pick a chest trap from `CHEST_TRAPS` or 🎲, and a strength level) paints trap squares into `map.traps` (saved with the map, never in `playerView`, so players never see them). When a token's move ends on one (GM drag, a player's own move, or a teleport), `rollChestTrap` rolls the save and damage (wording moved from the chest to the floor), the damage comes off the token's HP, a red banner and the status line say what happened, and the trap is used up. 🧽 Erase also removes traps.

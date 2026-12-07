@@ -32,6 +32,13 @@
   <!-- ===== What a click or drag does ===== -->
   <div class="panel map-tools">
     <div class="shop-tabs" id="modeButtons"></div>
+    <div id="trapOptions" class="settings add-form hidden">
+      <label class="hint">Trap: <select id="trapKind">
+        <option value="random">🎲 Surprise me</option>
+      </select></label>
+      <label class="hint">How strong (hero level): <input type="number" id="trapLevel" min="1" max="20" value="3"></label>
+    </div>
+    <p id="trapAlert" class="trap-alert hidden" role="status"></p>
     <p id="modeHint" class="hint"></p>
     <div id="barrierBox" class="barrier-box hidden"></div>
     <button class="small-button" id="fogAllBtn">☁️ Cover the whole map in fog</button>
@@ -200,7 +207,7 @@
     };
 
     function newMap() {
-      return { cols: 20, rows: 14, cell: 38, ground: "stone", terrain: {}, light: {}, time: "day", tokens: [], fog: {}, nextId: 1 };
+      return { cols: 20, rows: 14, cell: 38, ground: "stone", terrain: {}, light: {}, time: "day", tokens: [], fog: {}, traps: {}, nextId: 1 };
     }
 
     function loadMap() {
@@ -210,6 +217,7 @@
           map = Object.assign(newMap(), saved);
           if (!map.fog || typeof map.fog !== "object" || Array.isArray(map.fog)) map.fog = {};   // older maps had no fog
           if (!map.light || typeof map.light !== "object" || Array.isArray(map.light)) map.light = {};   // ...or light
+          if (!map.traps || typeof map.traps !== "object" || Array.isArray(map.traps)) map.traps = {};   // ...or traps
           return;
         }
       } catch (error) {
@@ -350,6 +358,7 @@
         saveMap();
         render();
         showStatus("✨ " + token.name + " (player) teleported " + squares * FEET_PER_SQUARE + " ft.");
+        springTraps(token);
         return;
       }
       const cost = movementCost(token, x, y);
@@ -374,6 +383,7 @@
       if (leaving.length && channel) setTimeout(function () { channel.postMessage({ type: "leftReach", name: token.name, tokenIds: leaving }); }, 50);
       token.x = x;
       token.y = y;
+      springTraps(token);   // 🪤 a hidden trap there goes off
       saveMap();
       render();
       const allowed = token.speed ? token.speed * (data.dash === true ? 2 : 1) : 0;   // Dash: twice the Speed
@@ -624,6 +634,19 @@
         board.append(square);
       }
 
+      // 🪤 Hidden traps: only drawn on the GM's own map (they're never sent to the players)
+      for (const k in map.traps || {}) {
+        const [x, y] = k.split(",").map(Number);
+        if (!inBounds(x, y)) continue;
+        const trap = document.createElement("div");
+        trap.className = "map-trap";
+        trap.style.left = x * cell + "px";
+        trap.style.top = y * cell + "px";
+        trap.textContent = "🪤";
+        trap.title = "Hidden trap (only you can see this)";
+        board.append(trap);
+      }
+
       // The barrier tool's two ends (and the line between them), while you're choosing
       if (barrierFrom) {
         const ends = barrierTo ? lineSquares(barrierFrom, barrierTo) : [barrierFrom];
@@ -750,6 +773,7 @@
             describeMove(token, target[0], target[1], true);
             token.x = target[0];
             token.y = target[1];
+            springTraps(token);
             saveMap();
           } else {
             showStatus("⛔ " + token.name + " can't end there: it's a wall, off the map, or another creature's space.");
@@ -760,6 +784,34 @@
         piece.addEventListener("pointerup", onUp);
         piece.addEventListener("pointercancel", onUp);
       });
+    }
+
+    // 🪤 A token ended its move on a hidden trap: it goes off (the chest traps from rules.js),
+    // the damage comes off the token's HP if it has some, and the trap is used up.
+    function springTraps(token) {
+      for (let dx = 0; dx < token.size; dx++) for (let dy = 0; dy < token.size; dy++) {
+        const k = (token.x + dx) + "," + (token.y + dy);
+        if (!map.traps || !map.traps[k]) continue;
+        const level = Math.min(Math.max(Number(el("trapLevel").value) || 3, 1), 20);
+        const result = rollChestTrap(map.traps[k], level, null, 12, false);
+        delete map.traps[k];
+        // (the chest traps' words, moved from a chest to the floor)
+        const words = result.text.replace(/the chest/g, "the floor").replace(/the lock/g, "the floor").replace(/the lid/g, "the floor");
+        let line = "🪤 " + token.name + " stepped on a hidden trap! " + words;
+        if (result.damage && typeof token.hp === "number") {
+          token.hp = Math.max(0, token.hp - result.damage);
+          line += " (" + token.name + " is now at " + token.hp + (token.maxHp ? "/" + token.maxHp : "") + " HP.)";
+        }
+        if (result.condition && Array.isArray(token.conditions) && !token.conditions.includes("Poisoned")) token.conditions.push("Poisoned");
+        showStatus(line);
+        const box = el("trapAlert");
+        box.textContent = line;   // plain text
+        box.classList.remove("hidden");
+        clearTimeout(box.hideTimer);
+        box.hideTimer = setTimeout(function () { box.classList.add("hidden"); }, 9000);
+        if (window.DiceFx) DiceFx.sound();
+        return;
+      }
     }
 
     function describeMove(token, x, y, done) {
@@ -907,9 +959,13 @@
       } else if (mode === "reveal") {
         if (map.fog[k] !== 1) return false;
         delete map.fog[k];
+      } else if (mode === "trap") {
+        if (map.traps[k]) return false;
+        map.traps[k] = el("trapKind").value || "random";
       } else if (mode === "erase") {
-        if (!map.terrain[k]) return false;
+        if (!map.terrain[k] && !map.traps[k]) return false;
         delete map.terrain[k];
+        delete map.traps[k];
       } else {
         if (TERRAIN[mode].blocks && map.tokens.some(function (t) {
           return x >= t.x && x < t.x + t.size && y >= t.y && y < t.y + t.size;
@@ -967,10 +1023,13 @@
       { key: "black", label: "█ Pitch black (really dark)", hint: "Paint pitch black: a really dark shade. Nothing sees in it without magic, not even Darkvision." },
       { key: "bright", label: "🔥 Lamp / fire", hint: "Paint a lamp, a fire or a sunbeam: those squares are never shaded, even at night." },
       { key: "unlight", label: "🧽 Clear light", hint: "Tap or drag to remove shadow, darkness and light marks (the terrain stays)." },
-      { key: "erase", label: "🧽 Erase", hint: "Tap or drag to remove terrain." },
+      { key: "trap", label: "🪤 Hidden trap", hint: "Tap squares to hide a trap there. Only YOU see the 🪤 (players' maps never show it). When a token is moved onto it, the trap goes off: a saving throw, damage on the token's HP, then the trap is used up. 🧽 Erase removes traps too." },
+      { key: "erase", label: "🧽 Erase", hint: "Tap or drag to remove terrain (and hidden traps)." },
       { key: "fog", label: "☁️ Fog", hint: "Fog of war: tap or drag to cover squares. Players see only darkness there: no terrain and no monsters (heroes always show). You still see through it." },
       { key: "reveal", label: "🔦 Reveal", hint: "Tap or drag to clear the fog as the heroes explore." }
     ];
+
+    for (const t of CHEST_TRAPS) if (t.key !== "ambush") el("trapKind").append(new Option(t.icon + " " + t.name, t.key));
 
     function setMode(key) {
       mode = key;
@@ -987,6 +1046,7 @@
         el("modeButtons").append(button);
       }
       el("modeHint").textContent = MODES.find(function (m) { return m.key === mode; }).hint;
+      el("trapOptions").classList.toggle("hidden", mode !== "trap");
       showStatus("");
       render();
     }

@@ -4453,3 +4453,9 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 .map-share { margin-top: 10px; }
 .map-share summary { cursor: pointer; font-weight: bold; }
 .map-share input { flex: 1 1 220px; min-width: 0; }
+
+/* 🪤 Hidden traps on the Battle Map (only on the GM's map) */
+.map-trap { position: absolute; width: var(--cell); height: var(--cell); display: flex; align-items: center; justify-content: center;
+  font-size: calc(var(--cell) * 0.5); opacity: 0.6; pointer-events: none; outline: 2px dashed rgba(255, 80, 80, 0.7); outline-offset: -3px; z-index: 1; }
+.trap-alert { margin: 8px 0; padding: 10px 14px; border-radius: 12px; background: #6b1d1d; color: #fff3e0; font-weight: bold; border: 2px solid #ff8a65; }
+#trapLevel { width: 60px; }

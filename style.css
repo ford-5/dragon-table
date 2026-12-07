@@ -4472,3 +4472,8 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 .monster-notebook summary { cursor: pointer; }
 .notebook-row { flex-wrap: wrap; }
 .notebook-note { flex: 1 1 180px; min-width: 0; font-size: 0.85rem; }
+
+/* 📜 Session recap (dm.html writeRecap) */
+.session-recap { margin: 8px 0; padding: 10px 12px; border-left: 4px solid #c9a227; background: rgba(232, 200, 106, 0.08);
+  font-family: Georgia, serif; font-style: italic; }
+.session-recap p { margin: 0 0 6px; }

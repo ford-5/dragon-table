@@ -397,3 +397,7 @@ The 💡 button is now 🧙‍♀️ Ask Liza: on the hero's turn she gives up t
 
 ## GM's monster notebook (2026-12-07, `dm.html` `noteMonsterUsed`, `notebookRow`)
 Every monster put in from the 👹 Monsters pane is remembered in localStorage `gmMonsterNotebook` (times used, last date, the GM's own note). A 📓 My monster notebook list at the top of the pane shows the 12 most-used, each with ➕ Put in, 📘, a note box and ✖ to take it out.
+
+
+## Session recap (2026-12-07, `dm.html` `sessionEvent`, `writeRecap`)
+While a session from 📅 Sessions is being played, the GM Screen notes events in `session.events` (monsters put in, fights ended with who was beaten and which heroes went down, chests opened with traps and special items, the weather). 💾 Save & end session writes `session.recap`, a "📜 Last time on <session>:" paragraph (with the party name from the banner), shown on that session's card with a 🔊 Read it aloud button.

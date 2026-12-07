@@ -611,6 +611,11 @@
     function endCombat() {
       if (!confirm("End combat and clear everyone?")) return;
       const hadFight = round > 0;
+      if (hadFight) {
+        const beaten = combatants.filter(function (c) { return !c.partyId && c.hp <= 0; }).map(function (c) { return c.name; });
+        const fell = combatants.filter(function (c) { return c.partyId && c.hp <= 0; }).map(function (c) { return c.name; });
+        sessionEvent("fight", { rounds: round, beaten: beaten.slice(0, 8), fell: fell.slice(0, 6) });
+      }
       combatants = [];
       currentId = null;
       round = 0;
@@ -965,6 +970,7 @@
         ambush: chest.ambush ? { text: chest.ambush.text, damage: chest.ambush.damage } : null };
       sendToPlayers(message);
       talk("🎁 " + member.name + " opened the chest: " + chest.lines.join(" · "));
+      sessionEvent("chest", { who: member.name, trap: Boolean(chest.ambush && chest.ambush.damage), special: chest.special ? chest.special.name : "" });
       if (chest.ambush && chest.ambush.damage) {
         // A BIG trap hits everyone at the table; any other trap hits the one who opened it. Never knocked out by a chest.
         const hit = chest.trap && chest.trap.big ? players : [member];
@@ -2186,7 +2192,7 @@
       saveFight();
       saveParty();
       const playing = typeof currentSession === "function" ? currentSession() : null;
-      if (playing) { playing.done = true; saveSessions(); showSessionPill(); }
+      if (playing) { playing.recap = writeRecap(playing); playing.done = true; saveSessions(); showSessionPill(); }
       const hadGame = Boolean(gameCode);
       if (hadGame) {
         rememberSession();
@@ -3282,6 +3288,7 @@
       const count = Math.min(Math.max(Math.round(Number(howMany || document.getElementById("monsterHowMany").value)) || 1, 1), 10);
       postToMapFrame({ type: "addMonster", name: monster.n, count: count });
       noteMonsterUsed(monster.n);
+      sessionEvent("monsters", count > 1 ? count + " " + monster.n + "s" : (/^[AEIOU]/i.test(monster.n) ? "an " : "a ") + monster.n);
       const note = document.getElementById("monsterAddNote");
       renderMonsterLists();
       note.textContent = "✅ " + count + " × " + monster.n + " put on the battle map" + (currentId !== null ? " and into the fight." : ". They join the fight when you press ⚔️ Roll initiative.");
@@ -3636,6 +3643,7 @@
       const box = document.getElementById("weatherResult");
       box.textContent = "";
       box.append(makeEl("strong", "", w.icon + " " + w.name), makeEl("p", "hint", w.effect));
+      sessionEvent("weather", w.name);
       const tell = makeEl("button", "small-button", "📣 Tell the players");
       tell.addEventListener("click", function () {
         sendToPlayers({ type: "announce", from: gmName(), text: "🌦️ The weather: " + w.icon + " " + w.name + ". " + w.effect });
@@ -3787,6 +3795,40 @@
       return sessions.find(function (x) { return x.id === id; }) || null;
     }
 
+    // 📜 SESSION RECAP: what happened tonight is noted quietly (monsters, fights, chests, weather),
+    // and "Save & end session" turns it into a "Last time on…" to read out next game night.
+    function sessionEvent(kind, data) {
+      const session = currentSession();
+      if (!session) return;
+      session.events = (Array.isArray(session.events) ? session.events : []).concat([{ kind: kind, data: data }]).slice(-60);
+      saveSessions();
+    }
+    function writeRecap(session) {
+      const events = Array.isArray(session.events) ? session.events : [];
+      if (!events.length) return session.recap || "";
+      const party = (function () { try { const b = JSON.parse(localStorage.getItem("partyBanner") || "{}"); return String(b.name || "").slice(0, 40); } catch (e) { return ""; } })() || "our heroes";
+      const list = function (items) { return items.length > 1 ? items.slice(0, -1).join(", ") + " and " + items[items.length - 1] : (items[0] || ""); };
+      const parts = [];
+      const weather = events.filter(function (e) { return e.kind === "weather"; }).map(function (e) { return String(e.data).toLowerCase(); });
+      if (weather.length) parts.push("Under " + weather[0] + " skies, " + party + " set out.");
+      else parts.push(party.charAt(0).toUpperCase() + party.slice(1) + " set out on a new adventure.");
+      const met = events.filter(function (e) { return e.kind === "monsters"; }).map(function (e) { return String(e.data); });
+      if (met.length) parts.push("They came face to face with " + list(met.slice(0, 5)) + ".");
+      const fights = events.filter(function (e) { return e.kind === "fight"; });
+      const beaten = [].concat.apply([], fights.map(function (e) { return (e.data && e.data.beaten) || []; }));
+      const fell = [].concat.apply([], fights.map(function (e) { return (e.data && e.data.fell) || []; }));
+      if (fights.length) parts.push("There " + (fights.length > 1 ? "were " + fights.length + " fights" : "was a fight") +
+        (beaten.length ? ", and " + list(beaten.slice(0, 5)) + (beaten.length > 5 ? " and more" : "") + " fell before them" : "") + ".");
+      if (fell.length) parts.push("It wasn't easy: " + list(fell) + " went down in battle.");
+      const chests = events.filter(function (e) { return e.kind === "chest"; });
+      for (const c of chests.slice(0, 3)) {
+        const d = c.data || {};
+        parts.push(String(d.who || "Someone") + " opened a chest" + (d.trap ? ", and a trap went off!" : ".") + (d.special ? " Inside: " + d.special + "!" : ""));
+      }
+      parts.push("What will happen next? Let's find out…");
+      return ("📜 Last time on " + session.name + ": " + parts.join(" ")).slice(0, 1200);
+    }
+
     function newSession() {
       const today = new Date();
       const next = new Date(today.getTime() + 7 * 24 * 3600 * 1000);   // a week from today
@@ -3829,6 +3871,16 @@
       card.append(makeEl("summary", "", (session.done ? "✅ " : "🗓️ ") + session.name + " · " + (session.date || "no date") +
         " · " + DIFFICULTIES[session.difficulty || "normal"].label + (current && current.id === session.id ? " · ▶ playing now" : "")));
       const save = function () { saveSessions(); };
+      if (session.recap) {
+        const recap = makeEl("div", "session-recap");
+        recap.append(makeEl("p", "", session.recap));   // makeEl sets textContent
+        const read = makeEl("button", "small-button", "🔊 Read it aloud");
+        read.addEventListener("click", function () {
+          if (window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(session.recap.replace(/^📜\s*/, ""))); }
+        });
+        recap.append(read);
+        card.append(recap);
+      }
 
       const grid = makeEl("div", "sheet-grid");
       const nameLabel = makeEl("label", "sheet-field", "Name ");

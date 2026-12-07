@@ -873,9 +873,33 @@
 
     // 💡 WHAT CAN I DO? Up to three good ideas for this turn, in plain words:
     // the strongest attack that reaches, a potion when you're hurt, or where to move.
+    // 🧙‍♀️ LIZA FOR PLAYERS: the same friendly helper who plays monsters for the GM gives the
+    // player up to 3 tips for this turn, in a speech bubble (and in the log).
+    function lizaSays(tips) {
+      const hello = ["Psst!", "Here's my idea:", "Ooh, I know!", "Listen, hero:"][rollOneDie(4) - 1];
+      const text = "🧙‍♀️ Liza: " + hello + " " + tips.slice(0, 3).join(" ");
+      log(text);
+      const bubble = document.createElement("div");
+      bubble.className = "liza-bubble";
+      bubble.setAttribute("role", "status");
+      bubble.textContent = text;   // plain text
+      document.body.append(bubble);
+      setTimeout(function () { bubble.remove(); }, 7000);
+      render();
+    }
     function whatCanIDo() {
-      if (!game || !game.inCombat || current() !== game.hero) return;
+      if (!game || game.over) return;
       const hero = game.hero;
+      if (!game.inCombat) {   // exploring: no fight yet
+        const tips = [];
+        const potion = (game.potions || [])[0];
+        if (potion) tips.push("🧪 There's a potion on the floor: walk onto it to pick it up.");
+        if (hero.hp < hero.maxHp) tips.push("❤️ You're not at full HP. Be careful before the next fight.");
+        tips.push("👀 Walk carefully: a monster that sees you starts the fight, and everyone rolls initiative.");
+        lizaSays(tips);
+        return;
+      }
+      if (current() !== game.hero) return;
       const foes = living().filter(function (m) { return m.awake; });
       if (!foes.length) return;
       foes.sort(function (a, b) { return distance(hero, a) - distance(hero, b) || a.hp - b.hp; });
@@ -898,14 +922,15 @@
           tips.push("⚔️ Attack " + near.name + " with " + (best.name || (best.attack && best.attack.n) || (best.spell && best.spell.n)) +
             " (your strongest choice that reaches it" + (attacks[0].avg ? ", about " + Math.round(attacks[0].avg) + " damage" : "") + ").");
         } else {
-          tips.push("🏃 " + near.name + " is " + d * 5 + " ft away: walk closer first (you have " + game.moveLeft * 5 + " ft of movement left), then attack.");
+          tips.push("🏃 " + near.name + " is " + d * 5 + " ft away: walk closer first" + (isFinite(game.moveLeft) ? " (you have " + game.moveLeft * 5 + " ft of movement left)" : "") + ", then attack.");
         }
       }
       if (hero.hp <= hero.maxHp * 0.4 && bag().length && !game.bonusUsed) tips.push("🧪 You're hurt: drink a potion as your Bonus Action (you can still attack).");
       if (near.hp <= near.maxHp * 0.3) tips.push("🎯 " + near.name + " is almost beaten: finish it off!");
       if (game.actionUsed && !tips.length) tips.push("⏭️ Your action is used. Move somewhere safe, then press End my turn.");
-      log("💡 Ideas: " + tips.slice(0, 3).join(" "));
-      render();
+      const touching = foes.filter(function (m) { return distance(hero, m) <= 1; }).length;
+      if (touching >= 3) tips.push("😬 " + touching + " monsters are right next to you: think about moving away so fewer can hit you.");
+      lizaSays(tips);
     }
 
     // A spell's range in squares: "120 feet" = 24, "Touch" = 1, "Self (15-foot cone)" = 3.
@@ -1436,7 +1461,7 @@
           buttons.append(drink);
         }
       }
-      if (myTurn && game.inCombat && !game.over) buttons.append(makeChip("💡 What can I do?", whatCanIDo));
+      if (!game.over && (!game.inCombat || myTurn)) buttons.append(makeChip("🧙‍♀️ Ask Liza", whatCanIDo));
       if (myTurn) {
         for (const option of heroActionsWithRange()) {
           const a = option.action;

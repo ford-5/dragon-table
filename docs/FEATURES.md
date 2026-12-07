@@ -389,3 +389,7 @@ Each saved map has 🔗 Code: copies `DTMAP1:` + base64 JSON (name, size, ground
 
 ## Hidden traps on the Battle Map (2026-12-07, `map.html` `springTraps`, `map.traps`)
 A 🪤 Hidden trap tool (pick a chest trap from `CHEST_TRAPS` or 🎲, and a strength level) paints trap squares into `map.traps` (saved with the map, never in `playerView`, so players never see them). When a token's move ends on one (GM drag, a player's own move, or a teleport), `rollChestTrap` rolls the save and damage (wording moved from the chest to the floor), the damage comes off the token's HP, a red banner and the status line say what happened, and the trap is used up. 🧽 Erase also removes traps.
+
+
+## Liza for players (2026-12-07, `solo.html` `lizaSays`, `whatCanIDo`)
+The 💡 button is now 🧙‍♀️ Ask Liza: on the hero's turn she gives up to 3 tips (best attack that reaches, walk closer, drink a potion, finish off a weak monster, too many monsters next to you), and while exploring she points at potions and warns about being seen. Shown in a green speech bubble and in the log.

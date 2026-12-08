@@ -1330,7 +1330,16 @@ const TERRAIN_INFO = {
   rubble: { name: "Rocks (difficult)",              icon: "🪨", difficult: true },
   crate:  { name: "Crates and barrels (difficult)", icon: "📦", difficult: true },
   web:    { name: "Spider web (difficult)",         icon: "🕸️", difficult: true },
-  water:  { name: "Water (difficult)",              icon: "🌊", difficult: true }
+  water:  { name: "Water (difficult)",              icon: "🌊", difficult: true },
+  // 🎨 Map stickers (things in a room): furniture is difficult terrain, a statue blocks the way
+  table:    { name: "Table (difficult)",            icon: "🪑", difficult: true, sticker: true },
+  bed:      { name: "Bed (difficult)",              icon: "🛏️", difficult: true, sticker: true },
+  campfire: { name: "Campfire (difficult)",         icon: "🏕️", difficult: true, sticker: true },
+  statue:   { name: "Statue (blocks the way)",      icon: "🗿", blocks: true, sticker: true },
+  altar:    { name: "Altar (difficult)",            icon: "🕯️", difficult: true, sticker: true },
+  treasure: { name: "Treasure pile",                icon: "💰", sticker: true },
+  throne:   { name: "Throne (difficult)",           icon: "👑", difficult: true, sticker: true },
+  bones:    { name: "Old bones",                    icon: "🦴", sticker: true }
 };
 // The kinds of barrier you can draw between two points on the map
 const BARRIER_KINDS = ["wall", "fence", "glass", "force", "door"];

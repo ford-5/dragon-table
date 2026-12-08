@@ -405,3 +405,7 @@ While a session from 📅 Sessions is being played, the GM Screen notes events i
 
 ## Animated tokens (2026-12-07, `solo.html` render, `map.html` render, `.token-hit` / `.token-falling`)
 A token that has lost HP since the last picture shakes with a red flash; a Solo monster that just fell is drawn one last time fading and spinning away; on the Battle Map a token going down shakes and dims (it stays on the map as before). Remembered per page in `window.soloSeenHp` / `window.mapSeenHp`. Off with reduced motion.
+
+
+## Map stickers (2026-12-07, `rules.js` `TERRAIN_INFO` `sticker: true`, `map.html` 🎨 Stickers tool)
+Eight stickers for rooms: table, bed, campfire, altar and throne (difficult terrain), statue (blocks), treasure pile and old bones (just for looks). They're terrain kinds, so they're saved with maps, shared with players and in map codes. Solo now reads difficult and blocking terrain from `TERRAIN_INFO` (so stickers, doors and fences count there too) and shows their icons.

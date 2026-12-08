@@ -4492,3 +4492,9 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 @keyframes token-fall { 0% { opacity: 1; transform: scale(1); } 40% { transform: scale(1.1) rotate(8deg); } 100% { opacity: 0; transform: scale(0.4) rotate(40deg); } }
 @keyframes token-dim { from { opacity: 1; } to { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .map-token.token-hit, .map-token.token-falling, .map-token.token-falling-down { animation: none; } .map-token.token-falling { opacity: 0; } }
+
+/* 🎨 Map stickers (rules.js TERRAIN_INFO sticker: true) */
+.map-terrain.terrain-table, .map-terrain.terrain-bed, .map-terrain.terrain-throne, .map-terrain.terrain-altar { background-color: rgba(120, 80, 45, 0.35); }
+.map-terrain.terrain-campfire { background-color: rgba(255, 140, 40, 0.3); }
+.map-terrain.terrain-statue { background-color: rgba(150, 150, 160, 0.55); box-shadow: inset 0 0 0 2px #6d6d78; }
+.map-terrain.terrain-treasure { background-color: rgba(230, 190, 60, 0.3); }

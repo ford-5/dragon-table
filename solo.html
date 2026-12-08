@@ -438,8 +438,9 @@
     // THE GRID: terrain, distance, line of sight, paths
     // =====================================================================
     function inBounds(x, y) { return x >= 0 && y >= 0 && x < game.cols && y < game.rows; }
-    function blocksAt(x, y) { const t = game.terrain[x + "," + y]; return t === "wall" || t === "tree"; }
-    function difficultAt(x, y) { const t = game.terrain[x + "," + y]; return t === "rubble" || t === "water" || t === "web" || t === "crate"; }
+    // (walls and trees block sight and movement here; a statue sticker blocks too, so do the map's other blocking things)
+    function blocksAt(x, y) { const t = game.terrain[x + "," + y]; return t === "wall" || t === "tree" || Boolean(TERRAIN_INFO[t] && TERRAIN_INFO[t].blocks); }
+    function difficultAt(x, y) { const t = game.terrain[x + "," + y]; return Boolean(TERRAIN_INFO[t] && TERRAIN_INFO[t].difficult); }   // rocks, crates, webs, water, furniture
     function living() { return game.monsters.filter(function (m) { return m.hp > 0; }); }
 
     // Squares between two creatures (5 ft each); diagonals count as 1, like the map.
@@ -1341,7 +1342,7 @@
             square.className = "map-fog";
           } else if (game.terrain[k]) {
             square.className = "map-terrain terrain-" + game.terrain[k];
-            square.textContent = { wall: "🧱", tree: "🌳", rubble: "🪨", water: "🌊" }[game.terrain[k]];
+            square.textContent = { wall: "🧱", tree: "🌳", rubble: "🪨", water: "🌊" }[game.terrain[k]] || (TERRAIN_INFO[game.terrain[k]] || {}).icon || "";
           } else {
             square.className = "solo-square";
           }

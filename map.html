@@ -32,6 +32,9 @@
   <!-- ===== What a click or drag does ===== -->
   <div class="panel map-tools">
     <div class="shop-tabs" id="modeButtons"></div>
+    <div id="stickerOptions" class="settings add-form hidden">
+      <label class="hint">Sticker: <select id="stickerKind"></select></label>
+    </div>
     <div id="trapOptions" class="settings add-form hidden">
       <label class="hint">Trap: <select id="trapKind">
         <option value="random">🎲 Surprise me</option>
@@ -963,6 +966,11 @@
       } else if (mode === "reveal") {
         if (map.fog[k] !== 1) return false;
         delete map.fog[k];
+      } else if (mode === "sticker") {
+        const kind = el("stickerKind").value;
+        if (!TERRAIN[kind] || map.terrain[k] === kind) return false;
+        if (TERRAIN[kind].blocks && map.tokens.some(function (t) { return x >= t.x && x < t.x + t.size && y >= t.y && y < t.y + t.size; })) return false;
+        map.terrain[k] = kind;
       } else if (mode === "trap") {
         if (map.traps[k]) return false;
         map.traps[k] = el("trapKind").value || "random";
@@ -1027,6 +1035,7 @@
       { key: "black", label: "█ Pitch black (really dark)", hint: "Paint pitch black: a really dark shade. Nothing sees in it without magic, not even Darkvision." },
       { key: "bright", label: "🔥 Lamp / fire", hint: "Paint a lamp, a fire or a sunbeam: those squares are never shaded, even at night." },
       { key: "unlight", label: "🧽 Clear light", hint: "Tap or drag to remove shadow, darkness and light marks (the terrain stays)." },
+      { key: "sticker", label: "🎨 Stickers", hint: "Pick a sticker (table, bed, campfire, statue, altar, treasure, throne, bones), then tap squares to put it there. Furniture is difficult terrain (10 ft per square); a statue blocks the way. 🧽 Erase removes stickers." },
       { key: "trap", label: "🪤 Hidden trap", hint: "Tap squares to hide a trap there. Only YOU see the 🪤 (players' maps never show it). When a token is moved onto it, the trap goes off: a saving throw, damage on the token's HP, then the trap is used up. 🧽 Erase removes traps too." },
       { key: "erase", label: "🧽 Erase", hint: "Tap or drag to remove terrain (and hidden traps)." },
       { key: "fog", label: "☁️ Fog", hint: "Fog of war: tap or drag to cover squares. Players see only darkness there: no terrain and no monsters (heroes always show). You still see through it." },
@@ -1034,6 +1043,7 @@
     ];
 
     for (const t of CHEST_TRAPS) if (t.key !== "ambush") el("trapKind").append(new Option(t.icon + " " + t.name, t.key));
+    for (const key in TERRAIN) if (TERRAIN[key].sticker) el("stickerKind").append(new Option(TERRAIN[key].icon + " " + TERRAIN[key].name, key));
 
     function setMode(key) {
       mode = key;
@@ -1051,6 +1061,7 @@
       }
       el("modeHint").textContent = MODES.find(function (m) { return m.key === mode; }).hint;
       el("trapOptions").classList.toggle("hidden", mode !== "trap");
+      el("stickerOptions").classList.toggle("hidden", mode !== "sticker");
       showStatus("");
       render();
     }

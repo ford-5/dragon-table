@@ -2461,7 +2461,7 @@
       saveFight();
       saveParty();
       const playing = typeof currentSession === "function" ? currentSession() : null;
-      if (playing) { playing.recap = writeRecap(playing); playing.done = true; saveSessions(); showSessionPill(); }
+      if (playing) { playing.recap = writeRecap(playing); playing.done = true; addMapPhoto(playing, "📸 The map when the session ended"); saveSessions(); showSessionPill(); }
       const hadGame = Boolean(gameCode);
       if (hadGame) {
         rememberSession();
@@ -4057,6 +4057,51 @@
       }
     }
     let sessions = loadSessions();
+    // 📸 SESSION PHOTO ALBUM: a small picture of the battle map (drawn from the saved map, localStorage
+    // "battleMap"), kept on the session. "Save & end session" adds one; 📸 on the card adds one any time.
+    function drawMapPhoto() {
+      let map = null;
+      try { map = JSON.parse(localStorage.getItem("battleMap") || "null"); } catch (error) { map = null; }
+      if (!map || !map.cols || !map.rows) return "";
+      const cols = Math.min(Math.max(Number(map.cols) || 20, 4), 60), rows = Math.min(Math.max(Number(map.rows) || 14, 4), 60);
+      const cell = Math.max(6, Math.floor(Math.min(360 / cols, 260 / rows)));
+      const canvas = document.createElement("canvas");
+      canvas.width = cols * cell; canvas.height = rows * cell;
+      const ctx = canvas.getContext("2d");
+      const grounds = { stone: "#7d7a75", grass: "#5e8a3d", sand: "#d6c08a", wood: "#8a5a32" };
+      ctx.fillStyle = grounds[map.ground] || grounds.stone;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(0,0,0,0.18)";
+      for (let x = 0; x <= cols; x++) { ctx.beginPath(); ctx.moveTo(x * cell, 0); ctx.lineTo(x * cell, rows * cell); ctx.stroke(); }
+      for (let y = 0; y <= rows; y++) { ctx.beginPath(); ctx.moveTo(0, y * cell); ctx.lineTo(cols * cell, y * cell); ctx.stroke(); }
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = Math.floor(cell * 0.8) + "px serif";
+      for (const key in (map.terrain || {})) {
+        const [x, y] = key.split(",").map(Number);
+        const info = TERRAIN_INFO[map.terrain[key]];
+        if (!info || !(x >= 0 && y >= 0 && x < cols && y < rows)) continue;
+        if (map.terrain[key] === "wall") { ctx.fillStyle = "#3b3028"; ctx.fillRect(x * cell, y * cell, cell, cell); continue; }
+        ctx.fillText(info.icon, (x + 0.5) * cell, (y + 0.55) * cell);
+      }
+      for (const t of (Array.isArray(map.tokens) ? map.tokens : [])) {
+        const size = Math.max(1, Math.min(4, Number(t.size) || 1));
+        const cx = (Number(t.x) + size / 2) * cell, cy = (Number(t.y) + size / 2) * cell, r = size * cell * 0.42;
+        const down = Number(t.maxHp) > 0 && Number(t.hp) <= 0;
+        ctx.fillStyle = down ? "#777" : t.side === "hero" ? "#2e7d4f" : t.side === "monster" ? "#a83232" : "#4a6aa8";
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(1, cell / 12); ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.font = "bold " + Math.floor(r * 0.9) + "px sans-serif";
+        ctx.fillText(down ? "✖" : String(t.label || t.name || "?").slice(0, 2), cx, cy + 1);
+      }
+      try { return canvas.toDataURL("image/jpeg", 0.75); } catch (error) { return ""; }
+    }
+    function addMapPhoto(session, note) {
+      const picture = drawMapPhoto();
+      if (!session || !picture) return false;
+      session.photos = (Array.isArray(session.photos) ? session.photos : []).concat([{ img: picture, when: new Date().toLocaleString(), note: String(note || "").slice(0, 60) }]).slice(-6);
+      saveSessions();
+      return true;
+    }
     function saveSessions() {
       try { localStorage.setItem("gmSessions", JSON.stringify(sessions)); } catch (error) { /* this visit only */ }
     }
@@ -4152,6 +4197,29 @@
         recap.append(read);
         card.append(recap);
       }
+
+      // 📸 the session's photo album (pictures of the battle map)
+      const album = makeEl("div", "session-album");
+      const drawAlbum = function () {
+        album.innerHTML = "";
+        for (const photo of (Array.isArray(session.photos) ? session.photos : [])) {
+          if (!/^data:image\/jpeg;base64,/.test(String(photo.img))) continue;   // only our own pictures
+          const fig = makeEl("figure", "album-photo");
+          const pic = document.createElement("img");
+          pic.src = photo.img;
+          pic.alt = "The battle map, " + (photo.when || "");
+          fig.append(pic, makeEl("figcaption", "hint", (photo.note || "📸 The map") + " · " + (photo.when || "")));
+          album.append(fig);
+        }
+        const snap = makeEl("button", "small-button", "📸 Snap the map now");
+        snap.addEventListener("click", function () {
+          if (!addMapPhoto(session, "📸 Snapped during the game")) { snap.textContent = "📸 No battle map yet: make one on 🗺️ Map first"; return; }
+          drawAlbum();
+        });
+        album.append(snap);
+      };
+      drawAlbum();
+      card.append(album);
 
       const grid = makeEl("div", "sheet-grid");
       const nameLabel = makeEl("label", "sheet-field", "Name ");

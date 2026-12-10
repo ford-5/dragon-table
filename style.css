@@ -4515,3 +4515,6 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 .merc-card { padding: 10px 12px; border-radius: 12px; background: #f3e6c8; color: #3a2a1e; border: 2px solid #c9a227; transform: rotate(-0.6deg); }
 .merc-card:nth-child(2) { transform: rotate(0.8deg); }
 .merc-card .hint { color: #5a4636; }
+
+/* 🤝 a hired helper's token in Solo */
+.map-token.side-ally { background-color: #7fc6a4; color: #10301f; }

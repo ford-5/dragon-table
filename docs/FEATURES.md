@@ -425,3 +425,7 @@ GM Screen → Party & Initiative → 💰 The party pays: pick an everyday cost 
 
 ## Mercenary board (2026-12-09, `tavern.html` `todaysMercs`, `hireMerc`)
 At the top of the Tavern: 3 ready-made heroes a day (the same 3 all day, picked from the date; never the hero who's looking), built at the chosen hero's level, with HP, AC, item and price (`hirePricePerDay`). 🤝 Hire 1 or 3 days takes the gold from the hero's sheet and adds `character.hirelings` ({ name, level, about, until }), shown on the Tavern and on the character sheet while they last. (Next: let hirelings fight in Solo.)
+
+
+## Hired helpers in Solo (2026-12-09, `solo.html` `addHiredHelper`, `allyTurn`, `game.ally`)
+If the hero has a hireling from the Tavern's mercenary board (`character.hirelings`, still in time), that ready-made hero comes into Solo adventures (not the tutorial or practice) on a square next to the hero, as a green token. They roll initiative and on their turn attack the nearest awake monster: a thrown or ranged weapon from afar, otherwise they walk up and use their strongest weapon. Monsters still chase the hero.

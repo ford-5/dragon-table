@@ -164,6 +164,7 @@
   <script src="monsters.js"></script>
   <script src="play.js"></script>
   <script src="combat.js"></script>
+  <script src="premade.js"></script>
   <script src="maps.js"></script>
   <script src="stories.js"></script>
   <script src="voice.js"></script>
@@ -416,6 +417,7 @@
                              x: spot.x, y: spot.y, size: SIZE_OF[monster.size] || 1, hp: monster.hp, maxHp: monster.hp,
                              ac: monster.ac, speed: speedSquares(monster.speed), awake: false });
       }
+      addHiredHelper(c, layout);
       if (fogOn) {
         for (let x = 0; x < game.cols; x++) for (let y = 0; y < game.rows; y++) game.fog[x + "," + y] = 1;
       }
@@ -470,7 +472,7 @@
         for (let dy = 0; dy < who.size; dy++) {
           const sx = x + dx, sy = y + dy;
           if (!inBounds(sx, sy) || blocksAt(sx, sy)) return false;
-          const others = [game.hero].concat(living()).filter(function (o) { return o !== who; });
+          const others = [game.hero].concat(game.ally && game.ally.hp > 0 ? [game.ally] : [], living()).filter(function (o) { return o !== who; });
           for (const o of others) {
             if (sx >= o.x && sx < o.x + o.size && sy >= o.y && sy < o.y + o.size) return false;
           }
@@ -553,7 +555,8 @@
       const heroBonus = c ? getModifier(getAbilityScore(c, "dex")) : 0;
       game.hero.init = rollOneDie(20) + heroBonus;
       for (const m of monsters) m.init = rollOneDie(20) + m.monster.init;
-      const everyone = [game.hero].concat(monsters).sort(function (a, b) { return b.init - a.init; });
+      if (game.ally && game.ally.hp > 0) game.ally.init = rollOneDie(20) + 2;   // 🤝 the hired helper takes a turn too
+      const everyone = [game.hero].concat(game.ally && game.ally.hp > 0 ? [game.ally] : [], monsters).sort(function (a, b) { return b.init - a.init; });
       game.order = everyone.map(function (w) { return w.id; });
       game.inCombat = true;
       game.fightFrom = Number(game.logCount) || 0;   // 🎬 the highlight reel starts here
@@ -567,7 +570,68 @@
     }
 
     function whoById(id) {
+      if (id === "ally") return game.ally || null;
       return id === "hero" ? game.hero : game.monsters.find(function (m) { return m.id === id; });
+    }
+
+    // 🤝 A HIRED HELPER (hired on the Tavern's mercenary board, character.hirelings): a ready-made
+    // hero who comes into the fight next to you and, on their own turn, walks to the nearest
+    // monster and attacks it with their best weapon. Monsters keep chasing you, the hero.
+    function addHiredHelper(c, layout) {
+      game.ally = null;
+      if (!c || game.tutorial || game.practice) return;
+      const hired = (Array.isArray(c.hirelings) ? c.hirelings : []).filter(function (h) { return h && Number(h.until) > Date.now(); })[0];
+      const def = hired && typeof PREMADE_HEROES !== "undefined" ? PREMADE_HEROES.find(function (d) { return d.name === hired.name; }) : null;
+      if (!def) return;
+      const helper = buildPremadeHero(def, Math.min(Math.max(Number(hired.level) || 1, 1), 20), 99001);
+      const ally = { id: "ally", side: "ally", name: helper.name, label: shortLabel(helper.name), x: game.hero.x, y: game.hero.y, size: 1,
+                     hp: getMaxHp(helper), maxHp: getMaxHp(helper), ac: getAc(helper), speed: Math.floor(getSpeed(helper) / 5),
+                     attacks: getAttacks(helper).map(function (a) { return { name: a.name, toHit: a.toHit, damage: a.damage, type: a.type, range: (a.notes || []).join(" ") }; }) };   // range: like "range 80/320 ft"
+      // stand on a free square next to the hero
+      for (const [dx, dy] of [[0, 1], [0, -1], [-1, 0], [1, 0], [-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+        if (canStand(ally, game.hero.x + dx, game.hero.y + dy)) { ally.x = game.hero.x + dx; ally.y = game.hero.y + dy; game.ally = ally; break; }
+      }
+      if (game.ally) log("🤝 " + ally.name + " (hired) comes along to help you!");
+    }
+    function allyTurn() {
+      const ally = game.ally;
+      if (!ally || ally.hp <= 0 || game.over) return;
+      const foes = living().filter(function (m) { return m.awake; });
+      if (!foes.length || !ally.attacks.length) return;
+      foes.sort(function (a, b) { return distance(ally, a) - distance(ally, b); });
+      const target = foes[0];
+      // the best weapon: a ranged one from afar, otherwise walk up and use the strongest
+      const best = ally.attacks.slice().sort(function (a, b) { return averageDamage(b.damage) - averageDamage(a.damage); });
+      const ranged = best.find(function (a) { return /(\d+)\/(\d+)/.test(a.range); });
+      let attack = distance(ally, target) <= 1 ? best[0] : ranged;
+      if (!attack) {
+        const found = paths(ally);
+        let goal = null;
+        for (const [k, cost] of found.cost) {
+          const [x, y] = k.split(",").map(Number);
+          if (distance({ x: x, y: y, size: 1 }, target) <= 1 && (!goal || cost < goal.cost)) goal = { key: k, cost: cost };
+        }
+        if (goal) {
+          let k = goal.key;
+          while (found.cost.get(k) > ally.speed && found.prev.has(k)) k = found.prev.get(k);
+          const [x, y] = k.split(",").map(Number);
+          if (x !== ally.x || y !== ally.y) { ally.x = x; ally.y = y; log("🤝 " + ally.name + " moves toward " + target.name + "."); }
+        }
+        if (distance(ally, target) > 1) return;
+        attack = best[0];
+      }
+      if (ranged && attack === ranged) {
+        const far = /(\d+)\/(\d+)/.exec(ranged.range);
+        if (distance(ally, target) * 5 > Number(far[2])) return;   // too far even for the bow
+      }
+      const d20 = rollOneDie(20), total = d20 + attack.toHit;
+      const hit = d20 === 20 || (d20 !== 1 && total >= target.ac);
+      const line = "🤝 " + ally.name + "'s " + attack.name + " at " + target.name + ": 🎲 " + d20 + " " + formatBonus(attack.toHit) + " = " + total + " vs AC " + target.ac;
+      if (!hit) { log(line + (d20 === 1 ? " → natural 1, miss." : " → miss.")); return; }
+      const dmg = rollDiceText(attack.damage, d20 === 20);
+      applyChanges({ lines: [line + (d20 === 20 ? " → CRITICAL HIT! " : " → hit! ") + dmg.total + " " + String(attack.type || "").toLowerCase() + " damage."],
+                     changes: [{ id: target.id, amount: -dmg.total }] });
+      checkFightOver();
     }
 
     function current() { return game.inCombat ? whoById(game.order[game.turn]) : game.hero; }
@@ -594,7 +658,7 @@
       const sameGame = game;
       setTimeout(function () {
         if (game !== sameGame) { busy = false; return; }   // you left the adventure meanwhile
-        monsterTurn(who);
+        if (who === game.ally) allyTurn(); else monsterTurn(who);
         busy = false;
         if (!game.over) nextTurn();
       }, 650);   // a short pause, so you can follow what the monsters do
@@ -1374,7 +1438,7 @@
       // 💥 Animated tokens: a token that lost HP since the last picture shakes; a monster that
       // just fell fades away (drawn one last time) instead of vanishing.
       const seenHp = window.soloSeenHp || (window.soloSeenHp = {});
-      for (const w of [game.hero].concat(game.monsters)) {
+      for (const w of [game.hero].concat(game.ally && game.ally.hp > 0 ? [game.ally] : [], game.monsters)) {
         const before = seenHp[w.id];
         seenHp[w.id] = w.hp;
         const justFell = w.side === "monster" && w.hp <= 0 && before > 0;

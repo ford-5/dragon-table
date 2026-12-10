@@ -103,6 +103,7 @@
     }
     // The bet: 1 gp (100 cp) if the box is ticked and the hero can pay
     function settle(box, won) {
+      if (window.DiceFx && DiceFx.sfx) DiceFx.sfx(won ? "win" : "lose");   // 🔊 a cheer or a groan
       if (!el("bet").checked) return;
       const c = hero();
       if (!c) return;
@@ -335,6 +336,7 @@
         h.hirelings = list.slice(-3);
         changeHearts(h, merc.name, 1);   // 💛 they like being hired again
       });
+      if (window.DiceFx && DiceFx.sfx) DiceFx.sfx("coins");
       showPurse();
       showMercs();
       el("mercNote").textContent = "🤝 " + merc.name + " shakes your hand: \"" + ["Lead the way!", "I won't let you down.", "Gold first, glory after!"][rollOneDie(3) - 1] + "\" " + el("mercNote").textContent;

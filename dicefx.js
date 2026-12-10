@@ -57,6 +57,78 @@
     }
   }
 
+  // 🔊 SOUND EFFECTS for the game (hits, misses, spells, chests...), made the same way: no sound files.
+  // The same 🔊 button turns them off. DiceFx.sfx("hit"), "crit", "miss", "spell", "heal", "coins",
+  // "trap", "defeat", "win" or "lose".
+  let lastSfx = 0;
+  function tone(when, freq, endFreq, length, type, loudness) {
+    const osc = audio.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, when);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), when + length);
+    const volume = audio.createGain();
+    volume.gain.setValueAtTime(loudness, when);
+    volume.gain.exponentialRampToValueAtTime(0.001, when + length);
+    osc.connect(volume).connect(audio.destination);
+    osc.start(when);
+    osc.stop(when + length + 0.02);
+  }
+  function whoosh(when, length, from, to, loudness) {
+    const frames = Math.floor(audio.sampleRate * length);
+    const buffer = audio.createBuffer(1, frames, audio.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < frames; i++) data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / frames);
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    const filter = audio.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(from, when);
+    filter.frequency.exponentialRampToValueAtTime(to, when + length);
+    const volume = audio.createGain();
+    volume.gain.value = loudness;
+    source.connect(filter).connect(volume).connect(audio.destination);
+    source.start(when);
+  }
+  function sfx(kind) {
+    if (!soundOn()) return;
+    const Maker = window.AudioContext || window.webkitAudioContext;
+    if (!Maker) return;
+    if (Date.now() - lastSfx < 120) return;   // one sound at a time, not a pile-up
+    lastSfx = Date.now();
+    try {
+      if (!audio) audio = new Maker();
+      if (audio.state === "suspended") audio.resume();
+      const t = audio.currentTime + 0.01;
+      const notes = function (list, type, step, loud) { list.forEach(function (f, i) { tone(t + i * step, f, f, step * 1.6, type, loud); }); };
+      if (kind === "hit") { tone(t, 160, 55, 0.18, "sine", 0.6); clack(t, 0.4); }
+      else if (kind === "crit") { tone(t, 200, 50, 0.3, "sine", 0.7); clack(t, 0.6); notes([660, 880], "triangle", 0.08, 0.2); }
+      else if (kind === "miss") whoosh(t, 0.28, 2500, 500, 0.5);
+      else if (kind === "spell") { notes([880, 1175, 1568, 2093], "sine", 0.06, 0.15); whoosh(t, 0.4, 3000, 6000, 0.15); }
+      else if (kind === "heal") notes([523, 659, 784], "sine", 0.1, 0.18);
+      else if (kind === "coins") { for (let i = 0; i < 4; i++) tone(t + i * 0.07, 2400 + Math.random() * 900, 2000, 0.12, "triangle", 0.12); }
+      else if (kind === "trap") { tone(t, 90, 40, 0.35, "sawtooth", 0.25); clack(t + 0.05, 0.6); }
+      else if (kind === "defeat") tone(t, 330, 80, 0.4, "triangle", 0.25);
+      else if (kind === "win") notes([523, 659, 784, 1047], "triangle", 0.12, 0.2);
+      else if (kind === "lose") notes([392, 349, 311, 262], "triangle", 0.16, 0.2);
+    } catch (error) {
+      // No sound on this device: the game still works.
+    }
+  }
+  // Pick a sound from a line of the game's story (used by Solo Adventures).
+  function sfxForText(text) {
+    const line = String(text);
+    if (/CRITICAL HIT/.test(line)) sfx("crit");
+    else if (/→ hit!/.test(line)) sfx("hit");
+    else if (/\bmiss\b|misses/i.test(line)) sfx("miss");
+    else if (/falls!|falls on floor|champion wins/.test(line)) sfx("lose");
+    else if (/Victory|cleared|conquered/.test(line)) sfx("win");
+    else if (/is defeated/.test(line)) sfx("defeat");
+    else if (/trap/i.test(line)) sfx("trap");
+    else if (/Short rest|drink|heals you|regain/i.test(line)) sfx("heal");
+    else if (/✨|spell|casts/i.test(line)) sfx("spell");
+    else if (/🪙|💰|\bgp\b|gold/i.test(line)) sfx("coins");
+  }
+
   // The box spins through numbers for a moment, then shows the real result.
   function reveal(element, text) {
     sound();
@@ -125,7 +197,7 @@
     const button = document.createElement("button");
     button.type = "button";
     button.className = "small-button dice-sound-btn";
-    const draw = function () { button.textContent = soundOn() ? "🔊 Dice sounds" : "🔇 Dice sounds off"; };
+    const draw = function () { button.textContent = soundOn() ? "🔊 Sounds" : "🔇 Sounds off"; };
     button.addEventListener("click", function () {
       setSoundOn(!soundOn());
       draw();
@@ -226,6 +298,6 @@
     return line;
   }
 
-  window.DiceFx = { reveal: reveal, toss: toss, sound: sound, soundToggle: soundToggle, flash: flash, streak: streak, skinPicker: skinPicker,
+  window.DiceFx = { reveal: reveal, toss: toss, sound: sound, sfx: sfx, sfxForText: sfxForText, soundToggle: soundToggle, flash: flash, streak: streak, skinPicker: skinPicker,
                     bigDie: { start: bigDieStart, land: bigDieLand, hide: bigDieHideNow } };
 })();

@@ -1366,11 +1366,13 @@
     // =====================================================================
     // DRAWING
     // =====================================================================
+    if (window.DiceFx) el("soloLog").before(DiceFx.soundToggle());   // 🔊 sounds on/off (remembered)
     function log(text) {
       if (!game) return;
       game.logCount = (Number(game.logCount) || 0) + 1;   // counts every line ever (the list itself keeps the last 120)
       game.log.push(text);
       if (game.log.length > 120) game.log.shift();
+      if (window.DiceFx && DiceFx.sfxForText) DiceFx.sfxForText(text);   // 🔊 a sound for hits, misses, chests...
       const box = el("soloLog");
       box.innerHTML = "";
       for (const line of game.log) {

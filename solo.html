@@ -2149,7 +2149,16 @@
       { name: "🌊 Flooded floor", ground: "stone", terrain: "water",  match: /shark|crocodile|octopus|sahuagin|merfolk|quipper|plesiosaurus|hunter shark|water|sea|reef/i },
       { name: "🐺 Wolf den",      ground: "grass", terrain: "bush",   match: /wolf|worg|hyena|jackal|dire/i },
       { name: "🦇 Bat cave",      ground: "stone", terrain: "rubble", match: /bat|stirge|darkmantle|piercer|grick/i },
-      { name: "🐉 Dragon floor",  ground: "stone", terrain: "rubble", match: /dragon|wyrmling|wyvern|drake|kobold/i }
+      { name: "🐉 Dragon floor",  ground: "stone", terrain: "rubble", match: /dragon|wyrmling|wyvern|drake|kobold/i },
+      // (added in auto mode, 2026-12-10: now all 20 floors have their own look)
+      { name: "🐍 Snake pit",       ground: "sand",  terrain: "bones",    match: /snake|serpent|naga|basilisk|medusa/i },
+      { name: "👻 Haunted hall",    ground: "wood",  terrain: "statue",   match: /ghost|specter|shadow|banshee|wraith|will-o|poltergeist/i },
+      { name: "🍖 Giant's kitchen", ground: "wood",  terrain: "table",    match: /giant|ogre|troll|ettin|hill/i },
+      { name: "🏜️ Desert floor",    ground: "sand",  terrain: "rubble",   match: /scorpion|mummy|gnoll|lamia|sphinx|vulture|camel|jackal/i },
+      { name: "🔮 Wizard's study",  ground: "wood",  terrain: "table",    match: /mage|imp|quasit|homunculus|mephit|animated|rug|flying sword|armor/i },
+      { name: "🛐 Dark temple",     ground: "stone", terrain: "altar",    match: /cultist|priest|acolyte|fanatic|deva|lich|zombie/i },
+      { name: "🦅 Sky floor",       ground: "stone", terrain: "rubble",   match: /griffon|hippogriff|eagle|roc|pegasus|harpy|manticore|wyvern|bird|hawk/i },
+      { name: "💰 Treasure vault",  ground: "stone", terrain: "treasure", match: /mimic|golem|gargoyle|dragon|guardian|kobold|helmed/i }
     ];
     function towerTheme(floor) { return TOWER_THEMES[(floor - 1) % TOWER_THEMES.length]; }
 
@@ -2173,9 +2182,11 @@
       const fits = fighters.filter(function (m) { return m.xp <= budget / 2 && m.xp >= budget / 5; });
       // No themed monster the right strength? Any monster that fits this level (so high floors stay hard)
       const anyFits = all.filter(function (m) { return m.xp <= budget / 2 && m.xp >= budget / 5; });
-      const pool = fits.length ? fits : anyFits.length ? anyFits : fighters.filter(function (m) { return m.xp <= budget; });
+      // Themed monsters that are a bit weak? Send more of them (up to 6) before giving up on the floor's theme
+      const weakThemed = fits.length || fighters !== themed ? [] : themed.filter(function (m) { return m.xp <= budget / 2 && m.xp >= budget / 12; });
+      const pool = fits.length ? fits : weakThemed.length ? weakThemed : anyFits.length ? anyFits : fighters.filter(function (m) { return m.xp <= budget; });
       const pick = pool[rollOneDie(pool.length) - 1];
-      return [[pick.n, Math.min(Math.max(Math.floor(budget / pick.xp), 1), 4)]];
+      return [[pick.n, Math.min(Math.max(Math.floor(budget / pick.xp), 1), weakThemed.length ? 6 : 4)]];
     }
 
     function towerLayout(floor, opts) {

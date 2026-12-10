@@ -195,6 +195,7 @@
           <p id="hirePriceLine" class="hint"></p>
           <button class="small-button" id="hireOfferBtn">📣 Offer it to the players</button>
           <button class="small-button" id="hireNowBtn">✅ They paid: add to the party</button>
+          <button class="small-button" id="hireTreasuryBtn">🏦 Pay from the treasury</button>
           <a class="small-button" id="hireContract" href="contract.html" target="_blank" rel="noopener">📜 Print a contract</a>
           <ul id="hireStatus" class="hint"></ul>
         </details>
@@ -207,6 +208,19 @@
           </div>
           <button class="small-button" id="costAskBtn">📣 Ask everyone to pay</button>
           <ul id="costStatus" class="hint"></ul>
+        </details>
+        <details class="hire-box" id="treasuryBox">
+          <summary class="section-label">🏦 Party treasury</summary>
+          <p class="hint">A shared purse for the whole party: treasure goes in, and hires, inns and ships can be paid out of it. It is kept in this browser.</p>
+          <p id="treasuryTotal" class="treasury-total"></p>
+          <div class="settings add-form">
+            <input id="treasuryWhat" type="text" maxlength="60" placeholder="What for? e.g. treasure from the cave" aria-label="What the gold is for">
+            <label class="hint">Gold (gp) <input id="treasuryGp" type="number" min="0" step="0.1" value="10"></label>
+          </div>
+          <button class="small-button" id="treasuryInBtn">➕ Put it in</button>
+          <button class="small-button" id="treasuryOutBtn">➖ Spend it</button>
+          <button class="small-button" id="treasuryAskBtn" title="Every player in the live game gets a Pay button; what they pay goes into the treasury">📣 Everyone chips in this much</button>
+          <ul id="treasuryLog" class="hint"></ul>
         </details>
 
         <h3 class="section-label">⚔️ Initiative</h3>
@@ -1677,9 +1691,76 @@
     }
     document.getElementById("costAskBtn").addEventListener("click", askPartyToPay);
 
+    // 🏦 PARTY TREASURY: one shared purse (in copper pieces), with a short log of what went in and out
+    function loadTreasury() {
+      try {
+        const t = JSON.parse(localStorage.getItem("gmTreasury") || "null");
+        if (t && Number.isFinite(Number(t.cp))) return { cp: Math.max(0, Math.round(Number(t.cp))), log: Array.isArray(t.log) ? t.log.slice(0, 30) : [] };
+      } catch (error) { /* a broken save starts a fresh purse */ }
+      return { cp: 0, log: [] };
+    }
+    function treasuryChange(cp, text) {
+      const t = loadTreasury();
+      if (cp < 0 && t.cp + cp < 0) return false;   // you can't spend gold the party doesn't have
+      t.cp += cp;
+      t.log.unshift({ when: new Date().toLocaleDateString(), cp: cp, text: String(text).slice(0, 80) });
+      t.log = t.log.slice(0, 30);
+      try { localStorage.setItem("gmTreasury", JSON.stringify(t)); } catch (error) { return false; }
+      showTreasury();
+      return true;
+    }
+    function showTreasury() {
+      const t = loadTreasury();
+      document.getElementById("treasuryTotal").textContent = "🏦 " + formatCoins(t.cp) + " in the treasury";
+      const list = document.getElementById("treasuryLog");
+      list.textContent = "";
+      for (const entry of t.log.slice(0, 8)) list.append(makeEl("li", "", (entry.cp >= 0 ? "➕ " : "➖ ") + formatCoins(Math.abs(entry.cp)) + " · " + entry.text + " (" + entry.when + ")"));
+    }
+    function treasuryAmountCp() { return Math.min(Math.max(Math.round(Number(document.getElementById("treasuryGp").value) * 100) || 0, 0), 10000000); }
+    document.getElementById("treasuryInBtn").addEventListener("click", function () {
+      const cp = treasuryAmountCp();
+      if (!cp) return;
+      treasuryChange(cp, document.getElementById("treasuryWhat").value.trim() || "Gold for the party");
+      talk("🏦 " + formatCoins(cp) + " went into the party treasury.");
+    });
+    document.getElementById("treasuryOutBtn").addEventListener("click", function () {
+      const cp = treasuryAmountCp();
+      if (!cp) return;
+      const what = document.getElementById("treasuryWhat").value.trim() || "Something for the party";
+      if (!treasuryChange(-cp, what)) { talk("🏦 The treasury only has " + formatCoins(loadTreasury().cp) + "."); return; }
+      talk("🏦 The party spent " + formatCoins(cp) + " from the treasury on " + what + ".");
+      if (liveMembers().length) sendToPlayers({ type: "announce", from: gmName(), text: "🏦 " + formatCoins(cp) + " paid from the party treasury: " + what + ". " + formatCoins(loadTreasury().cp) + " left." });
+    });
+    document.getElementById("treasuryAskBtn").addEventListener("click", function () {
+      const eachCp = Math.min(Math.max(treasuryAmountCp(), 1), 100000);
+      const live = liveMembers();
+      if (!live.length) { talk("🏦 Nobody is in a live game: collect " + formatCoins(eachCp) + " from each player at the table, then press ➕ Put it in."); return; }
+      costOffer = { id: "c" + Date.now().toString(36), label: "the party treasury", eachCp: eachCp, paid: {}, toTreasury: true };
+      for (const m of live) costOffer.paid[m.remoteKey] = null;
+      sendToPlayers({ type: "hireOffer", kind: "cost", offerId: costOffer.id, name: "🏦 the party treasury", eachCp: eachCp });
+      talk("🏦 You asked everyone to put " + formatCoins(eachCp) + " into the party treasury.");
+      document.getElementById("costStatus").closest("details").open = true;
+      showCostStatus();
+    });
+    document.getElementById("hireTreasuryBtn").addEventListener("click", function () {
+      const choice = hireChoice();
+      if (!choice) return;
+      const days = Math.min(Math.max(Math.round(Number(document.getElementById("hireDays").value)) || 1, 1), 30);
+      const totalCp = hirePricePerDay(choice.hero) * days * 100;
+      if (!treasuryChange(-totalCp, "Hired " + choice.hero.name + " for " + days + " day" + (days > 1 ? "s" : ""))) {
+        showHireStatus("🏦 Not enough in the treasury: " + choice.hero.name + " costs " + formatCoins(totalCp) + ", the treasury has " + formatCoins(loadTreasury().cp) + ".");
+        return;
+      }
+      hireOffer = null;
+      addHireling();
+    });
+    showTreasury();
+
     function handleHirePay(key, member, data) {
       if (costOffer && data.offerId === costOffer.id && key in costOffer.paid) {
+        const firstAnswer = costOffer.paid[key] === null;   // a second "paid" from the same player doesn't count twice
         costOffer.paid[key] = data.paid === true;
+        if (firstAnswer && data.paid === true && costOffer.toTreasury) treasuryChange(costOffer.eachCp, member.name + " chipped in");
         talk(data.paid === true ? "💰 " + member.name + " paid " + formatCoins(costOffer.eachCp) + " for " + costOffer.label + "." : "🙅 " + member.name + " didn't pay for " + costOffer.label + ".");
         showCostStatus();
         if (Object.values(costOffer.paid).every(function (a) { return a === true; })) {

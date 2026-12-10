@@ -430,3 +430,4 @@ At the top of the Tavern: 3 ready-made heroes a day (the same 3 all day, picked 
 
 ## Hired helpers in Solo (2026-12-09, `solo.html` `addHiredHelper`, `allyTurn`, `game.ally`)
 If the hero has a hireling from the Tavern's mercenary board (`character.hirelings`, still in time), that ready-made hero comes into Solo adventures (not the tutorial or practice) on a square next to the hero, as a green token. They roll initiative and on their turn attack the nearest awake monster: a thrown or ranged weapon from afar, otherwise they walk up and use their strongest weapon. Monsters still chase the hero.
+- 🏦 Party treasury (dm.html, Party & Initiative drawer, auto mode 2026-12-09): localStorage `gmTreasury` {cp, log}; ➕ Put it in / ➖ Spend it (never below 0) / 📣 Everyone chips in (a `hireOffer` kind "cost" with `costOffer.toTreasury`, each first payment goes in); 🏦 Pay from the treasury in the hire box adds the hireling.

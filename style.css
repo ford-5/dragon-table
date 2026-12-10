@@ -4518,3 +4518,6 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 
 /* 🤝 a hired helper's token in Solo */
 .map-token.side-ally { background-color: #7fc6a4; color: #10301f; }
+
+/* 🏦 party treasury on the GM Screen */
+.treasury-total { font-size: 1.15em; font-weight: 700; margin: 6px 0; }

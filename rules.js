@@ -1325,6 +1325,8 @@ const TERRAIN_INFO = {
   glass:  { name: "Glass window or pane",           icon: "🪟", blocks: true },
   force:  { name: "Magic force wall",               icon: "✨", blocks: true },
   door:   { name: "Closed door",                    icon: "🚪", blocks: true, blocksSight: true },
+  opendoor:   { name: "Open door (walk through)",   icon: "🚪" },
+  lockeddoor: { name: "Locked door",                icon: "🔒", blocks: true, blocksSight: true },
   tree:   { name: "Tree (walk in or on it: cover)", icon: "🌳", cover: true },
   bush:   { name: "Bush (cover)",                   icon: "🌿", cover: true },
   rubble: { name: "Rocks (difficult)",              icon: "🪨", difficult: true },

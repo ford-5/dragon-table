@@ -409,3 +409,7 @@ A token that has lost HP since the last picture shakes with a red flash; a Solo 
 
 ## Map stickers (2026-12-07, `rules.js` `TERRAIN_INFO` `sticker: true`, `map.html` 🎨 Stickers tool)
 Eight stickers for rooms: table, bed, campfire, altar and throne (difficult terrain), statue (blocks), treasure pile and old bones (just for looks). They're terrain kinds, so they're saved with maps, shared with players and in map codes. Solo now reads difficult and blocking terrain from `TERRAIN_INFO` (so stickers, doors and fences count there too) and shows their icons.
+
+
+## Doors that open, close and lock (2026-12-09, `map.html` 🚪 Doors tool, `rules.js` `opendoor` / `lockeddoor`)
+Tap an empty square to add a closed door; tap a door to cycle closed → open (walkable, pale and tilted) → locked 🔒 (blocks movement and sight) → closed. They're terrain kinds, so players' maps, Solo, saved maps and map codes all follow them.

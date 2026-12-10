@@ -1765,6 +1765,37 @@
           display.append(extra);
         }
       }
+      // 🔨 Crafting: melt two special items into a new one (rules.js craftItems)
+      const all = getSpecialItems(currentCharacter);
+      if (all.length >= 2) {
+        const craft = document.createElement("div");
+        craft.className = "craft-box";
+        const head2 = document.createElement("h3");
+        head2.textContent = "🔨 Crafting forge";
+        const how = document.createElement("p");
+        how.className = "hint";
+        how.textContent = "Got items you don't use? Melt two of them together into one new, better item. Both old items are used up. (A Dragon Table rule: ask your GM before using it in their game.)";
+        const pickA = document.createElement("select"), pickB = document.createElement("select");
+        pickA.setAttribute("aria-label", "First item to melt"); pickB.setAttribute("aria-label", "Second item to melt");
+        all.forEach(function (it, i) { pickA.append(new Option(it.name, String(i))); pickB.append(new Option(it.name, String(i))); });
+        pickB.value = "1";
+        const go = makeSheetButton("🔥 Melt them together", function () {
+          const a = Number(pickA.value), b = Number(pickB.value);
+          if (a === b) { note.textContent = "Pick two different items."; return; }
+          if (!confirm("Melt " + all[a].name + " and " + all[b].name + " into something new? You can't get them back.")) return;
+          const result = craftItems(currentCharacter, a, b);
+          if (result.ok) { persist(); renderItemPanel(); updateSheet(); }
+          const shown = document.querySelector(".craft-box .craft-note");
+          if (shown) shown.textContent = result.message; else note.textContent = result.message;
+          if (result.ok && window.DiceFx && DiceFx.sfx) DiceFx.sfx("spell");
+          if (result.ok && typeof showToast === "function") showToast(result.message);   // still seen if the forge box goes away
+        });
+        const note = document.createElement("p");
+        note.className = "hint craft-note";
+        note.setAttribute("role", "status");
+        craft.append(head2, how, pickA, " + ", pickB, " ", go, note);
+        display.append(craft);
+      }
       const shopLink = document.createElement("a");
       shopLink.href = "equipment.html#gameGear";
       shopLink.className = "small-button plain-button";

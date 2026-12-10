@@ -4545,3 +4545,7 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 @keyframes boss-rage-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { body.boss-rage { animation: none; } }
+
+/* 🔨 the crafting forge on the hero sheet */
+.craft-box { margin: 12px 0; padding: 10px; border: 1px dashed var(--edge); border-radius: 10px; }
+.craft-box select { max-width: 42%; }

@@ -845,6 +845,33 @@ function addSpecialItem(character, item) {
   else character.moreItems = (Array.isArray(character.moreItems) ? character.moreItems : []).concat([item]).slice(0, 12);
   syncSpecialItemGear(character);
 }
+// 🔨 ITEM CRAFTING (a Dragon Table rule, not from the rulebook): melt two special items into one new,
+// better ready-made item. It's worth at least as much as the better of the two, and at most a bit more than both
+// together. Both old items are used up. A list item counts as 400 gp, a made-up one as 100 gp.
+function craftValue(item) {
+  if (item && Number(item.gp) > 0) return Number(item.gp);
+  return item && item.source === "srd" ? 400 : 100;
+}
+function craftItems(character, first, second) {
+  const items = getSpecialItems(character);
+  const a = items[first], b = items[second];
+  if (!a || !b || first === second) return { ok: false, message: "Pick two different special items to melt together." };
+  const low = Math.max(craftValue(a), craftValue(b)), high = (craftValue(a) + craftValue(b)) * 1.2;
+  const owned = items.map(function (it) { return it.name; });
+  const all = readyMadeItems().filter(function (it) { return !owned.includes(it.name) && it.gp <= high; });
+  let choices = all.filter(function (it) { return it.gp >= low; });
+  if (!choices.length) choices = all.sort(function (x, y) { return y.gp - x.gp; }).slice(0, 5);   // nothing in the range: the best few below it
+  if (!choices.length) return { ok: false, message: "The forge sputters: nothing new can be made from these two." };
+  const made = choices[rollOneDie(choices.length) - 1];
+  const keep = items.filter(function (it) { return it !== a && it !== b; });
+  delete character.specialItem;
+  character.moreItems = [];
+  for (const it of keep) addSpecialItem(character, it);
+  addSpecialItem(character, made);
+  syncSpecialItemGear(character);
+  return { ok: true, item: made, message: "🔨 " + a.name + " + " + b.name + " melt in the forge... and out comes " + made.name + " (" + made.rarity + ")! " + describeItemPicks(made.picks) };
+}
+
 function buySpecialItem(character, item, free) {
   const cp = item.gp * 100;
   if (!item.picks.length) return { ok: false, message: "Pick at least one power first." };

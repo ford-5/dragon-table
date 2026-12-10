@@ -249,6 +249,29 @@
       const now = Date.now();
       return (Array.isArray(c.hirelings) ? c.hirelings : []).filter(function (h) { return h && Number(h.until) > now; });
     }
+    // 💛 LOYALTY: every time a hero hires the same helper again, the helper likes them more (up to 5 hearts),
+    // and each heart takes 5% off the price. Sending a helper home early hurts their feelings: -2 hearts.
+    const MAX_HEARTS = 5;
+    function heartsFor(c, name) {
+      const book = c && c.mercLoyalty && typeof c.mercLoyalty === "object" ? c.mercLoyalty : {};
+      return Math.min(Math.max(Math.round(Number(book[name]) || 0), 0), MAX_HEARTS);
+    }
+    function loyalPrice(c, name, fullGp) { return Math.max(1, Math.ceil(fullGp * (1 - 0.05 * heartsFor(c, name)))); }
+    function heartText(n) { return n ? "💛".repeat(n) + "🤍".repeat(MAX_HEARTS - n) : ""; }
+    function changeHearts(h, name, change) {
+      if (!h.mercLoyalty || typeof h.mercLoyalty !== "object") h.mercLoyalty = {};
+      h.mercLoyalty[name] = Math.min(Math.max(heartsFor(h, name) + change, 0), MAX_HEARTS);
+    }
+    function sendHome(name) {
+      const c = hero();
+      if (!c) return;
+      changeHero(function (h) {
+        h.hirelings = (Array.isArray(h.hirelings) ? h.hirelings : []).filter(function (x) { return x && x.name !== name; });
+        changeHearts(h, name, -2);
+      });
+      showMercs();
+      el("mercNote").textContent = "👋 " + name + " packs up, a bit hurt: \"Sent home early? Hmph.\" (They like " + c.name + " less now: " + (heartsFor(hero(), name) ? heartText(heartsFor(hero(), name)) : "no hearts left") + ".)";
+    }
     function showMercs() {
       const box = el("mercList");
       box.textContent = "";
@@ -263,18 +286,24 @@
         about.className = "hint";
         about.textContent = "Level " + merc.level + " " + merc.species + " " + classSummary(merc) + " · ❤️ " + getMaxHp(merc) + " HP · 🛡️ AC " + getAc(merc) +
           (getSpecialItems(merc)[0] ? " · ✨ " + getSpecialItems(merc)[0].name : "");
-        const price = hirePricePerDay(merc);
+        const hearts = c ? heartsFor(c, merc.name) : 0;
+        const love = document.createElement("p");
+        love.className = "hint merc-hearts";
+        love.textContent = hearts ? heartText(hearts) + " Loyal to " + c.name + ": " + (hearts * 5) + "% off" : "";
         const row = document.createElement("div");
         row.className = "roll-row";
         for (const days of [1, 3]) {
           const b = document.createElement("button");
           b.className = "small-button";
-          b.textContent = "🤝 Hire " + days + " day" + (days > 1 ? "s" : "") + " · " + price * days + " gp";
-          b.disabled = !c || coinsOf(c) < price * days * 100;
-          b.addEventListener("click", function () { hireMerc(merc, days, price * days); });
+          const full = hirePricePerDay(merc) * days, cost = loyalPrice(c, merc.name, full);
+          b.textContent = "🤝 Hire " + days + " day" + (days > 1 ? "s" : "") + " · " + (cost < full ? cost + " gp (was " + full + ")" : full + " gp");
+          b.disabled = !c || coinsOf(c) < cost * 100;
+          b.addEventListener("click", function () { hireMerc(merc, days, cost); });
           row.append(b);
         }
-        card.append(title, about, row);
+        card.append(title, about);
+        if (hearts) card.append(love);
+        card.append(row);
         box.append(card);
       }
       const hired = c ? activeHirelings(c) : [];
@@ -288,7 +317,12 @@
         link.href = "contract.html?" + new URLSearchParams({ name: String(h.name), about: "Level " + h.level + " " + String(h.about || ""), days: String(h.days || 1),
           perDay: String(h.perDay || HIRE_GP_PER_LEVEL * (Number(h.level) || 1)), party: c.name }).toString();
         link.textContent = "📜 " + h.name + "'s contract";
-        el("mercContracts").append(link, " ");
+        const home = document.createElement("button");
+        home.className = "small-button";
+        home.textContent = "👋 Send " + h.name + " home early";
+        home.title = "They leave now (no gold back) and like you a bit less";
+        home.addEventListener("click", function () { sendHome(h.name); });
+        el("mercContracts").append(link, " ", home, " ");
       }
     }
     function hireMerc(merc, days, gp) {
@@ -299,6 +333,7 @@
         const list = (Array.isArray(h.hirelings) ? h.hirelings : []).filter(function (x) { return x && Number(x.until) > Date.now() && x.name !== merc.name; });
         list.push({ name: merc.name, level: merc.level, about: merc.species + " " + classSummary(merc), days: days, perDay: gp / days, until: Date.now() + days * 86400000 });
         h.hirelings = list.slice(-3);
+        changeHearts(h, merc.name, 1);   // 💛 they like being hired again
       });
       showPurse();
       showMercs();

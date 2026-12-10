@@ -4540,3 +4540,8 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 /* 🎨 the theme picker at the foot of every page */
 .theme-picker { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.85; }
 .theme-picker select { font: inherit; background: var(--panel); color: inherit; border: 1px solid var(--edge); border-radius: 8px; padding: 2px 6px; }
+
+/* 😡 a Tower boss gets angry (phase 2): the screen shakes for a moment */
+body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
+@keyframes boss-rage-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { body.boss-rage { animation: none; } }

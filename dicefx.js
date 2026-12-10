@@ -59,7 +59,7 @@
 
   // 🔊 SOUND EFFECTS for the game (hits, misses, spells, chests...), made the same way: no sound files.
   // The same 🔊 button turns them off. DiceFx.sfx("hit"), "crit", "miss", "spell", "heal", "coins",
-  // "trap", "defeat", "win" or "lose".
+  // "trap", "roar", "defeat", "win" or "lose".
   let lastSfx = 0;
   function tone(when, freq, endFreq, length, type, loudness) {
     const osc = audio.createOscillator();
@@ -107,6 +107,7 @@
       else if (kind === "heal") notes([523, 659, 784], "sine", 0.1, 0.18);
       else if (kind === "coins") { for (let i = 0; i < 4; i++) tone(t + i * 0.07, 2400 + Math.random() * 900, 2000, 0.12, "triangle", 0.12); }
       else if (kind === "trap") { tone(t, 90, 40, 0.35, "sawtooth", 0.25); clack(t + 0.05, 0.6); }
+      else if (kind === "roar") { tone(t, 140, 55, 0.9, "sawtooth", 0.3); tone(t, 90, 40, 0.9, "square", 0.15); whoosh(t, 0.8, 400, 150, 0.4); }
       else if (kind === "defeat") tone(t, 330, 80, 0.4, "triangle", 0.25);
       else if (kind === "win") notes([523, 659, 784, 1047], "triangle", 0.12, 0.2);
       else if (kind === "lose") notes([392, 349, 311, 262], "triangle", 0.16, 0.2);

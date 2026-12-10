@@ -815,6 +815,17 @@
             coach("lowHp", "❤️ You're below half your HP. In a real game you could drink a potion or a friend could heal you. Be careful!");
           }
         }
+        // 😡 BOSS PHASE 2: the first time a Tower boss drops below half its HP, it gets angry (see monsterTurn)
+        if (game.tower && game.tower.boss && target === game.monsters[0] && !target.enraged && target.hp > 0 && target.hp * 2 <= target.maxHp && before * 2 > target.maxHp) {
+          target.enraged = true;
+          target.speed = (Number(target.speed) || 6) + 2;   // +10 ft (the map counts 5-ft squares)
+          const boss = TOWER_BOSSES[game.tower.floor] || { angry: "You'll pay for that!" };
+          if (window.DiceFx && DiceFx.sfx) DiceFx.sfx("roar");
+          log("😡 " + target.name + " ROARS: \"" + boss.angry + "\" (Phase 2: it moves 10 ft faster and makes an extra fury attack every turn!)");
+          bossShout("😡 " + boss.angry);
+          document.body.classList.add("boss-rage");
+          setTimeout(function () { document.body.classList.remove("boss-rage"); }, 900);
+        }
         if (target.side === "monster" && before > 0 && target.hp === 0) {
           game.xp += target.monster.xp;
           log("☠️ " + target.name + " is defeated!");
@@ -889,6 +900,15 @@
       const result = resolveAction(m.name, choice, [{ id: "hero", name: game.hero.name, ac: game.hero.ac, saves: {},
         resist: raging ? ["bludgeoning", "piercing", "slashing"] : null }], { mode: game.dodging ? "disadvantage" : "normal" });   // Dodge
       applyChanges(result);
+      // 😡 an angry boss (phase 2) lashes out once more: its weakest attack that can still reach you
+      if (m.enraged && m.hp > 0 && game.hero.hp > 0 && usable.length) {
+        const fury = usable[usable.length - 1].action;
+        const furyOne = Object.assign({}, fury, { times: 1 });
+        const more = resolveAction(m.name + " (fury)", furyOne, [{ id: "hero", name: game.hero.name, ac: game.hero.ac, saves: {},
+          resist: raging ? ["bludgeoning", "piercing", "slashing"] : null }], { mode: game.dodging ? "disadvantage" : "normal" });
+        more.lines = more.lines.map(function (l) { return "😡 " + l; });
+        applyChanges(more);
+      }
       checkFightOver();
     }
 
@@ -2193,13 +2213,17 @@
     // The monster and its stats still come from the rules; only its name and voice are added.
     const TOWER_BOSSES = {
       5:  { title: "Grimjaw the Gatekeeper", hello: "Nobody climbs past MY floor! Turn back, little hero, or be squashed flat!",
-            bye: "Ugh... fine... go on up. But the next one is much meaner than me..." },
+            bye: "Ugh... fine... go on up. But the next one is much meaner than me...",
+            angry: "You SCRATCHED me?! Now Grimjaw is ANGRY! RAAARGH!" },
       10: { title: "Madame Hush of the Silent Hall", hello: "Shhh. You are far too loud for my Tower. Let me make you very, very quiet.",
-            bye: "So noisy... and so brave. Climb, then. The halls above are listening." },
+            bye: "So noisy... and so brave. Climb, then. The halls above are listening.",
+            angry: "ENOUGH whispering. Now I SCREAM!" },
       15: { title: "Old King Cinder", hello: "Fifteen floors! I have burned braver heroes than you to toast. Kneel, or burn!",
-            bye: "My fire... goes out. Remember my name when you reach the top, hero." },
+            bye: "My fire... goes out. Remember my name when you reach the top, hero.",
+            angry: "You only made the fire HOTTER! Burn, BURN!" },
       20: { title: "The Tower Heart", hello: "I AM the Tower. Every floor, every stone, every trap: me. You came all this way just to fall?",
-            bye: "The Tower... bows to you. Your name will be carved on every stone. You are the CONQUEROR." }
+            bye: "The Tower... bows to you. Your name will be carved on every stone. You are the CONQUEROR.",
+            angry: "The walls SHAKE! Every stone in the Tower fights you now!" }
     };
     function bossShout(text) {
       const banner = document.createElement("div");

@@ -197,6 +197,16 @@
           <button class="small-button" id="hireNowBtn">✅ They paid: add to the party</button>
           <ul id="hireStatus" class="hint"></ul>
         </details>
+        <details class="hire-box">
+          <summary class="section-label">💰 The party pays (inn, meals, travel)</summary>
+          <p class="hint">Everyday costs, paid by each hero from their own purse (Dragon Table prices). In a live game every player gets a 💰 Pay button.</p>
+          <div class="settings add-form">
+            <select id="costWhat" aria-label="What the party pays for"></select>
+            <label class="hint">Each pays (gp) <input id="costEach" type="number" min="0" step="0.1" value="0.5"></label>
+          </div>
+          <button class="small-button" id="costAskBtn">📣 Ask everyone to pay</button>
+          <ul id="costStatus" class="hint"></ul>
+        </details>
 
         <h3 class="section-label">⚔️ Initiative</h3>
         <button onclick="startFight()">⚔️ Roll initiative for everyone</button>
@@ -1625,7 +1635,54 @@
           (answer === true ? " paid " + hireOffer.each + " gp" : answer === false ? " said no" : " is deciding…")));
       }
     }
+    // 💰 THE PARTY PAYS: everyday costs per person (Dragon Table prices), using the same Pay button as hiring
+    const PARTY_COSTS = [
+      { label: "🛏️ A night at a cozy inn", gp: 0.5 }, { label: "🍲 A hot meal", gp: 0.3 }, { label: "🍺 A round of drinks", gp: 0.1 },
+      { label: "🐴 Renting a horse for a day", gp: 2 }, { label: "⛵ A ship to the next town", gp: 3 }, { label: "🛶 A ferry across the river", gp: 0.1 },
+      { label: "🩹 A healer patches you up", gp: 1 }, { label: "🗺️ A guide through the forest", gp: 1 }, { label: "✏️ Something else", gp: 1 }
+    ];
+    let costOffer = null;   // { id, label, eachCp, paid: {key: true/false/null} }
+    for (const c of PARTY_COSTS) document.getElementById("costWhat").append(new Option(c.label + " · " + c.gp + " gp each", c.label));
+    document.getElementById("costWhat").addEventListener("change", function () {
+      const c = PARTY_COSTS.find(function (x) { return x.label === document.getElementById("costWhat").value; });
+      if (c) document.getElementById("costEach").value = String(c.gp);
+    });
+    function askPartyToPay() {
+      const label = document.getElementById("costWhat").value;
+      const eachCp = Math.min(Math.max(Math.round(Number(document.getElementById("costEach").value) * 100) || 0, 1), 100000);
+      const live = liveMembers();
+      const status = document.getElementById("costStatus");
+      status.textContent = "";
+      if (!live.length) { status.append(makeEl("li", "", "Nobody is in a live game: tell the table " + label.replace(/^\S+\s/, "") + " costs " + formatCoins(eachCp) + " each.")); return; }
+      costOffer = { id: "c" + Date.now().toString(36), label: label, eachCp: eachCp, paid: {} };
+      for (const m of live) costOffer.paid[m.remoteKey] = null;
+      sendToPlayers({ type: "hireOffer", kind: "cost", offerId: costOffer.id, name: label, eachCp: eachCp });
+      talk("💰 You asked everyone to pay " + formatCoins(eachCp) + " for " + label + ".");
+      showCostStatus();
+    }
+    function showCostStatus() {
+      const box = document.getElementById("costStatus");
+      box.textContent = "";
+      if (!costOffer) return;
+      for (const key in costOffer.paid) {
+        const member = party.find(function (m) { return m.remoteKey === key; });
+        const a = costOffer.paid[key];
+        box.append(makeEl("li", "", (a === true ? "✅ " : a === false ? "🙅 " : "⏳ ") + (member ? member.name : "A player") + (a === true ? " paid" : a === false ? " can't or won't pay" : " is deciding…")));
+      }
+    }
+    document.getElementById("costAskBtn").addEventListener("click", askPartyToPay);
+
     function handleHirePay(key, member, data) {
+      if (costOffer && data.offerId === costOffer.id && key in costOffer.paid) {
+        costOffer.paid[key] = data.paid === true;
+        talk(data.paid === true ? "💰 " + member.name + " paid " + formatCoins(costOffer.eachCp) + " for " + costOffer.label + "." : "🙅 " + member.name + " didn't pay for " + costOffer.label + ".");
+        showCostStatus();
+        if (Object.values(costOffer.paid).every(function (a) { return a === true; })) {
+          sendToPlayers({ type: "announce", from: gmName(), text: "✅ Everyone paid for " + costOffer.label + "." });
+          costOffer = null;
+        }
+        return;
+      }
       if (!hireOffer || data.offerId !== hireOffer.id || !(key in hireOffer.paid)) return;
       hireOffer.paid[key] = data.paid === true;
       talk(data.paid === true ? "💰 " + member.name + " paid " + hireOffer.each + " gp for " + hireOffer.hero.name + "." : "🙅 " + member.name + " doesn't want to pay for " + hireOffer.hero.name + ".");

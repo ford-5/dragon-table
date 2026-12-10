@@ -1602,30 +1602,32 @@
     // 🤝 A HIRE OFFER from the GM: pay my share (it comes off my real sheet) or say no thanks
     let hireOfferNow = null;
     function showHireOffer(data) {
-      const each = cleanNumber(data.each, 0, 100000, 0);
-      hireOfferNow = { id: cleanText(data.offerId, 40), each: each };
+      const isCost = data.kind === "cost";   // 💰 an everyday cost (inn, meal, ship) instead of a hire
+      const eachCp = isCost ? cleanNumber(data.eachCp, 1, 10000000, 1) : cleanNumber(data.each, 0, 100000, 0) * 100;
+      hireOfferNow = { id: cleanText(data.offerId, 40), eachCp: eachCp };
       const name = cleanText(data.name, 40) || "A hero";
-      el("hireText").textContent = "🤝 The GM offers " + name + " (level " + cleanNumber(data.level, 1, 20, 1) + " " + cleanText(data.about, 60) + ") to travel with you for " +
+      el("hireText").textContent = isCost ? "💰 The GM asks everyone to pay for: " + name :
+        "🤝 The GM offers " + name + " (level " + cleanNumber(data.level, 1, 20, 1) + " " + cleanText(data.about, 60) + ") to travel with you for " +
         cleanNumber(data.days, 1, 30, 1) + " day(s): " + cleanNumber(data.total, 0, 100000, 0) + " gp in all.";
       const list = loadCharacters();
       const hero = list.find(function (h) { return h.id === Number(el("heroSelect").value); });
       const purse = hero ? coinsOf(hero) : 0;
-      el("hireMine").textContent = "Your share: " + each + " gp. You have " + formatCoins(purse) + "." + (purse < each * 100 ? " (Not enough gold!)" : "");
-      el("hirePayBtn").textContent = "💰 Pay my share (" + each + " gp)";
-      el("hirePayBtn").disabled = !hero || purse < each * 100;
+      el("hireMine").textContent = "Your share: " + formatCoins(eachCp) + ". You have " + formatCoins(purse) + "." + (purse < eachCp ? " (Not enough money!)" : "");
+      el("hirePayBtn").textContent = "💰 Pay my share (" + formatCoins(eachCp) + ")";
+      el("hirePayBtn").disabled = !hero || purse < eachCp;
       el("hireBox").classList.remove("hidden");
-      addToFeed("🤝 The GM offers " + name + " for hire: " + each + " gp each.");
+      addToFeed(isCost ? "💰 Pay for " + name + ": " + formatCoins(eachCp) + " each." : "🤝 The GM offers " + name + " for hire: " + formatCoins(eachCp) + " each.");
     }
     function answerHire(pay) {
       if (!hireOfferNow) return;
       if (pay) {
         const list = loadCharacters();
         const hero = list.find(function (h) { return h.id === Number(el("heroSelect").value); });
-        if (!hero || coinsOf(hero) < hireOfferNow.each * 100) return;
-        hero.coins = coinsOf(hero) - hireOfferNow.each * 100;   // coins are kept in copper pieces
+        if (!hero || coinsOf(hero) < hireOfferNow.eachCp) return;
+        hero.coins = coinsOf(hero) - hireOfferNow.eachCp;   // coins are kept in copper pieces
         saveCharacters(list);
         renderMySheet();
-        addToFeed("💰 You paid " + hireOfferNow.each + " gp.");
+        addToFeed("💰 You paid " + formatCoins(hireOfferNow.eachCp) + ".");
       } else addToFeed("🙅 You said no thanks.");
       send({ type: "hirePay", offerId: hireOfferNow.id, paid: pay });
       hireOfferNow = null;

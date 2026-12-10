@@ -417,3 +417,7 @@ Tap an empty square to add a closed door; tap a door to cycle closed → open (w
 
 ## Hiring heroes (2026-12-09, `rules.js` `hirePricePerDay` / `hireSplit`, `dm.html` 🤝 Offer a hero for hire, `join.html` `showHireOffer`)
 Every hero has a hire price: 2 gp a day per level (the SRD 5.2.1 skilled hireling is 2 gp a day) + 5 gp a day with a magic item, shown on the Characters list and sheet. On the GM Screen (Party & Initiative → 🤝 Offer a hero for hire) the GM picks a ready-made hero (built at the party's average level) or a hero saved in this browser and a number of days; the price is split evenly (rounded up). In a live game the offer goes to every player (`hireOffer`); each sees 💰 Pay my share (taken from their own sheet's coins; disabled if they can't afford it) or 🙅 No thanks (`hirePay`). When everyone has paid, the hero joins the party as "Name (hired)" with their AC and HP. Without a live game the GM tells the table the split and presses ✅ They paid. Also fixed: the "Add a player by hand" box had the same id as the party-name box.
+
+
+## The party pays (2026-12-09, `dm.html` `PARTY_COSTS`, `askPartyToPay`)
+GM Screen → Party & Initiative → 💰 The party pays: pick an everyday cost (inn night 5 sp, hot meal 3 sp, drinks 1 sp, horse 2 gp, ship 3 gp, ferry 1 sp, healer 1 gp, guide 1 gp, or something else; Dragon Table prices, editable). In a live game each player gets the same 💰 Pay my share card as hiring (`hireOffer` with `kind: "cost"` and `eachCp`), paid from their own sheet; the GM sees who paid and everyone is told when all have paid.

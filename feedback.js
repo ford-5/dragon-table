@@ -8,6 +8,34 @@ const FEEDBACK_FORM = {
   pageField: "entry.1084252444"    // the form's "Which page?" question
 };
 
+// 🎨 THEMES: switch the whole app between looks (style.css has the colors for each one).
+const APP_THEMES = [["tavern", "🍺 Tavern brown"], ["forest", "🌲 Forest green"], ["night", "🌙 Night purple"], ["sea", "🌊 Sea blue"]];
+function applyAppTheme(name) {
+  const known = APP_THEMES.some(function (t) { return t[0] === name; });
+  if (known && name !== "tavern") document.documentElement.setAttribute("data-theme", name);
+  else document.documentElement.removeAttribute("data-theme");
+}
+(function addThemePicker() {
+  let saved = "tavern";
+  try { saved = localStorage.getItem("appTheme") || "tavern"; } catch (error) { /* private mode: keep the default */ }
+  applyAppTheme(saved);
+  const p = document.createElement("p");
+  p.className = "theme-picker no-print";
+  const label = document.createElement("label");
+  label.textContent = "🎨 Look: ";
+  const pick = document.createElement("select");
+  pick.setAttribute("aria-label", "App colors");
+  for (const [value, text] of APP_THEMES) pick.append(new Option(text, value));
+  pick.value = APP_THEMES.some(function (t) { return t[0] === saved; }) ? saved : "tavern";
+  pick.addEventListener("change", function () {
+    applyAppTheme(pick.value);
+    try { localStorage.setItem("appTheme", pick.value); } catch (error) { /* it still works for this page */ }
+  });
+  label.append(pick);
+  p.append(label);
+  document.body.append(p);
+})();
+
 (function addFeedbackLink() {
   const ready = /^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/.test(FEEDBACK_FORM.url) &&
     /^entry\.\d+$/.test(FEEDBACK_FORM.pageField);

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hireling Contract</title>
+  <meta name="description" content="Print a contract for a hired hero: who they are, how many days, the price and a line for everyone to sign.">
+  <link rel="stylesheet" href="style.css">
+  <!-- App icon, colors, and the file that makes Dragon Table installable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+  <style>
+    /* The contract looks like an old scroll, and prints on a plain white page */
+    .contract { max-width: 640px; margin: 16px auto; padding: 28px 32px; background: #f6ecd2; color: #2b1d14;
+                border: 3px double #7a5230; border-radius: 6px; font-family: Georgia, serif; box-shadow: 0 4px 18px rgba(0,0,0,0.25); text-align: left; }
+    .contract h2 { text-align: center; margin: 0 0 4px; letter-spacing: 1px; color: #2b1d14; }
+    .contract .sub { text-align: center; font-style: italic; margin: 0 0 18px; }
+    .contract p { line-height: 1.6; margin: 10px 0; }
+    .contract .terms { padding-left: 20px; }
+    .contract .terms li { margin: 6px 0; }
+    .contract .signs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 22px 28px; margin-top: 26px; }
+    .contract .sign { border-top: 1px solid #2b1d14; padding-top: 4px; font-size: 0.85em; }
+    .contract .seal { text-align: center; font-size: 2.2em; margin-top: 18px; }
+    .contract-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+    .contract-form input { width: 100%; box-sizing: border-box; }
+    @media print {
+      .contract { box-shadow: none; background: #fff; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav no-print">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+
+  <div class="no-print">
+    <h1>📜 Hireling Contract</h1>
+    <p class="lead">A contract for a hero the party hires. Fill it in, print it, and have everyone sign it at the table.</p>
+    <div class="panel contract-form">
+      <label class="sheet-field">Hired hero <input id="cName" type="text" maxlength="40"></label>
+      <label class="sheet-field">Who they are <input id="cAbout" type="text" maxlength="60" placeholder="e.g. Level 3 Dwarf Fighter"></label>
+      <label class="sheet-field">Days <input id="cDays" type="number" min="1" max="30" value="1"></label>
+      <label class="sheet-field">Gold a day <input id="cPerDay" type="number" min="0" max="999" value="2"></label>
+      <label class="sheet-field">The party (names, with commas) <input id="cParty" type="text" maxlength="200" placeholder="Mira, Bram, Tess"></label>
+      <label class="sheet-field">Party name (if you have one) <input id="cPartyName" type="text" maxlength="40"></label>
+    </div>
+    <p><button class="small-button" id="printBtn">🖨️ Print the contract</button></p>
+  </div>
+
+  <div class="contract" id="contract">
+    <h2>📜 Contract of Hire</h2>
+    <p class="sub" id="kDate"></p>
+    <p>Let it be known that <strong id="kName"></strong>, <span id="kAbout"></span>, agrees to travel with <strong id="kParty"></strong>
+       for <strong id="kDays"></strong>, for the sum of <strong id="kTotal"></strong>.</p>
+    <ol class="terms">
+      <li id="kSplit"></li>
+      <li>The hero fights by the party's side, keeps watch at night and shares the dangers of the road.</li>
+      <li>The party shares food, a fire and a fair part of any treasure found together.</li>
+      <li>If the gold is not paid on time, the hero may pack up and walk away.</li>
+      <li>When the days are over, the contract ends. Both sides may sign a new one.</li>
+    </ol>
+    <div class="signs" id="kSigns"></div>
+    <p class="seal">🐉</p>
+  </div>
+
+  <footer class="site-footer no-print">
+    <p class="hint">Dragon Table · compatible with fifth edition.</p>
+  </footer>
+
+  <script src="rules.js"></script>
+  <script>
+    // Fill the form from the link (the GM Screen and the Tavern send these), then draw the contract
+    const params = new URLSearchParams(location.search);
+    const fields = { cName: "name", cAbout: "about", cDays: "days", cPerDay: "perDay", cParty: "party", cPartyName: "partyName" };
+    for (const id in fields) {
+      const value = params.get(fields[id]);
+      if (value !== null) document.getElementById(id).value = String(value).slice(0, Number(document.getElementById(id).maxLength) > 0 ? document.getElementById(id).maxLength : 4);
+    }
+    if (!document.getElementById("cName").value) document.getElementById("cName").value = "A brave hireling";
+
+    function setText(id, text) { document.getElementById(id).textContent = text; }   // textContent: never HTML from a link
+    function drawContract() {
+      const name = document.getElementById("cName").value.trim() || "A brave hireling";
+      const about = document.getElementById("cAbout").value.trim() || "a sword for hire";
+      const days = Math.min(Math.max(Math.round(Number(document.getElementById("cDays").value)) || 1, 1), 30);
+      const perDay = Math.min(Math.max(Math.round(Number(document.getElementById("cPerDay").value)) || 0, 0), 999);
+      const people = document.getElementById("cParty").value.split(",").map(function (s) { return s.trim().slice(0, 30); }).filter(Boolean).slice(0, 8);
+      const partyName = document.getElementById("cPartyName").value.trim();
+      const total = perDay * days;
+      const split = hireSplit(total, people.length || 1);   // rules.js: the same split the GM Screen uses
+      setText("kDate", "Signed on " + new Date().toLocaleDateString());
+      setText("kName", name);
+      setText("kAbout", about);
+      setText("kParty", partyName ? partyName + (people.length ? " (" + people.join(", ") + ")" : "") : (people.length ? people.join(", ") : "the party"));
+      setText("kDays", days + " day" + (days > 1 ? "s" : ""));
+      setText("kTotal", total + " gold pieces (" + perDay + " gp a day)");
+      setText("kSplit", people.length > 1 ? "The price is split: each of the " + people.length + " party members pays " + split.each + " gp." : "The price is paid before the journey starts.");
+      const signs = document.getElementById("kSigns");
+      signs.textContent = "";
+      for (const who of [name + " (the hero)"].concat(people.length ? people : ["The party"]).concat(["The Game Master (witness)"])) {
+        const line = document.createElement("div");
+        line.className = "sign";
+        line.textContent = "✍️ " + who;
+        signs.append(line);
+      }
+    }
+    for (const id in fields) document.getElementById(id).addEventListener("input", drawContract);
+    document.getElementById("printBtn").addEventListener("click", function () { window.print(); });
+    drawContract();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

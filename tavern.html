@@ -37,6 +37,7 @@
     <p class="hint">Three heroes pin a note here each day, looking for work. They're about your hero's level. Hire one with your own gold: they show up on your character sheet as a helper for those days.</p>
     <div id="mercList" class="merc-list"></div>
     <p id="mercNote" class="hint" role="status"></p>
+    <p id="mercContracts" class="hint"></p>
   </div>
 
   <div class="tavern-games">
@@ -278,6 +279,17 @@
       }
       const hired = c ? activeHirelings(c) : [];
       el("mercNote").textContent = hired.length ? "🤝 Traveling with " + c.name + ": " + hired.map(function (h) { return h.name + " (until " + new Date(h.until).toLocaleDateString() + ")"; }).join(", ") : "";
+      // 📜 a printable contract for each hired hero
+      el("mercContracts").textContent = "";
+      for (const h of hired) {
+        const link = document.createElement("a");
+        link.className = "small-button";
+        link.target = "_blank"; link.rel = "noopener";
+        link.href = "contract.html?" + new URLSearchParams({ name: String(h.name), about: "Level " + h.level + " " + String(h.about || ""), days: String(h.days || 1),
+          perDay: String(h.perDay || HIRE_GP_PER_LEVEL * (Number(h.level) || 1)), party: c.name }).toString();
+        link.textContent = "📜 " + h.name + "'s contract";
+        el("mercContracts").append(link, " ");
+      }
     }
     function hireMerc(merc, days, gp) {
       const c = hero();
@@ -285,7 +297,7 @@
       changeHero(function (h) {
         h.coins = coinsOf(h) - gp * 100;
         const list = (Array.isArray(h.hirelings) ? h.hirelings : []).filter(function (x) { return x && Number(x.until) > Date.now() && x.name !== merc.name; });
-        list.push({ name: merc.name, level: merc.level, about: merc.species + " " + classSummary(merc), until: Date.now() + days * 86400000 });
+        list.push({ name: merc.name, level: merc.level, about: merc.species + " " + classSummary(merc), days: days, perDay: gp / days, until: Date.now() + days * 86400000 });
         h.hirelings = list.slice(-3);
       });
       showPurse();

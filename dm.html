@@ -195,6 +195,7 @@
           <p id="hirePriceLine" class="hint"></p>
           <button class="small-button" id="hireOfferBtn">📣 Offer it to the players</button>
           <button class="small-button" id="hireNowBtn">✅ They paid: add to the party</button>
+          <a class="small-button" id="hireContract" href="contract.html" target="_blank" rel="noopener">📜 Print a contract</a>
           <ul id="hireStatus" class="hint"></ul>
         </details>
         <details class="hire-box">
@@ -1602,6 +1603,10 @@
       const split = hireSplit(total, hirePeople());
       line.textContent = "💰 " + choice.hero.name + ": " + hirePricePerDay(choice.hero) + " gp a day × " + days + " day" + (days > 1 ? "s" : "") + " = " + total +
         " gp. Split between " + split.people + " player" + (split.people > 1 ? "s" : "") + ": " + split.each + " gp each.";
+      // 📜 the contract page gets everything it needs in its link
+      const players = (liveMembers().length ? liveMembers() : party.filter(function (m) { return !m.hired; })).map(function (m) { return String(m.name).slice(0, 30); });
+      document.getElementById("hireContract").href = "contract.html?" + new URLSearchParams({ name: choice.hero.name, about: "Level " + choice.hero.level + " " + choice.hero.species + " " + classSummary(choice.hero),
+        days: String(days), perDay: String(hirePricePerDay(choice.hero)), party: players.join(", ") }).toString();
     }
     function offerHire() {
       const choice = hireChoice();

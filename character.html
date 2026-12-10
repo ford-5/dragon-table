@@ -396,6 +396,7 @@
       <p class="hint">Make a 3D-print file of this hero, or order one printed.</p>
       <a id="miniLink" class="plain-button" href="mini.html">🖨️ Open the Mini Maker</a>
       <a id="cardLink" class="plain-button" href="herocard.html">🃏 Print a hero card</a>
+      <p id="hirePriceLine" class="hint"></p>
       <p class="hint">🎨 Outfit color (used on this hero's map token in Solo and on the hero card):</p>
       <div id="outfitColors" class="outfit-colors" role="radiogroup" aria-label="Outfit color"></div>
     </div>
@@ -552,7 +553,7 @@
         name.textContent = c.name;
         const details = document.createElement("span");
         details.className = "hint";
-        details.textContent = describeCharacter(c) + (c.playerName ? " · played by " + c.playerName : "");
+        details.textContent = describeCharacter(c) + (c.playerName ? " · played by " + c.playerName : "") + " · 🤝 hire: " + hirePricePerDay(c) + " gp a day";
 
         card.append(name, details);
         card.addEventListener("click", function () {
@@ -1419,6 +1420,8 @@
       showBackstory(c);
       showOutfit(c);
       showPet(c);
+      document.getElementById("hirePriceLine").textContent = "🤝 To hire " + c.name + ": " + hirePricePerDay(c) + " gp a day (" + HIRE_GP_PER_LEVEL +
+        " gp a day for each level" + (getSpecialItems(c).length ? ", +5 gp for bringing a magic item" : "") + "). A GM can offer them to a party on the GM Screen.";
       showDiary(c);
       document.getElementById("miniLink").href = "mini.html?hero=" + c.id;
       document.getElementById("cardLink").href = "herocard.html?hero=" + c.id;

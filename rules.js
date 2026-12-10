@@ -2640,6 +2640,22 @@ function heroPet(character) {
   return Object.assign({ name: String(pet.name || "").trim().slice(0, 30) || kind.srd }, kind);
 }
 
+// 🤝 HIRING A HERO: any hero (yours, or a ready-made one) can be hired to travel with a party.
+// The SRD 5.2.1 says a skilled hireling costs 2 gp a day. A real adventurer costs that for
+// every level (Dragon Table's price), plus 5 gp a day if they bring a magic item.
+const HIRE_GP_PER_LEVEL = 2;
+function hirePricePerDay(character) {
+  const level = Math.min(Math.max(Math.round(Number(character && character.level)) || 1, 1), 20);
+  const magic = character && typeof getSpecialItems === "function" && getSpecialItems(character).length ? 5 : 0;
+  return level * HIRE_GP_PER_LEVEL + magic;
+}
+// Split a price fairly between the players: everyone pays the same, rounded up to whole gold.
+function hireSplit(totalGp, people) {
+  const n = Math.max(1, Math.round(Number(people)) || 1);
+  const each = Math.ceil(Math.max(0, Number(totalGp) || 0) / n);
+  return { each: each, people: n };
+}
+
 // 🎨 Outfit colors: a hero's own color, used on their map token (Solo) and their hero card.
 // Only colors from this list are allowed (a shared sheet can't sneak in anything else).
 const HERO_COLORS = [

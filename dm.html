@@ -178,11 +178,24 @@
         <details class="by-hand">
           <summary class="hint">➕ Add a player by hand</summary>
           <div class="settings add-form">
-            <input id="partyName" type="text" placeholder="Player name">
+            <input id="partyHandName" type="text" placeholder="Player name">
             <input id="partyAc" type="number" placeholder="AC">
             <input id="partyHp" type="number" placeholder="Max HP">
             <button class="small-button" onclick="addPartyMember()">Add</button>
           </div>
+        </details>
+
+        <details class="hire-box">
+          <summary class="section-label">🤝 Offer a hero for hire</summary>
+          <p class="hint">Offer the party a hero to travel with them: a ready-made one (at the party's level) or one saved in this browser. The players split the price; when everyone has paid, the hero joins the party.</p>
+          <div class="settings add-form">
+            <select id="hireWho" aria-label="Who is for hire"></select>
+            <label class="hint">Days <input id="hireDays" type="number" min="1" max="30" value="1"></label>
+          </div>
+          <p id="hirePriceLine" class="hint"></p>
+          <button class="small-button" id="hireOfferBtn">📣 Offer it to the players</button>
+          <button class="small-button" id="hireNowBtn">✅ They paid: add to the party</button>
+          <ul id="hireStatus" class="hint"></ul>
         </details>
 
         <h3 class="section-label">⚔️ Initiative</h3>
@@ -446,6 +459,7 @@
   <script src="monsters.js"></script>
   <script src="play.js"></script>
   <script src="combat.js"></script>
+  <script src="premade.js"></script>
   <script src="music.js"></script>
   <script src="voice.js"></script>
 
@@ -1530,8 +1544,120 @@
       });
     }
 
+    // 🤝 HIRING A HERO (rules.js hirePricePerDay / hireSplit): the GM offers one, the players
+    // in the live game each pay their share from their own sheet, and then the hero joins the party.
+    let hireOffer = null;   // { id, hero, days, total, each, people, paid: {key: true/false} }
+    function partyLevelNow() {
+      const saved = loadCharacters();
+      const levels = party.filter(function (m) { return !m.hired; }).map(function (m) {
+        const own = m.characterId ? saved.find(function (c) { return c.id === m.characterId; }) : null;   // a hero from this browser
+        return Number(m.level) || (own ? Number(own.level) : 0);
+      }).filter(Boolean);
+      return levels.length ? Math.round(levels.reduce(function (a, b) { return a + b; }, 0) / levels.length) : 1;
+    }
+    function hireCandidates() {
+      const level = partyLevelNow();
+      const list = PREMADE_HEROES.map(function (def, i) { return { key: "ready-" + def.key, hero: buildPremadeHero(def, level, 900000 + i), ready: true }; });
+      for (const c of loadCharacters()) {
+        if (party.some(function (m) { return m.name === c.name; })) continue;   // already in the party
+        list.push({ key: "mine-" + c.id, hero: c, ready: false });
+      }
+      return list;
+    }
+    function fillHireWho() {
+      const pick = document.getElementById("hireWho");
+      const was = pick.value;
+      pick.textContent = "";
+      for (const item of hireCandidates()) {
+        pick.append(new Option((item.ready ? "⭐ " : "🧙 ") + item.hero.name + " (level " + item.hero.level + " " + item.hero.species + " " + classSummary(item.hero) + ") · " +
+          hirePricePerDay(item.hero) + " gp a day", item.key));
+      }
+      if (was) pick.value = was;
+      showHirePrice();
+    }
+    function hireChoice() {
+      const key = document.getElementById("hireWho").value;
+      return hireCandidates().find(function (item) { return item.key === key; }) || null;
+    }
+    function hirePeople() {
+      const live = liveMembers();
+      return live.length || party.filter(function (m) { return !m.hired; }).length || 1;
+    }
+    function showHirePrice() {
+      const choice = hireChoice();
+      const line = document.getElementById("hirePriceLine");
+      if (!choice) { line.textContent = ""; return; }
+      const days = Math.min(Math.max(Math.round(Number(document.getElementById("hireDays").value)) || 1, 1), 30);
+      const total = hirePricePerDay(choice.hero) * days;
+      const split = hireSplit(total, hirePeople());
+      line.textContent = "💰 " + choice.hero.name + ": " + hirePricePerDay(choice.hero) + " gp a day × " + days + " day" + (days > 1 ? "s" : "") + " = " + total +
+        " gp. Split between " + split.people + " player" + (split.people > 1 ? "s" : "") + ": " + split.each + " gp each.";
+    }
+    function offerHire() {
+      const choice = hireChoice();
+      if (!choice) return;
+      const days = Math.min(Math.max(Math.round(Number(document.getElementById("hireDays").value)) || 1, 1), 30);
+      const total = hirePricePerDay(choice.hero) * days;
+      const live = liveMembers();
+      const split = hireSplit(total, live.length || 1);
+      hireOffer = { id: "h" + Date.now().toString(36), hero: choice.hero, days: days, total: total, each: split.each, paid: {} };
+      if (!live.length) {   // playing at one table: the GM tells everyone, and presses ✅ when they've paid
+        const table = hireSplit(total, hirePeople());
+        showHireStatus("Nobody is in a live game, so tell the table: " + table.each + " gp from each of the " + table.people + " player" + (table.people > 1 ? "s" : "") +
+          " (" + total + " gp in all). Then press ✅ They paid.");
+        return;
+      }
+      for (const m of live) hireOffer.paid[m.remoteKey] = null;   // null = hasn't answered yet
+      sendToPlayers({ type: "hireOffer", offerId: hireOffer.id, name: choice.hero.name, level: choice.hero.level,
+        about: choice.hero.species + " " + classSummary(choice.hero), perDay: hirePricePerDay(choice.hero), days: days, total: total, each: split.each });
+      talk("🤝 You offered " + choice.hero.name + " for hire: " + total + " gp (" + split.each + " gp each).");
+      showHireStatus();
+    }
+    function showHireStatus(text) {
+      const box = document.getElementById("hireStatus");
+      box.textContent = "";
+      if (text) { box.append(makeEl("li", "", text)); return; }
+      if (!hireOffer) return;
+      for (const key in hireOffer.paid) {
+        const member = party.find(function (m) { return m.remoteKey === key; });
+        const answer = hireOffer.paid[key];
+        box.append(makeEl("li", "", (answer === true ? "✅ " : answer === false ? "🙅 " : "⏳ ") + (member ? member.name : "A player") +
+          (answer === true ? " paid " + hireOffer.each + " gp" : answer === false ? " said no" : " is deciding…")));
+      }
+    }
+    function handleHirePay(key, member, data) {
+      if (!hireOffer || data.offerId !== hireOffer.id || !(key in hireOffer.paid)) return;
+      hireOffer.paid[key] = data.paid === true;
+      talk(data.paid === true ? "💰 " + member.name + " paid " + hireOffer.each + " gp for " + hireOffer.hero.name + "." : "🙅 " + member.name + " doesn't want to pay for " + hireOffer.hero.name + ".");
+      showHireStatus();
+      const answers = Object.values(hireOffer.paid);
+      if (answers.every(function (a) { return a === true; })) addHireling();
+      else if (answers.every(function (a) { return a !== null; })) {
+        sendToPlayers({ type: "announce", from: gmName(), text: "🤝 Not everyone paid, so " + hireOffer.hero.name + " goes home. (Ask the GM if you want your gold back.)" });
+      }
+    }
+    function addHireling() {
+      const offer = hireOffer || (function () { const c = hireChoice(); return c ? { hero: c.hero, days: Number(document.getElementById("hireDays").value) || 1 } : null; })();
+      if (!offer) return;
+      const hero = offer.hero;
+      const maxHp = getMaxHp(hero);
+      party.push({ id: nextPartyId, name: hero.name + " (hired)", ac: getAc(hero), hp: maxHp, maxHp: maxHp, level: hero.level, hired: true, hiredDays: offer.days });
+      nextPartyId++;
+      saveParty();
+      renderParty();
+      if (liveMembers().length) sendToPlayers({ type: "announce", from: gmName(), text: "🤝 " + hero.name + " joins the party for " + offer.days + " day" + (offer.days > 1 ? "s" : "") + "! Welcome aboard." });
+      showHireStatus("🤝 " + hero.name + " joined the party.");
+      hireOffer = null;
+      fillHireWho();
+    }
+    document.getElementById("hireWho").addEventListener("change", showHirePrice);
+    document.getElementById("hireDays").addEventListener("input", showHirePrice);
+    document.getElementById("hireOfferBtn").addEventListener("click", offerHire);
+    document.getElementById("hireNowBtn").addEventListener("click", function () { hireOffer = null; addHireling(); });
+    document.querySelector(".hire-box").addEventListener("toggle", fillHireWho);
+
     function addPartyMember() {
-      const nameBox = document.getElementById("partyName");
+      const nameBox = document.getElementById("partyHandName");
       const acBox = document.getElementById("partyAc");
       const hpBox = document.getElementById("partyHp");
 
@@ -2374,6 +2500,8 @@
         if (readBox && readBox.checked && said.trim()) Voice.speak(member.name + " says: " + said);
       } else if (data.type === "openChest") {
         handleOpenChest(key, member);
+      } else if (data.type === "hirePay") {
+        handleHirePay(key, member, data);
       } else if (data.type === "voice-ready") {
         if (voice.on) callPlayer(key, conn);      // they chose to join voice: ring them
       } else if (data.type === "voice-leave") {

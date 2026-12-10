@@ -106,6 +106,13 @@
       </div>
       <pre id="myResult" class="action-result hidden"></pre>
       <!-- 🎁 A loot chest the GM revealed after a battle -->
+      <!-- 🤝 The GM offers a hero for hire: everyone pays their share from their own sheet -->
+      <div id="hireBox" class="chest-box hire-offer hidden" role="status">
+        <strong id="hireText"></strong>
+        <p id="hireMine" class="hint"></p>
+        <button id="hirePayBtn">💰 Pay my share</button>
+        <button id="hireNoBtn" class="small-button">🙅 No thanks</button>
+      </div>
       <div id="chestBox" class="chest-box hidden">
         <strong id="chestText">🎁 A loot chest appeared!</strong>
         <button id="chestOpenBtn">🎁 Open it!</button>
@@ -512,6 +519,8 @@
         el("chestOpenBtn").disabled = false;
         el("chestBox").classList.remove("hidden");
         addToFeed("🎁 A loot chest appeared!");
+      } else if (data.type === "hireOffer" && joined) {
+        showHireOffer(data);
       } else if (data.type === "chestResult" && joined) {
         handleChestResult(data);
       } else if (data.type === "actionResult" && joined) {
@@ -1590,6 +1599,41 @@
 
     // 🎁 A chest was opened (the GM rolled it). Everything from the internet is cleaned first.
     // Gold and potions go to my hero; a magic item only to the player who opened it.
+    // 🤝 A HIRE OFFER from the GM: pay my share (it comes off my real sheet) or say no thanks
+    let hireOfferNow = null;
+    function showHireOffer(data) {
+      const each = cleanNumber(data.each, 0, 100000, 0);
+      hireOfferNow = { id: cleanText(data.offerId, 40), each: each };
+      const name = cleanText(data.name, 40) || "A hero";
+      el("hireText").textContent = "🤝 The GM offers " + name + " (level " + cleanNumber(data.level, 1, 20, 1) + " " + cleanText(data.about, 60) + ") to travel with you for " +
+        cleanNumber(data.days, 1, 30, 1) + " day(s): " + cleanNumber(data.total, 0, 100000, 0) + " gp in all.";
+      const list = loadCharacters();
+      const hero = list.find(function (h) { return h.id === Number(el("heroSelect").value); });
+      const purse = hero ? coinsOf(hero) : 0;
+      el("hireMine").textContent = "Your share: " + each + " gp. You have " + formatCoins(purse) + "." + (purse < each * 100 ? " (Not enough gold!)" : "");
+      el("hirePayBtn").textContent = "💰 Pay my share (" + each + " gp)";
+      el("hirePayBtn").disabled = !hero || purse < each * 100;
+      el("hireBox").classList.remove("hidden");
+      addToFeed("🤝 The GM offers " + name + " for hire: " + each + " gp each.");
+    }
+    function answerHire(pay) {
+      if (!hireOfferNow) return;
+      if (pay) {
+        const list = loadCharacters();
+        const hero = list.find(function (h) { return h.id === Number(el("heroSelect").value); });
+        if (!hero || coinsOf(hero) < hireOfferNow.each * 100) return;
+        hero.coins = coinsOf(hero) - hireOfferNow.each * 100;   // coins are kept in copper pieces
+        saveCharacters(list);
+        renderMySheet();
+        addToFeed("💰 You paid " + hireOfferNow.each + " gp.");
+      } else addToFeed("🙅 You said no thanks.");
+      send({ type: "hirePay", offerId: hireOfferNow.id, paid: pay });
+      hireOfferNow = null;
+      el("hireBox").classList.add("hidden");
+    }
+    el("hirePayBtn").addEventListener("click", function () { answerHire(true); });
+    el("hireNoBtn").addEventListener("click", function () { answerHire(false); });
+
     function handleChestResult(data) {
       el("chestBox").classList.add("hidden");
       const gp = cleanNumber(data.gpEach, 0, 100000, 0);

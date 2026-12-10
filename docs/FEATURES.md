@@ -421,3 +421,7 @@ Every hero has a hire price: 2 gp a day per level (the SRD 5.2.1 skilled hirelin
 
 ## The party pays (2026-12-09, `dm.html` `PARTY_COSTS`, `askPartyToPay`)
 GM Screen → Party & Initiative → 💰 The party pays: pick an everyday cost (inn night 5 sp, hot meal 3 sp, drinks 1 sp, horse 2 gp, ship 3 gp, ferry 1 sp, healer 1 gp, guide 1 gp, or something else; Dragon Table prices, editable). In a live game each player gets the same 💰 Pay my share card as hiring (`hireOffer` with `kind: "cost"` and `eachCp`), paid from their own sheet; the GM sees who paid and everyone is told when all have paid.
+
+
+## Mercenary board (2026-12-09, `tavern.html` `todaysMercs`, `hireMerc`)
+At the top of the Tavern: 3 ready-made heroes a day (the same 3 all day, picked from the date; never the hero who's looking), built at the chosen hero's level, with HP, AC, item and price (`hirePricePerDay`). 🤝 Hire 1 or 3 days takes the gold from the hero's sheet and adds `character.hirelings` ({ name, level, about, until }), shown on the Tavern and on the character sheet while they last. (Next: let hirelings fight in Solo.)

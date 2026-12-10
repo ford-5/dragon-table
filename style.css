@@ -4509,3 +4509,9 @@ body.video-mode .liza-line, body.video-mode .damage-strip { font-size: 17px; }
 .hire-box { margin: 8px 0; }
 .hire-box summary { cursor: pointer; }
 #hireDays { width: 56px; }
+
+/* 📜 Mercenary board (tavern.html) */
+.merc-list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.merc-card { padding: 10px 12px; border-radius: 12px; background: #f3e6c8; color: #3a2a1e; border: 2px solid #c9a227; transform: rotate(-0.6deg); }
+.merc-card:nth-child(2) { transform: rotate(0.8deg); }
+.merc-card .hint { color: #5a4636; }

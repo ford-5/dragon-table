@@ -32,6 +32,13 @@
     <p id="noHeroes" class="hint hidden">You have no heroes yet. <a href="character.html">🧙 Make one first</a>.</p>
   </div>
 
+  <div class="panel merc-board">
+    <h2>📜 Mercenary board</h2>
+    <p class="hint">Three heroes pin a note here each day, looking for work. They're about your hero's level. Hire one with your own gold: they show up on your character sheet as a helper for those days.</p>
+    <div id="mercList" class="merc-list"></div>
+    <p id="mercNote" class="hint" role="status"></p>
+  </div>
+
   <div class="tavern-games">
     <div class="panel tavern-game">
       <h2>💪 Arm wrestling</h2>
@@ -68,6 +75,8 @@
   <script src="dice.js"></script>
   <script src="dicefx.js"></script>
   <script src="rules.js"></script>
+  <script src="spells.js"></script>
+  <script src="premade.js"></script>
   <script>
     const el = function (id) { return document.getElementById(id); };
     const heroes = loadCharacters();
@@ -221,10 +230,74 @@
       settle("dartLog", won);
     });
 
+    // 📜 MERCENARY BOARD: 3 ready-made heroes a day (the same 3 all day), at the chosen hero's level,
+    // priced by rules.js hirePricePerDay. Hiring adds them to character.hirelings for some days.
+    function todayKey() { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+    function todaysMercs(level, notName) {
+      let seed = 0;
+      for (const ch of todayKey()) seed = (seed * 31 + ch.charCodeAt(0)) % 100003;
+      const picks = [];
+      for (let i = 0; picks.length < 3 && i < 50; i++) {
+        seed = (seed * 9301 + 49297) % 233280;
+        const def = PREMADE_HEROES[seed % PREMADE_HEROES.length];
+        if (!picks.includes(def) && def.name !== notName) picks.push(def);   // (you can't hire yourself!)
+      }
+      return picks.map(function (def, i) { return buildPremadeHero(def, level, 800000 + i); });
+    }
+    function activeHirelings(c) {
+      const now = Date.now();
+      return (Array.isArray(c.hirelings) ? c.hirelings : []).filter(function (h) { return h && Number(h.until) > now; });
+    }
+    function showMercs() {
+      const box = el("mercList");
+      box.textContent = "";
+      const c = hero();
+      const level = c ? Math.min(Math.max(Number(c.level) || 1, 1), 20) : 1;
+      for (const merc of todaysMercs(level, c ? c.name : "")) {
+        const card = document.createElement("div");
+        card.className = "merc-card";
+        const title = document.createElement("strong");
+        title.textContent = "📌 " + merc.name;
+        const about = document.createElement("p");
+        about.className = "hint";
+        about.textContent = "Level " + merc.level + " " + merc.species + " " + classSummary(merc) + " · ❤️ " + getMaxHp(merc) + " HP · 🛡️ AC " + getAc(merc) +
+          (getSpecialItems(merc)[0] ? " · ✨ " + getSpecialItems(merc)[0].name : "");
+        const price = hirePricePerDay(merc);
+        const row = document.createElement("div");
+        row.className = "roll-row";
+        for (const days of [1, 3]) {
+          const b = document.createElement("button");
+          b.className = "small-button";
+          b.textContent = "🤝 Hire " + days + " day" + (days > 1 ? "s" : "") + " · " + price * days + " gp";
+          b.disabled = !c || coinsOf(c) < price * days * 100;
+          b.addEventListener("click", function () { hireMerc(merc, days, price * days); });
+          row.append(b);
+        }
+        card.append(title, about, row);
+        box.append(card);
+      }
+      const hired = c ? activeHirelings(c) : [];
+      el("mercNote").textContent = hired.length ? "🤝 Traveling with " + c.name + ": " + hired.map(function (h) { return h.name + " (until " + new Date(h.until).toLocaleDateString() + ")"; }).join(", ") : "";
+    }
+    function hireMerc(merc, days, gp) {
+      const c = hero();
+      if (!c || coinsOf(c) < gp * 100) return;
+      changeHero(function (h) {
+        h.coins = coinsOf(h) - gp * 100;
+        const list = (Array.isArray(h.hirelings) ? h.hirelings : []).filter(function (x) { return x && Number(x.until) > Date.now() && x.name !== merc.name; });
+        list.push({ name: merc.name, level: merc.level, about: merc.species + " " + classSummary(merc), until: Date.now() + days * 86400000 });
+        h.hirelings = list.slice(-3);
+      });
+      showPurse();
+      showMercs();
+      el("mercNote").textContent = "🤝 " + merc.name + " shakes your hand: \"" + ["Lead the way!", "I won't let you down.", "Gold first, glory after!"][rollOneDie(3) - 1] + "\" " + el("mercNote").textContent;
+    }
+
     if (!heroes.length) el("noHeroes").classList.remove("hidden");
     for (const c of heroes) el("heroPick").append(new Option(c.name + " (Level " + c.level + ")", c.id));
-    el("heroPick").addEventListener("change", showPurse);
+    el("heroPick").addEventListener("change", function () { showPurse(); showMercs(); });
     showPurse();
+    showMercs();
   </script>
   <script src="pwa.js"></script>
   <script src="feedback.js"></script>

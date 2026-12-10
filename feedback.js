@@ -10,10 +10,13 @@ const FEEDBACK_FORM = {
 
 // 🎨 THEMES: switch the whole app between looks (style.css has the colors for each one).
 const APP_THEMES = [["tavern", "🍺 Tavern brown"], ["forest", "🌲 Forest green"], ["night", "🌙 Night purple"], ["sea", "🌊 Sea blue"]];
+const APP_THEME_BARS = { tavern: "#2b1d14", forest: "#14261a", night: "#17132a", sea: "#0f1f2b" };   // the phone's top bar color (same as --table)
 function applyAppTheme(name) {
   const known = APP_THEMES.some(function (t) { return t[0] === name; });
   if (known && name !== "tavern") document.documentElement.setAttribute("data-theme", name);
   else document.documentElement.removeAttribute("data-theme");
+  const bar = document.querySelector('meta[name="theme-color"]');
+  if (bar) bar.setAttribute("content", APP_THEME_BARS[known ? name : "tavern"]);
 }
 (function addThemePicker() {
   let saved = "tavern";

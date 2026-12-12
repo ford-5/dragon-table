@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monster Maker</title>
+  <meta name="description" content="Build your own monster from parts: bite, claws, wings, a shell. It gets fair stats for how tough you want it, then fights on the GM Screen and Battle Map.">
+  <link rel="stylesheet" href="style.css">
+  <!-- App icon, colors, and the file that makes Dragon Table installable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+  <style>
+    /* 👹 Monster Maker (the Monster Maker idea from App Master Apps) */
+    .maker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; max-width: 1100px; margin: 0 auto; }
+    @media (max-width: 800px) { .maker { grid-template-columns: 1fr; } }
+    .controls { display: grid; gap: 10px; text-align: left; }
+    .controls label.field { display: grid; gap: 3px; font-weight: 600; font-size: 0.92rem; }
+    .controls input[type=text], .controls select { width: 100%; box-sizing: border-box; }
+    .parts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .parts .small-button.on { background: var(--gold); color: #2b1d14; box-shadow: 0 0 0 3px #fff3c4; font-weight: 700; }
+    .parts .small-button { opacity: 0.8; }
+    .parts .small-button.on { opacity: 1; }
+    .part-group > strong { display: block; margin-bottom: 4px; }
+    #monsterPic { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto 8px; border-radius: 12px; background: #f1e2bd; }
+    .stat-block { background: #f6ecd2; color: #2b1d14; border-radius: 10px; padding: 12px 14px; text-align: left; border-top: 4px solid #8b2a12; border-bottom: 4px solid #8b2a12; }
+    .stat-block h2 { margin: 0; color: #7a1f0c; font-variant: small-caps; }
+    .stat-block .sub { font-style: italic; margin: 0 0 6px; }
+    .stat-block hr { border: none; border-top: 2px solid #8b2a12; margin: 6px 0; }
+    .stat-block p { margin: 3px 0; }
+    .abil-row { display: grid; grid-template-columns: repeat(6, 1fr); text-align: center; font-size: 0.85rem; }
+    .my-monsters li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <nav class="top-nav no-print">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+  <main>
+    <h1>👹 Monster Maker</h1>
+    <p class="lead">Build a monster from parts. Pick how tough it should be, and it gets fair numbers: the same as real monsters that tough. Save it, and it's ready on the GM Screen, the Battle Map and the Battle Simulator.</p>
+
+    <div class="maker">
+      <section class="panel controls">
+        <label class="field">Name
+          <span style="display: flex; gap: 6px;"><input type="text" id="mmName" maxlength="40"><button class="small-button" id="mmNameDice" title="Make up a name">🎲</button></span>
+        </label>
+        <label class="field">How tough? <select id="mmCr"></select></label>
+        <p class="hint" id="mmCrHint"></p>
+        <label class="field">Size <select id="mmSize"><option>Tiny</option><option>Small</option><option selected>Medium</option><option>Large</option><option>Huge</option><option>Gargantuan</option></select></label>
+        <label class="field">Kind <select id="mmType"><option>Beast</option><option selected>Monstrosity</option><option>Dragon</option><option>Undead</option><option>Fiend</option><option>Elemental</option><option>Aberration</option><option>Fey</option><option>Construct</option><option>Ooze</option><option>Plant</option><option>Giant</option></select></label>
+        <div class="part-group"><strong>⚔️ How it attacks (pick 1 to 3)</strong><div class="parts" id="mmAttacks"></div></div>
+        <div class="part-group"><strong>🛡️ Its skin</strong><div class="parts" id="mmSkin"></div></div>
+        <div class="part-group"><strong>🏃 How it moves (any)</strong><div class="parts" id="mmMoves"></div></div>
+        <label class="field">Color <input type="color" id="mmColor" value="#5a8f3c" style="width: 70px; height: 36px;"></label>
+      </section>
+
+      <section>
+        <canvas id="monsterPic" width="360" height="280" aria-label="A picture of your monster"></canvas>
+        <div class="stat-block" id="mmBlock"></div>
+        <p>
+          <button class="small-button" id="mmSave">💾 Save to my monsters</button>
+          <a class="small-button" href="dm.html">🛡️ Use it on the GM Screen</a>
+        </p>
+        <p class="hint" id="mmNote" role="status"></p>
+        <h3>📓 My monsters</h3>
+        <ul class="my-monsters" id="mmList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer no-print">
+    <p class="hint">Dragon Table · compatible with fifth edition. The fair numbers are worked out from the monsters in the System Reference Document 5.2.1 by Wizards of the Coast LLC, licensed under CC BY 4.0.</p>
+  </footer>
+  <script src="monsters.js"></script>
+  <script src="custom-monsters.js"></script>
+  <script>
+  (function () {
+    const el = function (id) { return document.getElementById(id); };
+    const STORE = "gmCustomMonsters";
+    const bookMonsters = MONSTERS.filter(function (m) { return !m.custom; });
+
+    // ⚖️ FAIR NUMBERS: for every challenge rating, the middle value of the real monsters
+    // in the book (half are tougher, half are weaker), so a made monster fits right in.
+    function median(list) { const s = list.slice().sort(function (a, b) { return a - b; }); return s.length ? s[Math.floor(s.length / 2)] : 0; }
+    function crNumber(cr) { return String(cr).includes("/") ? Number(cr.split("/")[0]) / Number(cr.split("/")[1]) : Number(cr); }
+    const BY_CR = {};
+    for (const m of bookMonsters) {
+      if (!m.atk || !m.atk.length) continue;
+      const row = BY_CR[m.cr] || (BY_CR[m.cr] = { ac: [], hp: [], hit: [], dpr: [], xp: m.xp, abil: [[], [], [], [], [], []] });
+      const best = Math.max.apply(null, m.atk.map(function (a) { return a.avg || 0; }));
+      row.ac.push(m.ac); row.hp.push(m.hp); row.hit.push(Math.max.apply(null, m.atk.map(function (a) { return a.hit; })));
+      row.dpr.push(best * (m.multi || 1));
+      m.abil.forEach(function (v, i) { row.abil[i].push(v); });
+    }
+    const CRS = Object.keys(BY_CR).filter(function (cr) { return BY_CR[cr].hp.length >= 2 && crNumber(cr) <= 20; }).sort(function (a, b) { return crNumber(a) - crNumber(b); });
+    const FAIR = {};
+    for (const cr of CRS) {
+      const r = BY_CR[cr];
+      FAIR[cr] = { ac: median(r.ac), hp: median(r.hp), hit: median(r.hit), dpr: Math.max(1, median(r.dpr)), xp: r.xp, abil: r.abil.map(median), count: r.hp.length };
+    }
+
+    // 🧩 PARTS
+    const ATTACKS = [
+      { id: "bite", icon: "🦷", n: "Bite", die: 8, type: "piercing" },
+      { id: "claws", icon: "🐾", n: "Claws", die: 6, type: "slashing" },
+      { id: "horns", icon: "🐂", n: "Horns", die: 8, type: "piercing" },
+      { id: "sting", icon: "🦂", n: "Sting", die: 6, type: "piercing + poison" },
+      { id: "tentacle", icon: "🐙", n: "Tentacle", die: 6, type: "bludgeoning" },
+      { id: "tail", icon: "🐊", n: "Tail", die: 10, type: "bludgeoning", reach: "reach 10 ft" },
+      { id: "spit", icon: "🔥", n: "Fire Spit", die: 6, type: "fire", reach: "range 30 ft" },
+      { id: "weapon", icon: "⚔️", n: "Rusty Blade", die: 8, type: "slashing" }
+    ];
+    // Skins swap a little HP for AC (or the other way), so the monster stays just as tough overall
+    const SKINS = [
+      { id: "skin", icon: "🧍", n: "Plain skin", ac: 0, hp: 1 },
+      { id: "fur", icon: "🐻", n: "Thick fur", ac: 0, hp: 1.1, note: "Warm fur: it shrugs off cold." },
+      { id: "scales", icon: "🐉", n: "Scales", ac: 1, hp: 0.92 },
+      { id: "shell", icon: "🐢", n: "Hard shell", ac: 3, hp: 0.8, slow: true },
+      { id: "slime", icon: "🫧", n: "Slime", ac: -2, hp: 1.2, note: "Slippery: it's hard to grab." },
+      { id: "bones", icon: "💀", n: "Bones", ac: 1, hp: 0.9 }
+    ];
+    const MOVES = [
+      { id: "wings", icon: "🪽", n: "Wings", speed: "Fly 60 ft." },
+      { id: "legs", icon: "🕷️", n: "Many legs", speed: "Climb 30 ft." },
+      { id: "fins", icon: "🐟", n: "Fins", speed: "Swim 40 ft." },
+      { id: "fast", icon: "🐇", n: "Fast legs", fast: true },
+      { id: "dig", icon: "🕳️", n: "Digging claws", speed: "Burrow 20 ft." }
+    ];
+    const HIT_DIE = { Tiny: 4, Small: 6, Medium: 8, Large: 10, Huge: 12, Gargantuan: 20 };
+    const SIZE_STR = { Tiny: -6, Small: -2, Medium: 0, Large: 2, Huge: 4, Gargantuan: 6 };
+
+    let picked = { attacks: ["bite", "claws"], skin: "scales", moves: [] };
+    function mod(score) { return Math.floor((score - 10) / 2); }
+    function sign(n) { return (n >= 0 ? "+" : "") + n; }
+
+    // Damage for one attack: dice of its size plus a bonus, adding up to about `target` on average
+    // (the bonus is the monster's Strength or Dexterity modifier, the same on every attack, like in the book)
+    function diceFor(target, die, bonus) {
+      const per = (die + 1) / 2;
+      const count = Math.max(1, Math.round((target - bonus) / per));
+      return { dice: count + "d" + die + (bonus ? sign(bonus) : ""), avg: Math.max(1, Math.floor(count * per + bonus)) };
+    }
+
+    function build() {
+      const cr = el("mmCr").value, fair = FAIR[cr], size = el("mmSize").value;
+      const skin = SKINS.find(function (s) { return s.id === picked.skin; });
+      const abil = fair.abil.slice();
+      abil[0] = Math.max(1, Math.min(30, abil[0] + SIZE_STR[size]));
+      if (picked.moves.includes("wings") || picked.moves.includes("fast")) abil[1] = Math.min(30, abil[1] + 2);
+      if (picked.skin === "shell" || picked.skin === "fur") abil[2] = Math.min(30, abil[2] + 2);
+      const hp = Math.max(1, Math.round(fair.hp * skin.hp));
+      const ac = Math.max(8, fair.ac + skin.ac);
+      const die = HIT_DIE[size], conMod = mod(abil[2]);
+      const dieCount = Math.max(1, Math.round(hp / ((die + 1) / 2 + conMod)));
+      const hpExtra = hp - Math.round(dieCount * (die + 1) / 2);
+      const attacks = picked.attacks.map(function (id) { return ATTACKS.find(function (a) { return a.id === id; }); });
+      const multi = crNumber(cr) >= 1 ? attacks.length : 1;
+      const strike = Math.max(mod(abil[0]), mod(abil[1]));
+      const atk = attacks.map(function (a) {
+        const d = diceFor(fair.dpr / multi, a.die, Math.max(0, strike));
+        return { n: a.n, hit: fair.hit, dice: d.dice, type: a.type, avg: d.avg, reach: a.reach || "reach 5 ft" };
+      });
+      let walk = picked.skin === "shell" ? 20 : 30;
+      if (picked.moves.includes("fast")) walk += 20;
+      const speed = [walk + " ft."].concat(picked.moves.map(function (id) { return MOVES.find(function (m) { return m.id === id; }).speed; }).filter(Boolean)).join(", ");
+      return { n: el("mmName").value.trim().slice(0, 40) || "Nameless Thing", size: size, type: el("mmType").value, ac: ac, hp: hp,
+               hpDice: dieCount + "d" + die + (hpExtra ? " " + (hpExtra > 0 ? "+ " : "- ") + Math.abs(hpExtra) : ""),
+               init: mod(abil[1]), speed: speed, abil: abil, cr: cr, xp: fair.xp, atk: atk, multi: multi,
+               look: { color: el("mmColor").value, attacks: picked.attacks.slice(), skin: picked.skin, moves: picked.moves.slice() },
+               note: skin.note || "" };
+    }
+
+    function drawBlock(m) {
+      const box = el("mmBlock"); box.textContent = "";
+      const add = function (tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; box.append(n); return n; };
+      add("h2", "", m.n);
+      add("p", "sub", m.size + " " + m.type);
+      add("hr");
+      add("p", "", "🛡️ Armor Class " + m.ac + "   ❤️ Hit Points " + m.hp + " (" + m.hpDice + ")");
+      add("p", "", "🏃 Speed " + m.speed + "   ⚡ Initiative " + sign(m.init));
+      add("hr");
+      const row = add("div", "abil-row");
+      ["STR", "DEX", "CON", "INT", "WIS", "CHA"].forEach(function (name, i) {
+        const cell = document.createElement("div"); cell.innerHTML = "<strong></strong><br><span></span>";
+        cell.firstChild.textContent = name; cell.lastChild.textContent = m.abil[i] + " (" + sign(mod(m.abil[i])) + ")";
+        row.append(cell);
+      });
+      add("hr");
+      add("p", "", "⭐ Challenge " + m.cr + " (" + m.xp + " XP)");
+      if (m.note) add("p", "", "✨ " + m.note);
+      add("hr");
+      if (m.multi > 1) add("p", "", "⚔️ Multiattack: it makes " + m.multi + " attacks.");
+      for (const a of m.atk) add("p", "", "🐾 " + a.n + ": " + sign(a.hit) + " to hit, " + a.reach + ". Hit: " + a.avg + " (" + a.dice + ") " + a.type + " damage.");
+    }
+
+    // 🎨 THE PICTURE: a body in its color, with a few parts drawn on
+    function drawPic(m) {
+      const c = el("monsterPic"), g = c.getContext("2d"), look = m.look, col = look.color;
+      g.clearRect(0, 0, c.width, c.height);
+      g.fillStyle = "#f1e2bd"; g.fillRect(0, 0, c.width, c.height);
+      const s = { Tiny: 0.55, Small: 0.7, Medium: 0.85, Large: 1, Huge: 1.1, Gargantuan: 1.2 }[m.size];
+      g.save(); g.translate(180, 150); g.scale(s, s);
+      g.lineWidth = 4; g.strokeStyle = "#2b1d14";
+      const shape = function (draw, fill) { g.beginPath(); draw(); g.fillStyle = fill || col; g.fill(); g.stroke(); };
+      if (look.moves.includes("wings")) for (const side of [-1, 1]) shape(function () { g.moveTo(side * 40, -30); g.quadraticCurveTo(side * 150, -140, side * 160, -20); g.quadraticCurveTo(side * 110, -40, side * 40, 10); g.closePath(); }, "#c9b28a");
+      if (look.attacks.includes("tail")) shape(function () { g.moveTo(70, 40); g.quadraticCurveTo(170, 60, 150, -20); g.quadraticCurveTo(160, 50, 70, 60); g.closePath(); });
+      if (look.attacks.includes("sting")) shape(function () { g.moveTo(-60, 30); g.quadraticCurveTo(-170, 20, -140, -60); g.lineTo(-125, -90); g.lineTo(-128, -55); g.quadraticCurveTo(-150, 10, -60, 50); g.closePath(); });
+      const legs = look.moves.includes("legs") ? 6 : look.moves.includes("fins") ? 0 : 2;
+      for (let i = 0; i < legs; i++) { const x = -50 + i * (100 / Math.max(1, legs - 1)); shape(function () { g.rect(x - 9, 60, 18, 55); }); }
+      if (look.moves.includes("fins")) for (const side of [-1, 1]) shape(function () { g.moveTo(side * 75, 30); g.lineTo(side * 120, 80); g.lineTo(side * 60, 70); g.closePath(); });
+      shape(function () { g.ellipse(0, 20, 90, 70, 0, 0, Math.PI * 2); });
+      if (look.skin === "shell") shape(function () { g.ellipse(0, 5, 78, 50, 0, Math.PI, 0); g.closePath(); }, "#8a6a3c");
+      if (look.skin === "scales") { g.strokeStyle = "rgba(0,0,0,0.35)"; for (let x = -50; x <= 50; x += 25) for (let y = 10; y <= 60; y += 22) { g.beginPath(); g.arc(x, y, 10, 0, Math.PI); g.stroke(); } g.strokeStyle = "#2b1d14"; }
+      if (look.skin === "fur") { g.strokeStyle = "rgba(0,0,0,0.4)"; for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; g.beginPath(); g.moveTo(Math.cos(a) * 85, 20 + Math.sin(a) * 65); g.lineTo(Math.cos(a) * 100, 20 + Math.sin(a) * 78); g.stroke(); } g.strokeStyle = "#2b1d14"; }
+      if (look.skin === "slime") { g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(-30, -10, 22, 12, -0.4, 0, Math.PI * 2); g.fill(); }
+      if (look.skin === "bones") { g.strokeStyle = "#f4efe3"; g.lineWidth = 6; for (let y = 0; y <= 50; y += 16) { g.beginPath(); g.moveTo(-40, y); g.lineTo(40, y); g.stroke(); } g.lineWidth = 4; g.strokeStyle = "#2b1d14"; }
+      shape(function () { g.arc(0, -70, 48, 0, Math.PI * 2); });   // head
+      if (look.attacks.includes("horns")) for (const side of [-1, 1]) shape(function () { g.moveTo(side * 25, -105); g.quadraticCurveTo(side * 55, -150, side * 60, -140); g.lineTo(side * 40, -100); g.closePath(); }, "#efe6d0");
+      if (look.attacks.includes("tentacle")) for (const side of [-1, 1]) { g.beginPath(); g.moveTo(side * 85, 0); g.bezierCurveTo(side * 130, -10, side * 110, 60, side * 150, 50); g.lineWidth = 12; g.strokeStyle = col; g.stroke(); g.lineWidth = 4; g.strokeStyle = "#2b1d14"; }
+      if (look.attacks.includes("claws")) for (const side of [-1, 1]) for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(side * 80, 40 + k * 8); g.lineTo(side * 100, 46 + k * 10); g.stroke(); }
+      if (look.attacks.includes("weapon")) { g.fillStyle = "#9aa3a8"; g.fillRect(85, -40, 10, 90); g.strokeRect(85, -40, 10, 90); g.fillStyle = "#6b4423"; g.fillRect(78, 45, 24, 8); }
+      for (const side of [-1, 1]) { g.fillStyle = "#fff"; g.beginPath(); g.arc(side * 18, -78, 12, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = "#111"; g.beginPath(); g.arc(side * 18, -76, 5, 0, Math.PI * 2); g.fill(); }
+      g.beginPath(); g.moveTo(-22, -48); g.quadraticCurveTo(0, -38, 22, -48); g.stroke();
+      if (look.attacks.includes("bite")) { g.fillStyle = "#fff"; for (const x of [-14, 6]) { g.beginPath(); g.moveTo(x, -46); g.lineTo(x + 4, -34); g.lineTo(x + 8, -45); g.fill(); } }
+      if (look.attacks.includes("spit")) { g.fillStyle = "#ff8a1e"; g.beginPath(); g.moveTo(-5, -42); g.quadraticCurveTo(-30, -10, -70, -20); g.quadraticCurveTo(-30, -30, -5, -42); g.fill(); }
+      g.restore();
+    }
+
+    function refresh() {
+      const fair = FAIR[el("mmCr").value];
+      el("mmCrHint").textContent = "Fair for this toughness (from " + fair.count + " book monsters): about AC " + fair.ac + ", " + fair.hp + " HP, " + sign(fair.hit) + " to hit, " + fair.dpr + " damage a round.";
+      const m = build(); drawBlock(m); drawPic(m);
+    }
+
+    function partButtons(boxId, list, isOn, toggle) {
+      const box = el(boxId); box.textContent = "";
+      for (const p of list) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "small-button" + (isOn(p.id) ? " on" : "");
+        b.textContent = p.icon + " " + p.n; b.setAttribute("aria-pressed", isOn(p.id));
+        b.addEventListener("click", function () { toggle(p.id); drawParts(); refresh(); });
+        box.append(b);
+      }
+    }
+    function drawParts() {
+      partButtons("mmAttacks", ATTACKS, function (id) { return picked.attacks.includes(id); }, function (id) {
+        if (picked.attacks.includes(id)) { if (picked.attacks.length > 1) picked.attacks = picked.attacks.filter(function (x) { return x !== id; }); }
+        else { picked.attacks.push(id); if (picked.attacks.length > 3) picked.attacks.shift(); }
+      });
+      partButtons("mmSkin", SKINS, function (id) { return picked.skin === id; }, function (id) { picked.skin = id; });
+      partButtons("mmMoves", MOVES, function (id) { return picked.moves.includes(id); }, function (id) {
+        picked.moves = picked.moves.includes(id) ? picked.moves.filter(function (x) { return x !== id; }) : picked.moves.concat(id);
+      });
+    }
+
+    const NAME_A = ["Grim", "Muck", "Thorn", "Gloom", "Snarl", "Bog", "Ash", "Frost", "Rot", "Gnash", "Shade", "Bramble", "Skull", "Murk"];
+    const NAME_B = ["jaw", "maw", "crawler", "fang", "horn", "back", "lurker", "beast", "wing", "tooth", "claw", "hide", "spine", "gut"];
+    function randomName() { return NAME_A[Math.floor(Math.random() * NAME_A.length)] + NAME_B[Math.floor(Math.random() * NAME_B.length)]; }
+
+    function loadMine() { try { const v = JSON.parse(localStorage.getItem(STORE) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+    function drawMine() {
+      const list = loadMine(), box = el("mmList"); box.textContent = "";
+      if (!list.length) { const li = document.createElement("li"); li.className = "hint"; li.textContent = "None yet. Make one and press 💾 Save."; box.append(li); return; }
+      list.forEach(function (m) {
+        const li = document.createElement("li");
+        const open = document.createElement("button"); open.className = "small-button"; open.textContent = "👹 " + m.n + " · CR " + m.cr;
+        open.addEventListener("click", function () {
+          el("mmName").value = m.n; el("mmCr").value = FAIR[m.cr] ? m.cr : el("mmCr").value; el("mmSize").value = m.size; el("mmType").value = m.type;
+          if (m.look) { el("mmColor").value = m.look.color; picked = { attacks: m.look.attacks.slice(), skin: m.look.skin, moves: m.look.moves.slice() }; }
+          drawParts(); refresh(); el("mmNote").textContent = "Opened " + m.n + ". Change it and save again to update it.";
+        });
+        const del = document.createElement("button"); del.className = "small-button"; del.textContent = "🗑"; del.title = "Delete " + m.n;
+        del.addEventListener("click", function () {
+          if (!confirm("Delete " + m.n + " from your monsters?")) return;
+          localStorage.setItem(STORE, JSON.stringify(loadMine().filter(function (x) { return x.n !== m.n; }))); drawMine();
+        });
+        li.append(open, " ", del); box.append(li);
+      });
+    }
+    el("mmSave").addEventListener("click", function () {
+      const m = build();
+      if (bookMonsters.some(function (b) { return b.n.toLowerCase() === m.n.toLowerCase(); })) { el("mmNote").textContent = "⚠️ There's already a book monster called " + m.n + ". Pick another name."; return; }
+      const list = loadMine().filter(function (x) { return x.n.toLowerCase() !== m.n.toLowerCase(); });
+      list.unshift(m);
+      try { localStorage.setItem(STORE, JSON.stringify(list.slice(0, 60))); el("mmNote").textContent = "💾 Saved! Find " + m.n + " on the GM Screen: 👹 Monsters → 🛠️ My monsters, or search for it."; }
+      catch (e) { el("mmNote").textContent = "⚠️ This browser won't let the page save."; }
+      drawMine();
+    });
+
+    for (const cr of CRS) el("mmCr").append(new Option("CR " + cr + (crNumber(cr) < 1 ? " (a pest)" : crNumber(cr) <= 4 ? " (a fair fight for new heroes)" : crNumber(cr) <= 10 ? " (scary)" : " (a legend)"), cr));
+    el("mmCr").value = CRS.includes("2") ? "2" : CRS[0];
+    el("mmName").value = randomName();
+    el("mmNameDice").addEventListener("click", function () { el("mmName").value = randomName(); refresh(); });
+    for (const id of ["mmName", "mmCr", "mmSize", "mmType", "mmColor"]) { el(id).addEventListener("input", refresh); el(id).addEventListener("change", refresh); }
+    drawParts(); drawMine(); refresh();
+  })();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

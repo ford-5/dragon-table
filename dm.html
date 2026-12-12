@@ -402,6 +402,7 @@
             </select>
             <button class="small-button" id="encounterBtn">🎲 Roll an encounter</button>
           </div>
+          <p class="hint"><a href="monster-maker.html">🛠️ Make your own monster</a>: build one from parts, with fair numbers for how tough it is.</p>
           <p id="monsterAddNote" class="hint" role="status"></p>
           <div id="monsterLists"></div>
           <button class="small-button" id="monstersCloseBtn">⬅ Back to the map</button>
@@ -512,6 +513,7 @@
   <script src="rules.js"></script>
   <script src="spells.js"></script>
   <script src="monsters.js"></script>
+  <script src="custom-monsters.js"></script>
   <script src="play.js"></script>
   <script src="combat.js"></script>
   <script src="premade.js"></script>
@@ -3741,6 +3743,11 @@
       if (ready.length) {
         box.append(makeEl("h4", "section-label", "⭐ Ready for " + session.name));
         for (const m of ready) box.append(monsterRow(m, true));
+      }
+      const made = MONSTERS.filter(function (m) { return m.custom; });
+      if (made.length) {
+        box.append(makeEl("h4", "section-label", "🛠️ My monsters"));
+        for (const m of made) box.append(monsterRow(m, false));
       }
       for (const group of READY_MONSTERS) {
         box.append(makeEl("h4", "section-label", group[0]));

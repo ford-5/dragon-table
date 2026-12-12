@@ -438,3 +438,10 @@ If the hero has a hireling from the Tavern's mercenary board (`character.hirelin
 - 🔨 Item crafting (character.html special items, auto mode 2026-12-10): with 2+ special items, the Crafting forge melts two into one ready-made item (rules.js `craftItems`/`craftValue`: worth ≥ the better one, ≤ 1.2 × both; list items count 400 gp, custom 100 gp). A Dragon Table rule, labelled so.
 - 🗼 Tower themes (solo.html, auto mode 2026-12-10): 20 `TOWER_THEMES`, one per floor (added Snake pit, Haunted hall, Giant's kitchen, Desert, Wizard's study, Dark temple, Sky floor, Treasure vault). `towerMonsters` now sends up to 6 weaker themed monsters before falling back to any monster of the right strength.
 - 📸 Session photo album (dm.html Sessions screen, 2026-12-10): `drawMapPhoto()` draws the saved battle map (localStorage `battleMap`: ground, walls, terrain icons, tokens, ✖ for fallen) as a small JPEG; "Save & end session" and 📸 Snap the map now add it to `session.photos` (last 6).
+
+
+## 👹 Monster Maker (`monster-maker.html`, `custom-monsters.js`), 2026-12-12
+- Build a monster from parts: 1–3 attacks (bite, claws, horns, sting, tentacle, tail, fire spit, blade), a skin (plain, fur, scales, shell, slime, bones), ways to move (wings, many legs, fins, fast legs, digging claws), size, kind, color, name (🎲).
+- "Fair" numbers: for the picked challenge rating the page takes the middle value (median) of the real SRD monsters in `monsters.js` at that CR: AC, HP, best to-hit, damage per round, ability scores, XP. Skins trade AC for HP (shell +3 AC, 80% HP; slime −2 AC, 120% HP...). Damage per round is split over the attacks (Multiattack from CR 1).
+- A canvas picture is drawn from the parts. Saved to localStorage `gmCustomMonsters` (60 max) in the same shape as `MONSTERS` entries (plus `look`, `note`). Book monster names can't be reused.
+- `custom-monsters.js` (after `monsters.js` on dm.html, map.html, battle.html, solo.html) adds them to `MONSTERS` with `custom: true`, so search, Liza, the battle map and the simulator use them. The GM Screen's 👹 Monsters pane has a "🛠️ My monsters" group and a link to the maker.

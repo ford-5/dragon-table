@@ -436,15 +436,20 @@
       <!-- 🎭 NAME MAKER: instant names when the players ask "what's your name?" -->
       <details class="panel drawer" id="nameMaker">
         <summary>🎭 Name maker</summary>
-        <p class="hint">Need a name fast? Tap a kind. Tap a name to put it in your DM Notes.</p>
+        <p class="hint">Need a name fast? Tap a kind. Tap a name to put it in your DM Notes, or ☆ to keep it.</p>
         <div class="name-kinds">
           <button class="small-button" data-names="person">🧑 Person</button>
           <button class="small-button" data-names="villain">😈 Villain</button>
           <button class="small-button" data-names="town">🏘️ Town</button>
           <button class="small-button" data-names="inn">🍺 Inn or shop</button>
           <button class="small-button" data-names="pet">🐾 Pet or monster</button>
+          <button class="small-button" data-names="hero">🧙 Hero</button>
+          <button class="small-button" data-names="dragon">🐉 Dragon</button>
         </div>
+        <label class="hint">Starts with <input id="nameStart" maxlength="2" placeholder="any letter" style="width: 90px;"></label>
         <div id="nameResults" class="name-results"></div>
+        <p class="section-label">⭐ Names you kept</p>
+        <div id="nameFavs" class="name-results"></div>
       </details>
 
       <!-- MUSIC -->
@@ -4014,6 +4019,11 @@
       innAdj: ["Prancing", "Sleepy", "Golden", "Rusty", "Merry", "Drowned", "Laughing", "Crooked", "Silver", "Hungry", "Lucky", "Muddy"],
       innNoun: ["Pony", "Dragon", "Goblet", "Owl", "Anvil", "Kettle", "Griffon", "Barrel", "Lantern", "Toad", "Crown", "Boot"],
       innKind: ["Inn", "Tavern", "Trading Post", "Bakery", "Smithy", "Potion Shop", "Market"],
+      heroStart: ["Storm", "Stone", "Bright", "Oak", "Frost", "Swift", "Iron", "Moon", "Ash", "Raven", "Gold", "Thorn", "Wolf", "Ember"],
+      heroEnd: ["blade", "heart", "fist", "song", "shield", "walker", "foot", "hand", "brook", "mantle", "eye", "bow"],
+      dragonStart: ["Vor", "Kryth", "Zal", "Ignir", "Sar", "Thrax", "Ul", "Draz", "Qar", "Nyx", "Ves", "Ryn"],
+      dragonEnd: ["agon", "ax", "imar", "oth", "yrix", "ezar", "orn", "anth", "ith", "umbra", "ok"],
+      dragonTitle: ["Ancient", "Hungry", "Sleepless", "Storm-Born", "Ash-Wing", "Ever-Burning", "Gentle", "Grumpy", "Silver", "Shadow"],
       pet: ["Biscuit", "Snaggletooth", "Pickles", "Grumble", "Sir Fluffington", "Mudpie", "Thunder", "Sprocket", "Nibbles", "Gnasher", "Buttons", "Crumb", "Wiggles", "Old Stinky"]
     };
     function pickName(list) { return list[rollOneDie(list.length) - 1]; }
@@ -4023,29 +4033,67 @@
       if (kind === "town") return pickName(P.townStart) + pickName(P.townEnd);
       if (kind === "inn") return "The " + pickName(P.innAdj) + " " + pickName(P.innNoun) + (rollOneDie(3) === 1 ? " " + pickName(P.innKind) : "");
       if (kind === "pet") return pickName(P.pet);
+      if (kind === "hero") return pickName(P.first) + pickName(P.end) + " " + pickName(P.heroStart) + pickName(P.heroEnd);
+      if (kind === "dragon") return pickName(P.dragonStart) + pickName(P.dragonEnd) + " the " + pickName(P.dragonTitle);
       return pickName(P.first) + pickName(P.end) + " " + pickName(P.family);
+    }
+    // ⭐ kept names (Name Forge from App Master Apps moved in here: its favorites come along the first time)
+    function loadNameFavs() {
+      try {
+        let raw = localStorage.getItem("gmNameFavorites");
+        if (raw === null) raw = localStorage.getItem("amNameFavorites") || "[]";
+        const list = JSON.parse(raw);
+        return Array.isArray(list) ? list.filter(function (n) { return typeof n === "string"; }).slice(0, 60) : [];
+      } catch (error) { return []; }
+    }
+    function saveNameFavs(list) { try { localStorage.setItem("gmNameFavorites", JSON.stringify(list.slice(0, 60))); } catch (error) { /* this visit only */ } }
+    function nameToNotes(label, name) {
+      const notes = document.getElementById("notes");
+      notes.value = (notes.value.trim() ? notes.value.trim() + "\n" : "") + (label ? label + ": " : "") + name;
+      notes.dispatchEvent(new Event("input"));
+      document.getElementById("notesBig").value = notes.value;
+    }
+    function nameChip(name, label) {
+      const wrap = makeEl("span", "name-chip", "");
+      const chip = makeEl("button", "small-button notes-chip", name);
+      chip.title = "Put " + name + " in your DM Notes";
+      chip.addEventListener("click", function () { nameToNotes(label, name); chip.textContent = "✅ " + name; chip.disabled = true; });
+      const star = makeEl("button", "small-button name-star", loadNameFavs().includes(name) ? "⭐" : "☆");
+      star.title = "Keep this name";
+      star.addEventListener("click", function () {
+        let favs = loadNameFavs();
+        favs = favs.includes(name) ? favs.filter(function (f) { return f !== name; }) : [name].concat(favs);
+        saveNameFavs(favs);
+        star.textContent = favs.includes(name) ? "⭐" : "☆";
+        drawNameFavs();
+      });
+      wrap.append(chip, star);
+      return wrap;
+    }
+    function drawNameFavs() {
+      const box = document.getElementById("nameFavs");
+      box.textContent = "";
+      const favs = loadNameFavs();
+      if (!favs.length) { box.append(makeEl("span", "hint", "None yet: tap ☆ next to a name you like.")); return; }
+      for (const name of favs) box.append(nameChip(name, ""));
     }
     for (const button of document.querySelectorAll("#nameMaker [data-names]")) {
       button.addEventListener("click", function () {
         const box = document.getElementById("nameResults");
         box.textContent = "";
+        const want = document.getElementById("nameStart").value.trim().toLowerCase();
         const seen = [];
-        while (seen.length < 5) { const n = makeName(button.dataset.names); if (!seen.includes(n)) seen.push(n); }
-        for (const name of seen) {
-          const chip = makeEl("button", "small-button notes-chip", name);
-          chip.title = "Put " + name + " in your DM Notes";
-          chip.addEventListener("click", function () {
-            const notes = document.getElementById("notes");
-            notes.value = (notes.value.trim() ? notes.value.trim() + "\n" : "") + button.textContent.replace(/^\S+\s/, "") + ": " + name;
-            notes.dispatchEvent(new Event("input"));
-            document.getElementById("notesBig").value = notes.value;
-            chip.textContent = "✅ " + name;
-            chip.disabled = true;
-          });
-          box.append(chip);
+        for (let tries = 0; seen.length < 6 && tries < 3000; tries++) {
+          const n = makeName(button.dataset.names);
+          if (want && !n.replace(/^The /, "").toLowerCase().startsWith(want)) continue;
+          if (!seen.includes(n)) seen.push(n);
         }
+        if (!seen.length) { box.append(makeEl("span", "hint", "No names like that start with \"" + want + "\". Try another letter.")); return; }
+        const label = button.textContent.replace(/^\S+\s/, "");
+        for (const name of seen) box.append(nameChip(name, label));
       });
     }
+    drawNameFavs();
 
     // =====================================================================
     // 🔗 THINGS IN YOUR NOTES: every monster, spell, item, condition, class...

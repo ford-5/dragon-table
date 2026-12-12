@@ -4561,3 +4561,8 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .split-who { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0; }
 .split-hero { display: inline-flex; align-items: center; gap: 4px; }
 .split-result { font-weight: 700; margin: 8px 0 0; }
+
+/* 🎭 Name maker: a name plus its ☆ keep button */
+.name-chip { display: inline-flex; gap: 2px; }
+.name-chip .small-button { margin: 0; }
+.name-star { padding: 3px 6px; }

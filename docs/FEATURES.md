@@ -445,3 +445,10 @@ If the hero has a hireling from the Tavern's mercenary board (`character.hirelin
 - "Fair" numbers: for the picked challenge rating the page takes the middle value (median) of the real SRD monsters in `monsters.js` at that CR: AC, HP, best to-hit, damage per round, ability scores, XP. Skins trade AC for HP (shell +3 AC, 80% HP; slime −2 AC, 120% HP...). Damage per round is split over the attacks (Multiattack from CR 1).
 - A canvas picture is drawn from the parts. Saved to localStorage `gmCustomMonsters` (60 max) in the same shape as `MONSTERS` entries (plus `look`, `note`). Book monster names can't be reused.
 - `custom-monsters.js` (after `monsters.js` on dm.html, map.html, battle.html, solo.html) adds them to `MONSTERS` with `custom: true`, so search, Liza, the battle map and the simulator use them. The GM Screen's 👹 Monsters pane has a "🛠️ My monsters" group and a link to the maker.
+
+
+## 🌍 World Builder (`world.html`), 2026-12-12
+- A world map as a 120 × 80 grid of land letters (d deep sea, s sea, g grass, f forest, h hills, m mountains, a desert, w snow, p swamp), drawn on a 960 × 640 canvas with little trees/peaks/hills and a dark coastline where land meets water.
+- 🎲 Roll a new world: seeded value noise (3 layers) for height, minus a falloff near the edges (island worlds); a second noise for wetness (forest, swamp, desert), snow in the far north/south; 7 starting places with made-up names.
+- Tools: paint land (brush size), places (castle, town, village, port, tower, temple, cave, dungeon, dragon lair, volcano, ruins, mystery, 🚩 the heroes are here: only one), roads (dashed) and rivers drawn by dragging, words (prompt), rename, remove, undo (30 steps), a day's-walk grid.
+- Saved in localStorage `gmWorlds` (20 max); ⬇ PNG picture; 🖨️ print (landscape). Linked from the Create hub (🌍 Worlds).

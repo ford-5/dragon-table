@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Character Art Studio</title>
+  <meta name="description" content="Dress up a hero picture: skin, hair, eyes, outfit, hat and gear. Download it as a picture or a round token.">
+  <link rel="stylesheet" href="style.css">
+  <!-- App icon, colors, and the file that makes Dragon Table installable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+  <!-- 🎨 Character Art Studio (moved in from App Master Apps) -->
+  <style>
+    .studio { max-width: 1100px; margin: 0 auto; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px; align-items: start; }
+    @media (max-width: 800px) { .studio { grid-template-columns: 1fr; } }
+    #art { width: 100%; max-width: 480px; aspect-ratio: 1; border-radius: 16px; box-shadow: 0 4px 18px rgba(0,0,0,0.35); display: block; margin: 0 auto; }
+    .part { margin: 8px 0; }
+    .part > span { font-weight: 700; display: block; margin-bottom: 4px; }
+    .choices { display: flex; flex-wrap: wrap; gap: 5px; }
+    .choices button { border: 2px solid var(--edge); background: var(--panel); color: inherit; border-radius: 10px; padding: 4px 9px; cursor: pointer; font: inherit; font-size: 0.88rem; }
+    .choices button.on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+    .choices .dot { width: 30px; height: 30px; padding: 0; border-radius: 50%; }
+    .studio .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  </style>
+</head>
+<body>
+  <nav class="top-nav no-print">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+  <main>
+    <h1>🎨 Character Art Studio</h1>
+    <p class="lead">Dress up a hero: pick their skin, hair, eyes, outfit, hat and gear. Download the picture, then put it on your hero sheet with 🖼️ Add a picture, or download a round token for the battle map.</p>
+    <div class="studio">
+      <div>
+        <canvas id="art" width="600" height="600" aria-label="Your character"></canvas>
+        <div class="row" style="justify-content: center; margin-top: 10px;">
+          <label>Name <input id="heroName" maxlength="20" value="Mira"></label>
+          <button class="small-button" id="randomBtn">🎲 Surprise me</button>
+        </div>
+        <div class="row" style="justify-content: center; margin-top: 8px;">
+          <button class="small-button" id="pngBtn">⬇ Picture</button>
+          <button class="small-button" id="tokenBtn">⬇ Round token</button>
+        </div>
+      </div>
+      <section class="panel" id="parts"></section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p class="hint">Dragon Table · your art stays on your device.</p>
+  </footer>
+  <script>
+    const el = function (id) { return document.getElementById(id); };
+    // The hero sheet opens this page with ?name=, so the downloads are named after the hero
+    const fromSheet = new URLSearchParams(location.search).get("name");
+    if (fromSheet) el("heroName").value = String(fromSheet).slice(0, 20);
+    // Every part and its choices. Colors are [name, color]; shapes are names the drawing code knows.
+    const PARTS = {
+      background: { label: "Background", colors: [["Purple", "#3b2a8f"], ["Forest", "#2e6b3a"], ["Sky", "#3e8fd6"], ["Sunset", "#e0703d"], ["Night", "#141030"], ["Stone", "#6d6a75"]] },
+      skin: { label: "Skin", colors: [["1", "#ffe0c4"], ["2", "#f2c29b"], ["3", "#d99b6c"], ["4", "#a86b42"], ["5", "#6e4326"], ["6", "#4a2c19"], ["Green", "#8fc36b"], ["Blue", "#8fb7e8"]] },
+      hairStyle: { label: "Hair", shapes: ["Short", "Long", "Spiky", "Bun", "Bald"] },
+      hair: { label: "Hair color", colors: [["Black", "#1c1410"], ["Brown", "#5a3720"], ["Blond", "#e8c65a"], ["Red", "#b8401e"], ["White", "#eeeeee"], ["Blue", "#3a6ed8"], ["Pink", "#e85aa8"]] },
+      eyes: { label: "Eyes", shapes: ["Happy", "Brave", "Sleepy", "Surprised"] },
+      eyeColor: { label: "Eye color", colors: [["Brown", "#4a2c19"], ["Blue", "#2d6fd6"], ["Green", "#2e9a4a"], ["Gold", "#d4a017"], ["Purple", "#8a3ad6"]] },
+      outfit: { label: "Outfit", shapes: ["Armor", "Robe", "Cloak", "Tunic"] },
+      outfitColor: { label: "Outfit color", colors: [["Steel", "#9aa3ad"], ["Red", "#b83232"], ["Blue", "#2f5fb8"], ["Green", "#2e8a4a"], ["Purple", "#6a3ab8"], ["Brown", "#7a5230"], ["Black", "#2a2a2a"]] },
+      hat: { label: "On the head", shapes: ["Nothing", "Crown", "Wizard hat", "Helmet", "Hood", "Headband"] },
+      gear: { label: "Holding", shapes: ["Nothing", "Sword", "Staff", "Bow", "Shield"] }
+    };
+    const pick = function (list) { return list[Math.floor(Math.random() * list.length)]; };
+    const look = {};
+    for (const key in PARTS) look[key] = PARTS[key].colors ? PARTS[key].colors[0][1] : PARTS[key].shapes[0];
+    Object.assign(look, { skin: "#f2c29b", hair: "#5a3720", hairStyle: "Long", outfitColor: "#2f5fb8", hat: "Crown", gear: "Sword" });
+
+    function shade(hex, f) {
+      const n = parseInt(hex.slice(1), 16);
+      const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) { return Math.max(0, Math.min(255, Math.round(v * f))); });
+      return "rgb(" + c.join(",") + ")";
+    }
+    function draw(ctx, S) {
+      const k = S / 600;
+      ctx.save(); ctx.scale(k, k);
+      const bg = ctx.createRadialGradient(300, 240, 40, 300, 300, 420);
+      bg.addColorStop(0, shade(look.background, 1.4)); bg.addColorStop(1, look.background);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 600, 600);
+      const o = look.outfitColor, skin = look.skin, hair = look.hair;
+      // gear behind the body
+      ctx.lineCap = "round";
+      if (look.gear === "Staff") { ctx.strokeStyle = "#7a5230"; ctx.lineWidth = 18; ctx.beginPath(); ctx.moveTo(470, 590); ctx.lineTo(470, 230); ctx.stroke(); ctx.fillStyle = "#6ff0ff"; ctx.beginPath(); ctx.arc(470, 215, 30, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(111,240,255,0.3)"; ctx.beginPath(); ctx.arc(470, 215, 55, 0, 7); ctx.fill(); }
+      if (look.gear === "Bow") { ctx.strokeStyle = "#7a5230"; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(420, 400, 150, -1.1, 1.1); ctx.stroke(); ctx.strokeStyle = "#eee"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(420 + 150 * Math.cos(-1.1), 400 + 150 * Math.sin(-1.1)); ctx.lineTo(420 + 150 * Math.cos(1.1), 400 + 150 * Math.sin(1.1)); ctx.stroke(); }
+      // long hair behind the head
+      if (look.hairStyle === "Long") { ctx.fillStyle = hair; ctx.beginPath(); ctx.ellipse(300, 290, 135, 170, 0, 0, 7); ctx.fill(); }
+      // body / outfit
+      ctx.fillStyle = look.outfit === "Cloak" ? shade(o, 0.7) : o;
+      ctx.beginPath(); ctx.moveTo(120, 600); ctx.quadraticCurveTo(130, 420, 300, 410); ctx.quadraticCurveTo(470, 420, 480, 600); ctx.fill();
+      if (look.outfit === "Armor") { ctx.fillStyle = shade(o, 1.25); ctx.beginPath(); ctx.ellipse(190, 455, 60, 34, -0.3, 0, 7); ctx.ellipse(410, 455, 60, 34, 0.3, 0, 7); ctx.fill(); ctx.strokeStyle = shade(o, 0.6); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(300, 450); ctx.lineTo(300, 600); ctx.moveTo(240, 520); ctx.lineTo(360, 520); ctx.stroke(); }
+      if (look.outfit === "Robe") { ctx.strokeStyle = "#ffd36b"; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(300, 420); ctx.lineTo(300, 600); ctx.stroke(); ctx.fillStyle = "#ffd36b"; ctx.beginPath(); ctx.arc(300, 470, 10, 0, 7); ctx.fill(); }
+      if (look.outfit === "Cloak") { ctx.fillStyle = o; ctx.beginPath(); ctx.moveTo(210, 600); ctx.quadraticCurveTo(220, 440, 300, 430); ctx.quadraticCurveTo(380, 440, 390, 600); ctx.fill(); ctx.fillStyle = "#d4a017"; ctx.beginPath(); ctx.arc(300, 432, 14, 0, 7); ctx.fill(); }
+      if (look.outfit === "Tunic") { ctx.fillStyle = "#7a5230"; ctx.fillRect(170, 540, 260, 22); ctx.fillStyle = "#d4a017"; ctx.fillRect(288, 538, 24, 26); }
+      // a hood goes behind the head (its rim is drawn later, around the face)
+      if (look.hat === "Hood") { ctx.fillStyle = shade(o, 0.75); ctx.beginPath(); ctx.ellipse(300, 270, 155, 175, 0, 0, 7); ctx.fill(); ctx.fillRect(160, 300, 280, 140); }
+      // neck and head
+      ctx.fillStyle = shade(skin, 0.9); ctx.fillRect(270, 360, 60, 60);
+      ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(300, 280, 110, 125, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(192, 290, 18, 28, 0, 0, 7); ctx.ellipse(408, 290, 18, 28, 0, 0, 7); ctx.fill();
+      // eyes
+      const ey = 285;
+      for (const ex of [258, 342]) {
+        if (look.eyes === "Sleepy") { ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(ex, ey, 18, 0.2, Math.PI - 0.2); ctx.stroke(); continue; }
+        const big = look.eyes === "Surprised" ? 1.3 : 1;
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(ex, ey, 22 * big, 17 * big, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = look.eyeColor; ctx.beginPath(); ctx.arc(ex, ey + 1, 11 * big, 0, 7); ctx.fill();
+        ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(ex, ey + 1, 5 * big, 0, 7); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ex + 4, ey - 4, 3, 0, 7); ctx.fill();
+        if (look.eyes === "Brave") { ctx.strokeStyle = shade(hair, 0.8); ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(ex - 26, ey - 32 + (ex < 300 ? -6 : 6)); ctx.lineTo(ex + 26, ey - 32 + (ex < 300 ? 6 : -6)); ctx.stroke(); }
+      }
+      // nose, cheeks and mouth
+      ctx.strokeStyle = shade(skin, 0.7); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(300, 300); ctx.lineTo(294, 328); ctx.lineTo(304, 330); ctx.stroke();
+      ctx.fillStyle = "rgba(230, 100, 100, 0.25)"; ctx.beginPath(); ctx.arc(232, 330, 18, 0, 7); ctx.arc(368, 330, 18, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#7a2b2b"; ctx.lineWidth = 6;
+      ctx.beginPath();
+      if (look.eyes === "Surprised") { ctx.arc(300, 360, 12, 0, 7); } else if (look.eyes === "Brave") { ctx.moveTo(278, 360); ctx.lineTo(322, 356); } else { ctx.arc(300, 345, 26, 0.3, Math.PI - 0.3); }
+      ctx.stroke();
+      // hair on top
+      ctx.fillStyle = hair;
+      if (look.hairStyle === "Short" || look.hairStyle === "Long" || look.hairStyle === "Bun") { ctx.beginPath(); ctx.ellipse(300, 205, 115, 70, 0, Math.PI, 0); ctx.quadraticCurveTo(360, 220, 300, 215); ctx.quadraticCurveTo(250, 235, 185, 225); ctx.fill(); }
+      if (look.hairStyle === "Bun") { ctx.beginPath(); ctx.arc(300, 135, 42, 0, 7); ctx.fill(); }
+      if (look.hairStyle === "Spiky") { ctx.beginPath(); ctx.moveTo(185, 230); for (let i = 0; i <= 8; i++) { const x = 185 + i * 29; ctx.lineTo(x + 14, 130 + (i % 2) * 25); ctx.lineTo(x + 29, 210); } ctx.lineTo(415, 230); ctx.fill(); }
+      // hats
+      if (look.hat === "Crown") { ctx.fillStyle = "#ffcf3d"; ctx.beginPath(); ctx.moveTo(215, 175); ctx.lineTo(225, 95); ctx.lineTo(260, 140); ctx.lineTo(300, 80); ctx.lineTo(340, 140); ctx.lineTo(375, 95); ctx.lineTo(385, 175); ctx.fill(); ctx.fillStyle = "#e0457b"; ctx.beginPath(); ctx.arc(300, 150, 11, 0, 7); ctx.fill(); ctx.fillStyle = "#3ee0c5"; ctx.beginPath(); ctx.arc(245, 158, 8, 0, 7); ctx.arc(355, 158, 8, 0, 7); ctx.fill(); }
+      if (look.hat === "Wizard hat") { ctx.fillStyle = shade(o, 0.85); ctx.beginPath(); ctx.moveTo(170, 200); ctx.lineTo(430, 200); ctx.lineTo(330, 30); ctx.fill(); ctx.fillStyle = "#ffd36b"; ctx.font = "40px serif"; ctx.textAlign = "center"; ctx.fillText("★", 300, 150); }
+      if (look.hat === "Helmet") { ctx.fillStyle = "#9aa3ad"; ctx.beginPath(); ctx.ellipse(300, 215, 125, 100, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(175, 205, 250, 26); ctx.fillStyle = "#b83232"; ctx.beginPath(); ctx.ellipse(300, 105, 18, 40, 0, 0, 7); ctx.fill(); }
+      if (look.hat === "Hood") { ctx.strokeStyle = shade(o, 0.75); ctx.lineWidth = 22; ctx.beginPath(); ctx.ellipse(300, 285, 122, 138, 0, Math.PI * 0.85, Math.PI * 2.15); ctx.stroke(); }   // the hood's rim around the face
+      if (look.hat === "Headband") { ctx.fillStyle = "#b83232"; ctx.fillRect(188, 210, 224, 22); ctx.beginPath(); ctx.moveTo(405, 215); ctx.lineTo(455, 250); ctx.lineTo(440, 262); ctx.lineTo(405, 230); ctx.fill(); }
+      // gear in front
+      if (look.gear === "Sword") { ctx.save(); ctx.translate(470, 470); ctx.rotate(-0.35); ctx.fillStyle = "#dfe6ee"; ctx.fillRect(-9, -260, 18, 230); ctx.beginPath(); ctx.moveTo(-9, -260); ctx.lineTo(0, -290); ctx.lineTo(9, -260); ctx.fill(); ctx.fillStyle = "#d4a017"; ctx.fillRect(-40, -32, 80, 16); ctx.fillStyle = "#5a3720"; ctx.fillRect(-8, -16, 16, 60); ctx.restore(); }
+      if (look.gear === "Shield") { ctx.fillStyle = "#9aa3ad"; ctx.beginPath(); ctx.moveTo(400, 430); ctx.lineTo(530, 430); ctx.quadraticCurveTo(530, 560, 465, 600); ctx.quadraticCurveTo(400, 560, 400, 430); ctx.fill(); ctx.fillStyle = o; ctx.beginPath(); ctx.arc(465, 495, 30, 0, 7); ctx.fill(); }
+      ctx.restore();
+    }
+    function render() { draw(el("art").getContext("2d"), 600); }
+
+    function buildControls() {
+      const box = el("parts");
+      box.textContent = "";
+      for (const key in PARTS) {
+        const part = PARTS[key];
+        const wrap = document.createElement("div"); wrap.className = "part";
+        const title = document.createElement("span"); title.textContent = part.label;
+        const choices = document.createElement("div"); choices.className = "choices";
+        for (const choice of (part.colors || part.shapes.map(function (s) { return [s, s]; }))) {
+          const b = document.createElement("button");
+          if (part.colors) { b.className = "dot"; b.style.background = choice[1]; b.title = choice[0]; } else b.textContent = choice[0];
+          if (look[key] === choice[1]) b.classList.add("on");
+          b.addEventListener("click", function () { look[key] = choice[1]; for (const o of choices.children) o.classList.toggle("on", o === b); render(); });
+          choices.append(b);
+        }
+        wrap.append(title, choices);
+        box.append(wrap);
+      }
+    }
+    function download(canvas, name) { const a = document.createElement("a"); a.href = canvas.toDataURL("image/png"); a.download = name; document.body.append(a); a.click(); a.remove(); }
+    const fileName = function (end) { return (el("heroName").value.trim() || "hero").toLowerCase().replace(/[^a-z0-9]+/g, "-") + end; };
+    el("pngBtn").addEventListener("click", function () { download(el("art"), fileName(".png")); });
+    el("tokenBtn").addEventListener("click", function () {
+      // a round token: the picture in a circle with a gold ring and the name
+      const c = document.createElement("canvas"); c.width = c.height = 600;
+      const ctx = c.getContext("2d");
+      ctx.save(); ctx.beginPath(); ctx.arc(300, 300, 280, 0, 7); ctx.clip(); draw(ctx, 600); ctx.restore();
+      ctx.strokeStyle = "#ffcf3d"; ctx.lineWidth = 24; ctx.beginPath(); ctx.arc(300, 300, 280, 0, 7); ctx.stroke();
+      const name = el("heroName").value.trim();
+      if (name) { ctx.fillStyle = "rgba(15,11,46,0.85)"; ctx.fillRect(140, 500, 320, 60); ctx.fillStyle = "#fff"; ctx.font = "800 40px sans-serif"; ctx.textAlign = "center"; ctx.fillText(name, 300, 545); }
+      download(c, fileName("-token.png"));
+    });
+    el("randomBtn").addEventListener("click", function () {
+      for (const key in PARTS) look[key] = PARTS[key].colors ? pick(PARTS[key].colors)[1] : pick(PARTS[key].shapes);
+      buildControls(); render();
+    });
+    buildControls();
+    render();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

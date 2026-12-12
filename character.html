@@ -189,6 +189,7 @@
         <div class="portrait-buttons">
           <label class="small-button portrait-upload">🖼️ Add a picture<input type="file" id="portraitFile" accept="image/*" class="hidden"></label>
           <button class="small-button" id="portraitDrawBtn">✏️ Draw one</button>
+          <a class="small-button" id="portraitArtLink" href="art.html" target="_blank" rel="noopener" title="Dress up a hero picture, download it, then add it here with 🖼️ Add a picture">🎨 Dress one up</a>
           <button class="small-button hidden" id="portraitRemoveBtn">🗑️ Remove picture</button>
         </div>
       </div>
@@ -3077,6 +3078,11 @@
     pad.addEventListener("pointerup", function () { padDrawing = false; });
     pad.addEventListener("pointercancel", function () { padDrawing = false; });
 
+    // 🎨 the art studio names its downloads after the hero whose sheet is open
+    document.getElementById("portraitArtLink").addEventListener("click", function () {
+      const name = document.getElementById("sheetName").value.trim() || (currentCharacter && currentCharacter.name) || "";
+      this.href = "art.html" + (name ? "?" + new URLSearchParams({ name: name.slice(0, 20) }) : "");
+    });
     document.getElementById("portraitDrawBtn").addEventListener("click", function () {
       clearPad();
       document.getElementById("portraitPad").classList.remove("hidden");

@@ -452,6 +452,17 @@
         <div id="nameFavs" class="name-results"></div>
       </details>
 
+      <!-- 🔊 SOUND BOARD: sound effects for big moments (thunder, a dragon roar, a creaky door...) -->
+      <details class="panel drawer" id="soundBoard">
+        <summary>🔊 Sound board</summary>
+        <p class="hint">Tap a sound for a big moment. 🔁 sounds (tavern, rain, fire, wind) keep going until you tap them again. They play on this device, so turn its speaker up for the table.</p>
+        <div id="soundPads" class="sound-pads"></div>
+        <div class="settings add-form">
+          <label class="hint">Volume <input type="range" id="soundBoardVolume" min="0" max="100" value="70"></label>
+          <button class="small-button" id="soundBoardStop" type="button">⏹ Stop all sounds</button>
+        </div>
+      </details>
+
       <!-- MUSIC -->
       <details class="panel drawer">
         <summary>🎵 Music for the table</summary>
@@ -503,6 +514,7 @@
   <script src="combat.js"></script>
   <script src="premade.js"></script>
   <script src="music.js"></script>
+  <script src="soundboard.js"></script>
   <script src="voice.js"></script>
 
   <!-- PeerJS (MIT license, version pinned) connects the GM's browser straight to the players' browsers. -->

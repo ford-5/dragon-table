@@ -4566,3 +4566,10 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .name-chip { display: inline-flex; gap: 2px; }
 .name-chip .small-button { margin: 0; }
 .name-star { padding: 3px 6px; }
+
+/* 🔊 Sound board pads on the GM screen */
+.sound-pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin: 6px 0; }
+.sound-pad { display: grid; place-items: center; gap: 2px; min-height: 64px; padding: 6px; margin: 0; font-size: 0.82rem; line-height: 1.15; }
+.sound-pad .sound-icon { font-size: 1.5rem; }
+.sound-pad.hit { transform: scale(0.94); }
+.sound-pad.looping { outline: 3px solid var(--gold); background: var(--accent2); }

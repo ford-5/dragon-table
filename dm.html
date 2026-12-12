@@ -220,6 +220,18 @@
           <button class="small-button" id="treasuryInBtn">➕ Put it in</button>
           <button class="small-button" id="treasuryOutBtn">➖ Spend it</button>
           <button class="small-button" id="treasuryAskBtn" title="Every player in the live game gets a Pay button; what they pay goes into the treasury">📣 Everyone chips in this much</button>
+          <div class="split-box">
+            <p class="section-label">⚖️ Share out the gold</p>
+            <p class="hint">Split gold fairly between the heroes. Coins that don't split evenly stay in the treasury.</p>
+            <div id="splitWho" class="split-who"></div>
+            <div class="settings add-form">
+              <label class="hint">Extra shares (hirelings, pets) <input id="splitExtra" type="number" min="0" max="10" step="1" value="0"></label>
+              <label class="hint"><input type="checkbox" id="splitWholeGp" checked> 🪙 Whole gold pieces only</label>
+            </div>
+            <button class="small-button" id="splitTypedBtn" title="Splits the gold typed above (new treasure); anything left over goes into the treasury">⚖️ Split the gold typed above</button>
+            <button class="small-button" id="splitAllBtn" title="Hands out the whole treasury fairly; anything left over stays in it">⚖️ Share out the whole treasury</button>
+            <p id="splitResult" class="split-result" role="status"></p>
+          </div>
           <ul id="treasuryLog" class="hint"></ul>
         </details>
 
@@ -1716,6 +1728,58 @@
       list.textContent = "";
       for (const entry of t.log.slice(0, 8)) list.append(makeEl("li", "", (entry.cp >= 0 ? "➕ " : "➖ ") + formatCoins(Math.abs(entry.cp)) + " · " + entry.text + " (" + entry.when + ")"));
     }
+    // ⚖️ SHARE OUT THE GOLD (moved in from App Master Apps' Gold Splitter): a fair split between the ticked heroes
+    // plus extra shares for hirelings or pets; what can't be split evenly stays in the treasury.
+    function drawSplitWho() {
+      const box = document.getElementById("splitWho"), before = {};
+      for (const c of box.querySelectorAll("input")) before[c.value] = c.checked;
+      box.textContent = "";
+      if (!party.length) { box.append(makeEl("p", "hint", "Add heroes to the party first, or use extra shares.")); return; }
+      for (const m of party) {
+        const label = makeEl("label", "hint split-hero", "");
+        const tick = document.createElement("input");
+        tick.type = "checkbox"; tick.value = m.name; tick.checked = before[m.name] !== false;
+        label.append(tick, " " + m.name);
+        box.append(label);
+      }
+    }
+    function splitGold(totalCp) {
+      const names = Array.from(document.querySelectorAll("#splitWho input:checked")).map(function (c) { return c.value; });
+      const extra = Math.min(Math.max(Math.round(Number(document.getElementById("splitExtra").value)) || 0, 0), 10);
+      const shares = names.length + extra;
+      if (!shares) return null;
+      const unit = document.getElementById("splitWholeGp").checked ? 100 : 1;
+      const eachCp = Math.floor(totalCp / shares / unit) * unit;
+      return { names: names, extra: extra, shares: shares, eachCp: eachCp, handedOut: eachCp * shares, leftCp: totalCp - eachCp * shares };
+    }
+    function showSplit(split, from) {
+      const out = document.getElementById("splitResult");
+      if (!split) { out.textContent = "⚖️ Tick at least one hero (or add an extra share)."; return; }
+      if (!split.eachCp) { out.textContent = "⚖️ That's not enough to give everyone a share" + (document.getElementById("splitWholeGp").checked ? " of whole gold pieces" : "") + "."; return; }
+      const who = split.names.join(", ") + (split.extra ? (split.names.length ? " + " : "") + split.extra + " extra share" + (split.extra > 1 ? "s" : "") : "");
+      const line = "⚖️ " + formatCoins(split.handedOut) + " " + from + " split " + split.shares + " way" + (split.shares > 1 ? "s" : "") + ": each gets " + formatCoins(split.eachCp) + " (" + who + ")." +
+        (split.leftCp ? " " + formatCoins(split.leftCp) + " left over stays in the treasury." : "");
+      out.textContent = line;
+      talk(line);
+      if (liveMembers().length) sendToPlayers({ type: "announce", from: gmName(), text: line + " Add your share to your hero sheet!" });
+    }
+    document.getElementById("splitTypedBtn").addEventListener("click", function () {
+      const cp = treasuryAmountCp();
+      if (!cp) { document.getElementById("splitResult").textContent = "⚖️ Type how much gold to split first."; return; }
+      const split = splitGold(cp);
+      if (!split || !split.eachCp) { showSplit(split, ""); return; }
+      if (split.leftCp) treasuryChange(split.leftCp, "Left over from splitting " + (document.getElementById("treasuryWhat").value.trim() || "treasure"));
+      showSplit(split, "of " + (document.getElementById("treasuryWhat").value.trim() || "treasure"));
+    });
+    document.getElementById("splitAllBtn").addEventListener("click", function () {
+      const have = loadTreasury().cp;
+      if (!have) { document.getElementById("splitResult").textContent = "⚖️ The treasury is empty."; return; }
+      const split = splitGold(have);
+      if (!split || !split.eachCp) { showSplit(split, ""); return; }
+      treasuryChange(-split.handedOut, "Shared out to " + split.shares + " (" + formatCoins(split.eachCp) + " each)");
+      showSplit(split, "from the treasury");
+    });
+    document.getElementById("treasuryBox").addEventListener("toggle", drawSplitWho);
     function treasuryAmountCp() { return Math.min(Math.max(Math.round(Number(document.getElementById("treasuryGp").value) * 100) || 0, 0), 10000000); }
     document.getElementById("treasuryInBtn").addEventListener("click", function () {
       const cp = treasuryAmountCp();

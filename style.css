@@ -4555,3 +4555,9 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .album-photo { margin: 0; max-width: 220px; }
 .album-photo img { display: block; width: 100%; border-radius: 8px; border: 2px solid var(--edge); }
 .album-photo figcaption { font-size: 0.8em; margin-top: 2px; }
+
+/* ⚖️ Share out the gold (GM screen treasury) */
+.split-box { margin: 10px 0 4px; padding: 10px; border: 1px dashed var(--edge); border-radius: 10px; }
+.split-who { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0; }
+.split-hero { display: inline-flex; align-items: center; gap: 4px; }
+.split-result { font-weight: 700; margin: 8px 0 0; }

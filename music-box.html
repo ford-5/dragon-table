@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Box</title>
+  <meta name="description" content="Make your own short tunes for battles, taverns and spooky crypts: tap notes and drums on a grid, pick an instrument, and play them at the table.">
+  <link rel="stylesheet" href="style.css">
+  <!-- App icon, colors, and the file that makes Dragon Table installable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+  <style>
+    /* 🎵 Music Box (the Music Box idea from App Master Apps): a 16-step grid. Each row is a note
+       (or a drum), each column is a moment in time; the tune loops from left to right. */
+    .mb-wrap { max-width: 1000px; margin: 0 auto; text-align: left; }
+    .mb-grid { display: grid; grid-template-columns: 58px repeat(16, minmax(0, 1fr)); gap: 3px; user-select: none; touch-action: none; }
+    .mb-grid .lab { font-size: 0.78rem; display: flex; align-items: center; color: #f3e3c3; white-space: nowrap; overflow: hidden; }
+    .mb-cell { aspect-ratio: 1; border: 0; border-radius: 5px; background: rgba(255,255,255,0.10); padding: 0; cursor: pointer; min-height: 16px; }
+    .mb-cell.beat { background: rgba(255,255,255,0.18); }
+    .mb-cell.on { background: var(--gold); box-shadow: 0 0 6px rgba(255,200,90,0.7); }
+    .mb-cell.drum.on { background: #e0785a; }
+    .mb-cell.now { outline: 2px solid #fff; }
+    .mb-gap { grid-column: 1 / -1; height: 6px; }
+    .mb-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+    .mb-row label { display: flex; gap: 6px; align-items: center; }
+    .mb-big { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .mb-big button { padding: 14px 8px; font-size: 1rem; }
+    .mb-big button.playing { background: var(--gold); color: #2b1d14; }
+    .mb-saved { display: grid; gap: 6px; }
+    .mb-saved div { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .mb-saved strong { flex: 1; min-width: 120px; }
+    @media (max-width: 520px) { .mb-grid { grid-template-columns: 40px repeat(16, minmax(0, 1fr)); gap: 2px; } .mb-grid .lab { font-size: 0.65rem; } }
+  </style>
+</head>
+<body>
+  <nav class="top-nav no-print">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+  <main>
+    <h1>🎵 Music Box</h1>
+    <p class="lead">Make your own little tunes for battles, taverns and spooky crypts. Tap squares on the grid to add notes and drums, press ▶ Play, and the tune loops while you change it. Save your tunes and play them on game night.</p>
+
+    <div class="mb-wrap">
+      <div class="panel">
+        <h2>🎲 Game night: tap to play, tap again to stop</h2>
+        <div class="mb-big" id="mbBig"></div>
+        <label class="hint">🔊 Volume <input type="range" id="mbVol" min="0" max="100" value="50"></label>
+      </div>
+
+      <div class="panel">
+        <h2>✏️ Make a tune</h2>
+        <div class="mb-row">
+          <button id="mbPlay">▶ Play</button>
+          <button class="small-button" id="mbRandom">🎲 Make one for me</button>
+          <button class="small-button" id="mbClear">🧽 Clear</button>
+        </div>
+        <div class="mb-row">
+          <label>Feeling <select id="mbStyle"></select></label>
+          <label>Instrument <select id="mbInst"></select></label>
+          <label>Speed <input type="range" id="mbBpm" min="60" max="180" value="110"> <span id="mbBpmText"></span></label>
+          <label><input type="checkbox" id="mbBass" checked> Bass</label>
+        </div>
+        <div class="mb-grid" id="mbGrid" aria-label="Tune grid: rows are notes and drums, columns are time"></div>
+        <p class="hint" id="mbHint" role="status">Tap or drag across the squares. High notes are at the top, drums at the bottom.</p>
+        <div class="mb-row">
+          <label>Name <input type="text" id="mbName" maxlength="40" placeholder="My tavern song"></label>
+          <button id="mbSave">⭐ Save tune</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>📚 My tunes</h2>
+        <div class="mb-saved" id="mbSaved"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer no-print">
+    <p class="hint">Dragon Table · compatible with fifth edition. The music is made right in your browser, and your tunes are saved in this browser.</p>
+  </footer>
+  <script>
+  (function () {
+    const el = function (id) { return document.getElementById(id); };
+    const STEPS = 16, NOTE_ROWS = 8, DRUMS = ["🥁 Boom", "👏 Snap", "🔔 Tick"];
+
+    // A "feeling" is a key: the lowest note (as a MIDI number, 60 = middle C) and the notes of the scale
+    const STYLES = {
+      happy:  { label: "😀 Happy",   root: 60, scale: [0, 2, 4, 5, 7, 9, 11] },
+      tavern: { label: "🍺 Tavern",  root: 62, scale: [0, 2, 4, 5, 7, 9, 10] },
+      heroic: { label: "⚔️ Heroic",  root: 55, scale: [0, 2, 3, 5, 7, 9, 10] },
+      sad:    { label: "😢 Sad",     root: 57, scale: [0, 2, 3, 5, 7, 8, 10] },
+      spooky: { label: "👻 Spooky",  root: 52, scale: [0, 1, 3, 5, 6, 8, 10] },
+      calm:   { label: "🌙 Calm",    root: 62, scale: [0, 2, 4, 7, 9] }
+    };
+    // An instrument is a sound shape, how fast it fades, and how bright it is
+    const INSTRUMENTS = {
+      lute:  { label: "🪕 Lute",  shape: "triangle", length: 0.35, bright: 2400, vol: 0.32 },
+      harp:  { label: "🎼 Harp",  shape: "sine",     length: 0.9,  bright: 3000, vol: 0.35 },
+      flute: { label: "🪈 Flute", shape: "sine",     length: 0.5,  bright: 1800, vol: 0.3, soft: true },
+      horn:  { label: "📯 Horn",  shape: "sawtooth", length: 0.45, bright: 1300, vol: 0.18, soft: true },
+      bells: { label: "🔔 Bells", shape: "sine",     length: 1.2,  bright: 5000, vol: 0.22, octave: 1 },
+      organ: { label: "🎹 Organ", shape: "square",   length: 0.4,  bright: 1500, vol: 0.12, soft: true }
+    };
+
+    // ---------- Ready-made tunes: melody as scale steps per moment ("." = rest), drums as x's ----------
+    function fromText(melody, drums) {
+      const rows = [];
+      for (let r = 0; r < NOTE_ROWS; r++) rows.push(new Array(STEPS).fill(0));
+      melody.split(" ").forEach(function (part, step) { if (part !== ".") rows[NOTE_ROWS - 1 - Number(part)][step] = 1; });
+      for (const d of drums) rows.push(d.split("").map(function (c) { return c === "x" ? 1 : 0; }));
+      return rows;
+    }
+    const STARTERS = [
+      { id: "s-tavern", name: "🍺 Tavern jig", style: "tavern", inst: "lute", bpm: 124, bass: true,
+        rows: fromText("0 . 2 4 5 . 4 2 3 . 1 3 4 . 2 .", ["x...x...x...x...", "....x.......x...", "..x...x...x...x."]) },
+      { id: "s-battle", name: "⚔️ Battle drums", style: "heroic", inst: "horn", bpm: 150, bass: true,
+        rows: fromText("0 0 . 0 3 . 2 . 0 0 . 0 4 . 3 .", ["x.x.x.x.x.x.x.x.", "....x.......x..x", "x.xxx.xxx.xxx.xx"]) },
+      { id: "s-crypt", name: "👻 Spooky crypt", style: "spooky", inst: "bells", bpm: 72, bass: true,
+        rows: fromText("7 . . . 6 . . . 4 . . 3 . . 1 .", ["x.......x.......", "................", "......x.......x."]) },
+      { id: "s-victory", name: "🏆 Victory!", style: "happy", inst: "horn", bpm: 112, bass: true,
+        rows: fromText("0 . 2 . 4 . 7 . . . 4 . 7 . . .", ["x.......x.......", "............xxxx", "x.x.x.x.x.x.x.x."]) },
+      { id: "s-camp", name: "🔥 Campfire", style: "calm", inst: "harp", bpm: 84, bass: true,
+        rows: fromText("0 2 4 2 3 4 5 4 0 2 4 2 3 2 1 .", ["x.......x.......", "................", "................"]) },
+      { id: "s-sad", name: "😢 Farewell", style: "sad", inst: "flute", bpm: 76, bass: true,
+        rows: fromText("4 . 3 . 2 . . . 3 . 2 . 0 . . .", ["x.......x.......", "................", "....x.......x..."]) }
+    ];
+
+    // ---------- Saved tunes (localStorage "gmTunes") ----------
+    function loadTunes() { try { const list = JSON.parse(localStorage.getItem("gmTunes") || "[]"); return Array.isArray(list) ? list.filter(cleanTune).map(cleanTune) : []; } catch (e) { return []; } }
+    function cleanTune(t) {
+      if (!t || !Array.isArray(t.rows) || t.rows.length !== NOTE_ROWS + DRUMS.length) return null;
+      return { id: String(t.id || Date.now()).slice(0, 30), name: String(t.name || "My tune").slice(0, 40), style: STYLES[t.style] ? t.style : "happy", inst: INSTRUMENTS[t.inst] ? t.inst : "lute",
+               bpm: Math.max(60, Math.min(180, Number(t.bpm) || 110)), bass: t.bass !== false,
+               rows: t.rows.map(function (r) { return Array.from({ length: STEPS }, function (_, i) { return Array.isArray(r) && r[i] ? 1 : 0; }); }) };
+    }
+    let tunes = loadTunes();
+    function storeTunes() { try { localStorage.setItem("gmTunes", JSON.stringify(tunes)); return true; } catch (e) { return false; } }
+
+    // the tune on the grid
+    let tune = JSON.parse(JSON.stringify(STARTERS[0]));
+    tune.id = null; tune.name = "";
+
+    // ---------- The sound: made with the Web Audio API, no sound files ----------
+    let ctx = null, master = null, noise = null;
+    function sound() {
+      if (!ctx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        ctx = new AudioContextClass();
+        master = ctx.createGain(); master.gain.value = volume();
+        const squash = ctx.createDynamicsCompressor(); master.connect(squash); squash.connect(ctx.destination);
+        noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        const data = noise.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (ctx.resume) ctx.resume();
+      return ctx;
+    }
+    function volume() { const v = Number(el("mbVol").value) / 100; return v * v * 0.9; }
+    function midiHz(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+    function noteFor(t, row) {
+      const s = STYLES[t.style], degree = NOTE_ROWS - 1 - row, n = s.scale.length;
+      return s.root + s.scale[degree % n] + 12 * Math.floor(degree / n) + 12 * (INSTRUMENTS[t.inst].octave || 0);
+    }
+    function tone(freq, time, inst, length) {
+      const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = inst.shape; o.frequency.value = freq;
+      f.type = "lowpass"; f.frequency.value = inst.bright;
+      const len = length || inst.length, attack = inst.soft ? 0.04 : 0.005;
+      g.gain.setValueAtTime(0, time);
+      g.gain.linearRampToValueAtTime(inst.vol, time + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + len);
+      o.connect(f); f.connect(g); g.connect(master);
+      o.start(time); o.stop(time + len + 0.05);
+    }
+    function drum(kind, time) {
+      if (kind === 0) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.setValueAtTime(130, time); o.frequency.exponentialRampToValueAtTime(40, time + 0.14);
+        g.gain.setValueAtTime(0.9, time); g.gain.exponentialRampToValueAtTime(0.0001, time + 0.3);
+        o.connect(g); g.connect(master); o.start(time); o.stop(time + 0.35);
+        return;
+      }
+      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = noise; f.type = "highpass"; f.frequency.value = kind === 1 ? 1200 : 7000;
+      const len = kind === 1 ? 0.16 : 0.045;
+      g.gain.setValueAtTime(kind === 1 ? 0.5 : 0.25, time); g.gain.exponentialRampToValueAtTime(0.0001, time + len);
+      src.connect(f); f.connect(g); g.connect(master); src.start(time); src.stop(time + len + 0.05);
+    }
+    function playStep(t, step, time) {
+      const inst = INSTRUMENTS[t.inst];
+      for (let r = 0; r < NOTE_ROWS; r++) if (t.rows[r][step]) tone(midiHz(noteFor(t, r)), time, inst);
+      for (let d = 0; d < DRUMS.length; d++) if (t.rows[NOTE_ROWS + d][step]) drum(d, time);
+      if (t.bass && step % 8 === 0) {
+        // the bass plays the key's home note, and the 5th on the second half, two octaves down
+        const s = STYLES[t.style];
+        tone(midiHz(s.root - 24 + (step === 8 ? s.scale[Math.min(4, s.scale.length - 1)] : 0)), time, { shape: "triangle", bright: 600, vol: 0.4 }, 60 / t.bpm * 1.8);
+      }
+    }
+
+    // ---------- Playing: notes are planned a little ahead so the timing stays steady ----------
+    let playing = null;   // { tune, step, next, source: "grid" or a tune id }
+    setInterval(function () {
+      if (!playing || !ctx) return;
+      while (playing.next < ctx.currentTime + 0.2) {
+        playStep(playing.tune, playing.step, playing.next);
+        if (playing.source === "grid") showNow(playing.step, playing.next);
+        playing.next += 60 / playing.tune.bpm / 4;
+        playing.step = (playing.step + 1) % STEPS;
+      }
+    }, 40);
+    function start(t, source) {
+      if (!sound()) { el("mbHint").textContent = "⚠️ This browser can't make sound."; return; }
+      master.gain.setValueAtTime(volume(), ctx.currentTime);
+      playing = { tune: t, step: 0, next: ctx.currentTime + 0.06, source: source };
+      drawButtons();
+    }
+    function stop() {
+      playing = null;
+      if (master && ctx) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(0, ctx.currentTime); }
+      showNow(-1);
+      drawButtons();
+    }
+    let nowTimer = null;
+    function showNow(step, at) {
+      const mark = function () { document.querySelectorAll(".mb-cell.now").forEach(function (c) { c.classList.remove("now"); }); if (step >= 0) document.querySelectorAll('.mb-cell[data-step="' + step + '"]').forEach(function (c) { c.classList.add("now"); }); };
+      if (step < 0 || !ctx) return mark();
+      nowTimer = setTimeout(mark, Math.max(0, (at - ctx.currentTime) * 1000));
+    }
+    el("mbVol").addEventListener("input", function () { if (master && playing) master.gain.setTargetAtTime(volume(), ctx.currentTime, 0.05); });
+
+    // ---------- The grid ----------
+    let painting = null;   // while dragging: 1 = turning squares on, 0 = off
+    function drawGrid() {
+      const grid = el("mbGrid"); grid.textContent = "";
+      const names = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+      for (let r = 0; r < NOTE_ROWS + DRUMS.length; r++) {
+        if (r === NOTE_ROWS) { const gap = document.createElement("div"); gap.className = "mb-gap"; grid.append(gap); }
+        const lab = document.createElement("div"); lab.className = "lab";
+        lab.textContent = r < NOTE_ROWS ? "🎵 " + names[noteFor(tune, r) % 12] : DRUMS[r - NOTE_ROWS];
+        grid.append(lab);
+        for (let s = 0; s < STEPS; s++) {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "mb-cell" + (s % 4 === 0 ? " beat" : "") + (r >= NOTE_ROWS ? " drum" : "") + (tune.rows[r][s] ? " on" : "");
+          b.dataset.row = r; b.dataset.step = s;
+          b.setAttribute("aria-label", (r < NOTE_ROWS ? "note " + lab.textContent.slice(3) : DRUMS[r - NOTE_ROWS]) + ", moment " + (s + 1));
+          b.setAttribute("aria-pressed", tune.rows[r][s] ? "true" : "false");
+          grid.append(b);
+        }
+      }
+    }
+    function setCell(b, value) {
+      const r = Number(b.dataset.row), s = Number(b.dataset.step);
+      if (tune.rows[r][s] === value) return;
+      tune.rows[r][s] = value;
+      b.classList.toggle("on", Boolean(value)); b.setAttribute("aria-pressed", value ? "true" : "false");
+      // a little "blip" so you hear the note you just added (only if the sound is already on)
+      if (value && ctx && !playing) { const now = ctx.currentTime + 0.01; master.gain.setValueAtTime(volume(), now); if (r < NOTE_ROWS) tone(midiHz(noteFor(tune, r)), now, INSTRUMENTS[tune.inst]); else drum(r - NOTE_ROWS, now); }
+    }
+    el("mbGrid").addEventListener("pointerdown", function (e) {
+      const b = e.target.closest(".mb-cell"); if (!b) return;
+      e.preventDefault();
+      painting = tune.rows[b.dataset.row][b.dataset.step] ? 0 : 1;
+      setCell(b, painting);
+    });
+    el("mbGrid").addEventListener("pointermove", function (e) {
+      if (painting === null) return;
+      const b = document.elementFromPoint(e.clientX, e.clientY); if (b && b.classList.contains("mb-cell")) setCell(b, painting);
+    });
+    window.addEventListener("pointerup", function () { painting = null; });
+    el("mbGrid").addEventListener("keydown", function (e) {
+      const b = e.target.closest(".mb-cell"); if (!b || (e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault(); setCell(b, tune.rows[b.dataset.row][b.dataset.step] ? 0 : 1);
+    });
+
+    // ---------- Settings ----------
+    for (const [key, s] of Object.entries(STYLES)) { const o = document.createElement("option"); o.value = key; o.textContent = s.label; el("mbStyle").append(o); }
+    for (const [key, s] of Object.entries(INSTRUMENTS)) { const o = document.createElement("option"); o.value = key; o.textContent = s.label; el("mbInst").append(o); }
+    function showSettings() {
+      el("mbStyle").value = tune.style; el("mbInst").value = tune.inst; el("mbBpm").value = tune.bpm; el("mbBass").checked = tune.bass;
+      el("mbBpmText").textContent = tune.bpm + " beats a minute"; el("mbName").value = tune.name || "";
+    }
+    el("mbStyle").addEventListener("change", function () { tune.style = el("mbStyle").value; drawGrid(); });
+    el("mbInst").addEventListener("change", function () { tune.inst = el("mbInst").value; drawGrid(); });
+    el("mbBpm").addEventListener("input", function () { tune.bpm = Number(el("mbBpm").value); el("mbBpmText").textContent = tune.bpm + " beats a minute"; });
+    el("mbBass").addEventListener("change", function () { tune.bass = el("mbBass").checked; });
+
+    el("mbPlay").addEventListener("click", function () { if (playing && playing.source === "grid") stop(); else start(tune, "grid"); });
+    el("mbClear").addEventListener("click", function () { tune.rows = tune.rows.map(function (r) { return r.map(function () { return 0; }); }); drawGrid(); el("mbHint").textContent = "🧽 Cleared. Tap squares to add notes."; });
+    // 🎲 a random tune: the melody wanders up and down the scale, and lands on the home note at the end
+    el("mbRandom").addEventListener("click", function () {
+      const styles = Object.keys(STYLES), insts = Object.keys(INSTRUMENTS);
+      const style = styles[Math.floor(Math.random() * styles.length)];
+      let at = Math.floor(Math.random() * 3) + 2, melody = [];
+      const busy = 0.55 + Math.random() * 0.3;
+      for (let s = 0; s < STEPS; s++) {
+        if (s === 0) { melody.push(at); continue; }
+        if (s === STEPS - 2) { melody.push(0); continue; }
+        if (Math.random() > busy) { melody.push("."); continue; }
+        at = Math.max(0, Math.min(7, at + [-2, -1, -1, 1, 1, 2, 0][Math.floor(Math.random() * 7)]));
+        melody.push(at);
+      }
+      const fast = style === "heroic" || style === "tavern" || style === "happy";
+      const drums = fast ? ["x...x...x...x...", "....x.......x...", "..x...x...x...x."] : ["x.......x.......", "................", "....x.......x..."];
+      tune = { id: null, name: "", style: style, inst: insts[Math.floor(Math.random() * insts.length)], bpm: fast ? 110 + Math.floor(Math.random() * 40) : 70 + Math.floor(Math.random() * 20), bass: true, rows: fromText(melody.join(" "), drums) };
+      showSettings(); drawGrid(); if (playing && playing.source === "grid") playing.tune = tune;
+      el("mbHint").textContent = "🎲 A new " + STYLES[style].label.slice(3).toLowerCase() + " tune! Change any square you like.";
+    });
+
+    // ---------- Saving ----------
+    el("mbSave").addEventListener("click", function () {
+      const name = el("mbName").value.trim() || "My tune";
+      if (!tune.rows.some(function (r) { return r.some(Boolean); })) { el("mbHint").textContent = "Add some notes first!"; return; }
+      tune.name = name;
+      const copy = cleanTune(Object.assign({}, tune, { id: tune.id && !String(tune.id).startsWith("s-") ? tune.id : "t" + Date.now() }));
+      const i = tunes.findIndex(function (t) { return t.id === copy.id; });
+      if (i >= 0) tunes[i] = copy; else tunes.push(copy);
+      tune.id = copy.id;
+      el("mbHint").textContent = storeTunes() ? "⭐ Saved \"" + name + "\". It's in the game night buttons now." : "⚠️ Couldn't save: this browser's storage is full.";
+      drawSaved(); drawButtons();
+    });
+    function openTune(t) {
+      tune = JSON.parse(JSON.stringify(t));
+      showSettings(); drawGrid();
+      if (playing && playing.source === "grid") playing.tune = tune;
+      el("mbHint").textContent = "✏️ Opened \"" + t.name + "\". Change it, then ⭐ Save it again.";
+    }
+    function drawSaved() {
+      const box = el("mbSaved"); box.textContent = "";
+      if (!tunes.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "No saved tunes yet. Make one above and press ⭐ Save tune."; box.append(p); }
+      for (const t of tunes) {
+        const row = document.createElement("div");
+        const name = document.createElement("strong"); name.textContent = "🎵 " + t.name + " · " + STYLES[t.style].label;
+        const open = document.createElement("button"); open.className = "small-button"; open.textContent = "✏️ Open"; open.addEventListener("click", function () { openTune(t); });
+        const del = document.createElement("button"); del.className = "small-button"; del.textContent = "🗑️";
+        del.setAttribute("aria-label", "Delete " + t.name);
+        del.addEventListener("click", function () { if (!confirm("Delete \"" + t.name + "\"?")) return; if (playing && playing.source === t.id) stop(); tunes = tunes.filter(function (x) { return x !== t; }); storeTunes(); drawSaved(); drawButtons(); });
+        row.append(name, open, del); box.append(row);
+      }
+      const starters = document.createElement("p"); starters.className = "hint"; starters.textContent = "Ready-made tunes to start from: ";
+      for (const t of STARTERS) { const b = document.createElement("button"); b.className = "small-button"; b.textContent = t.name; b.addEventListener("click", function () { openTune(t); }); starters.append(b, " "); }
+      box.append(starters);
+    }
+    // the big game-night buttons: your tunes first, then the ready-made ones
+    function drawButtons() {
+      const box = el("mbBig"); box.textContent = "";
+      for (const t of tunes.concat(STARTERS)) {
+        const b = document.createElement("button");
+        const on = playing && playing.source === t.id;
+        b.textContent = (on ? "⏹ " : "▶ ") + t.name; if (on) b.classList.add("playing");
+        b.addEventListener("click", function () { if (on) stop(); else start(t, t.id); });
+        box.append(b);
+      }
+      el("mbPlay").textContent = playing && playing.source === "grid" ? "⏹ Stop" : "▶ Play";
+    }
+
+    showSettings(); drawGrid(); drawSaved(); drawButtons();
+    window.addEventListener("pagehide", stop);
+  })();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

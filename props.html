@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prop Maker</title>
+  <meta name="description" content="Make game-night props to print on paper: wanted posters, old treasure maps, sealed letters and shop signs.">
+  <link rel="stylesheet" href="style.css">
+  <!-- App icon, colors, and the file that makes Dragon Table installable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+  <style>
+    /* 📜 Prop Maker (moved in from App Master Apps): the prop is drawn on a canvas, then printed as a picture */
+    .maker { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; align-items: start; max-width: 1100px; margin: 0 auto; }
+    @media (max-width: 800px) { .maker { grid-template-columns: 1fr; } }
+    #prop { width: 100%; height: auto; border-radius: 6px; box-shadow: 0 4px 18px rgba(0,0,0,0.35); display: block; background: #f1e2bd; }
+    .kinds { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0 12px; }
+    .kinds .small-button.on { background: var(--gold); color: #2b1d14; }
+    .controls { display: grid; gap: 8px; text-align: left; }
+    .controls label { display: grid; gap: 3px; font-weight: 600; font-size: 0.92rem; }
+    .controls input, .controls textarea { width: 100%; box-sizing: border-box; }
+    #printImage { display: none; }
+    @media print {
+      @page { margin: 10mm; }
+      body * { visibility: hidden; }
+      #printImage, #printImage * { visibility: visible; }
+      #printImage { display: block; position: absolute; left: 0; top: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav no-print">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+  <main class="no-print-wrap">
+    <h1>📜 Prop Maker</h1>
+    <p class="lead">Make props for game night, then print them and hand them to the players: a wanted poster, an old treasure map, a sealed letter or a shop sign.</p>
+    <div class="kinds" id="kinds"></div>
+
+    <div class="maker">
+      <canvas id="prop" width="900" height="1200" aria-label="Your prop"></canvas>
+      <section class="panel controls">
+        <label id="f1Label">Title <input id="f1" maxlength="40"></label>
+        <label id="f2Label">Name <input id="f2" maxlength="40"></label>
+        <label id="f3Label">Words <textarea id="f3" maxlength="400" rows="5"></textarea></label>
+        <label id="f4Label">Extra <input id="f4" maxlength="40"></label>
+        <label id="pictureLabel">Picture (optional) <input type="file" id="picture" accept="image/*"></label>
+        <p>
+          <button class="small-button" id="printBtn">🖨️ Print it</button>
+          <button class="small-button" id="downloadBtn">⬇ Download picture</button>
+          <button class="small-button" id="newMapBtn">🎲 New map</button>
+        </p>
+        <p class="hint">Tip: for an extra-old look, print it, crumple it up, then flatten it out again. The picture stays on your device.</p>
+      </section>
+    </div>
+    <img id="printImage" alt="">
+  </main>
+
+  <footer class="site-footer no-print">
+    <p class="hint">Dragon Table · compatible with fifth edition.</p>
+  </footer>
+  <script>
+    const el = function (id) { return document.getElementById(id); };
+    const INK = "#3b2412";
+    // Each kind: what the four boxes mean, and what's in them to start with
+    const KINDS = {
+      wanted: { icon: "🤠", name: "Wanted poster", fields: ["Big title", "Who is wanted", "What they did", "Reward"],
+                start: ["WANTED", "Grimbo the Goblin", "For stealing every pie in Thornbrook and blaming it on the ducks.", "500 gold pieces"] },
+      map: { icon: "🗺️", name: "Treasure map", fields: ["Map title", "Island or land name", "Directions", "Where the X is"],
+             start: ["Treasure of the Lost Captain", "Skull Isle", "Start at the old palm. Walk 20 steps toward the sunrise. Turn left at the crooked rock.", "Under the singing stone"] },
+      letter: { icon: "✉️", name: "Sealed letter", fields: ["To", "From", "The letter", "Seal letter"],
+                start: ["To the brave heroes", "Lady Elowen of Highcrest", "Brave ones,\n\nThe dragon wakes in three days. Meet me at the Sleepy Griffon tavern at midnight. Bring rope. Tell no one.\n\nIn hope,", "E"] },
+      sign: { icon: "🪧", name: "Shop sign", fields: ["Shop name", "Shopkeeper", "What they sell (one per line)", "Opening hours"],
+              start: ["The Rusty Anvil", "Bram Ironhand", "Swords  10 gp\nShields  10 gp\nRepairs  2 gp\nGossip  free", "Open dawn till dusk"] }
+    };
+    let kind = "wanted", picture = null, seed = 7;
+    const rand = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+
+    function parchment(ctx, W, H) {
+      ctx.fillStyle = "#efdcaf"; ctx.fillRect(0, 0, W, H);
+      const s0 = seed; seed = 11;
+      for (let i = 0; i < 1400; i++) { ctx.fillStyle = "rgba(120, 80, 30," + (rand() * 0.06) + ")"; ctx.fillRect(rand() * W, rand() * H, 2 + rand() * 6, 2 + rand() * 6); }
+      seed = s0;
+      const edge = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+      edge.addColorStop(0, "rgba(0,0,0,0)"); edge.addColorStop(1, "rgba(110, 60, 15, 0.55)");
+      ctx.fillStyle = edge; ctx.fillRect(0, 0, W, H);
+    }
+    // Wrap words to fit a width, centered; returns the y after the last line
+    function wrap(ctx, text, x, y, maxW, lineH, align) {
+      ctx.textAlign = align || "center";
+      for (const para of String(text).split("\n")) {
+        let line = "";
+        for (const word of para.split(" ")) {
+          const test = line ? line + " " + word : word;
+          if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, y); y += lineH; line = word; } else line = test;
+        }
+        ctx.fillText(line, x, y); y += lineH;
+      }
+      return y;
+    }
+    function fit(ctx, text, maxW, size, style) {
+      let s = size;
+      do { ctx.font = style.replace("SIZE", s); s -= 2; } while (ctx.measureText(text).width > maxW && s > 16);
+    }
+    function drawPicture(ctx, x, y, w, h) {
+      ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.strokeRect(x, y, w, h);
+      if (picture) {
+        const scale = Math.max(w / picture.width, h / picture.height), sw = w / scale, sh = h / scale;
+        ctx.save(); ctx.filter = "sepia(0.85) contrast(1.1)";
+        ctx.drawImage(picture, (picture.width - sw) / 2, (picture.height - sh) / 2, sw, sh, x, y, w, h);
+        ctx.restore();
+      } else {
+        ctx.font = (h * 0.55) + "px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(kind === "wanted" ? "👺" : "🏪", x + w / 2, y + h / 2); ctx.textBaseline = "alphabetic";
+      }
+    }
+
+    function draw() {
+      const c = el("prop"), ctx = c.getContext("2d"), W = c.width, H = c.height;
+      const v = [el("f1").value, el("f2").value, el("f3").value, el("f4").value];
+      ctx.clearRect(0, 0, W, H);
+      parchment(ctx, W, H);
+      ctx.fillStyle = INK; ctx.strokeStyle = INK; ctx.textBaseline = "alphabetic";
+      if (kind === "wanted") {
+        fit(ctx, v[0].toUpperCase(), W - 120, 170, "900 SIZEpx Georgia, serif");
+        ctx.textAlign = "center"; ctx.fillText(v[0].toUpperCase(), W / 2, 200);
+        ctx.font = "italic 44px Georgia, serif"; ctx.fillText("dead or alive · preferably alive", W / 2, 260);
+        drawPicture(ctx, 170, 300, W - 340, 430);
+        fit(ctx, v[1], W - 120, 70, "700 SIZEpx Georgia, serif"); ctx.textAlign = "center"; ctx.fillText(v[1], W / 2, 820);
+        ctx.font = "36px Georgia, serif"; wrap(ctx, v[2], W / 2, 880, W - 160, 46);
+        ctx.font = "700 40px Georgia, serif"; ctx.fillText("REWARD", W / 2, 1080);
+        fit(ctx, v[3], W - 120, 74, "900 SIZEpx Georgia, serif"); ctx.fillText(v[3], W / 2, 1150);
+      } else if (kind === "map") {
+        fit(ctx, v[0], W - 100, 60, "700 italic SIZEpx Georgia, serif"); ctx.textAlign = "center"; ctx.fillText(v[0], W / 2, 90);
+        // an island made of a wobbly circle
+        const s0 = seed; ctx.beginPath();
+        for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, r = 300 + Math.sin(a * 3 + s0) * 40 + (rand() - 0.5) * 50; const px = W / 2 + Math.cos(a) * r * 1.05, py = 560 + Math.sin(a) * r * 0.85; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+        ctx.closePath(); ctx.fillStyle = "rgba(160, 120, 60, 0.25)"; ctx.fill(); ctx.lineWidth = 5; ctx.stroke();
+        ctx.fillStyle = INK; ctx.font = "54px serif";
+        for (let i = 0; i < 6; i++) ctx.fillText(["🌴", "⛰️", "🌴", "🪨", "🌴", "🏚️"][i], W / 2 - 220 + rand() * 440, 400 + rand() * 320);
+        // a dotted path to the X
+        ctx.setLineDash([14, 14]); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(W / 2 - 240, 700);
+        const xx = W / 2 + 150 + rand() * 60, xy = 450 + rand() * 80;
+        ctx.bezierCurveTo(W / 2 - 100, 760, W / 2 + 40, 420, xx, xy); ctx.stroke(); ctx.setLineDash([]);
+        ctx.lineWidth = 10; ctx.strokeStyle = "#a0221c"; ctx.beginPath(); ctx.moveTo(xx - 26, xy - 26); ctx.lineTo(xx + 26, xy + 26); ctx.moveTo(xx + 26, xy - 26); ctx.lineTo(xx - 26, xy + 26); ctx.stroke();
+        ctx.strokeStyle = INK; ctx.fillStyle = INK;
+        ctx.font = "700 italic 46px Georgia, serif"; ctx.textAlign = "center"; ctx.fillText(v[1], W / 2, 220);
+        ctx.font = "36px serif"; ctx.fillText("N ⬆", W - 110, 220);
+        ctx.font = "italic 34px Georgia, serif"; wrap(ctx, v[2], W / 2, 960, W - 140, 44);
+        ctx.font = "700 36px Georgia, serif"; ctx.fillText("✗ " + v[3], W / 2, 1150);
+        seed = s0;
+      } else if (kind === "letter") {
+        ctx.font = "italic 44px Georgia, serif"; ctx.textAlign = "left"; ctx.fillText(v[0] + ",", 90, 140);
+        ctx.font = "38px Georgia, serif"; const end = wrap(ctx, v[2], 90, 230, W - 180, 54, "left");
+        ctx.font = "italic 48px Georgia, serif"; ctx.textAlign = "right"; ctx.fillText(v[1], W - 90, Math.max(end + 40, 900));
+        // the red wax seal
+        const sx = W / 2, sy = 1070;
+        ctx.fillStyle = "#9b1b1b"; ctx.beginPath();
+        for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 2, r = 82 + (i % 2 ? 8 : -4); const px = sx + Math.cos(a) * r, py = sy + Math.sin(a) * r; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+        ctx.fill(); ctx.strokeStyle = "#6e0f0f"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(sx, sy, 58, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#e9b9a0"; ctx.font = "700 70px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText((v[3] || "★").slice(0, 2).toUpperCase(), sx, sy + 4); ctx.textBaseline = "alphabetic";
+      } else {
+        ctx.fillStyle = "#6b4423"; ctx.fillRect(60, 60, W - 120, 240);
+        ctx.strokeStyle = "#3b2412"; ctx.lineWidth = 8; ctx.strokeRect(60, 60, W - 120, 240);
+        ctx.fillStyle = "#f6d98b"; fit(ctx, v[0], W - 200, 100, "900 SIZEpx Georgia, serif"); ctx.textAlign = "center"; ctx.fillText(v[0], W / 2, 215);
+        ctx.fillStyle = INK; ctx.font = "italic 40px Georgia, serif"; ctx.fillText("Proprietor: " + v[1], W / 2, 370);
+        drawPicture(ctx, W / 2 - 130, 400, 260, 220);
+        ctx.font = "44px Georgia, serif"; ctx.textAlign = "left";
+        let y = 700;
+        for (const line of v[2].split("\n").slice(0, 8)) { ctx.fillText("• " + line, 120, y); y += 60; }
+        ctx.textAlign = "center"; ctx.font = "700 italic 40px Georgia, serif"; ctx.fillText(v[3], W / 2, 1150);
+      }
+    }
+    function pickKind(k) {
+      kind = k;
+      const info = KINDS[k];
+      ["f1", "f2", "f3", "f4"].forEach(function (id, i) { el(id + "Label").firstChild.textContent = info.fields[i] + " "; el(id).value = info.start[i]; });
+      el("pictureLabel").classList.toggle("hidden", k === "map" || k === "letter");
+      el("newMapBtn").classList.toggle("hidden", k !== "map");
+      for (const b of el("kinds").children) b.classList.toggle("on", b.dataset.kind === k);
+      draw();
+    }
+    for (const k in KINDS) {
+      const b = document.createElement("button");
+      b.className = "small-button"; b.dataset.kind = k; b.textContent = KINDS[k].icon + " " + KINDS[k].name;
+      b.addEventListener("click", function () { pickKind(k); });
+      el("kinds").append(b);
+    }
+    for (const id of ["f1", "f2", "f3", "f4"]) el(id).addEventListener("input", draw);
+    el("picture").addEventListener("change", function () {
+      const file = el("picture").files[0]; if (!file) return;
+      const img = new Image(); img.onload = function () { picture = img; draw(); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(file);
+    });
+    el("newMapBtn").addEventListener("click", function () { seed = 1 + Math.floor(Math.random() * 200000); draw(); });
+    el("printBtn").addEventListener("click", function () { el("printImage").src = el("prop").toDataURL("image/png"); setTimeout(function () { window.print(); }, 100); });
+    el("downloadBtn").addEventListener("click", function () {
+      const link = document.createElement("a");
+      link.download = KINDS[kind].name.toLowerCase().replace(/ /g, "-") + ".png";
+      link.href = el("prop").toDataURL("image/png");
+      document.body.append(link); link.click(); link.remove();
+    });
+    pickKind("wanted");
+  </script>
+  <script src="feedback.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>

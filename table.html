@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Table Screen</title>
+  <meta name="description" content="A big screen for the middle of the table: whose turn it is, who is next, and how everyone is doing.">
+  <link rel="stylesheet" href="style.css">
+  <!-- App icon, colors, and the file that makes Dragon Table installable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+  <style>
+    /* 📺 TABLE SCREEN (from the App Master Apps idea list): a big, glanceable turn order for a TV or a second window */
+    body.table-screen { margin: 0; min-height: 100vh; }
+    .ts-wrap { max-width: 1200px; margin: 0 auto; padding: 12px 18px 24px; }
+    .ts-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .ts-round { font-size: clamp(1.4rem, 3vw, 2.4rem); font-weight: 800; color: var(--gold); }
+    .ts-now { text-align: center; margin: 14px 0; padding: 18px; border: 4px solid var(--gold); border-radius: 22px; background: var(--panel); }
+    .ts-now .who { font-size: clamp(2.4rem, 8vw, 6rem); font-weight: 900; line-height: 1.05; }
+    .ts-now .label { font-size: clamp(1rem, 2.4vw, 1.6rem); opacity: 0.85; }
+    .ts-next { text-align: center; font-size: clamp(1.1rem, 3vw, 2rem); margin-bottom: 14px; }
+    .ts-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 0; }
+    .ts-card { border: 2px solid var(--edge); border-radius: 14px; padding: 10px 12px; background: var(--panel); font-size: 1.15rem; }
+    .ts-card.now { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold); }
+    .ts-card.down { opacity: 0.45; text-decoration: line-through; }
+    .ts-card .init { float: right; opacity: 0.7; font-weight: 700; }
+    .ts-bar { height: 12px; border-radius: 6px; background: rgba(0,0,0,0.35); overflow: hidden; margin-top: 6px; }
+    .ts-bar > div { height: 100%; background: #4caf50; transition: width 0.4s; }
+    .ts-bar > div.mid { background: #e6b422; }
+    .ts-bar > div.low { background: #d9534f; }
+    .ts-empty { text-align: center; font-size: 1.5rem; padding: 40px 10px; opacity: 0.85; }
+  </style>
+</head>
+<body class="table-screen">
+  <div class="ts-wrap">
+    <div class="ts-top">
+      <span class="ts-round" id="tsRound">⚔️ Waiting for a fight</span>
+      <span>
+        <button class="small-button" id="tsFull">⛶ Full screen</button>
+        <a class="small-button" href="dm.html">🛡️ GM Screen</a>
+      </span>
+    </div>
+    <div id="tsBody"></div>
+    <p class="hint" id="tsHint">Open this on the same computer as the GM Screen (in a second window, or on a TV). It follows the fight by itself. Players on their own phones or tablets see the turn order when they join your live game.</p>
+  </div>
+  <script>
+    // Reads the fight the GM Screen saves ("dmCombat") and redraws whenever it changes.
+    // Secret monsters stay hidden, and monsters' HP only shows as words (like the players' own screens).
+    function healthWords(c) {
+      if (c.hp <= 0) return "Down";
+      if (c.hp * 2 <= c.maxHp) return "Bloodied";
+      if (c.hp < c.maxHp) return "Hurt";
+      return "Unhurt";
+    }
+    function make(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+    let lastJson = null;   // null: nothing drawn yet, so the first look always draws
+    function draw() {
+      let fight = null, raw = "";
+      try { raw = localStorage.getItem("dmCombat") || ""; fight = JSON.parse(raw || "null"); } catch (error) { fight = null; }
+      if (raw === lastJson) return;
+      lastJson = raw;
+      const body = document.getElementById("tsBody");
+      body.textContent = "";
+      const list = fight && Array.isArray(fight.combatants) ? fight.combatants.filter(function (c) { return c && !c.secret && typeof c.name === "string"; }) : [];
+      list.sort(function (a, b) { return (Number(b.initiative) || 0) - (Number(a.initiative) || 0); });
+      const round = fight ? Number(fight.round) || 0 : 0;
+      if (!list.length) {
+        document.getElementById("tsRound").textContent = "⚔️ Waiting for a fight";
+        body.append(make("p", "ts-empty", "🐉 No fight yet. When the GM rolls initiative, the turn order shows up here."));
+        return;
+      }
+      document.getElementById("tsRound").textContent = round ? "⚔️ Round " + round : "⚔️ Getting ready…";
+      const at = list.findIndex(function (c) { return c.id === fight.currentId; });
+      if (at >= 0) {
+        const now = list[at];
+        const box = make("div", "ts-now");
+        box.append(make("div", "label", now.partyId ? "It's your turn," : "Now acting:"), make("div", "who", (now.partyId ? "🧙 " : now.monster ? "👹 " : "⭐ ") + now.name));
+        body.append(box);
+        let next = null;
+        for (let step = 1; step < list.length && !next; step++) { const c = list[(at + step) % list.length]; if (c.hp > 0) next = c; }
+        if (next) body.append(make("p", "ts-next", "⏭️ On deck: " + next.name + (next.partyId ? " (get ready!)" : "")));
+      }
+      const ul = make("ul", "ts-list");
+      for (const c of list) {
+        const li = make("li", "ts-card" + (c.id === fight.currentId ? " now" : "") + (c.hp <= 0 ? " down" : ""));
+        li.append(make("span", "init", String(c.initiative)), make("strong", "", (c.partyId ? "🧙 " : c.monster ? "👹 " : "⭐ ") + c.name));
+        if (c.partyId) {
+          const pct = Math.max(0, Math.min(100, Math.round(c.hp / Math.max(c.maxHp, 1) * 100)));
+          li.append(make("div", "hint", "❤️ " + c.hp + " / " + c.maxHp + " HP"));
+          const bar = make("div", "ts-bar"), fill = make("div", pct <= 25 ? "low" : pct <= 50 ? "mid" : "");
+          fill.style.width = pct + "%"; bar.append(fill); li.append(bar);
+        } else {
+          li.append(make("div", "hint", healthWords(c)));
+        }
+        ul.append(li);
+      }
+      body.append(ul);
+    }
+    window.addEventListener("storage", function (e) { if (e.key === "dmCombat" || e.key === null) draw(); });
+    setInterval(draw, 2000);   // a backup, in case a change was missed
+    document.getElementById("tsFull").addEventListener("click", function () {
+      if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+    });
+    // Keep a TV or tablet screen from going to sleep in the middle of a fight (where the browser allows it)
+    let wake = null;
+    function keepAwake() { if (navigator.wakeLock && document.visibilityState === "visible") navigator.wakeLock.request("screen").then(function (w) { wake = w; }).catch(function () {}); }
+    document.addEventListener("visibilitychange", keepAwake);
+    keepAwake();
+    draw();
+  </script>
+  <script src="pwa.js"></script>
+</body>
+</html>

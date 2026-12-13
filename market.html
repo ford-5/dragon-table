@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hero Market</title>
+  <meta name="description" content="Put your heroes up for hire with a for-hire poster and link, pin friends' heroes to your board, and find the right helper for your next adventure.">
+  <link rel="stylesheet" href="style.css">
+  <!-- App icon, colors, and the file that makes Dragon Table installable -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2b1d14">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Dragon Table">
+  <style>
+    /* 🏪 Hero Market (the Hero Market idea from App Master Apps). There is no server: a hero for hire
+       travels as a link (the same packed hero as a share link, plus the wage and a short pitch).
+       Opening a link pins that hero to YOUR board, kept in localStorage "heroMarketBoard". */
+    .hm-wrap { max-width: 1000px; margin: 0 auto; text-align: left; }
+    .hm-wrap [hidden] { display: none !important; }
+    .hm-form { display: grid; gap: 8px; }
+    .hm-form label { display: grid; gap: 3px; }
+    .hm-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hm-tags label { display: flex; gap: 4px; align-items: center; }
+    .hm-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+    .poster { background: #f4e4bf; color: #3a2714; border-radius: 6px; padding: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.35); position: relative; font-family: Georgia, serif; }
+    .poster::before { content: "📌"; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 1.3rem; }
+    .poster h3 { margin: 6px 0 2px; text-align: center; font-size: 1.25rem; }
+    .poster .wanted { text-align: center; letter-spacing: 2px; font-weight: bold; font-size: 0.8rem; color: #8b2d1a; }
+    .poster .who { text-align: center; font-style: italic; }
+    .poster .stats { display: flex; justify-content: space-around; font-weight: bold; margin: 8px 0; }
+    .poster .pitch { margin: 6px 0; }
+    .poster .wage { text-align: center; font-size: 1.15rem; font-weight: bold; color: #6b4a00; }
+    .poster .tags { text-align: center; font-size: 0.85rem; }
+    .poster .from { text-align: center; font-size: 0.8rem; opacity: 0.8; }
+    .poster .acts { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 8px; }
+    .poster .acts button, .poster .acts a { font-size: 0.8rem; }
+    .poster.mine { outline: 3px dashed #c9922c; }
+    .hm-filter { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: absolute; left: 0; top: 0; width: 100%; }
+      #printArea .poster { max-width: 420px; margin: 20px auto; box-shadow: none; border: 2px solid #3a2714; }
+      #printArea .acts { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav no-print">
+    <a href="index.html">🏠 Home</a>
+    <a href="library.html">📚 Library</a>
+    <a href="character.html">🧙 Characters</a>
+    <a href="dm.html">🛡️ GM Screen</a>
+    <a href="equipment.html">🛒 Equipment</a>
+  </nav>
+  <main class="no-print">
+    <h1>🏪 Hero Market</h1>
+    <p class="lead">Put your heroes up for hire, and find helpers for your next adventure. Make a for-hire poster, send its link to a friend, and when they open it your hero is pinned to their board.</p>
+
+    <div class="hm-wrap">
+      <div class="panel" id="incoming" hidden>
+        <h2>🎁 A hero for hire was sent to you</h2>
+        <div class="hm-board" id="incomingCard"></div>
+        <p><button id="pinBtn">📌 Pin to my board</button> <span class="hint" id="pinNote"></span></p>
+      </div>
+
+      <div class="panel">
+        <h2>📣 Put my hero up for hire</h2>
+        <div class="hm-form" id="hireForm">
+          <label>Which hero <select id="hmHero"></select></label>
+          <label>Gold a day <input type="number" id="hmWage" min="0" max="999" value="4"></label>
+          <div><span>Good at</span><div class="hm-tags" id="hmTags"></div></div>
+          <label>Why hire me? <input type="text" id="hmPitch" maxlength="120" placeholder="I never miss with my bow, and I cook a mean stew."></label>
+          <label>How to find me <input type="text" id="hmContact" maxlength="40" placeholder="a nickname or your Dragon Table username"></label>
+          <p class="hint">Only a nickname, please: never your real name, school or address. The link carries your hero, the wage and these words, nothing else.</p>
+          <div>
+            <button id="hmPost">📌 Pin it to my board</button>
+            <button class="small-button" id="hmCopy">🔗 Copy the link for a friend</button>
+          </div>
+          <p class="hint" id="hmNote" role="status"></p>
+        </div>
+        <p class="hint" id="noHeroes" hidden>You don't have any heroes yet. <a href="character.html">🧙 Make one</a> first!</p>
+      </div>
+
+      <div class="panel">
+        <h2>📋 The board: who's looking for work</h2>
+        <div class="hm-filter">
+          <label class="hint">Good at <select id="fTag"><option value="">anything</option></select></label>
+          <label class="hint">Up to <input type="number" id="fWage" min="0" max="999" placeholder="any" style="width: 70px;"> gp a day</label>
+          <label class="hint">Level <input type="number" id="fLevel" min="1" max="20" placeholder="any" style="width: 60px;"> or more</label>
+        </div>
+        <div class="hm-board" id="board"></div>
+        <p class="hint" id="boardEmpty"></p>
+      </div>
+    </div>
+  </main>
+  <div id="printArea"></div>
+
+  <footer class="site-footer no-print">
+    <p class="hint">Dragon Table · compatible with fifth edition. Your board is saved in this browser; heroes travel only in links you choose to send.</p>
+  </footer>
+  <script src="dice.js"></script>
+  <script src="rules.js"></script>
+  <script src="spells.js"></script>
+  <script src="play.js"></script>
+  <script>
+  (function () {
+    const el = function (id) { return document.getElementById(id); };
+    const TAGS = [
+      { key: "fight", label: "⚔️ Fighting" }, { key: "heal", label: "💚 Healing" }, { key: "magic", label: "✨ Magic" },
+      { key: "sneak", label: "🥷 Sneaking" }, { key: "talk", label: "🗣️ Talking" }, { key: "track", label: "🐾 Tracking" },
+      { key: "carry", label: "🎒 Carrying" }, { key: "locks", label: "🔓 Locks & traps" }
+    ];
+    // a good first guess for each class (the player can change the ticks)
+    const CLASS_TAGS = {
+      Barbarian: ["fight", "carry"], Bard: ["talk", "magic"], Cleric: ["heal", "magic"], Druid: ["heal", "track"],
+      Fighter: ["fight", "carry"], Monk: ["fight", "sneak"], Paladin: ["fight", "heal"], Ranger: ["track", "fight"],
+      Rogue: ["sneak", "locks"], Sorcerer: ["magic"], Warlock: ["magic", "talk"], Wizard: ["magic"]
+    };
+
+    // ---------- The board (localStorage "heroMarketBoard"): a list of { id, code, mine } ----------
+    function loadBoard() { try { const b = JSON.parse(localStorage.getItem("heroMarketBoard") || "[]"); return Array.isArray(b) ? b.filter(function (p) { return p && typeof p.code === "string"; }) : []; } catch (e) { return []; } }
+    let board = loadBoard();
+    function storeBoard() { try { localStorage.setItem("heroMarketBoard", JSON.stringify(board)); return true; } catch (e) { return false; } }
+
+    // A listing packs the hero (the same as a share link) with the wage, ticks, pitch and contact
+    function makeListing(c) {
+      const tags = Array.from(document.querySelectorAll("#hmTags input:checked")).map(function (b) { return b.value; });
+      return { v: 1, s: makeShareableSheet(c), w: Math.max(0, Math.min(999, Math.round(Number(el("hmWage").value) || 0))),
+               t: tags, p: el("hmPitch").value.trim().slice(0, 120), u: el("hmContact").value.trim().slice(0, 40) };
+    }
+    // Everything from a link is checked before use: a real hero (rebuilt from the rules), sensible numbers, short words
+    function readListing(code) {
+      const raw = decodeShare(code);
+      if (!raw || typeof raw !== "object") return null;
+      const hero = cleanSharedSheet(raw.s);
+      if (!hero) return null;
+      return { hero: hero, sheet: raw.s, wage: cleanNumber(raw.w, 0, 999, 0),
+               tags: (Array.isArray(raw.t) ? raw.t : []).filter(function (t) { return TAGS.some(function (x) { return x.key === t; }); }).slice(0, 8),
+               pitch: cleanText(raw.p, 120), contact: cleanText(raw.u, 40) };
+    }
+    function listingId(code) { let h = 0; for (let i = 0; i < code.length; i++) h = (h * 31 + code.charCodeAt(i)) | 0; return "h" + (h >>> 0).toString(36); }
+    function linkFor(code) { return location.origin + location.pathname + "#h=" + code; }
+
+    // ---------- A poster ----------
+    function poster(listing, pin) {
+      const c = listing.hero, card = document.createElement("div");
+      card.className = "poster" + (pin && pin.mine ? " mine" : "");
+      const add = function (tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; n.textContent = text; card.append(n); return n; };
+      add("div", "wanted", "★ FOR HIRE ★");
+      add("h3", "", c.name);
+      add("div", "who", "Level " + c.level + " " + c.species + " " + classSummary(c));
+      const stats = add("div", "stats", "");
+      for (const s of ["🛡️ AC " + getAc(c), "❤️ " + getMaxHp(c) + " HP", "👁️ " + getPassivePerception(c)]) { const x = document.createElement("span"); x.textContent = s; stats.append(x); }
+      if (listing.pitch) add("p", "pitch", "“" + listing.pitch + "”");
+      if (listing.tags.length) add("div", "tags", listing.tags.map(function (t) { return TAGS.find(function (x) { return x.key === t; }).label; }).join(" · "));
+      add("div", "wage", "💰 " + listing.wage + " gold a day");
+      if (listing.contact) add("div", "from", "Ask for: " + listing.contact);
+      if (pin) {
+        const acts = document.createElement("div"); acts.className = "acts";
+        const button = function (text, fn) { const b = document.createElement("button"); b.className = "small-button"; b.textContent = text; b.addEventListener("click", fn); acts.append(b); return b; };
+        const link = function (text, href) { const a = document.createElement("a"); a.className = "small-button"; a.textContent = text; a.href = href; a.target = "_blank"; a.rel = "noopener"; acts.append(a); };
+        link("📜 Hire (contract)", "contract.html?" + new URLSearchParams({ name: c.name, about: ("Level " + c.level + " " + c.species + " " + classSummary(c)).slice(0, 60), perDay: String(listing.wage), days: "3" }).toString());
+        link("📄 Sheet", "sheet.html#c=" + encodeShare(listing.sheet));
+        button("🔗 Link", function () { copy(linkFor(pin.code), "🔗 Link copied: send it to a friend."); });
+        button("🖨️ Poster", function () { const area = el("printArea"); area.textContent = ""; area.append(poster(listing, null)); window.print(); });
+        button(pin.mine ? "🗑️ Take down" : "🗑️ Unpin", function () {
+          if (!confirm("Take " + c.name + " off your board?")) return;
+          board = board.filter(function (p) { return p.id !== pin.id; }); storeBoard(); drawBoard();
+        });
+        card.append(acts);
+      }
+      return card;
+    }
+    function copy(text, done) {
+      const ok = function () { el("hmNote").textContent = done; };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, function () { prompt("Copy this link:", text); });
+      else prompt("Copy this link:", text);
+    }
+
+    // ---------- Putting your own hero up ----------
+    const heroes = loadCharacters();   // rules.js
+    function pickedHero() { return heroes.find(function (h) { return String(h.id) === el("hmHero").value; }); }
+    if (!heroes.length) { el("hireForm").hidden = true; el("noHeroes").hidden = false; }
+    for (const h of heroes) { const o = document.createElement("option"); o.value = String(h.id); o.textContent = h.name + " (level " + h.level + " " + classSummary(h) + ")"; el("hmHero").append(o); }
+    for (const t of TAGS) {
+      const label = document.createElement("label"), box = document.createElement("input");
+      box.type = "checkbox"; box.value = t.key; label.append(box, t.label); el("hmTags").append(label);
+      const o = document.createElement("option"); o.value = t.key; o.textContent = t.label; el("fTag").append(o);
+    }
+    function guessFor(h) {
+      if (!h) return;
+      const guess = (CLASS_TAGS[h.className] || []).concat(CLASS_TAGS[h.secondClass] || []);
+      document.querySelectorAll("#hmTags input").forEach(function (b) { b.checked = guess.includes(b.value); });
+      el("hmWage").value = String(hirePricePerDay(h));   // rules.js: the same price as on the hero's page
+    }
+    el("hmHero").addEventListener("change", function () { guessFor(pickedHero()); });
+    guessFor(pickedHero());
+    function currentCode() { const h = pickedHero(); return h ? encodeShare(makeListing(h)) : null; }
+    el("hmPost").addEventListener("click", function () {
+      const code = currentCode(); if (!code) return;
+      const h = pickedHero();
+      // one listing per hero of yours: a new one replaces the old one
+      board = board.filter(function (p) { return !(p.mine && p.heroId === h.id); });
+      board.unshift({ id: listingId(code), code: code, mine: true, heroId: h.id });
+      el("hmNote").textContent = storeBoard() ? "📌 " + h.name + " is on your board. Copy the link to put them on a friend's board too." : "⚠️ Couldn't save: storage is full.";
+      drawBoard();
+    });
+    el("hmCopy").addEventListener("click", function () { const code = currentCode(); if (code) copy(linkFor(code), "🔗 Link copied! When a friend opens it, they can pin your hero to their board."); });
+
+    // ---------- The board, with filters ----------
+    function drawBoard() {
+      const box = el("board"); box.textContent = "";
+      const tag = el("fTag").value, maxWage = el("fWage").value === "" ? Infinity : Number(el("fWage").value), minLevel = Number(el("fLevel").value) || 0;
+      let shown = 0;
+      for (const pin of board) {
+        const listing = readListing(pin.code);
+        if (!listing) continue;
+        if ((tag && !listing.tags.includes(tag)) || listing.wage > maxWage || listing.hero.level < minLevel) continue;
+        box.append(poster(listing, pin)); shown++;
+      }
+      el("boardEmpty").textContent = !board.length ? "Your board is empty. Pin your own hero above, or open a link a friend sent you." : shown ? "" : "Nobody on your board matches. Try other filters.";
+    }
+    for (const id of ["fTag", "fWage", "fLevel"]) el(id).addEventListener("input", drawBoard);
+
+    // ---------- A link from a friend ----------
+    if (location.hash.startsWith("#h=")) {
+      const code = location.hash.slice(3), listing = readListing(code);
+      el("incoming").hidden = false;
+      if (!listing) { el("pinNote").textContent = "⚠️ This link doesn't look right. Ask your friend for a new one."; el("pinBtn").hidden = true; }
+      else {
+        el("incomingCard").append(poster(listing, null));
+        const id = listingId(code);
+        if (board.some(function (p) { return p.id === id; })) { el("pinNote").textContent = "✅ Already on your board."; el("pinBtn").hidden = true; }
+        el("pinBtn").addEventListener("click", function () {
+          board.unshift({ id: id, code: code, mine: false }); storeBoard(); drawBoard();
+          el("pinNote").textContent = "📌 " + listing.hero.name + " is on your board!"; el("pinBtn").hidden = true;
+        });
+      }
+    }
+    drawBoard();
+  })();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>

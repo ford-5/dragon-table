@@ -301,6 +301,7 @@
             <button class="small-button" onclick="nextTurn()">Next turn ▶</button>
             <button class="small-button" onclick="endCombat()">End combat</button>
           </span>
+          <button class="small-button" id="giveOpen" title="Hand a player a weapon, an ability, an item or a material" aria-expanded="false">🎒 Give</button>
           <span id="peaceButtons">
             <button class="small-button" onclick="startFight()">⚔️ Roll initiative</button>
             <button class="small-button" onclick="takeRest('short')" title="Second Wind, Action Surge, Focus and some Rage come back; Warlock slots too">☕ Short rest</button>
@@ -308,6 +309,27 @@
             <button class="small-button" onclick="revealChest()" title="After a battle: a loot chest appears for the players. One of them opens it.">🎁 Loot chest</button>
             <select id="chestPick" class="chest-pick" aria-label="Which chest" title="A random chest, or one you made in Create → 🎁 Chests"></select>
           </span>
+        </div>
+        <!-- 🎒 Hand a player a weapon, an ability, or an item/material -->
+        <div id="givePanel" class="give-panel hidden">
+          <div class="give-row">
+            <label class="hint">To <select id="giveTo"></select></label>
+            <label class="hint">What <select id="giveKind"><option value="weapon">🗡️ Weapon</option><option value="ability">✨ Ability</option><option value="item">🎒 Item or material</option></select></label>
+            <input id="giveName" type="text" maxlength="50" list="giveNames" placeholder="Name, e.g. Moonblade" aria-label="Name">
+            <datalist id="giveNames"></datalist>
+            <label class="hint" id="giveCountRow">How many <input id="giveCount" type="number" min="1" max="999" value="1"></label>
+          </div>
+          <div class="give-row" id="giveDamageRow">
+            <label class="hint">Damage <input id="giveDice" type="text" maxlength="20" placeholder="1d8"></label>
+            <label class="hint">Type <select id="giveType"></select></label>
+            <label class="hint">Reach <select id="giveRanged"><option value="">next to you</option><option value="yes">60 feet</option></select></label>
+          </div>
+          <div class="give-row">
+            <input id="giveText" type="text" maxlength="300" placeholder="What is it or what does it do?" aria-label="What is it or what does it do?">
+            <button class="small-button" id="giveBtn">🎁 Give it</button>
+          </div>
+          <p id="giveStatus" class="hint" role="status"></p>
+          <div id="giveList"></div>
         </div>
         <div id="turnCards" class="turn-cards"></div>
         <p id="lizaLine" class="liza-line hidden" role="status"></p>
@@ -810,9 +832,9 @@
       if (!member) return null;
       if (member.characterId) {
         const saved = loadCharacters().find(function (ch) { return ch.id === member.characterId; });
-        if (saved) return makeCombatProfile(saved);
+        if (saved) return addGiftAttacks(makeCombatProfile(saved), member.gifts);
       }
-      return member.combat || null;
+      return member.combat ? addGiftAttacks(member.combat, member.gifts) : null;   // plus what the GM gave them
     }
 
     // Everything the cards and the dice need to know about one combatant.
@@ -2084,6 +2106,7 @@
     }
 
     function renderParty() {
+      renderGive();
       if (combatUiReady && !combatants.length) renderPartyCards();   // the players' cards in the middle
       const list = document.getElementById("party");
       list.innerHTML = "";
@@ -2160,6 +2183,115 @@
         list.append(item);
       }
     }
+
+    // =====================================================================
+    // 🎒 GIVE: hand a player a weapon, an ability, or an item/material (rules in combat.js).
+    // member.gifts is the real list. The player gets the whole list each time it changes.
+    // =====================================================================
+    function giftTableId() {   // which table a gift came from (a random name, only used for this)
+      let id = localStorage.getItem("dmGiftTable");
+      if (!id) { id = "t" + Math.random().toString(36).slice(2, 12); localStorage.setItem("dmGiftTable", id); }
+      return id;
+    }
+    function sendGifts(member, news) {
+      const connection = member.remoteKey && liveConns.get(member.remoteKey);
+      if (!connection || !connection.open) return false;
+      connection.send(Object.assign({ type: "gifts", table: giftTableId(), list: member.gifts || [] }, news));
+      return true;
+    }
+    function giftsChanged(member, news) {
+      const sent = sendGifts(member, news);
+      saveParty();
+      renderParty();
+      render();
+      return sent;
+    }
+    function giveGift() {
+      const val = function (id) { return document.getElementById(id).value; };
+      const status = document.getElementById("giveStatus");
+      const to = val("giveTo");
+      const members = to === "all" ? party.slice() : party.filter(function (m) { return String(m.id) === to; });
+      if (!members.length) { status.textContent = "There's nobody to give it to yet."; return; }
+      if (!val("giveName").trim()) { status.textContent = "Give it a name first."; return; }
+      const kind = val("giveKind"), dice = val("giveDice").trim();
+      const gift = cleanGift({ id: "g", kind: kind, name: val("giveName"), text: val("giveText"), count: val("giveCount"), dice: dice, type: val("giveType"), ranged: val("giveRanged") === "yes" });
+      if (kind !== "item" && dice && !gift.dice) { status.textContent = "Write the damage like 1d8 or 2d6+1 (and not too huge)."; return; }
+      if (kind === "weapon" && !dice) { status.textContent = "A weapon needs damage dice, like 1d8."; return; }
+      const told = [], later = [], full = [];
+      for (const member of members) {
+        if (!Array.isArray(member.gifts)) member.gifts = [];
+        // More of the same item: just add to the pile
+        const same = kind === "item" && member.gifts.find(function (g) { return g.kind === "item" && g.name.toLowerCase() === gift.name.toLowerCase() && (!gift.text || g.text === gift.text); });
+        if (!same && member.gifts.length >= 40) { full.push(member.name); continue; }
+        const mine = same || Object.assign({}, gift, { id: "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
+        if (same) same.count = Math.min(same.count + gift.count, 999); else member.gifts.push(mine);
+        (giftsChanged(member, { fresh: mine.id, added: gift.count }) ? told : later).push(member.name);
+      }
+      const what = (gift.count > 1 ? gift.count + " × " : "") + gift.name;
+      if (told.length + later.length) talk("🎁 " + told.concat(later).join(", ") + (told.length + later.length > 1 ? " get " : " gets ") + what + ".");
+      status.textContent = (told.length ? "✅ " + told.join(", ") + " got " + what + ". " : "") + (later.length ? "📦 Saved for " + later.join(", ") + ": players get it when they join. " : "") +
+        (full.length ? "⚠️ " + full.join(", ") + " can't carry any more." : "");
+      for (const id of ["giveName", "giveText", "giveDice"]) document.getElementById(id).value = "";
+      document.getElementById("giveCount").value = "1";
+    }
+    function takeGift(member, gift) {
+      member.gifts = member.gifts.filter(function (g) { return g.id !== gift.id; });
+      giftsChanged(member, { gone: gift.name });
+    }
+    // A player used an ability, or one of an item (the GM's list keeps the count)
+    function handleGiftUse(member, data) {
+      const gift = (member.gifts || []).find(function (g) { return g.id === data.id; });
+      if (!gift || gift.kind === "weapon") return;
+      talk((gift.kind === "ability" ? "✨ " : "🎒 ") + member.name + " uses " + (gift.kind === "ability" ? "" : "one ") + gift.name + "." + (gift.text ? " (" + gift.text + ")" : ""));
+      if (gift.kind !== "item") return;
+      gift.count -= 1;
+      if (gift.count < 1) takeGift(member, gift); else giftsChanged(member);
+    }
+    function renderGive() {
+      const pick = document.getElementById("giveTo"), was = pick.value;
+      pick.innerHTML = "";
+      if (party.length > 1) pick.append(new Option("👥 Everyone", "all"));
+      for (const m of party) pick.append(new Option(m.name, String(m.id)));
+      if ([...pick.options].some(function (o) { return o.value === was; })) pick.value = was;
+      else if (party.length) pick.value = String(party[0].id);
+      const list = document.getElementById("giveList");
+      list.innerHTML = "";
+      for (const m of party) for (const gift of m.gifts || []) {
+        const row = document.createElement("p");
+        row.className = "give-row";
+        const words = document.createElement("span");
+        words.textContent = m.name + ": " + GIFT_KINDS[gift.kind].split(" ")[0] + " " + (gift.count > 1 ? gift.count + " × " : "") + gift.name + (gift.dice ? " (" + gift.dice + " " + gift.type.toLowerCase() + ")" : "");
+        row.append(words, makeButton("Take back", function () { if (confirm("Take " + gift.name + " back from " + m.name + "?")) takeGift(m, gift); }));
+        list.append(row);
+      }
+    }
+    function giveKindChanged() {
+      const kind = document.getElementById("giveKind").value;
+      document.getElementById("giveDamageRow").classList.toggle("hidden", kind === "item");
+      document.getElementById("giveCountRow").classList.toggle("hidden", kind !== "item");
+      document.getElementById("giveDice").placeholder = kind === "ability" ? "empty = no attack" : "1d8";
+      const names = document.getElementById("giveNames");
+      names.innerHTML = "";
+      if (kind === "weapon") for (const w of WEAPONS) names.append(new Option(w.name));
+    }
+    for (const t of DAMAGE_TYPES) document.getElementById("giveType").append(new Option(t, t));
+    document.getElementById("giveType").value = "Slashing";
+    document.getElementById("giveKind").addEventListener("change", giveKindChanged);
+    giveKindChanged();
+    // A real weapon's name fills in its damage by itself
+    document.getElementById("giveName").addEventListener("input", function (event) {
+      if (document.getElementById("giveKind").value !== "weapon") return;
+      const w = WEAPONS.find(function (x) { return x.name.toLowerCase() === event.target.value.trim().toLowerCase(); });
+      if (!w) return;
+      document.getElementById("giveDice").value = w.damage;
+      if (DAMAGE_TYPES.includes(w.type)) document.getElementById("giveType").value = w.type;
+      document.getElementById("giveRanged").value = w.kind === "Ranged" ? "yes" : "";
+    });
+    document.getElementById("giveBtn").addEventListener("click", giveGift);
+    document.getElementById("giveOpen").addEventListener("click", function (event) {
+      const hidden = document.getElementById("givePanel").classList.toggle("hidden");
+      event.currentTarget.setAttribute("aria-expanded", String(!hidden));
+    });
 
     // Fill the party in by itself every time the page opens: new saved heroes are added,
     // ones already there are refreshed (AC, max HP, initiative bonus) and keep their tracked HP.
@@ -2727,6 +2859,10 @@
         // The GM can have players' messages read out loud to the table (voice.js)
         const readBox = document.getElementById("readPlayers");
         if (readBox && readBox.checked && said.trim()) Voice.speak(member.name + " says: " + said);
+      } else if (data.type === "giftUse") {
+        handleGiftUse(member, data);
+      } else if (data.type === "bag") {
+        talk("🎒 " + member.name + " " + cleanText(data.text, 400));
       } else if (data.type === "openChest") {
         handleOpenChest(key, member);
       } else if (data.type === "hirePay") {
@@ -2828,6 +2964,7 @@
       conn.send({ type: "accepted", game: openGameName, gm: gmName(), hp: member.hp, maxHp: member.maxHp });
       conn.send({ type: "itemPowers", on: itemPowersOn() });   // may they ask for a new item power when they level up?
       conn.send(fightRulesMessage());   // who rolls the dice, and whether area spells hit friends
+      if (Array.isArray(member.gifts)) sendGifts(member);   // what the GM gave them before
       if (voice.on) conn.send({ type: "voice", on: true });   // voice chat is already running
       if (mapShare.on) sendMapTo(character.key, conn);          // the map is already being shown
       if (tableMusic.on) conn.send({ type: "music", on: true, mood: tableMusic.mood });   // so is the music

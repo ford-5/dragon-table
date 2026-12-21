@@ -167,6 +167,24 @@
           <strong>💥 Automatic damage</strong>
           <div id="damageLines"></div>
         </div>
+    <!-- 🎒 MY THINGS: weapons, abilities, items and materials the GM hands over during the game,
+         plus items and materials you write down yourself -->
+    <section id="thingsBox" class="voice-box things-box" aria-labelledby="thingsTitle">
+      <h3 class="section-label" id="thingsTitle">🎒 My things</h3>
+      <p id="thingsNews" class="things-news hidden" role="status"></p>
+      <div id="thingsList" class="sheet-cards"></div>
+      <details class="more-options">
+        <summary class="hint">➕ Add an item or material yourself</summary>
+        <div class="things-add">
+          <input id="thingName" type="text" maxlength="50" placeholder="Name, e.g. Wolf pelt" aria-label="Name of the item or material">
+          <label class="hint">How many <input id="thingCount" type="number" min="1" max="999" value="1"></label>
+          <input id="thingText" type="text" maxlength="300" placeholder="What is it? (you can leave this empty)" aria-label="What is it?">
+          <button class="small-button" id="thingAddBtn">➕ Add it</button>
+        </div>
+        <p class="hint">Your GM sees what you add. Only your GM can give you new weapons and abilities.</p>
+      </details>
+    </section>
+
     <!-- MY HERO: the whole character sheet. Tap a weapon or spell to use it: on your turn in a
          fight it goes to your GM's screen, which rolls it and deals the damage if it hits. -->
     <section id="mySheet" class="my-sheet"></section>
@@ -514,6 +532,8 @@
       } else if (data.type === "fightRules" && joined) {
         fightRules = { playerDice: data.playerDice === true, friendly: data.friendly !== false };
         if (area && area.center) updateAreaCenter(area.center.x, area.center.y);
+      } else if (data.type === "gifts" && joined) {
+        handleGifts(data);
       } else if (data.type === "chest" && joined) {
         el("chestText").textContent = "🎁 " + (cleanText(data.name, 50) || "A loot chest") + " appeared! Be the first to open it.";
         el("chestOpenBtn").disabled = false;
@@ -594,11 +614,12 @@
     function renderMySheet() {
       renderItemPowerBox();
       renderFightSides();
+      renderThings();
       const box = el("mySheet");
       const hero = selectedHero();
       box.innerHTML = "";
       if (!hero) return;
-      const profile = makeCombatProfile(hero);
+      const profile = heroProfile(hero);
       const maxHp = getMaxHp(hero);
       const hp = Math.min(hero.hp === undefined ? maxHp : hero.hp, maxHp);
 
@@ -713,6 +734,111 @@
       box.append(skills);
     }
 
+    // =====================================================================
+    // 🎒 MY THINGS. hero.gmGifts = what GMs gave (each remembers its table, t); hero.myThings = my own notes.
+    // Gifts from THIS table's GM also become attacks (addGiftAttacks in combat.js).
+    // =====================================================================
+    let giftTable = "";   // this GM's table id, once they've sent their list
+    function giftsHere(hero) {
+      return giftTable && Array.isArray(hero.gmGifts) ? hero.gmGifts.filter(function (g) { return g && g.t === giftTable; }) : [];
+    }
+    function heroProfile(hero) { return addGiftAttacks(makeCombatProfile(hero), giftsHere(hero)); }
+
+    function changeHero(change) {   // change my saved hero, then draw everything again
+      const list = loadCharacters();
+      const hero = list.find(function (h) { return h.id === Number(el("heroSelect").value); });
+      if (!hero) return;
+      change(hero);
+      saveCharacters(list);
+      renderMySheet();
+      if (combat) renderCombat();
+    }
+
+    // The GM's list for me (the whole list each time, so both screens always agree)
+    function handleGifts(data) {
+      const table = cleanText(data.table, 40);
+      if (!table) return;
+      giftTable = table;
+      const list = cleanGifts(data.list).map(function (g) { return Object.assign(g, { t: table }); });
+      changeHero(function (hero) {
+        const others = (Array.isArray(hero.gmGifts) ? hero.gmGifts : []).filter(function (g) { return g && g.t !== table; });
+        hero.gmGifts = others.concat(list);
+      });
+      const fresh = list.find(function (g) { return g.id === data.fresh; });
+      if (fresh) {
+        const added = cleanNumber(data.added, 1, 999, fresh.count);
+        const words = "🎁 " + gmLabel + " gave you: " + (added > 1 ? added + " × " : "") + fresh.name + "!";
+        addToFeed(words);
+        el("thingsNews").textContent = words;
+        el("thingsNews").classList.remove("hidden");
+        el("thingsBox").classList.add("flash");
+        setTimeout(function () { el("thingsBox").classList.remove("flash"); }, 1500);
+      } else if (data.gone) addToFeed("🎒 " + cleanText(data.gone, 60) + " is gone from your things.");
+    }
+
+    function renderThings() {
+      const box = el("thingsList"), hero = selectedHero();
+      box.innerHTML = "";
+      if (!hero) return;
+      const here = giftsHere(hero);
+      const attacks = heroProfile(hero).attacks;
+      const actions = heroActions(heroProfile(hero), combat && combat.state ? combat.state : undefined);
+      const all = cleanGifts(hero.gmGifts).map(function (g) { return { thing: g, mine: false, live: here.some(function (x) { return x.id === g.id; }) }; })
+        .concat(cleanGifts(hero.myThings).map(function (g) { return { thing: g, mine: true, live: true }; }));
+      for (const kind of Object.keys(GIFT_KINDS)) for (const entry of all) {
+        const thing = entry.thing;
+        if (thing.kind !== kind) continue;
+        const attack = attacks.find(function (a) { return a.gift === thing.id; });
+        const action = attack ? actions.find(function (a) { return a.key === "w:" + attack.n; }) : null;
+        const card = action ? actionCard(action, null) : sheetEl("div", "sheet-card");
+        if (!action) {
+          const top = sheetEl("div", "sheet-card-top");
+          top.append(sheetEl("strong", "", (thing.count > 1 ? thing.count + " × " : "") + thing.name));
+          if (thing.kind !== "weapon" && entry.live) {
+            const use = sheetEl("button", "small-button sheet-use", thing.kind === "ability" ? "✨ Use" : "Use one");
+            use.addEventListener("click", function () { useThing(thing, entry.mine); });
+            top.append(use);
+          }
+          card.append(top);
+        }
+        card.append(sheetEl("span", "hint", GIFT_KINDS[kind] + (entry.mine ? " · added by you" : entry.live ? " · from your GM" : " · from another table")));
+        if (thing.text) card.append(sheetEl("p", "things-text", thing.text));
+        if (entry.mine || !entry.live) {
+          const drop = sheetEl("button", "small-button", "🗑️ Remove");
+          drop.addEventListener("click", function () {
+            if (!confirm("Remove " + thing.name + "?")) return;
+            const key = entry.mine ? "myThings" : "gmGifts";
+            changeHero(function (h) { h[key] = h[key].filter(function (g) { return g.id !== thing.id; }); });
+          });
+          card.append(drop);
+        }
+        box.append(card);
+      }
+      if (!box.children.length) box.append(sheetEl("p", "hint", "Nothing here yet. When your GM gives you a weapon, an ability, an item or a material, it appears here."));
+    }
+
+    function useThing(thing, mine) {
+      if (!joined) { addToFeed("⚠️ You're not connected to your GM right now."); return; }
+      if (!mine) { send({ type: "giftUse", id: thing.id }); if (thing.kind === "ability") addToFeed("✨ You use " + thing.name + "."); return; }   // the GM's screen keeps count
+      changeHero(function (h) {
+        const saved = h.myThings.find(function (g) { return g.id === thing.id; });
+        if (saved) saved.count = (Number(saved.count) || 1) - 1;
+        h.myThings = h.myThings.filter(function (g) { return g.count > 0; });
+      });
+      addToFeed("🎒 You use one " + thing.name + ".");
+      send({ type: "bag", text: "uses one " + thing.name + "." });
+    }
+
+    el("thingAddBtn").addEventListener("click", function () {
+      const thing = cleanGift({ id: "m" + Date.now().toString(36), kind: "item", name: el("thingName").value, text: el("thingText").value, count: el("thingCount").value });
+      if (!thing) { el("thingName").focus(); return; }
+      const hero = selectedHero();
+      if (hero && (hero.myThings || []).length >= 40) { addToFeed("🎒 Your bag is full: remove something first."); return; }
+      changeHero(function (h) { h.myThings = (Array.isArray(h.myThings) ? h.myThings : []).concat(thing); });
+      send({ type: "bag", text: "adds " + thing.count + " × " + thing.name + " to their things." + (thing.text ? " (" + thing.text + ")" : "") });
+      el("thingName").value = ""; el("thingText").value = ""; el("thingCount").value = "1";
+    });
+
     // One weapon / spell / feature card with its button.
     function actionCard(action, text, spell) {
       const card = sheetEl("div", "sheet-card" + (spell ? " spell-card" : ""));
@@ -770,7 +896,7 @@
       }
       // Not in a fight: roll it here and tell the GM, who decides what happens
       const hero = selectedHero();
-      const profile = makeCombatProfile(hero);
+      const profile = heroProfile(hero);
       if (action.kind === "spell" && action.spell.level > 0) {
         const choice = profileSlotChoices(profile, action.spell)[0];
         if (!choice) { addToFeed("⚠️ No spell slots left for " + action.spell.n + "."); return; }
@@ -880,7 +1006,7 @@
     // My attacks and spells, worked out from my own sheet by the rules.
     function myProfile() {
       const hero = selectedHero();
-      return hero ? makeCombatProfile(hero) : null;
+      return hero ? heroProfile(hero) : null;
     }
 
     // What I can still do this turn: bonus actions while my bonus action is free, the rest while my action is
@@ -1035,7 +1161,7 @@
       right.innerHTML = "";
       const hero = selectedHero();
       if (!hero) return;
-      const profile = makeCombatProfile(hero);
+      const profile = heroProfile(hero);
       const actions = heroActions(profile, combat && combat.state ? combat.state : undefined);
       const maxHp = getMaxHp(hero);
       const hp = Math.min(hero.hp === undefined ? maxHp : hero.hp, maxHp);
@@ -1686,6 +1812,7 @@
     function enterTable(gameName, hp, maxHp) {
       clearTimeout(waitTimer);
       joined = true;
+      giftTable = "";   // the GM sends their list right after this
       const hero = selectedHero();
       showWaitingRoom(false);
       el("joinPanel").classList.add("hidden");

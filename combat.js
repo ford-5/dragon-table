@@ -122,6 +122,58 @@ function cleanCombatProfile(raw) {
            stealth: cleanNumber(raw.stealth, -5, maxBonus, 0) };
 }
 
+// =====================================================================
+// 🎒 THINGS FROM THE GM (live games): the GM can hand a player a weapon, an ability or an
+// item/material. The GM's screen keeps the real list and sends it to the player, so a
+// player can't make up their own weapon. Both screens work out the attack the same way.
+// A gift: { id, kind: "weapon" | "ability" | "item", name, text, count, dice, type, ranged }
+// =====================================================================
+const GIFT_KINDS = { weapon: "🗡️ Weapon", ability: "✨ Ability", item: "🎒 Item or material" };
+function cleanGift(raw) {
+  if (!raw || typeof raw !== "object" || !Object.prototype.hasOwnProperty.call(GIFT_KINDS, raw.kind)) return null;
+  const name = cleanText(raw.name, 50).trim();
+  const id = cleanText(raw.id, 30);
+  if (!name || !id) return null;
+  let dice = raw.kind === "item" ? "" : cleanDiceText(raw.dice) || "";
+  if (dice && averageDamage(dice) > 60) dice = "";
+  return { id: id, kind: raw.kind, name: name, text: cleanText(raw.text, 300).trim(),
+           count: raw.kind === "item" ? cleanNumber(raw.count, 1, 999, 1) : 1, dice: dice,
+           type: DAMAGE_TYPES.includes(raw.type) ? raw.type : "", ranged: raw.ranged === true };
+}
+function cleanGifts(list) {
+  const out = [];
+  for (const raw of (Array.isArray(list) ? list : []).slice(0, 40)) {
+    const gift = cleanGift(raw);
+    if (gift && !out.some(function (g) { return g.id === gift.id; })) out.push(gift);
+  }
+  return out;
+}
+// The name a gift has on the attack list (never the same as something already there)
+function giftAttackName(gift, taken) {
+  let name = gift.name;
+  for (let n = 2; taken.includes(name); n++) name = gift.name + " (" + n + ")";
+  return name;
+}
+// The hero's profile plus an attack for every gift that has damage dice (a copy: the original isn't changed).
+// To hit = the hero's own best attack bonus (at most +5 ability + proficiency). Weapons add the ability bonus to damage.
+function addGiftAttacks(profile, gifts) {
+  if (!profile) return profile;
+  const prof = getProficiencyBonus(profile.level);
+  const best = function (numbers) { return Math.min(Math.max.apply(null, numbers.concat(prof)), prof + 5); };
+  const weaponHit = best(profile.attacks.map(function (a) { return a.toHit; }));
+  const abilityHit = best(profile.attacks.map(function (a) { return a.toHit; }).concat(profile.spells.map(function (s) { return s.atk; })));
+  const attacks = profile.attacks.slice();
+  for (const gift of cleanGifts(gifts)) {
+    if (!gift.dice) continue;
+    const weapon = gift.kind === "weapon";
+    const toHit = weapon ? weaponHit : abilityHit;
+    const extra = weapon ? toHit - prof : 0;
+    attacks.push({ n: giftAttackName(gift, attacks.map(function (a) { return a.n; })), gift: gift.id, once: !weapon, ranged: gift.ranged,
+                   toHit: toHit, dmg: gift.dice + (extra > 0 ? "+" + extra : ""), type: gift.type, melee: !gift.ranged, str: false, finesse: false });
+  }
+  return Object.assign({}, profile, { attacks: attacks });
+}
+
 // Class features from another device: only what a hero of that level could have.
 function cleanFeatures(raw, level) {
   const f = {};
@@ -207,6 +259,10 @@ function heroActions(profile, state) {
   const times = Math.max(Number(profile.attacksPerAction) || 1, 1);   // Extra Attack
   const riders = [];
   for (const a of profile.attacks) {
+    if (a.once) {   // an ability from the GM: one use per action, even with Extra Attack
+      list.push({ key: "w:" + a.n, kind: "weapon", name: a.n, attack: a, times: 1, label: "✨ " + a.n + " (" + formatBonus(a.toHit) + ", " + a.dmg + ")" });
+      continue;
+    }
     list.push({ key: "w:" + a.n, kind: "weapon", name: a.n, attack: a, times: times,
                 label: "🗡️ " + a.n + (times > 1 ? " ×" + times : "") + " (" + formatBonus(a.toHit) + ", " + a.dmg + ")" });
   }
@@ -221,7 +277,7 @@ function heroActions(profile, state) {
   // A smite: a melee weapon attack that adds the spell's damage on the first hit (and only then uses the slot)
   for (const r of riders) {
     for (const a of profile.attacks) {
-      if (!a.melee) continue;
+      if (!a.melee || a.once) continue;
       list.push({ key: "w:" + a.n + "+s:" + r.spell.n, kind: "weapon", name: a.n + " + " + r.spell.n, attack: a, times: times,
                   rider: r.spell, caster: r.caster,
                   label: "🗡️ " + a.n + (times > 1 ? " ×" + times : "") + " + ✨ " + r.spell.n + " (+" + r.spell.dmg + " on a hit, uses a slot only if you hit)" });
@@ -611,6 +667,7 @@ function actionRangeSquares(action) {
     return { reach: 0, range: 0, self: true };
   }
   if (action.kind === "weapon") {
+    if (action.attack.gift) return action.attack.ranged ? { reach: 0, range: 12, self: false } : { reach: 1, range: 0, self: false };   // from the GM: 60 feet, or next to you
     const weapon = findByName(WEAPONS, action.attack.b || action.attack.n);   // a special weapon reaches like its base weapon
     if (!weapon) return { reach: 1, range: 0, self: false };            // an unarmed strike
     let reach = weapon.props.includes("Reach") ? 2 : 1;                 // 10 feet with a Reach weapon

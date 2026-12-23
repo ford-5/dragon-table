@@ -4586,3 +4586,43 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .things-news { font-weight: bold; }
 .things-text { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .give-row.hidden { display: none; }
+
+/* =====================================================================
+   TWO HALVES WHILE YOU PLAY (join.html): weapons | our campaign
+   ===================================================================== */
+.panel.table-wide:has(.play-split:not(.one-half)) { max-width: 1240px; }
+.play-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.play-split.one-half { grid-template-columns: minmax(0, 1fr); }
+.play-half { min-width: 0; text-align: left; }
+.weapons-half {
+  position: sticky;
+  top: 8px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 12px;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+}
+.half-title {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  color: var(--gold);
+}
+.weapon-does {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  opacity: 0.9;
+}
+.weapons-half .sheet-cards { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 760px) {
+  .play-split { grid-template-columns: minmax(0, 1fr); }
+  .weapons-half { position: static; max-height: none; }
+}

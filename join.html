@@ -167,8 +167,16 @@
           <strong>💥 Automatic damage</strong>
           <div id="damageLines"></div>
         </div>
+    <!-- TWO HALVES while you play (like the campaign in chat): your weapons and what they do on one
+         side, everything about the campaign on the other. In a map fight the fight screen takes over
+         and the weapons half hides (the fight screen has its own weapons side). -->
+    <div class="play-split" id="playSplit">
+    <section id="weaponsHalf" class="play-half weapons-half" aria-labelledby="weaponsHalfTitle"></section>
+    <div id="campaignHalf" class="play-half campaign-half">
+    <h3 class="half-title">📜 Our campaign</h3>
     <!-- 🎒 MY THINGS: weapons, abilities, items and materials the GM hands over during the game,
          plus items and materials you write down yourself -->
+    <section id="mySheet" class="my-sheet"></section>
     <section id="thingsBox" class="voice-box things-box" aria-labelledby="thingsTitle">
       <h3 class="section-label" id="thingsTitle">🎒 My things</h3>
       <p id="thingsNews" class="things-news hidden" role="status"></p>
@@ -185,9 +193,6 @@
       </details>
     </section>
 
-    <!-- MY HERO: the whole character sheet. Tap a weapon or spell to use it: on your turn in a
-         fight it goes to your GM's screen, which rolls it and deals the damage if it hits. -->
-    <section id="mySheet" class="my-sheet"></section>
 
     <p>❤️ Your HP (kept by your GM): <strong id="hpDisplay">–</strong></p>
 
@@ -255,6 +260,8 @@
       <button class="small-button" id="updateBtn">📤 Send my updated sheet</button>
       <button class="small-button" id="leaveBtn">🚪 Leave game</button>
     </p>
+    </div><!-- /campaignHalf -->
+    </div><!-- /playSplit -->
       </div>
       <nav class="book-edge" id="rightBooks" aria-label="More books"></nav>
     </div>
@@ -616,9 +623,13 @@
       renderFightSides();
       renderThings();
       const box = el("mySheet");
+      const half = el("weaponsHalf");
       const hero = selectedHero();
       box.innerHTML = "";
+      half.innerHTML = "";
       if (!hero) return;
+      half.append(sheetEl("h3", "half-title", "⚔️ My weapons & what they do"));
+      half.lastChild.id = "weaponsHalfTitle";
       const profile = heroProfile(hero);
       const maxHp = getMaxHp(hero);
       const hp = Math.min(hero.hp === undefined ? maxHp : hero.hp, maxHp);
@@ -651,10 +662,10 @@
       const turnNote = sheetEl("p", "sheet-turn");
       if (combat && combat.order.length) {
         turnNote.textContent = combat.yourTurn
-          ? "🎯 It's your turn! Tap a weapon, spell or feature below." + (combat.canAct ? "" : " (Action used: bonus actions only.)")
+          ? "🎯 It's your turn! Tap a weapon, spell or move in ⚔️ My weapons." + (combat.canAct ? "" : " (Action used: bonus actions only.)")
           : "⏳ A fight is on. Wait for your turn: your card in the turn order will light up.";
       } else {
-        turnNote.textContent = "Tap a weapon or spell to roll it for your GM. In a fight, the GM's screen rolls it on your turn and deals the damage for you.";
+        turnNote.textContent = "Tap a weapon or spell in ⚔️ My weapons to roll it for your GM. In a fight, the GM's screen rolls it on your turn and deals the damage for you.";
       }
       box.append(turnNote);
 
@@ -676,13 +687,23 @@
       // --- Attacks and features ---
       const actions = heroActions(profile, combat && combat.state ? combat.state : undefined);
       const fighting = sheetEl("div", "sheet-section");
-      fighting.append(sheetEl("h3", "section-label", "⚔️ Attacks & features"));
+      fighting.append(sheetEl("h3", "section-label", "🗡️ Weapons"));
       const cards = sheetEl("div", "sheet-cards");
-      for (const action of actions.filter(function (a) { return a.kind === "weapon" || a.kind === "feature"; })) {
-        cards.append(actionCard(action, action.kind === "feature" ? action.label.replace(/^\S+\s/, "") : null));
+      for (const action of actions.filter(function (a) { return a.kind === "weapon"; })) {
+        const card = actionCard(action, null);
+        const what = weaponWhatItDoes(hero, action.name);
+        if (what) card.append(sheetEl("span", "weapon-does", what));
+        cards.append(card);
       }
       fighting.append(cards);
-      box.append(fighting);
+      const featureActions = actions.filter(function (a) { return a.kind === "feature"; });
+      if (featureActions.length) {
+        fighting.append(sheetEl("h3", "section-label", "⚡ Moves & features"));
+        const feats = sheetEl("div", "sheet-cards");
+        for (const action of featureActions) feats.append(actionCard(action, action.label.replace(/^\S+\s/, "")));
+        fighting.append(feats);
+      }
+      half.append(fighting);
 
       // --- Spells, by level, with the slots left ---
       const spellActions = actions.filter(function (a) { return a.kind === "spell"; });
@@ -703,8 +724,33 @@
           for (const a of here) row.append(actionCard(a, null, a.spell));
           spells.append(row);
         }
-        box.append(spells);
+        half.append(spells);
       }
+
+      // --- Magic items and what they do ---
+      const magic = getSpecialItems(hero);
+      if (magic.length) {
+        const items = sheetEl("div", "sheet-section");
+        items.append(sheetEl("h3", "section-label", "✨ Magic items"));
+        for (const item of magic) {
+          const line = sheetEl("p", "");
+          line.append(sheetEl("strong", "", item.name), document.createTextNode(item.powers ? ": " + item.powers : ""));
+          items.append(line);
+        }
+        half.append(items);
+      }
+
+      // --- Everything the hero's classes let them do (folded away) ---
+      const how = sheetEl("details", "sheet-section");
+      how.append(sheetEl("summary", "section-label", "📖 Everything my hero can do"));
+      for (const group of getClassFeatures(hero)) {
+        for (const f of group.features) {
+          const line = sheetEl("p", "hint");
+          line.append(sheetEl("strong", "", f[1] + ": "), document.createTextNode(f[2]));
+          how.append(line);
+        }
+      }
+      half.append(how);
 
       // --- Equipment ---
       const gear = sheetEl("div", "sheet-section");
@@ -712,9 +758,6 @@
       const armor = findByName(ARMOR, hero.armor);
       gear.append(sheetEl("p", "", "Armor: " + (armor ? armor.name : "none") + (hero.shield ? " + Shield" : "") +
         " · Weapons: " + ((hero.weapons || []).join(", ") || "none")));
-      for (const item of getSpecialItems(hero)) {
-        gear.append(sheetEl("p", "", "✨ " + item.name + (item.powers ? ": " + item.powers : "")));
-      }
       if (hero.inventory) gear.append(sheetEl("p", "sheet-inventory", "Backpack: " + hero.inventory));
       box.append(gear);
 
@@ -840,6 +883,18 @@
     });
 
     // One weapon / spell / feature card with its button.
+    // A weapon in plain words: its notes from the rules (range, magic, special weapon) and,
+    // for a special weapon, the powers its maker wrote.
+    function weaponWhatItDoes(hero, name) {
+      const parts = [];
+      const attack = typeof getWeaponAttack === "function" ? getWeaponAttack(hero, name) : null;
+      if (attack && attack.weapon && attack.weapon.props && attack.weapon.props.length) parts.push(attack.weapon.props.join(", "));
+      if (attack) for (const n of attack.notes) parts.push(n);
+      const special = getSpecialItems(hero).find(function (i) { return i.name === name; });
+      if (special && special.powers) parts.push(special.powers);
+      return parts.join(" · ");
+    }
+
     function actionCard(action, text, spell) {
       const card = sheetEl("div", "sheet-card" + (spell ? " spell-card" : ""));
       const top = sheetEl("div", "sheet-card-top");
@@ -1149,6 +1204,8 @@
         for (const id of FIGHT_PARTS) homes[id].after(el(id));
       }
       el("voiceWaiting").classList.toggle("hidden", !on);
+      el("weaponsHalf").classList.toggle("hidden", on);
+      el("playSplit").classList.toggle("one-half", on);
     }
 
     // The two sides of the fight screen, built from your hero's sheet.

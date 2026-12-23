@@ -322,6 +322,8 @@
           <div class="give-row" id="giveDamageRow">
             <label class="hint">Damage <input id="giveDice" type="text" maxlength="20" placeholder="1d8"></label>
             <label class="hint">Type <select id="giveType"></select></label>
+            <label class="hint" title="Leave empty: worked out from the hero. If you type it, the damage is exactly what you typed too.">To hit + <input id="giveHit" type="number" min="-5" max="20" placeholder="auto"></label>
+            <label class="hint" id="giveSneakRow"><input id="giveSneak" type="checkbox"> Sneak Attack works</label>
             <label class="hint">Reach <select id="giveRanged"><option value="">next to you</option><option value="yes">60 feet</option></select></label>
           </div>
           <div class="give-row">
@@ -2214,7 +2216,8 @@
       if (!members.length) { status.textContent = "There's nobody to give it to yet."; return; }
       if (!val("giveName").trim()) { status.textContent = "Give it a name first."; return; }
       const kind = val("giveKind"), dice = val("giveDice").trim();
-      const gift = cleanGift({ id: "g", kind: kind, name: val("giveName"), text: val("giveText"), count: val("giveCount"), dice: dice, type: val("giveType"), ranged: val("giveRanged") === "yes" });
+      const gift = cleanGift({ id: "g", kind: kind, name: val("giveName"), text: val("giveText"), count: val("giveCount"), dice: dice, type: val("giveType"), ranged: val("giveRanged") === "yes",
+        hit: val("giveHit").trim(), sneak: document.getElementById("giveSneak").checked });
       if (kind !== "item" && dice && !gift.dice) { status.textContent = "Write the damage like 1d8 or 2d6+1 (and not too huge)."; return; }
       if (kind === "weapon" && !dice) { status.textContent = "A weapon needs damage dice, like 1d8."; return; }
       const told = [], later = [], full = [];
@@ -2231,7 +2234,8 @@
       if (told.length + later.length) talk("🎁 " + told.concat(later).join(", ") + (told.length + later.length > 1 ? " get " : " gets ") + what + ".");
       status.textContent = (told.length ? "✅ " + told.join(", ") + " got " + what + ". " : "") + (later.length ? "📦 Saved for " + later.join(", ") + ": players get it when they join. " : "") +
         (full.length ? "⚠️ " + full.join(", ") + " can't carry any more." : "");
-      for (const id of ["giveName", "giveText", "giveDice"]) document.getElementById(id).value = "";
+      document.getElementById("giveSneak").checked = false;
+      for (const id of ["giveName", "giveText", "giveDice", "giveHit"]) document.getElementById(id).value = "";
       document.getElementById("giveCount").value = "1";
     }
     function takeGift(member, gift) {
@@ -2269,6 +2273,7 @@
       const kind = document.getElementById("giveKind").value;
       document.getElementById("giveDamageRow").classList.toggle("hidden", kind === "item");
       document.getElementById("giveCountRow").classList.toggle("hidden", kind !== "item");
+      document.getElementById("giveSneakRow").classList.toggle("hidden", kind !== "weapon");
       document.getElementById("giveDice").placeholder = kind === "ability" ? "empty = no attack" : "1d8";
       const names = document.getElementById("giveNames");
       names.innerHTML = "";
@@ -2286,6 +2291,7 @@
       document.getElementById("giveDice").value = w.damage;
       if (DAMAGE_TYPES.includes(w.type)) document.getElementById("giveType").value = w.type;
       document.getElementById("giveRanged").value = w.kind === "Ranged" ? "yes" : "";
+      document.getElementById("giveSneak").checked = w.kind === "Ranged" || (w.props || []).includes("Finesse");
     });
     document.getElementById("giveBtn").addEventListener("click", giveGift);
     document.getElementById("giveOpen").addEventListener("click", function (event) {

@@ -126,7 +126,8 @@ function cleanCombatProfile(raw) {
 // 🎒 THINGS FROM THE GM (live games): the GM can hand a player a weapon, an ability or an
 // item/material. The GM's screen keeps the real list and sends it to the player, so a
 // player can't make up their own weapon. Both screens work out the attack the same way.
-// A gift: { id, kind: "weapon" | "ability" | "item", name, text, count, dice, type, ranged }
+// A gift: { id, kind: "weapon" | "ability" | "item", name, text, count, dice, type, ranged,
+//           hit (the exact attack bonus the GM typed, or null = work it out), sneak (Sneak Attack works with it) }
 // =====================================================================
 const GIFT_KINDS = { weapon: "🗡️ Weapon", ability: "✨ Ability", item: "🎒 Item or material" };
 function cleanGift(raw) {
@@ -138,7 +139,9 @@ function cleanGift(raw) {
   if (dice && averageDamage(dice) > 60) dice = "";
   return { id: id, kind: raw.kind, name: name, text: cleanText(raw.text, 300).trim(),
            count: raw.kind === "item" ? cleanNumber(raw.count, 1, 999, 1) : 1, dice: dice,
-           type: DAMAGE_TYPES.includes(raw.type) ? raw.type : "", ranged: raw.ranged === true };
+           type: DAMAGE_TYPES.includes(raw.type) ? raw.type : "", ranged: raw.ranged === true,
+           hit: raw.hit === null || raw.hit === undefined || raw.hit === "" ? null : cleanNumber(raw.hit, -5, 20, null),
+           sneak: raw.kind === "weapon" && raw.sneak === true };
 }
 function cleanGifts(list) {
   const out = [];
@@ -166,10 +169,11 @@ function addGiftAttacks(profile, gifts) {
   for (const gift of cleanGifts(gifts)) {
     if (!gift.dice) continue;
     const weapon = gift.kind === "weapon";
-    const toHit = weapon ? weaponHit : abilityHit;
-    const extra = weapon ? toHit - prof : 0;
+    const exact = gift.hit !== null;   // the GM typed the attack bonus: then the damage is exactly as typed too
+    const toHit = exact ? gift.hit : weapon ? weaponHit : abilityHit;
+    const extra = weapon && !exact ? toHit - prof : 0;
     attacks.push({ n: giftAttackName(gift, attacks.map(function (a) { return a.n; })), gift: gift.id, once: !weapon, ranged: gift.ranged,
-                   toHit: toHit, dmg: gift.dice + (extra > 0 ? "+" + extra : ""), type: gift.type, melee: !gift.ranged, str: false, finesse: false });
+                   toHit: toHit, dmg: gift.dice + (extra > 0 ? "+" + extra : ""), type: gift.type, melee: !gift.ranged, str: false, finesse: gift.sneak });
   }
   return Object.assign({}, profile, { attacks: attacks });
 }

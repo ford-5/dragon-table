@@ -4626,3 +4626,20 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
   .play-split { grid-template-columns: minmax(0, 1fr); }
   .weapons-half { position: static; max-height: none; }
 }
+
+/* 📜 Last time on… (player screen and GM session cards) */
+.recap-box {
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  background: rgba(243, 230, 200, 0.08);
+}
+.recap-box p { margin: 6px 0 10px; line-height: 1.45; }
+.recap-edit {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  line-height: 1.4;
+  margin: 4px 0 8px;
+}

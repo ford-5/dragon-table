@@ -174,6 +174,13 @@
     <section id="weaponsHalf" class="play-half weapons-half" aria-labelledby="weaponsHalfTitle"></section>
     <div id="campaignHalf" class="play-half campaign-half">
     <h3 class="half-title">📜 Our campaign</h3>
+    <!-- 📜 LAST TIME ON…: the GM's recap of the last session, shown when you join -->
+    <section id="recapBox" class="recap-box hidden" aria-labelledby="recapTitle">
+      <h3 class="section-label" id="recapTitle">📜 Last time on…</h3>
+      <p id="recapText"></p>
+      <button class="small-button" id="recapReadBtn">🔊 Read it to me</button>
+      <button class="small-button" id="recapHideBtn">✓ Got it</button>
+    </section>
     <!-- 🎒 MY THINGS: weapons, abilities, items and materials the GM hands over during the game,
          plus items and materials you write down yourself -->
     <section id="mySheet" class="my-sheet"></section>
@@ -539,6 +546,8 @@
       } else if (data.type === "fightRules" && joined) {
         fightRules = { playerDice: data.playerDice === true, friendly: data.friendly !== false };
         if (area && area.center) updateAreaCenter(area.center.x, area.center.y);
+      } else if (data.type === "recap" && joined) {
+        showRecap(data.text);
       } else if (data.type === "gifts" && joined) {
         handleGifts(data);
       } else if (data.type === "chest" && joined) {
@@ -616,6 +625,15 @@
       if (className) node.className = className;
       if (text !== undefined) node.textContent = text;
       return node;
+    }
+
+    // 📜 The GM's "Last time on…" (plain text, at the top of Our campaign)
+    function showRecap(raw) {
+      const text = cleanText(raw, 1200).replace(/^📜\s*/, "");
+      if (!text) return;
+      el("recapText").textContent = text;
+      el("recapBox").classList.remove("hidden");
+      if (el("readFeed").checked) Voice.speak(text);
     }
 
     function renderMySheet() {
@@ -2407,6 +2425,8 @@
     } catch (error) {
       // Storage blocked: starts unticked.
     }
+    el("recapReadBtn").addEventListener("click", function () { Voice.speak(el("recapText").textContent); });
+    el("recapHideBtn").addEventListener("click", function () { Voice.stop(); el("recapBox").classList.add("hidden"); });
     el("readFeed").addEventListener("change", function () {
       try {
         localStorage.setItem("liveAutoRead", el("readFeed").checked ? "yes" : "no");

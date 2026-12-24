@@ -2974,6 +2974,8 @@
       if (voice.on) conn.send({ type: "voice", on: true });   // voice chat is already running
       if (mapShare.on) sendMapTo(character.key, conn);          // the map is already being shown
       if (tableMusic.on) conn.send({ type: "music", on: true, mood: tableMusic.mood });   // so is the music
+      const recap = latestRecap();
+      if (recap) conn.send({ type: "recap", text: recap });   // 📜 "Last time on…" for the player to read
       lastTurnSent.delete(character.key);   // a fight is going on: send them the turn order (see render)
       setTimeout(sendVideoPeople, 300);       // who's at the table, for video
       talk("✅ " + member.name + " joined the game.");
@@ -4422,6 +4424,22 @@
       return ("📜 Last time on " + session.name + ": " + parts.join(" ")).slice(0, 1200);
     }
 
+    // The newest "Last time on…" (from the last session that has one): players get it when they join.
+    function latestRecap() {
+      const list = loadSessions();
+      for (let i = list.length - 1; i >= 0; i--) {
+        if (list[i] && typeof list[i].recap === "string" && list[i].recap.trim()) return list[i].recap.trim().slice(0, 1200);
+      }
+      return "";
+    }
+    function sendRecapToPlayers(text) {
+      let sent = 0;
+      for (const connection of liveConns.values()) {
+        if (connection.open) { connection.send({ type: "recap", text: text }); sent++; }
+      }
+      return sent;
+    }
+
     function newSession() {
       const today = new Date();
       const next = new Date(today.getTime() + 7 * 24 * 3600 * 1000);   // a week from today
@@ -4466,12 +4484,27 @@
       const save = function () { saveSessions(); };
       if (session.recap) {
         const recap = makeEl("div", "session-recap");
-        recap.append(makeEl("p", "", session.recap));   // makeEl sets textContent
+        // The GM can change the words; players see this when they join next time
+        const words = document.createElement("textarea");
+        words.className = "recap-edit";
+        words.maxLength = 1200;
+        words.rows = 4;
+        words.value = session.recap;
+        words.setAttribute("aria-label", "Last time on… (you can change the words)");
+        words.addEventListener("input", function () { session.recap = words.value; save(); });
+        recap.append(words);
         const read = makeEl("button", "small-button", "🔊 Read it aloud");
         read.addEventListener("click", function () {
           if (window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(session.recap.replace(/^📜\s*/, ""))); }
         });
         recap.append(read);
+        const show = makeEl("button", "small-button", "📤 Show it to the players now");
+        show.addEventListener("click", function () {
+          const n = sendRecapToPlayers(session.recap.trim().slice(0, 1200));
+          show.textContent = n ? "📤 Sent to " + n + " player" + (n === 1 ? "" : "s") + "!" : "📤 No players are in the game right now";
+        });
+        recap.append(show);
+        recap.append(makeEl("p", "hint", "Players see the newest \"Last time on…\" when they join the game."));
         card.append(recap);
       }
 

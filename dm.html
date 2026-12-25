@@ -45,8 +45,30 @@
         <button class="small-button" id="newSessionBtn">➕ New session</button>
         <button class="small-button" id="skipSessionsBtn">Skip: just open the GM Screen</button>
       </div>
+      <details class="panel session-zero" id="sessionZero">
+        <summary>🤝 Session zero: talk about the game before you play</summary>
+        <p class="hint">Before the first game, sit down together for a few minutes and agree on these. Tick them off as you go.</p>
+        <label class="zero-item"><input type="checkbox" data-zero="tone"> 🎭 What kind of game: silly, spooky, heroic, or a mix?</label>
+        <label class="zero-item"><input type="checkbox" data-zero="lines"> 🚫 Things that will NEVER be in our game (lines)</label>
+        <label class="zero-item"><input type="checkbox" data-zero="veils"> 🌫️ Things that can happen, but "off screen" with no details (veils)</label>
+        <label class="zero-item"><input type="checkbox" data-zero="skip"> 🛑 Everyone knows about the Skip this button: press it any time, no reason needed</label>
+        <label class="zero-item"><input type="checkbox" data-zero="party"> 🤜 Why the heroes are a team, and that players don't fight each other</label>
+        <label class="zero-item"><input type="checkbox" data-zero="when"> 📅 When and how often you'll play</label>
+        <label class="sheet-field">📝 What we agreed
+          <textarea id="zeroNotes" class="session-prep" rows="3" maxlength="3000" placeholder="Like: no spiders, keep it funny, we play Fridays"></textarea>
+        </label>
+        <strong>📬 Players' private comfort lists</strong>
+        <p class="hint">Players can send these from their screen. Only you see them.</p>
+        <div id="comfortList"></div>
+      </details>
       <div id="sessionList"></div>
     </div>
+  </div>
+  <!-- 🛑 A player pressed "Skip this" (it doesn't say who) -->
+  <div id="skipAlert" class="skip-alert hidden" role="alert">
+    <strong>🛑 A player asked to skip this part.</strong>
+    <span>Move the story along. No need to ask who or why.</span>
+    <button class="small-button" id="skipAlertOk">✓ OK</button>
   </div>
 
   <!-- TURN CARDS: one card per creature in the fight, in initiative order. Click a card to
@@ -2867,6 +2889,10 @@
         if (readBox && readBox.checked && said.trim()) Voice.speak(member.name + " says: " + said);
       } else if (data.type === "giftUse") {
         handleGiftUse(member, data);
+      } else if (data.type === "skip") {
+        showSkipAlert();
+      } else if (data.type === "comfort") {
+        saveComfort(member.name, data.text);
       } else if (data.type === "bag") {
         talk("🎒 " + member.name + " " + cleanText(data.text, 400));
       } else if (data.type === "openChest") {
@@ -4684,6 +4710,68 @@
       count();
       return box;
     }
+
+    // 🤝 SESSION ZERO + 🛑 SKIP THIS: safety tools. Ticks and notes in localStorage "sessionZero";
+    // players' private comfort lists in "comfortLists" ({ name: text }). Shown with textContent only.
+    function loadZero() {
+      try { const z = JSON.parse(localStorage.getItem("sessionZero") || "{}"); return z && typeof z === "object" ? z : {}; } catch (e) { return {}; }
+    }
+    function saveZero(z) { try { localStorage.setItem("sessionZero", JSON.stringify(z)); } catch (e) { /* this visit only */ } }
+    function loadComfort() {
+      try { const c = JSON.parse(localStorage.getItem("comfortLists") || "{}"); return c && typeof c === "object" && !Array.isArray(c) ? c : {}; } catch (e) { return {}; }
+    }
+    function saveComfort(name, text) {
+      const list = loadComfort();
+      const who = cleanText(name, 40) || "A player";
+      const words = cleanText(text, 1000).trim();
+      if (words) list[who] = words; else delete list[who];
+      try { localStorage.setItem("comfortLists", JSON.stringify(list)); } catch (e) { /* this visit only */ }
+      renderComfort();
+      setLiveStatus("📬 " + who + " sent a private comfort list (in 📅 Sessions → 🤝 Session zero)");
+    }
+    function renderComfort() {
+      const box = document.getElementById("comfortList");
+      if (!box) return;
+      box.innerHTML = "";
+      const list = loadComfort();
+      const names = Object.keys(list);
+      if (!names.length) { box.append(makeEl("p", "hint", "None yet.")); return; }
+      for (const name of names) {
+        const row = makeEl("div", "comfort-row");
+        row.append(makeEl("strong", "", name + ": "), makeEl("span", "", String(list[name])));
+        const del = makeEl("button", "small-button", "✖");
+        del.title = "Remove " + name + "'s list";
+        del.addEventListener("click", function () {
+          const all = loadComfort(); delete all[name];
+          try { localStorage.setItem("comfortLists", JSON.stringify(all)); } catch (e) { /* none */ }
+          renderComfort();
+        });
+        row.append(del);
+        box.append(row);
+      }
+    }
+    function setupSessionZero() {
+      const z = loadZero();
+      document.querySelectorAll("#sessionZero [data-zero]").forEach(function (box) {
+        box.checked = !!(z.ticks && z.ticks[box.dataset.zero]);
+        box.addEventListener("change", function () {
+          const now = loadZero(); now.ticks = now.ticks || {}; now.ticks[box.dataset.zero] = box.checked; saveZero(now);
+        });
+      });
+      const notes = document.getElementById("zeroNotes");
+      notes.value = typeof z.notes === "string" ? z.notes : "";
+      notes.addEventListener("input", function () { const now = loadZero(); now.notes = notes.value.slice(0, 3000); saveZero(now); });
+      renderComfort();
+    }
+    let skipTimer = 0;
+    function showSkipAlert() {
+      const alertBox = document.getElementById("skipAlert");
+      alertBox.classList.remove("hidden");
+      clearTimeout(skipTimer);
+      skipTimer = setTimeout(function () { alertBox.classList.add("hidden"); }, 30000);
+    }
+    document.getElementById("skipAlertOk").addEventListener("click", function () { document.getElementById("skipAlert").classList.add("hidden"); });
+    setupSessionZero();
 
     function renderSessions(openId) {
       const list = document.getElementById("sessionList");

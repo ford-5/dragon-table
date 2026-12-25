@@ -4651,3 +4651,16 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .prep-step-name { font-weight: 700; display: flex; align-items: center; gap: 4px; cursor: pointer; }
 .prep-step .hint { margin: 2px 0 4px; }
 .prep-step-text { width: 100%; box-sizing: border-box; font: inherit; }
+
+/* 🛑 Skip this + 🤝 session zero */
+.safety-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.skip-btn { background: #8b1e1e; color: #fff; border-color: #c94a4a; font-weight: 700; }
+.comfort-box { margin: 6px 0 10px; }
+.comfort-box > summary, .session-zero > summary { cursor: pointer; font-weight: 700; }
+.session-zero { margin: 10px 0; }
+.zero-item { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0; cursor: pointer; }
+.comfort-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; padding: 4px 0; border-top: 1px dashed rgba(201,162,39,.3); overflow-wrap: anywhere; }
+.skip-alert { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2000; background: #8b1e1e; color: #fff;
+  border: 2px solid #f0c040; border-radius: 12px; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  max-width: min(560px, 94vw); box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+.skip-alert.hidden { display: none; }

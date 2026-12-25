@@ -258,6 +258,18 @@
     </div>
     <p class="hint">Every roll is shown to your GM.</p>
 
+    <!-- 🛑 Safety: a private "skip this" button and a private comfort list (only the GM sees them) -->
+    <div class="safety-row">
+      <button class="small-button skip-btn" id="skipBtn" title="Tell the GM to skip this part. It doesn't say who pressed it.">🛑 Skip this</button>
+      <span class="hint" id="skipNote">Not having fun with this part? Press it. The GM won't know who, and no one asks why.</span>
+    </div>
+    <details class="comfort-box">
+      <summary>🤝 My comfort list (only the GM sees it)</summary>
+      <p class="hint">Things you don't want in the game, or want kept "off screen".</p>
+      <textarea id="comfortText" rows="3" maxlength="1000" class="wide-input" placeholder="Like: no spiders, no scary dolls"></textarea>
+      <button class="small-button" id="comfortBtn">📬 Send to my GM privately</button>
+    </details>
+
     <div class="settings add-form">
       <input id="sayText" type="text" class="wide-input" maxlength="300" placeholder="Say something to your GM (or press 🎤 and talk)">
       <button class="small-button" id="sayBtn">Send</button>
@@ -2444,6 +2456,20 @@
       if (event.key === "Enter") say();
     });
     el("updateBtn").addEventListener("click", sendUpdatedSheet);
+    let skipWait = 0;
+    el("skipBtn").addEventListener("click", function () {
+      if (!(conn && conn.open)) { el("skipNote").textContent = "You're not in a game right now."; return; }
+      if (Date.now() - skipWait < 10000) return;   // one press is enough
+      skipWait = Date.now();
+      send({ type: "skip" });
+      el("skipNote").textContent = "✓ Your GM got it. Thank you for saying so!";
+      setTimeout(function () { el("skipNote").textContent = "Not having fun with this part? Press it. The GM won't know who, and no one asks why."; }, 10000);
+    });
+    el("comfortBtn").addEventListener("click", function () {
+      if (!(conn && conn.open)) { el("comfortBtn").textContent = "📬 Join a game first"; return; }
+      send({ type: "comfort", text: el("comfortText").value.slice(0, 1000) });
+      el("comfortBtn").textContent = "📬 Sent privately ✓";
+    });
     el("leaveBtn").addEventListener("click", function () {
       leaveGame(false);
     });

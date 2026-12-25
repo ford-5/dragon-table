@@ -203,6 +203,10 @@
 
     <p>❤️ Your HP (kept by your GM): <strong id="hpDisplay">–</strong></p>
 
+    <!-- 📡 TABLE CONNECTIONS: music, video and voice folded into one box. The heading says what's on;
+         it opens by itself when the GM starts something new. -->
+    <details id="connBox" class="table-connections">
+      <summary id="connSummary">📡 Table connections</summary>
     <!-- Music: appears when the GM starts it -->
     <div id="musicBox" class="voice-box hidden">
       <p id="musicText">🎵 Your GM is playing music for the table.</p>
@@ -228,6 +232,7 @@
       <button class="small-button hidden" id="voiceLeaveBtn">Leave voice chat</button>
       <p class="hint">Voice goes straight between your browsers. Nothing is recorded.</p>
     </div>
+    </details>
 
     <label class="hint" id="readFeedRow"><input type="checkbox" id="readFeed" checked> 🔊 Read the GM's messages aloud</label>
     <div id="feed" class="chat-log short-log" aria-live="polite"></div>
@@ -2481,6 +2486,31 @@
       send({ type: "comfort", text: el("comfortText").value.slice(0, 1000) });
       el("comfortBtn").textContent = "📬 Sent privately ✓";
     });
+    // 📡 What's on right now, in the Table connections heading
+    (function () {
+      const box = el("connBox"), seen = { music: false, voice: false, video: false };
+      const update = function () {
+        const on = {
+          music: !el("musicBox").classList.contains("hidden"),
+          voice: !el("voiceBox").classList.contains("hidden"),
+          video: el("videoGrid").children.length > 0
+        };
+        const parts = [];
+        if (on.voice) parts.push("🎙️ voice");
+        if (on.music) parts.push("🎵 music");
+        if (on.video) parts.push("📹 " + el("videoGrid").children.length + " camera" + (el("videoGrid").children.length === 1 ? "" : "s"));
+        el("connSummary").textContent = "📡 Table connections" + (parts.length ? ": " + parts.join(" · ") + " on" : " (camera, voice and music)");
+        for (const key in on) {
+          if (on[key] && !seen[key]) box.open = true;   // something new started: show it once
+          seen[key] = on[key];
+        }
+      };
+      const watch = new MutationObserver(update);
+      for (const id of ["musicBox", "voiceBox"]) watch.observe(el(id), { attributes: true, attributeFilter: ["class"] });
+      watch.observe(el("videoGrid"), { childList: true });
+      update();
+    })();
+
     el("leaveBtn").addEventListener("click", function () {
       leaveGame(false);
     });

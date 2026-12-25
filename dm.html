@@ -4569,6 +4569,8 @@
       card.append(prepLabel, links);
       setTimeout(function () { renderThings(links, prep.value, hideSessions); }, 0);
 
+      card.append(prepSteps(session, save));
+
       // ⭐ Monsters ready for this session
       card.append(makeEl("strong", "", "⭐ Monsters ready for this session"));
       const chips = makeEl("div", "notes-links");
@@ -4624,6 +4626,63 @@
       buttons.append(play, done, copy, remove);
       card.append(buttons);
       return card;
+    }
+
+    // 🧭 GET READY IN 8 QUICK STEPS: a short "lazy" way to prep a game night. Each step has a tick
+    // and a few words. Saved on the session as session.steps = { key: { done, text } }.
+    const PREP_STEPS = [
+      { key: "heroes", icon: "🧑‍🤝‍🧑", name: "Look at the heroes", tip: "What does each hero want? Who should get a big moment tonight?" },
+      { key: "start", icon: "💥", name: "A strong start", tip: "Begin with something exciting: an ambush, a scream, a door bursting open." },
+      { key: "scenes", icon: "🎬", name: "A few scenes that might happen", tip: "3 or 4 short ideas. It's fine if the players skip some!" },
+      { key: "secrets", icon: "🔍", name: "Secrets and clues", tip: "About 10 little secrets, one per line. Share them whenever they fit." },
+      { key: "places", icon: "🏰", name: "Amazing places", tip: "A few places with one cool thing each: a glowing lake, a talking statue." },
+      { key: "people", icon: "🧙", name: "Important characters", tip: "Who might the heroes meet? Give each one a name and one thing they want." },
+      { key: "monsters", icon: "👹", name: "Monsters", tip: "Add them to ⭐ Monsters ready for this session, just below." },
+      { key: "rewards", icon: "💰", name: "Treasure and rewards", tip: "Gold, a magic item, or a friend who owes the heroes a favor." }
+    ];
+    function prepSteps(session, save) {
+      if (!session.steps || typeof session.steps !== "object") session.steps = {};
+      const box = makeEl("details", "prep-steps");
+      const head = makeEl("summary", "");
+      const count = function () {
+        let n = 0;
+        for (const step of PREP_STEPS) {
+          const s = session.steps[step.key] || {};
+          if (s.done || (step.key === "monsters" && (session.monsters || []).length)) n++;
+        }
+        head.textContent = "🧭 Get ready in 8 quick steps · " + n + " of 8 done" + (n === 8 ? " 🎉" : "");
+      };
+      box.append(head);
+      box.append(makeEl("p", "hint", "Tick each one off. A few words is plenty: you can make the rest up at the table!"));
+      for (const step of PREP_STEPS) {
+        const saved = session.steps[step.key] || {};
+        const row = makeEl("div", "prep-step");
+        const label = makeEl("label", "prep-step-name");
+        const tick = makeEl("input");
+        tick.type = "checkbox";
+        tick.checked = !!saved.done;
+        label.append(tick, document.createTextNode(" " + step.icon + " " + step.name));
+        row.append(label, makeEl("p", "hint", step.tip));
+        const words = makeEl("textarea", "prep-step-text");
+        words.rows = step.key === "secrets" ? 4 : 2;
+        words.maxLength = 1500;
+        words.value = typeof saved.text === "string" ? saved.text : "";
+        words.setAttribute("aria-label", step.name);
+        const keep = function () {
+          session.steps[step.key] = { done: tick.checked, text: words.value.slice(0, 1500) };
+          save();
+          count();
+        };
+        tick.addEventListener("change", keep);
+        words.addEventListener("input", function () {
+          if (words.value.trim() && !tick.checked) tick.checked = true;   // writing something counts as done
+          keep();
+        });
+        if (step.key !== "monsters") row.append(words);
+        box.append(row);
+      }
+      count();
+      return box;
     }
 
     function renderSessions(openId) {

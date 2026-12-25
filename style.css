@@ -4643,3 +4643,11 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
   line-height: 1.4;
   margin: 4px 0 8px;
 }
+
+/* 🧭 Get ready in 8 quick steps (session cards on the GM Screen) */
+.prep-steps { margin: 10px 0; border: 1px solid rgba(201,162,39,.45); border-radius: 10px; padding: 6px 10px; background: rgba(0,0,0,.12); }
+.prep-steps > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.prep-step { border-top: 1px dashed rgba(201,162,39,.3); padding: 6px 0; }
+.prep-step-name { font-weight: 700; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.prep-step .hint { margin: 2px 0 4px; }
+.prep-step-text { width: 100%; box-sizing: border-box; font: inherit; }

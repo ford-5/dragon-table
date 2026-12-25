@@ -2441,7 +2441,14 @@
     el("itemPowerBtn").addEventListener("click", askForItemPower);
     el("viewSheetBtn").addEventListener("click", function () { setMainView("sheet"); });
     el("actBtn").addEventListener("click", doMyAction);
-    addBookEdges(el("leftBooks"), el("rightBooks"), ["rules", "spells", "items"], ["gear", "heroes"]);
+    // 📚 Only the books this hero needs; the others are under "📚 More books"
+    function placeBooks() {
+      const hero = selectedHero();
+      const casts = hero && typeof isSpellcaster === "function" && isSpellcaster(hero);
+      addCompactBooks(el("leftBooks"), el("rightBooks"), casts ? ["rules", "spells"] : ["rules"], ["rules", "spells", "items", "gear", "heroes"]);
+    }
+    placeBooks();
+    el("heroSelect").addEventListener("change", placeBooks);
     el("videoBtn").addEventListener("click", toggleCamera);
     el("actionPick").addEventListener("change", fillSlotsAndTargets);
     el("slotPick").addEventListener("change", fillSlotsAndTargets);

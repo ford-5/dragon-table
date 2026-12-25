@@ -4674,3 +4674,10 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .table-connections { border: 1px solid rgba(201,162,39,.5); border-radius: 10px; padding: 6px 10px; margin: 8px 0; background: rgba(0,0,0,.12); }
 .table-connections > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
 .table-connections .voice-box { margin: 8px 0; }
+
+/* 📚 "More books" on the player's screen: one spine that opens a short list */
+.more-books-spine { background-color: #4a3b2a; }
+.more-books-menu { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #2a2018; border: 1px solid #c9a227;
+  border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.5); z-index: 50; }
+.more-books-menu.hidden { display: none; }
+.more-books-menu.beside { position: fixed; width: 200px; max-width: calc(100vw - 16px); z-index: 900; }

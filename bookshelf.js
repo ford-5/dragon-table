@@ -71,3 +71,52 @@ function addBookEdges(left, right, leftKeys, rightKeys) {
   fill(left, leftKeys);
   fill(right, rightKeys);
 }
+
+// 📚 FEWER BOOKS (the player's screen): only the books this hero needs on the edge (The Rules, and the
+// Spellbook for spellcasters), plus one "📚 More books" spine that opens a little list of the others.
+function addCompactBooks(left, right, needKeys, allKeys) {
+  addBookEdges(left, null, needKeys, []);
+  if (!right) return;
+  right.innerHTML = "";
+  const rest = allKeys.filter(function (k) { return !needKeys.includes(k) && BOOK_SPINES[k]; });
+  if (!rest.length) return;
+  const spine = document.createElement("button");
+  spine.className = "book-spine more-books-spine";
+  spine.textContent = "📚 More books";
+  spine.title = "The other books";
+  spine.setAttribute("aria-expanded", "false");
+  const menu = document.createElement("div");
+  menu.className = "more-books-menu hidden";
+  for (const key of rest) {
+    const pick = document.createElement("button");
+    pick.className = "small-button";
+    pick.style.borderLeft = "6px solid " + BOOK_SPINES[key].color;
+    pick.textContent = BOOK_SPINES[key].title;
+    pick.addEventListener("click", function () {
+      menu.classList.add("hidden");
+      spine.setAttribute("aria-expanded", "false");
+      openBookOverlay(key);
+    });
+    menu.append(pick);
+  }
+  spine.addEventListener("click", function () {
+    const show = menu.classList.contains("hidden");
+    menu.classList.toggle("hidden", !show);
+    spine.setAttribute("aria-expanded", String(show));
+    // On a wide screen the spine stands in a thin column: open the list beside it
+    const box = spine.getBoundingClientRect();
+    const beside = show && box.height > box.width * 1.5;
+    menu.classList.toggle("beside", beside);
+    if (beside) {
+      // next to the spine, but always fully on the screen
+      const width = menu.offsetWidth, height = menu.offsetHeight;
+      menu.style.left = Math.max(8, Math.min(box.left - width - 6, innerWidth - width - 8)) + "px";
+      menu.style.top = Math.max(8, Math.min(box.top, innerHeight - height - 8)) + "px";
+    } else { menu.style.top = ""; menu.style.left = ""; }
+  });
+  right.append(spine, menu);
+  // Scrolling or clicking elsewhere closes it
+  const close = function () { menu.classList.add("hidden"); spine.setAttribute("aria-expanded", "false"); };
+  addEventListener("scroll", function () { if (menu.classList.contains("beside")) close(); }, { passive: true });
+  document.addEventListener("click", function (event) { if (!right.contains(event.target)) close(); });
+}

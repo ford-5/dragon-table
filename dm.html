@@ -340,6 +340,8 @@
             <input id="giveName" type="text" maxlength="50" list="giveNames" placeholder="Name, e.g. Moonblade" aria-label="Name">
             <datalist id="giveNames"></datalist>
             <label class="hint" id="giveCountRow">How many <input id="giveCount" type="number" min="1" max="999" value="1"></label>
+            <label class="hint hidden" id="giveUsesRow" title="Leave empty: it can be used any time">Uses <input id="giveUses" type="number" min="0" max="10" placeholder="any time" class="mini-number">
+              per <select id="giveRest"><option value="long">🌙 long rest</option><option value="short">☕ short rest</option></select></label>
           </div>
           <div class="give-row" id="giveDamageRow">
             <label class="hint">Damage <input id="giveDice" type="text" maxlength="20" placeholder="1d8"></label>
@@ -1021,6 +1023,14 @@
         }
       }
       if (changedSaved) saveCharacters(list);
+      // ✨ given abilities with uses come back (short rest: only the short-rest ones)
+      for (const member of party) {
+        let refilled = false;
+        for (const gift of (member.gifts || [])) {
+          if (gift.kind === "ability" && gift.uses > 0 && gift.left < gift.uses && (kind === "long" || gift.rest === "short")) { gift.left = gift.uses; refilled = true; }
+        }
+        if (refilled) giftsChanged(member);
+      }
       // Players in a live game: their own devices restore their slots and send the new sheet
       for (const connection of liveConns.values()) {
         if (connection.open) connection.send({ type: "rest", kind: kind === "long" ? "long" : "short" });
@@ -2239,7 +2249,7 @@
       if (!val("giveName").trim()) { status.textContent = "Give it a name first."; return; }
       const kind = val("giveKind"), dice = val("giveDice").trim();
       const gift = cleanGift({ id: "g", kind: kind, name: val("giveName"), text: val("giveText"), count: val("giveCount"), dice: dice, type: val("giveType"), ranged: val("giveRanged") === "yes",
-        hit: val("giveHit").trim(), sneak: document.getElementById("giveSneak").checked });
+        hit: val("giveHit").trim(), sneak: document.getElementById("giveSneak").checked, uses: val("giveUses"), rest: val("giveRest") });
       if (kind !== "item" && dice && !gift.dice) { status.textContent = "Write the damage like 1d8 or 2d6+1 (and not too huge)."; return; }
       if (kind === "weapon" && !dice) { status.textContent = "A weapon needs damage dice, like 1d8."; return; }
       const told = [], later = [], full = [];
@@ -2257,7 +2267,7 @@
       status.textContent = (told.length ? "✅ " + told.join(", ") + " got " + what + ". " : "") + (later.length ? "📦 Saved for " + later.join(", ") + ": players get it when they join. " : "") +
         (full.length ? "⚠️ " + full.join(", ") + " can't carry any more." : "");
       document.getElementById("giveSneak").checked = false;
-      for (const id of ["giveName", "giveText", "giveDice", "giveHit"]) document.getElementById(id).value = "";
+      for (const id of ["giveName", "giveText", "giveDice", "giveHit", "giveUses"]) document.getElementById(id).value = "";
       document.getElementById("giveCount").value = "1";
     }
     function takeGift(member, gift) {
@@ -2268,6 +2278,13 @@
     function handleGiftUse(member, data) {
       const gift = (member.gifts || []).find(function (g) { return g.id === data.id; });
       if (!gift || gift.kind === "weapon") return;
+      if (gift.kind === "ability" && gift.uses > 0) {
+        if (gift.left < 1) { talk("✨ " + member.name + " has no uses of " + gift.name + " left until a " + (gift.rest === "short" ? "short" : "long") + " rest."); giftsChanged(member); return; }
+        gift.left -= 1;
+        talk("✨ " + member.name + " uses " + gift.name + " (" + gift.left + " of " + gift.uses + " left)." + (gift.text ? " (" + gift.text + ")" : ""));
+        giftsChanged(member);
+        return;
+      }
       talk((gift.kind === "ability" ? "✨ " : "🎒 ") + member.name + " uses " + (gift.kind === "ability" ? "" : "one ") + gift.name + "." + (gift.text ? " (" + gift.text + ")" : ""));
       if (gift.kind !== "item") return;
       gift.count -= 1;
@@ -2295,6 +2312,7 @@
       const kind = document.getElementById("giveKind").value;
       document.getElementById("giveDamageRow").classList.toggle("hidden", kind === "item");
       document.getElementById("giveCountRow").classList.toggle("hidden", kind !== "item");
+      document.getElementById("giveUsesRow").classList.toggle("hidden", kind !== "ability");
       document.getElementById("giveSneakRow").classList.toggle("hidden", kind !== "weapon");
       document.getElementById("giveDice").placeholder = kind === "ability" ? "empty = no attack" : "1d8";
       const names = document.getElementById("giveNames");

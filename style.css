@@ -4664,3 +4664,8 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
   border: 2px solid #f0c040; border-radius: 12px; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
   max-width: min(560px, 94vw); box-shadow: 0 6px 20px rgba(0,0,0,.5); }
 .skip-alert.hidden { display: none; }
+
+/* ●●○ uses left on given abilities (player screen) */
+.uses-dots { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0; }
+.use-dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #c9a227; background: transparent; display: inline-block; }
+.use-dot.full { background: #f0c040; box-shadow: 0 0 4px rgba(240,192,64,.7); }

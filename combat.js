@@ -141,7 +141,11 @@ function cleanGift(raw) {
            count: raw.kind === "item" ? cleanNumber(raw.count, 1, 999, 1) : 1, dice: dice,
            type: DAMAGE_TYPES.includes(raw.type) ? raw.type : "", ranged: raw.ranged === true,
            hit: raw.hit === null || raw.hit === undefined || raw.hit === "" ? null : cleanNumber(raw.hit, -5, 20, null),
-           sneak: raw.kind === "weapon" && raw.sneak === true };
+           sneak: raw.kind === "weapon" && raw.sneak === true,
+           // ✨ abilities can have uses (0 = any time), refilled on a long rest (or a short one)
+           uses: raw.kind === "ability" ? cleanNumber(raw.uses, 0, 10, 0) : 0,
+           left: raw.kind === "ability" && Number(raw.uses) > 0 ? cleanNumber(raw.left, 0, cleanNumber(raw.uses, 0, 10, 0), cleanNumber(raw.uses, 0, 10, 0)) : 0,
+           rest: raw.rest === "short" ? "short" : "long" };
 }
 function cleanGifts(list) {
   const out = [];

@@ -870,9 +870,11 @@
           if (thing.kind !== "weapon" && entry.live) {
             const use = sheetEl("button", "small-button sheet-use", thing.kind === "ability" ? "✨ Use" : "Use one");
             use.addEventListener("click", function () { useThing(thing, entry.mine); });
+            if (thing.uses > 0 && thing.left < 1) { use.disabled = true; use.title = "No uses left until a rest"; }
             top.append(use);
           }
           card.append(top);
+          if (thing.uses > 0) card.append(usesDots(thing.left, thing.uses, thing.rest));
         }
         card.append(sheetEl("span", "hint", GIFT_KINDS[kind] + (entry.mine ? " · added by you" : entry.live ? " · from your GM" : " · from another table")));
         if (thing.text) card.append(sheetEl("p", "things-text", thing.text));
@@ -888,6 +890,15 @@
         box.append(card);
       }
       if (!box.children.length) box.append(sheetEl("p", "hint", "Nothing here yet. When your GM gives you a weapon, an ability, an item or a material, it appears here."));
+    }
+
+    // ●●○ uses left (filled = still there), then "2 of 3 left · back after a long rest"
+    function usesDots(left, max, rest) {
+      const row = sheetEl("div", "uses-dots");
+      row.setAttribute("aria-label", left + " of " + max + " uses left");
+      for (let i = 0; i < max; i++) row.append(sheetEl("span", "use-dot" + (i < left ? " full" : ""), ""));
+      row.append(sheetEl("span", "hint", " " + left + " of " + max + " left · back after a " + (rest === "short" ? "☕ short" : "🌙 long") + " rest"));
+      return row;
     }
 
     function useThing(thing, mine) {

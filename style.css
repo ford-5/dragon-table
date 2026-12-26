@@ -4681,3 +4681,7 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
   border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.5); z-index: 50; }
 .more-books-menu.hidden { display: none; }
 .more-books-menu.beside { position: fixed; width: 200px; max-width: calc(100vw - 16px); z-index: 900; }
+
+/* 🧭 Travel moments: the whole d8 table */
+.enc-table ol { text-align: left; margin: 6px 0 0; padding-left: 26px; }
+.enc-table li { margin: 3px 0; }

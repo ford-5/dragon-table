@@ -483,6 +483,16 @@
         <div id="weatherResult" class="weather-result"></div>
       </details>
 
+      <!-- 🧭 TRAVEL MOMENTS: a d8 for the road. Mostly little scenes; a 1 starts a fight with the Encounter dice -->
+      <details class="panel drawer" id="travelDrawer">
+        <summary>🧭 Travel moments</summary>
+        <p class="hint">Heroes on the move? Pick where they are and roll a d8 each day (or each hour in danger). Most rolls are small scenes: a clue, a choice, a friendly face. A 1 is a fight.</p>
+        <label class="hint">Where <select id="travelPlace"></select></label>
+        <button class="small-button" id="travelRoll">🎲 Roll a d8</button>
+        <div id="travelResult" class="weather-result" aria-live="polite"></div>
+        <details class="enc-table"><summary class="hint">📜 See the whole table for this place</summary><ol id="travelTable"></ol></details>
+      </details>
+
       <!-- 🎭 NAME MAKER: instant names when the players ask "what's your name?" -->
       <details class="panel drawer" id="nameMaker">
         <summary>🎭 Name maker</summary>
@@ -4288,6 +4298,92 @@
       if (!favs.length) { box.append(makeEl("span", "hint", "None yet: tap ☆ next to a name you like.")); return; }
       for (const name of favs) box.append(nameChip(name, ""));
     }
+    // 🧭 TRAVEL MOMENTS: original d8 tables, one per Encounter-dice place (same keys as ENCOUNTER_PLACES).
+    // 1 = a fight (rollEncounter for that place), 2–8 = the seven scenes below.
+    const TRAVEL_MOMENTS = {
+      forest: ["A fox with a silver bell on its collar trots past and looks back, as if it wants to be followed.",
+        "Someone carved a warning into a tree: \u201cDon't drink from the blue stream.\u201d",
+        "A lost traveller asks the way to the nearest town and offers a jar of honey as thanks.",
+        "A fallen tree blocks the path. Climb over (a Strength check) or lose an hour going around.",
+        "Wild berries! One hero knows (Wisdom check) which ones are safe: a free snack for everyone.",
+        "A woodcutter's hut, empty, with warm soup still on the fire.",
+        "The birds go silent all at once. Something big walked by here a minute ago."],
+      cave: ["A cold draft comes from a crack in the wall: there's a hidden room behind it.",
+        "Old footprints in the dust lead one way and never come back.",
+        "A chalk arrow on the floor points left, and someone drew a smiley face next to it.",
+        "Water drips into a pool so still it shows the ceiling, where something glitters.",
+        "A rusty lever on the wall. Nobody knows what it does yet.",
+        "The torch flickers sideways: fresh air is close. A way out, or a way in for something else.",
+        "Bones of an old adventurer, with a backpack that still holds a map scrap."],
+      city: ["A street musician plays a tune that one hero remembers from childhood.",
+        "A child runs up: \u201cMy cat is stuck on the roof!\u201d",
+        "Someone slips a folded note into a hero's pocket and vanishes into the crowd.",
+        "A shopkeeper is shouting at a guard about a stolen pie. The thief is hiding behind the heroes.",
+        "A wanted poster shows a face one of the heroes has seen before.",
+        "A parade blocks the street. Wait, push through, or find a back alley.",
+        "A fortune teller calls out one hero's name, though they never met."],
+      ruins: ["Faded writing on a wall tells part of the old story of this place.",
+        "A statue's head has been turned to face the door. Recently.",
+        "A crow lands nearby with a ring in its beak and won't let go without a trade.",
+        "The floor here is cracked. A careful hero spots the weak spot (Wisdom (Perception) check).",
+        "Fresh flowers lie on a grave. Who still visits?",
+        "An old bell rings once by itself, then stops.",
+        "A small campfire, cold now, and a dropped coin purse with 2d6 gold pieces."],
+      swamp: ["A floating lantern bobs over the water. It goes out when anyone gets close.",
+        "A grumpy old frog on a log croaks a riddle. Answer it and it shows a safe path.",
+        "Bubbles rise from the mud, and a rusty helmet floats up.",
+        "The path sinks. Everyone makes a Strength check or gets stuck up to the knees for a turn.",
+        "A hut on stilts, with a ladder pulled up. Someone inside is watching.",
+        "Thick fog rolls in. Everyone stays together or someone gets lost for an hour.",
+        "A rowboat tied to a stump, with one oar and a half-eaten apple."],
+      mountain: ["A rockslide blocks the path. Climbing over is slow, going around takes an hour.",
+        "An eagle drops a shiny ring right in front of the heroes.",
+        "Smoke rises from a hermit's hut. The hermit trades hot soup for news.",
+        "The wind howls so loud nobody can hear each other until the next bend.",
+        "A rope bridge over a gap. Two boards are missing.",
+        "Goat tracks lead to a cave with a warm spring inside: a cosy place to rest.",
+        "A snowy peak shows a flash of light, like a mirror signalling."],
+      sea: ["A bottle washes up with a map inside, half of it missing.",
+        "Seals sunning on the rocks bark loudly when danger is near.",
+        "A shipwreck sits on the sand at low tide. The tide comes back in one hour.",
+        "A fishing boat offers a ride for a day of help hauling nets.",
+        "Dolphins swim alongside, then all dive at once.",
+        "A storm on the horizon. Shelter now, or race it.",
+        "Someone left a message in the sand: a name and an arrow pointing out to sea."]
+    };
+    function travelPlaceName(key) { return ENCOUNTER_PLACES[key] ? ENCOUNTER_PLACES[key].label : key; }
+    function fillTravelTable() {
+      const list = document.getElementById("travelTable"), key = document.getElementById("travelPlace").value;
+      list.textContent = "";
+      list.append(makeEl("li", "", "⚔️ A fight! (rolled with the 🎲 Encounter dice for " + travelPlaceName(key) + ")"));
+      for (const text of TRAVEL_MOMENTS[key]) list.append(makeEl("li", "", "✨ " + text));
+    }
+    (function setupTravelMoments() {
+      const place = document.getElementById("travelPlace");
+      for (const key in TRAVEL_MOMENTS) place.append(new Option(travelPlaceName(key), key));
+      try { const saved = localStorage.getItem("gmTravelPlace"); if (TRAVEL_MOMENTS[saved]) place.value = saved; } catch (e) { /* none */ }
+      place.addEventListener("change", function () { try { localStorage.setItem("gmTravelPlace", place.value); } catch (e) { /* none */ } fillTravelTable(); });
+      fillTravelTable();
+      document.getElementById("travelRoll").addEventListener("click", function () {
+        const roll = rollOneDie(8), box = document.getElementById("travelResult");
+        box.textContent = "";
+        box.append(makeEl("strong", "", "🎲 You rolled " + roll + "!"));
+        if (roll === 1) {
+          box.append(makeEl("p", "", "⚔️ Trouble! Something attacks in " + travelPlaceName(place.value) + "."));
+          const go = makeEl("button", "small-button", "⚔️ Roll the monsters");
+          go.addEventListener("click", function () {
+            document.getElementById("encounterPlace").value = place.value;
+            rollEncounter();
+            go.disabled = true;
+            go.textContent = "✅ Rolled: see 👹 Monsters";
+          });
+          box.append(go);
+        } else {
+          box.append(makeEl("p", "", "✨ " + TRAVEL_MOMENTS[place.value][roll - 2]));
+        }
+      });
+    })();
+
     for (const button of document.querySelectorAll("#nameMaker [data-names]")) {
       button.addEventListener("click", function () {
         const box = document.getElementById("nameResults");

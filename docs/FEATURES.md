@@ -469,5 +469,8 @@ The Hero Market idea from App Master Apps, for friends without any server. A lis
 ## 🖌️ Painted minis as map tokens (v230, 2026-12-26)
 Print Forge (same website, so the same localStorage) has "🐉 Make it a map token" under the 3D preview. It saves a 128×128 PNG of the model as it looks now (painted with 🖌️ Mini Painter or not) into localStorage "paintedMinis" ([{id, name, img}], newest 12). On 🗺️ Map, the token panel has "🖌️ Painted mini" (`#miniPick`), which sets `token.mini`. The token then shows that picture (`miniPicture` in rules.js accepts only checked `data:image/png|jpeg` pictures under 200 KB, and it wins over a hero portrait). With none saved, it says how to make one. Tested with both apps served from one test address. Players' screens still show letters (the picture stays in the GM's browser).
 
+## 🧭 Travel moments (v231, 2026-12-26)
+GM Screen drawer `#travelDrawer` (before 🎭 Name maker). Pick a place (the same 7 keys as the 👹 Monsters Encounter dice, `ENCOUNTER_PLACES`) and roll a d8: 1 = a fight ("⚔️ Roll the monsters" sets `#encounterPlace` and calls `rollEncounter()`, so the XP budget and party level rules stay in one place), 2–8 = seven original little scenes per place (`TRAVEL_MOMENTS`). "📜 See the whole table" lists all 8. The place is kept in localStorage `gmTravelPlace`. (The old plan for a random encounter table maker was dropped: the Encounter dice already roll fair fights.)
+
 ## 💡 Ideas (so none repeat)
-Built: painted minis as map tokens (v230). Next: a 🎲 random encounter table maker, a 🕯️ initiative "spotlight" that dims everyone but the current turn, a 🧭 travel and rations tracker, 🗣️ GM voice presets per character, a 📸 end-of-session party photo card.
+Built: painted minis as map tokens (v230), 🧭 travel moments (v231). Next: a 🕯️ initiative "spotlight" that dims everyone but the current turn, a 🧭 travel and rations tracker, 🗣️ GM voice presets per character, a 📸 end-of-session party photo card.

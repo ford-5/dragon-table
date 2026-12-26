@@ -478,5 +478,8 @@ In a fight, the GM Screen's `nextTurnId()` works out who goes after the current 
 ## 🗺️ Journey tracker (v233, 2026-12-26)
 GM Screen drawer `#journeyDrawer` (after 🧭 Travel moments). Where to, miles to go, heroes, Rations and pace (SRD 5.2.1 Travel Pace: Fast 30 / Normal 24 / Slow 18 miles a day; Fast gives Disadvantage and Slow gives Advantage on Wisdom (Perception or Survival) checks). "🌅 Travel one day" takes off the miles, eats one Ration per hero, logs the day (last 5 shown) and warns about hunger (Exhaustion, see Malnutrition) and about not having enough food to arrive. With "Roll a 🧭 Travel moment each day" ticked it also rolls the Travel moments d8. Kept in localStorage `gmJourney`.
 
+## 🧩 Riddle box (v234, 2026-12-26)
+GM Screen drawer `#riddleDrawer` (before 🧭 Travel moments) with 16 original riddles (`RIDDLES`: q, a, words, hint), or the GM's own. "📤 Ask the players" sends `{ type: "riddle", text }`, "💡 Give a hint" adds `hint`, "🎉 Show everyone the answer" sends `solved`, `answer` and `by` (the first right answer). join.html shows `#riddleCard` with a box to type an answer; it sends `{ type: "riddleAnswer", text }` (at most one every 3 seconds). The GM sees each answer with ✅ when it contains one of the answer words, else ❓. All text goes in with textContent.
+
 ## 💡 Ideas (so none repeat)
-Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232), 🗺️ journey tracker (v233). Next: 🗣️ GM voice presets per character, a 📸 end-of-session party photo card, a 🧩 puzzle and riddle box for the GM, a 🏆 player achievements shelf, a 🏪 quick shop with haggling.
+Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232), 🗺️ journey tracker (v233), 🧩 riddle box (v234). Next: 🗣️ GM voice presets per character, a 📸 end-of-session party photo card, a 🏆 player achievements shelf, a 🏪 quick shop with haggling.

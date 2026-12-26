@@ -175,6 +175,18 @@
     <section id="weaponsHalf" class="play-half weapons-half" aria-labelledby="weaponsHalfTitle"></section>
     <div id="campaignHalf" class="play-half campaign-half">
     <h3 class="half-title">📜 Our campaign</h3>
+    <!-- 🧩 A RIDDLE from the GM: type your answer and send it -->
+    <section id="riddleCard" class="recap-box riddle-card hidden" aria-labelledby="riddleTitle">
+      <h3 class="section-label" id="riddleTitle">🧩 A riddle!</h3>
+      <p id="riddleQ" class="riddle-text"></p>
+      <p id="riddleClue" class="hint"></p>
+      <div class="roll-row" id="riddleRow">
+        <input id="riddleGuess" maxlength="60" placeholder="Your answer" aria-label="Your answer">
+        <button class="small-button" id="riddleGo">💬 Send my answer</button>
+      </div>
+      <p id="riddleNote" class="hint" role="status"></p>
+      <button class="small-button" id="riddleHide">✓ Close</button>
+    </section>
     <!-- 📜 LAST TIME ON…: the GM's recap of the last session, shown when you join -->
     <section id="recapBox" class="recap-box hidden" aria-labelledby="recapTitle">
       <h3 class="section-label" id="recapTitle">📜 Last time on…</h3>
@@ -564,6 +576,8 @@
       } else if (data.type === "fightRules" && joined) {
         fightRules = { playerDice: data.playerDice === true, friendly: data.friendly !== false };
         if (area && area.center) updateAreaCenter(area.center.x, area.center.y);
+      } else if (data.type === "riddle" && joined) {
+        showRiddle(data);
       } else if (data.type === "recap" && joined) {
         showRecap(data.text);
       } else if (data.type === "gifts" && joined) {
@@ -646,6 +660,22 @@
     }
 
     // 📜 The GM's "Last time on…" (plain text, at the top of Our campaign)
+    let riddleAsked = "";
+    function showRiddle(data) {
+      const q = cleanText(data.text, 200);
+      if (!q) return;
+      const isNew = q !== riddleAsked;
+      riddleAsked = q;
+      el("riddleQ").textContent = q;
+      el("riddleClue").textContent = data.hint ? "💡 Hint: " + cleanText(data.hint, 120) : "";
+      if (isNew) { el("riddleGuess").value = ""; el("riddleNote").textContent = ""; }
+      const solved = data.solved === true;
+      el("riddleRow").classList.toggle("hidden", solved);
+      if (solved) el("riddleNote").textContent = "🎉 The answer: " + cleanText(data.answer, 60) + (data.by ? " (" + cleanText(data.by, 40) + " got it!)" : "");
+      el("riddleCard").classList.remove("hidden");
+      if (el("readFeed").checked) Voice.speak(solved ? el("riddleNote").textContent : q);
+    }
+
     function showRecap(raw) {
       const text = cleanText(raw, 1200).replace(/^📜\s*/, "");
       if (!text) return;
@@ -2478,6 +2508,16 @@
     }
     el("recapReadBtn").addEventListener("click", function () { Voice.speak(el("recapText").textContent); });
     el("recapHideBtn").addEventListener("click", function () { Voice.stop(); el("recapBox").classList.add("hidden"); });
+    let riddleSentAt = 0;
+    el("riddleGo").addEventListener("click", function () {
+      const guess = el("riddleGuess").value.trim().slice(0, 60);
+      if (!guess || Date.now() - riddleSentAt < 3000) return;   // one answer every 3 seconds
+      riddleSentAt = Date.now();
+      send({ type: "riddleAnswer", text: guess });
+      el("riddleNote").textContent = "📨 Sent \u201c" + guess + "\u201d to your GM.";
+    });
+    el("riddleGuess").addEventListener("keydown", function (event) { if (event.key === "Enter") el("riddleGo").click(); });
+    el("riddleHide").addEventListener("click", function () { Voice.stop(); el("riddleCard").classList.add("hidden"); });
     el("readFeed").addEventListener("change", function () {
       try {
         localStorage.setItem("liveAutoRead", el("readFeed").checked ? "yes" : "no");

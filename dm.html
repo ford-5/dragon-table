@@ -483,6 +483,32 @@
         <div id="weatherResult" class="weather-result"></div>
       </details>
 
+      <!-- 🧩 RIDDLE BOX: ask the players a riddle on their screens; their answers come back here -->
+      <details class="panel drawer" id="riddleDrawer">
+        <summary>🧩 Riddle box</summary>
+        <p class="hint">A door that only opens for the right word, a sphinx-like statue, a grumpy bridge troll… Pick a riddle (or write your own) and send it to the players. Their answers show up here.</p>
+        <p id="riddleText" class="riddle-text"></p>
+        <p id="riddleHint" class="hint"></p>
+        <p id="riddleAnswer" class="hint hidden"></p>
+        <div class="roll-row">
+          <button class="small-button" id="riddleNew">🎲 Another riddle</button>
+          <button class="small-button" id="riddlePeek">👀 Answer</button>
+          <button class="small-button" id="riddleSend">📤 Ask the players</button>
+          <button class="small-button" id="riddleHintSend">💡 Give a hint</button>
+        </div>
+        <details>
+          <summary class="hint">✏️ Write your own riddle</summary>
+          <div class="settings add-form">
+            <input id="riddleOwn" maxlength="200" placeholder="The riddle">
+            <input id="riddleOwnAnswer" maxlength="40" placeholder="The answer">
+            <button class="small-button" id="riddleOwnUse">✅ Use this one</button>
+          </div>
+        </details>
+        <p class="section-label">💬 Players' answers</p>
+        <ul id="riddleAnswers" class="riddle-answers"><li class="hint">None yet.</li></ul>
+        <button class="small-button" id="riddleSolved">🎉 Show everyone the answer</button>
+      </details>
+
       <!-- 🧭 TRAVEL MOMENTS: a d8 for the road. Mostly little scenes; a 1 starts a fight with the Encounter dice -->
       <details class="panel drawer" id="travelDrawer">
         <summary>🧭 Travel moments</summary>
@@ -2961,6 +2987,8 @@
         showSkipAlert();
       } else if (data.type === "comfort") {
         saveComfort(member.name, data.text);
+      } else if (data.type === "riddleAnswer") {
+        handleRiddleAnswer(member, data);
       } else if (data.type === "bag") {
         talk("🎒 " + member.name + " " + cleanText(data.text, 400));
       } else if (data.type === "openChest") {
@@ -4338,6 +4366,86 @@
       if (!favs.length) { box.append(makeEl("span", "hint", "None yet: tap ☆ next to a name you like.")); return; }
       for (const name of favs) box.append(nameChip(name, ""));
     }
+    // 🧩 RIDDLE BOX: original riddles. The players get { type: "riddle", text, hint?, solved?, answer? };
+    // they send back { type: "riddleAnswer", text }. "words": any of these in an answer counts as right.
+    const RIDDLES = [
+      { q: "Light me and I shrink. Blow on me and I sleep. What am I?", a: "A candle", words: ["candle"], hint: "You'd find one on a wizard's desk." },
+      { q: "I follow you all day in the sun, but I run away in the dark. What am I?", a: "Your shadow", words: ["shadow"], hint: "Look down on a sunny day." },
+      { q: "I have a spine but no bones, and I'm full of spells if you open me. What am I?", a: "A book (a spellbook)", words: ["book"], hint: "Wizards carry one everywhere." },
+      { q: "The more you take from me, the bigger I get. What am I?", a: "A hole", words: ["hole", "pit"], hint: "Ask the dwarf with the shovel." },
+      { q: "Feed me and I grow. Give me a drink and I die. What am I?", a: "Fire", words: ["fire", "flame"], hint: "Dragons breathe it." },
+      { q: "I have a neck but no head, and I wear a cork for a hat. What am I?", a: "A bottle", words: ["bottle", "potion", "flask"], hint: "Potions come in me." },
+      { q: "Break me and I'm worth nothing. Keep me and a friend trusts you. What am I?", a: "A promise", words: ["promise", "oath", "word"], hint: "Paladins make very serious ones." },
+      { q: "I have teeth but never bite. I tame wild hair every night. What am I?", a: "A comb", words: ["comb"], hint: "The elf uses one on their long hair." },
+      { q: "I go up the mountain and down the mountain, but I never move. What am I?", a: "A road (or a path)", words: ["road", "path", "trail"], hint: "Heroes walk on me every day of a journey." },
+      { q: "A dragon sleeps on me, a miser counts me, and heroes share me. What am I?", a: "Treasure (gold)", words: ["treasure", "gold", "coin", "hoard"], hint: "It's at the bottom of every dungeon." },
+      { q: "I have a face that never smiles and two hands that never wave. What am I?", a: "A clock", words: ["clock"], hint: "The town tower has a big one." },
+      { q: "I fly without wings and cry without eyes. When I pass, the fields drink. What am I?", a: "A cloud", words: ["cloud", "rain"], hint: "Look up before a storm." },
+      { q: "Say my name and I'm gone. What am I?", a: "Silence", words: ["silence", "quiet"], hint: "The rogue needs lots of me to sneak." },
+      { q: "I have one eye but cannot see, and I pull a thread behind me. What am I?", a: "A needle", words: ["needle"], hint: "Tailors and healers both use me." },
+      { q: "The heroes leave me behind wherever they walk, and the ranger reads me like a book. What am I?", a: "Footprints (tracks)", words: ["footprint", "track", "step"], hint: "Rangers follow them." },
+      { q: "I'm locked, but I'm not a door. I'm full, but I'm not a belly. Open me and everyone cheers. What am I?", a: "A treasure chest", words: ["chest", "box", "trunk"], hint: "Watch out: sometimes I'm a mimic!" }
+    ];
+    let riddleNow = null;
+    let riddleAnswers = [];
+    function riddleRight(text) {
+      if (!riddleNow) return false;
+      const said = String(text).toLowerCase();
+      return riddleNow.words.some(function (w) { return said.includes(w); });
+    }
+    function showRiddle() {
+      document.getElementById("riddleText").textContent = "🧩 " + riddleNow.q;
+      document.getElementById("riddleHint").textContent = riddleNow.hint ? "💡 Hint: " + riddleNow.hint : "";
+      const answer = document.getElementById("riddleAnswer");
+      answer.textContent = "✅ " + riddleNow.a;
+      answer.classList.add("hidden");
+      riddleAnswers = [];
+      renderRiddleAnswers();
+    }
+    function renderRiddleAnswers() {
+      const list = document.getElementById("riddleAnswers");
+      list.textContent = "";
+      if (!riddleAnswers.length) { list.append(makeEl("li", "hint", "None yet.")); return; }
+      for (const a of riddleAnswers) list.append(makeEl("li", a.right ? "riddle-right" : "", (a.right ? "✅ " : "❓ ") + a.name + ": " + a.text));
+    }
+    function handleRiddleAnswer(member, data) {
+      if (!riddleNow) return;
+      const text = cleanText(data.text, 60).trim();
+      if (!text) return;
+      riddleAnswers.push({ name: member.name, text: text, right: riddleRight(text) });
+      riddleAnswers = riddleAnswers.slice(-20);
+      renderRiddleAnswers();
+      document.getElementById("riddleDrawer").open = true;
+    }
+    (function setupRiddles() {
+      let at = Math.floor(Math.random() * RIDDLES.length);
+      riddleNow = RIDDLES[at];
+      showRiddle();
+      document.getElementById("riddleNew").addEventListener("click", function () { at = (at + 1) % RIDDLES.length; riddleNow = RIDDLES[at]; showRiddle(); });
+      document.getElementById("riddlePeek").addEventListener("click", function () { document.getElementById("riddleAnswer").classList.toggle("hidden"); });
+      document.getElementById("riddleSend").addEventListener("click", function () {
+        sendToPlayers({ type: "riddle", text: riddleNow.q });
+        riddleAnswers = [];
+        renderRiddleAnswers();
+        talk("🧩 Riddle sent to the players.");
+      });
+      document.getElementById("riddleHintSend").addEventListener("click", function () {
+        if (riddleNow.hint) sendToPlayers({ type: "riddle", text: riddleNow.q, hint: riddleNow.hint });
+      });
+      document.getElementById("riddleSolved").addEventListener("click", function () {
+        const winner = riddleAnswers.find(function (a) { return a.right; });
+        sendToPlayers({ type: "riddle", text: riddleNow.q, solved: true, answer: riddleNow.a, by: winner ? winner.name : "" });
+        talk("🎉 The answer was: " + riddleNow.a + (winner ? " (" + winner.name + " got it!)" : ""));
+      });
+      document.getElementById("riddleOwnUse").addEventListener("click", function () {
+        const q = document.getElementById("riddleOwn").value.trim().slice(0, 200);
+        const a = document.getElementById("riddleOwnAnswer").value.trim().slice(0, 40);
+        if (!q || !a) return;
+        riddleNow = { q: q, a: a, words: [a.toLowerCase().replace(/^(a|an|the)\s+/, "")], hint: "" };
+        showRiddle();
+      });
+    })();
+
     // 🧭 TRAVEL MOMENTS: original d8 tables, one per Encounter-dice place (same keys as ENCOUNTER_PLACES).
     // 1 = a fight (rollEncounter for that place), 2–8 = the seven scenes below.
     const TRAVEL_MOMENTS = {

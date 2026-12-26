@@ -484,5 +484,8 @@ GM Screen drawer `#riddleDrawer` (before 🧭 Travel moments) with 16 original r
 ## 🖼️ Session postcard (v235, 2026-12-26)
 On a session card that has a "Last time on…", "🖼️ Make a postcard" (`makePostcard(session, box)`) draws a 900×560 parchment picture on a canvas: the session name and date, the party's hero names, the recap words (wrapped, up to 10 lines) and the newest 📸 album photo as a tilted snapshot. It shows the picture with "⬇️ Save the postcard" (a PNG download named after the session). Text is drawn on the canvas, never as HTML.
 
+## 🌙 Night watch (v236, 2026-12-26)
+GM Screen drawer `#watchDrawer` (after 🗺️ Journey tracker). Pick 2–4 watches and who keeps each one (party heroes with their Passive Perception from `getPassivePerception`, or "Hero 1–3" with no party). "🌙 Roll the night" rolls a d8 per watch: 1 = a sneaky visitor (once a night): Stealth d20+3 against the watcher's Passive Perception, so the heroes are either warned or Surprised (Disadvantage on Initiative, SRD 5.2.1), with "⚔️ Roll the monsters" using the Encounter dice for the 🧭 Travel moments place; 2–3 = one of 8 original night scenes (`NIGHT_SCENES`); 4–8 = a quiet watch. It ends with a note about the 🌙 Long rest.
+
 ## 💡 Ideas (so none repeat)
-Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232), 🗺️ journey tracker (v233), 🧩 riddle box (v234), 🖼️ session postcard (v235). Next: 🗣️ GM voice presets per character, a 🏪 quick shop with haggling, 🌙 a night watch roller for camping, 🎁 a player wish list for the GM, 📣 a town crier news board.
+Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232), 🗺️ journey tracker (v233), 🧩 riddle box (v234), 🖼️ session postcard (v235), 🌙 night watch (v236). Next: 🗣️ GM voice presets per character, a 🏪 quick shop with haggling, 🎁 a player wish list for the GM, 📣 a town crier news board.

@@ -545,6 +545,18 @@
         <div id="jStatus" class="weather-result" aria-live="polite"></div>
       </details>
 
+      <!-- 🌙 NIGHT WATCH: who keeps watch, and what happens in the dark -->
+      <details class="panel drawer" id="watchDrawer">
+        <summary>🌙 Night watch</summary>
+        <p class="hint">Camping out? Pick who keeps each watch, then roll the night. Sneaky visitors roll Stealth against the watcher's Passive Perception: spotted means the heroes are ready, missed means they're Surprised.</p>
+        <label class="hint">Watches tonight
+          <select id="watchCount"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select>
+        </label>
+        <ol id="watchShifts" class="watch-shifts"></ol>
+        <button class="small-button" id="watchRoll">🌙 Roll the night</button>
+        <div id="watchResult" class="weather-result" aria-live="polite"></div>
+      </details>
+
       <!-- 🎭 NAME MAKER: instant names when the players ask "what's your name?" -->
       <details class="panel drawer" id="nameMaker">
         <summary>🎭 Name maker</summary>
@@ -4601,6 +4613,85 @@
         show();
       });
       show();
+    })();
+
+    // 🌙 NIGHT WATCH: each watch rolls a d8. 1 = a sneaky visitor (Stealth d20+3 against the watcher's
+    // Passive Perception; missed = the heroes are Surprised: Disadvantage on Initiative, SRD 5.2.1),
+    // 2–3 = a little night scene, 4–8 = quiet. The place comes from 🧭 Travel moments.
+    const NIGHT_SCENES = [
+      "An owl lands on a branch above camp and stares at the watcher all watch long.",
+      "The fire pops and a spark lands on someone's blanket. Quick, pat it out!",
+      "A shooting star crosses the sky. Make a wish!",
+      "Something small rustles in the food bag. A hungry raccoon runs off with one Ration.",
+      "Faraway music drifts through the dark, then stops.",
+      "The wind changes and the smoke blows right into the watcher's face.",
+      "A sleepy hero talks in their sleep and says something very funny.",
+      "Little glowing bugs dance around the camp. It's beautiful."
+    ];
+    const WATCH_NAMES = ["🕯️ First watch", "🌒 Second watch", "🌑 Third watch", "🌘 Last watch"];
+    function watchHeroes() {
+      const list = loadCharacters() || [];
+      const heroes = party.filter(function (m) { return m && m.name; }).map(function (m) {
+        const saved = m.characterId ? list.find(function (c) { return c.id === m.characterId; }) : null;
+        let pp = 10;
+        try { if (saved) pp = getPassivePerception(saved); } catch (error) { pp = 10; }
+        return { name: String(m.name).slice(0, 40), pp: pp };
+      });
+      return heroes.length ? heroes : [{ name: "Hero 1", pp: 10 }, { name: "Hero 2", pp: 10 }, { name: "Hero 3", pp: 10 }];
+    }
+    function fillWatchShifts() {
+      const heroes = watchHeroes(), n = Number(document.getElementById("watchCount").value) || 3;
+      const box = document.getElementById("watchShifts");
+      const was = [...box.querySelectorAll("select")].map(function (s) { return s.value; });
+      box.textContent = "";
+      for (let i = 0; i < n; i++) {
+        const li = makeEl("li", "", WATCH_NAMES[i] + ": ");
+        const pick = document.createElement("select");
+        pick.setAttribute("aria-label", WATCH_NAMES[i] + ": who keeps watch");
+        heroes.forEach(function (h, k) { pick.append(new Option(h.name + " (Passive Perception " + h.pp + ")", String(k))); });
+        pick.value = was[i] !== undefined && heroes[Number(was[i])] ? was[i] : String(i % heroes.length);
+        li.append(pick);
+        box.append(li);
+      }
+    }
+    (function setupNightWatch() {
+      document.getElementById("watchCount").addEventListener("change", fillWatchShifts);
+      document.getElementById("watchDrawer").addEventListener("toggle", function () { if (this.open) fillWatchShifts(); });
+      fillWatchShifts();
+      document.getElementById("watchRoll").addEventListener("click", function () {
+        const heroes = watchHeroes(), picks = [...document.querySelectorAll("#watchShifts select")];
+        const placeKey = (document.getElementById("travelPlace") || {}).value || "forest";
+        const box = document.getElementById("watchResult");
+        box.textContent = "";
+        let fight = false;
+        picks.forEach(function (pick, i) {
+          const who = heroes[Number(pick.value)] || heroes[0];
+          const roll = rollOneDie(8);
+          const line = makeEl("p", "watch-line", "");
+          line.append(makeEl("strong", "", WATCH_NAMES[i] + " (" + who.name + "): "));
+          if (roll === 1 && !fight) {
+            fight = true;
+            const stealth = rollOneDie(20) + 3;
+            const seen = stealth < who.pp;
+            line.append(document.createTextNode("🐾 Something creeps toward camp! Stealth " + stealth + " vs Passive Perception " + who.pp + ": " +
+              (seen ? who.name + " spots it in time and wakes everyone." : "nobody notices until it's too late. The heroes are Surprised (Disadvantage on Initiative).") + " "));
+            const go = makeEl("button", "small-button", "⚔️ Roll the monsters");
+            go.addEventListener("click", function () {
+              document.getElementById("encounterPlace").value = placeKey;
+              rollEncounter();
+              go.disabled = true;
+              go.textContent = "✅ Rolled: see 👹 Monsters";
+            });
+            line.append(go);
+          } else if (roll <= 3) {
+            line.append(document.createTextNode("✨ " + NIGHT_SCENES[rollOneDie(NIGHT_SCENES.length) - 1]));
+          } else {
+            line.append(document.createTextNode("😴 A quiet watch."));
+          }
+          box.append(line);
+        });
+        box.append(makeEl("p", "hint", fight ? "☀️ Morning. A fight in the night can break the Long Rest: you decide if it still counts." : "☀️ Morning! A peaceful night: press 🌙 Long rest."));
+      });
     })();
 
     for (const button of document.querySelectorAll("#nameMaker [data-names]")) {

@@ -2818,6 +2818,23 @@ function buyGear(c, kind, itemName, free) {
 }
 
 // The picture of a saved hero, found by name (the map and the GM's cards only know names)
+// 🖌️ PAINTED MINIS from Print Forge (same website, localStorage "paintedMinis"): [{ id, name, img }].
+// Only small checked data: pictures are used.
+function paintedMinis() {
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem("paintedMinis") || "[]"); } catch (error) { list = []; }
+  if (!Array.isArray(list)) return [];
+  return list.filter(function (m) {
+    return m && typeof m.id === "string" && m.id.length < 30 && typeof m.img === "string" && m.img.length < 200000 &&
+      /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(m.img);
+  }).map(function (m) { return { id: m.id, name: String(m.name || "My mini").slice(0, 40), img: m.img }; }).slice(-12);
+}
+function miniPicture(id) {
+  if (!id) return "";
+  const m = paintedMinis().find(function (x) { return x.id === id; });
+  return m ? m.img : "";
+}
+
 function portraitByName(name) {
   const hero = loadCharacters().find(function (c) { return c.name === name; });
   return hero ? heroPortrait(hero) : "";

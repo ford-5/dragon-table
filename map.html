@@ -66,6 +66,8 @@
     <h3 class="section-label">Conditions</h3>
     <div id="conditionChips" class="shop-tabs"></div>
     <label class="hint"><input type="checkbox" id="hiddenBox"> 🙈 Hide this token from players (a secret monster or trap)</label><br>
+    <label class="hint">🖌️ Painted mini <select id="miniPick" aria-label="Painted mini picture for this token"></select></label>
+    <p class="hint" id="miniHelp"></p>
     <button class="small-button" id="removeTokenBtn">🗑️ Remove from the map</button>
     <button class="small-button" id="closeTokenBtn">Done</button>
   </div>
@@ -700,7 +702,7 @@
         piece.style.top = token.y * cell + "px";
         piece.style.width = piece.style.height = token.size * cell + "px";
         piece.style.fontSize = Math.round(cell * 0.36 * Math.min(token.size, 2)) + "px";
-        const picture = token.side === "hero" ? portraitByName(token.name) : "";
+        const picture = miniPicture(token.mini) || (token.side === "hero" ? portraitByName(token.name) : "");   // 🖌️ a painted mini first
         if (picture) {
           piece.classList.add("has-portrait");
           piece.style.backgroundImage = "url(\"" + picture + "\")";   // safe: portraitByName only returns a checked data: picture
@@ -1088,6 +1090,15 @@
       if (!token) return;
       el("tokenName").textContent = token.name;
       el("hiddenBox").checked = token.hidden === true;
+      // 🖌️ painted minis from Print Forge
+      const minis = paintedMinis(), pick = el("miniPick");
+      pick.innerHTML = "";
+      pick.append(new Option(token.side === "hero" ? "None (hero picture or letters)" : "None (letters)", ""));
+      for (const m of minis) pick.append(new Option("🖌️ " + m.name, m.id));
+      pick.value = minis.some(function (m) { return m.id === token.mini; }) ? token.mini : "";
+      pick.disabled = !minis.length;
+      el("miniHelp").textContent = minis.length ? "Pick one to show its picture on this token." :
+        "No painted minis yet. In Print Forge, make and paint a model, then press 🐉 Make it a map token.";
       el("tokenStats").textContent = "HP " + token.hp + " / " + token.maxHp + " · AC " + token.ac +
         (token.speed ? " · Speed " + token.speed + " ft (" + token.speed / FEET_PER_SQUARE + " squares)" : "") +
         (token.size > 1 ? " · Takes " + token.size + "×" + token.size + " squares" : "") +
@@ -1229,6 +1240,13 @@
       if (!name) return;
       addToken({ side: "other", name: name, size: 1, hp: 1, maxHp: 1, ac: 10, speed: 0 }, Math.floor(map.cols / 2), Math.floor(map.rows / 2));
       el("customName").value = "";
+      saveMap();
+      render();
+    });
+    el("miniPick").addEventListener("change", function () {
+      const token = findToken(selectedId);
+      if (!token) return;
+      if (el("miniPick").value) token.mini = el("miniPick").value; else delete token.mini;
       saveMap();
       render();
     });

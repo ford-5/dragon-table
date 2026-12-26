@@ -465,3 +465,9 @@ The Hero Market idea from App Master Apps, for friends without any server. A lis
 - **Rules** (`combat.js`: `cleanGift(s)`, `addGiftAttacks`): gifts with dice become attacks on both screens. To hit = the hero's best attack bonus (max proficiency + 5); weapons add the ability bonus to damage; abilities ignore Extra Attack. The GM's screen only accepts gifts from its own list, so a player can't invent a weapon.
 - **Exact numbers** (v222): the GM can type the attack bonus (then the damage is exactly as typed) and tick "Sneak Attack works" (`gift.hit`, `gift.sneak`).
 - **Messages**: GM→player `gifts` ({table, list, fresh?, gone?}, the whole list each time); player→GM `giftUse` ({id}) and `bag` ({text}).
+
+## 🖌️ Painted minis as map tokens (v230, 2026-12-26)
+Print Forge (same website, so the same localStorage) has "🐉 Make it a map token" under the 3D preview. It saves a 128×128 PNG of the model as it looks now (painted with 🖌️ Mini Painter or not) into localStorage "paintedMinis" ([{id, name, img}], newest 12). On 🗺️ Map, the token panel has "🖌️ Painted mini" (`#miniPick`), which sets `token.mini`. The token then shows that picture (`miniPicture` in rules.js accepts only checked `data:image/png|jpeg` pictures under 200 KB, and it wins over a hero portrait). With none saved, it says how to make one. Tested with both apps served from one test address. Players' screens still show letters (the picture stays in the GM's browser).
+
+## 💡 Ideas (so none repeat)
+Built: painted minis as map tokens (v230). Next: a 🎲 random encounter table maker, a 🕯️ initiative "spotlight" that dims everyone but the current turn, a 🧭 travel and rations tracker, 🗣️ GM voice presets per character, a 📸 end-of-session party photo card.

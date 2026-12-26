@@ -4834,6 +4834,73 @@
     }
     function hideSessions() { document.getElementById("sessionsScreen").classList.add("hidden"); }
 
+    // 🖼️ SESSION POSTCARD: one picture to keep or share. The session name and date, the heroes,
+    // the "Last time on…" words and the newest map photo, drawn on a canvas (all text drawn, never HTML).
+    function wrapLines(ctx, text, width, maxLines) {
+      const words = String(text).split(/\s+/), lines = [];
+      let line = "";
+      for (const w of words) {
+        const test = line ? line + " " + w : w;
+        if (ctx.measureText(test).width > width && line) { lines.push(line); line = w; } else line = test;
+        if (lines.length === maxLines) break;
+      }
+      if (lines.length < maxLines && line) lines.push(line);
+      if (lines.length === maxLines && words.join(" ").length > lines.join(" ").length + 1) lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "") + "…";
+      return lines;
+    }
+    function makePostcard(session, box) {
+      const W = 900, H = 560;
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      // parchment with a border
+      ctx.fillStyle = "#efe0bd"; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#7a5230"; ctx.lineWidth = 10; ctx.strokeRect(14, 14, W - 28, H - 28);
+      ctx.lineWidth = 2; ctx.strokeRect(30, 30, W - 60, H - 60);
+      ctx.fillStyle = "#3a2410"; ctx.textBaseline = "top";
+      ctx.font = "bold 40px Georgia, serif";
+      ctx.fillText(("🐉 " + (session.name || "Our game")).slice(0, 40), 54, 50);
+      ctx.font = "italic 22px Georgia, serif";
+      const heroes = party.map(function (m) { return m.name; }).filter(Boolean).slice(0, 6);
+      ctx.fillText(((session.date || new Date().toISOString().slice(0, 10)) + (heroes.length ? " · " + heroes.join(", ") : "")).slice(0, 70), 56, 102);
+      // the newest map photo on the right
+      const photos = (Array.isArray(session.photos) ? session.photos : []).filter(function (p) { return /^data:image\/jpeg;base64,/.test(String(p.img)); });
+      const textW = photos.length ? 470 : W - 112;
+      ctx.font = "25px Georgia, serif";
+      const words = String(session.recap || "").replace(/^📜\s*/, "").replace(/^Last time on [^:]*:\s*/, "");
+      wrapLines(ctx, words, textW, 10).forEach(function (line, i) { ctx.fillText(line, 56, 150 + i * 33); });
+      ctx.font = "16px Georgia, serif"; ctx.fillStyle = "#7a5230";
+      ctx.fillText("Made with Dragon Table", 56, H - 62);
+      const finish = function () {
+        box.textContent = "";
+        let url = "";
+        try { url = canvas.toDataURL("image/png"); } catch (error) { url = ""; }
+        if (!url) { box.append(makeEl("p", "hint", "⚠️ Couldn't make the picture in this browser.")); return; }
+        const img = document.createElement("img");
+        img.src = url; img.alt = "Postcard for " + (session.name || "the session"); img.className = "postcard-img";
+        const save = document.createElement("a");
+        save.className = "small-button"; save.href = url;
+        save.download = String(session.name || "session").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, "-").toLowerCase() + "-postcard.png";
+        save.textContent = "⬇️ Save the postcard";
+        box.append(img, save, makeEl("p", "hint", "Send it to your players in a message, or print it for the campaign folder."));
+      };
+      if (!photos.length) { finish(); return; }
+      const pic = new Image();
+      pic.onload = function () {
+        const maxW = 320, maxH = 300, scale = Math.min(maxW / pic.width, maxH / pic.height);
+        const w = pic.width * scale, h = pic.height * scale, x = W - 56 - w, y = 150;
+        ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(0.03);
+        ctx.fillStyle = "#fff"; ctx.fillRect(-w / 2 - 8, -h / 2 - 8, w + 16, h + 40);
+        ctx.drawImage(pic, -w / 2, -h / 2, w, h);
+        ctx.fillStyle = "#3a2410"; ctx.font = "italic 16px Georgia, serif"; ctx.textAlign = "center";
+        ctx.fillText(String(photos[photos.length - 1].note || "📸 The map").slice(0, 34), 0, h / 2 + 8);
+        ctx.restore();
+        finish();
+      };
+      pic.onerror = finish;
+      pic.src = photos[photos.length - 1].img;
+    }
+
     function sessionCard(session, open) {
       const card = makeEl("details", "panel session-card" + (session.done ? " done" : ""));
       if (open) card.open = true;
@@ -4863,7 +4930,12 @@
           show.textContent = n ? "📤 Sent to " + n + " player" + (n === 1 ? "" : "s") + "!" : "📤 No players are in the game right now";
         });
         recap.append(show);
+        const post = makeEl("button", "small-button", "🖼️ Make a postcard");
+        const postBox = makeEl("div", "postcard-box");
+        post.addEventListener("click", function () { makePostcard(session, postBox); });
+        recap.append(post);
         recap.append(makeEl("p", "hint", "Players see the newest \"Last time on…\" when they join the game."));
+        recap.append(postBox);
         card.append(recap);
       }
 

@@ -481,5 +481,8 @@ GM Screen drawer `#journeyDrawer` (after 🧭 Travel moments). Where to, miles t
 ## 🧩 Riddle box (v234, 2026-12-26)
 GM Screen drawer `#riddleDrawer` (before 🧭 Travel moments) with 16 original riddles (`RIDDLES`: q, a, words, hint), or the GM's own. "📤 Ask the players" sends `{ type: "riddle", text }`, "💡 Give a hint" adds `hint`, "🎉 Show everyone the answer" sends `solved`, `answer` and `by` (the first right answer). join.html shows `#riddleCard` with a box to type an answer; it sends `{ type: "riddleAnswer", text }` (at most one every 3 seconds). The GM sees each answer with ✅ when it contains one of the answer words, else ❓. All text goes in with textContent.
 
+## 🖼️ Session postcard (v235, 2026-12-26)
+On a session card that has a "Last time on…", "🖼️ Make a postcard" (`makePostcard(session, box)`) draws a 900×560 parchment picture on a canvas: the session name and date, the party's hero names, the recap words (wrapped, up to 10 lines) and the newest 📸 album photo as a tilted snapshot. It shows the picture with "⬇️ Save the postcard" (a PNG download named after the session). Text is drawn on the canvas, never as HTML.
+
 ## 💡 Ideas (so none repeat)
-Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232), 🗺️ journey tracker (v233), 🧩 riddle box (v234). Next: 🗣️ GM voice presets per character, a 📸 end-of-session party photo card, a 🏆 player achievements shelf, a 🏪 quick shop with haggling.
+Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232), 🗺️ journey tracker (v233), 🧩 riddle box (v234), 🖼️ session postcard (v235). Next: 🗣️ GM voice presets per character, a 🏪 quick shop with haggling, 🌙 a night watch roller for camping, 🎁 a player wish list for the GM, 📣 a town crier news board.

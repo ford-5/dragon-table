@@ -4702,3 +4702,7 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .riddle-answers { text-align: left; padding-left: 20px; margin: 4px 0 8px; }
 .riddle-answers .riddle-right { font-weight: bold; }
 .riddle-card input { flex: 1; min-width: 0; }
+
+/* 🖼️ Session postcard */
+.postcard-box { margin-top: 8px; }
+.postcard-img { display: block; width: 100%; max-width: 600px; height: auto; margin: 6px auto; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }

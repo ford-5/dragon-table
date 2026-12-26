@@ -493,6 +493,32 @@
         <details class="enc-table"><summary class="hint">📜 See the whole table for this place</summary><ol id="travelTable"></ol></details>
       </details>
 
+      <!-- 🗺️ JOURNEY TRACKER: miles to go, travel pace and rations, one day at a time -->
+      <details class="panel drawer" id="journeyDrawer">
+        <summary>🗺️ Journey tracker</summary>
+        <p class="hint">Long trip? Set how far it is and how much food the party has. Press 🌅 Travel one day: the miles go down and everyone eats one Ration.</p>
+        <div class="journey-grid">
+          <label class="hint">Where to <input id="jWhere" maxlength="40" placeholder="e.g. the Frost Peaks"></label>
+          <label class="hint">Miles to go <input id="jMiles" type="number" min="0" max="5000" value="60" class="mini-number"></label>
+          <label class="hint">Heroes <input id="jHeroes" type="number" min="1" max="12" value="4" class="mini-number"></label>
+          <label class="hint">Rations <input id="jFood" type="number" min="0" max="999" value="20" class="mini-number"></label>
+          <label class="hint">Pace
+            <select id="jPace">
+              <option value="fast">🏃 Fast (30 miles a day)</option>
+              <option value="normal" selected>🚶 Normal (24 miles a day)</option>
+              <option value="slow">🐢 Slow (18 miles a day)</option>
+            </select>
+          </label>
+        </div>
+        <p id="jPaceNote" class="hint"></p>
+        <div class="roll-row">
+          <button class="small-button" id="jDay">🌅 Travel one day</button>
+          <button class="small-button" id="jReset">🔄 New journey</button>
+        </div>
+        <label class="hint"><input type="checkbox" id="jMoment" checked> Roll a 🧭 Travel moment each day</label>
+        <div id="jStatus" class="weather-result" aria-live="polite"></div>
+      </details>
+
       <!-- 🎭 NAME MAKER: instant names when the players ask "what's your name?" -->
       <details class="panel drawer" id="nameMaker">
         <summary>🎭 Name maker</summary>
@@ -4396,6 +4422,77 @@
           box.append(makeEl("p", "", "✨ " + TRAVEL_MOMENTS[place.value][roll - 2]));
         }
       });
+    })();
+
+    // 🗺️ JOURNEY TRACKER (SRD 5.2.1 Travel Pace: Fast 30, Normal 24, Slow 18 miles a day; each creature eats a Ration a day).
+    // Kept in localStorage "gmJourney".
+    const PACES = { fast: { miles: 30, note: "🏃 Fast: Disadvantage on Wisdom (Perception or Survival) checks." },
+                    normal: { miles: 24, note: "🚶 Normal: no change to checks." },
+                    slow: { miles: 18, note: "🐢 Slow: Advantage on Wisdom (Perception or Survival) checks. Good for sneaking or searching." } };
+    (function setupJourney() {
+      const ids = ["jWhere", "jMiles", "jHeroes", "jFood", "jPace"];
+      let journey = { day: 0, log: [] };
+      try { const saved = JSON.parse(localStorage.getItem("gmJourney") || "null"); if (saved && typeof saved === "object") journey = saved; } catch (e) { /* new */ }
+      if (!Array.isArray(journey.log)) journey.log = [];
+      journey.day = Math.max(0, Math.round(Number(journey.day) || 0));
+      for (const id of ids) if (journey[id] !== undefined) document.getElementById(id).value = String(journey[id]).slice(0, 40);
+      if (journey.jHeroes === undefined && party.length) document.getElementById("jHeroes").value = String(party.length);
+      if (!PACES[document.getElementById("jPace").value]) document.getElementById("jPace").value = "normal";
+      const num = function (id, lo, hi) { const n = Math.round(Number(document.getElementById(id).value)); return Math.min(Math.max(isFinite(n) ? n : lo, lo), hi); };
+      function save() {
+        for (const id of ids) journey[id] = id === "jWhere" || id === "jPace" ? document.getElementById(id).value.slice(0, 40) : num(id, 0, 5000);
+        journey.log = journey.log.slice(-10);
+        try { localStorage.setItem("gmJourney", JSON.stringify(journey)); } catch (e) { /* this visit only */ }
+      }
+      function show() {
+        const pace = PACES[document.getElementById("jPace").value] || PACES.normal;
+        document.getElementById("jPaceNote").textContent = pace.note;
+        const miles = num("jMiles", 0, 5000), food = num("jFood", 0, 999), heroes = num("jHeroes", 1, 12);
+        const where = document.getElementById("jWhere").value.trim();
+        const box = document.getElementById("jStatus");
+        box.textContent = "";
+        box.append(makeEl("strong", "", miles > 0 ? "📍 Day " + journey.day + ": " + miles + " miles " + (where ? "to " + where : "to go") + " (about " + Math.ceil(miles / pace.miles) + " more day" + (Math.ceil(miles / pace.miles) === 1 ? "" : "s") + ")" : "🏁 Day " + journey.day + ": you've arrived" + (where ? " at " + where : "") + "!"));
+        const daysOfFood = Math.floor(food / heroes);
+        box.append(makeEl("p", "", "🍞 " + food + " Ration" + (food === 1 ? "" : "s") + ": enough for " + daysOfFood + " day" + (daysOfFood === 1 ? "" : "s") + " for " + heroes + " hero" + (heroes === 1 ? "" : "es") + "." +
+          (miles > 0 && daysOfFood < Math.ceil(miles / pace.miles) ? " ⚠️ Not enough to get there! Hunt, forage, or buy more." : "")));
+        if (journey.log.length) {
+          const list = makeEl("ul", "journey-log", "");
+          for (const line of journey.log.slice(-5).reverse()) list.append(makeEl("li", "", String(line).slice(0, 200)));
+          box.append(list);
+        }
+      }
+      for (const id of ids) document.getElementById(id).addEventListener("change", function () { save(); show(); });
+      document.getElementById("jDay").addEventListener("click", function () {
+        const pace = PACES[document.getElementById("jPace").value] || PACES.normal;
+        let miles = num("jMiles", 0, 5000), food = num("jFood", 0, 999);
+        const heroes = num("jHeroes", 1, 12);
+        if (miles <= 0) { show(); return; }
+        journey.day++;
+        const went = Math.min(miles, pace.miles);
+        miles -= went;
+        const ate = Math.min(food, heroes);
+        food -= ate;
+        document.getElementById("jMiles").value = String(miles);
+        document.getElementById("jFood").value = String(food);
+        let line = "Day " + journey.day + ": walked " + went + " miles, ate " + ate + " Ration" + (ate === 1 ? "" : "s") + ".";
+        if (ate < heroes) line += " 😟 " + (heroes - ate) + " hero" + (heroes - ate === 1 ? "" : "es") + " went hungry: they risk Exhaustion (see Malnutrition in the rules).";
+        if (miles === 0) line += " 🏁 Arrived!";
+        journey.log.push(line);
+        save();
+        show();
+        if (document.getElementById("jMoment").checked && miles > 0) {
+          document.getElementById("travelDrawer").open = true;
+          document.getElementById("travelRoll").click();
+        }
+      });
+      document.getElementById("jReset").addEventListener("click", function () {
+        journey = { day: 0, log: [] };
+        document.getElementById("jWhere").value = "";
+        document.getElementById("jMiles").value = "60";
+        save();
+        show();
+      });
+      show();
     })();
 
     for (const button of document.querySelectorAll("#nameMaker [data-names]")) {

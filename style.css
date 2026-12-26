@@ -4691,3 +4691,8 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .turn-tag { display: block; font-size: 0.75em; margin-top: 2px; opacity: 0.9; }
 .up-next-box { margin: 8px 0; padding: 8px 10px; border: 2px dashed var(--gold); border-radius: 8px; background: rgba(217, 180, 90, 0.12); }
 .combatant.up-next { outline: 2px dashed var(--gold); outline-offset: -2px; }
+
+/* 🗺️ Journey tracker */
+.journey-grid { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.journey-grid input:not(.mini-number) { width: 160px; max-width: 100%; }
+.journey-log { text-align: left; margin: 6px 0 0; padding-left: 20px; font-size: 0.92em; }

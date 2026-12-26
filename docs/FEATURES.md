@@ -475,5 +475,8 @@ GM Screen drawer `#travelDrawer` (before 🎭 Name maker). Pick a place (the sam
 ## ⏭️ Up next (v232, 2026-12-26)
 In a fight, the GM Screen's `nextTurnId()` works out who goes after the current turn (defeated monsters are skipped; heroes at 0 HP still count, for death saves). The GM's turn list marks that row with a dashed gold outline (`.combatant.up-next`). Each "turn" message to players gives `next: true` on that card and `upNext: true` to the player whose hero it is. join.html tags the cards "▶️ Now" / "⏭️ Next" and shows `#upNextBox` "⏭️ You're up next! Get ready…" (a short buzz on phones that can). Hidden monsters are never marked. (The planned "spotlight" was dropped: the current turn already glows.)
 
+## 🗺️ Journey tracker (v233, 2026-12-26)
+GM Screen drawer `#journeyDrawer` (after 🧭 Travel moments). Where to, miles to go, heroes, Rations and pace (SRD 5.2.1 Travel Pace: Fast 30 / Normal 24 / Slow 18 miles a day; Fast gives Disadvantage and Slow gives Advantage on Wisdom (Perception or Survival) checks). "🌅 Travel one day" takes off the miles, eats one Ration per hero, logs the day (last 5 shown) and warns about hunger (Exhaustion, see Malnutrition) and about not having enough food to arrive. With "Roll a 🧭 Travel moment each day" ticked it also rolls the Travel moments d8. Kept in localStorage `gmJourney`.
+
 ## 💡 Ideas (so none repeat)
-Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232). Next: a 🧭 travel and rations tracker, 🗣️ GM voice presets per character, a 📸 end-of-session party photo card.
+Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232), 🗺️ journey tracker (v233). Next: 🗣️ GM voice presets per character, a 📸 end-of-session party photo card, a 🧩 puzzle and riddle box for the GM, a 🏆 player achievements shelf, a 🏪 quick shop with haggling.

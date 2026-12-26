@@ -487,5 +487,8 @@ On a session card that has a "Last time on…", "🖼️ Make a postcard" (`make
 ## 🌙 Night watch (v236, 2026-12-26)
 GM Screen drawer `#watchDrawer` (after 🗺️ Journey tracker). Pick 2–4 watches and who keeps each one (party heroes with their Passive Perception from `getPassivePerception`, or "Hero 1–3" with no party). "🌙 Roll the night" rolls a d8 per watch: 1 = a sneaky visitor (once a night): Stealth d20+3 against the watcher's Passive Perception, so the heroes are either warned or Surprised (Disadvantage on Initiative, SRD 5.2.1), with "⚔️ Roll the monsters" using the Encounter dice for the 🧭 Travel moments place; 2–3 = one of 8 original night scenes (`NIGHT_SCENES`); 4–8 = a quiet watch. It ends with a note about the 🌙 Long rest.
 
+## 📜 Town notice board (v237, 2026-12-26)
+GM Screen drawer `#noticeDrawer` (before 🎭 Name maker). "📜 Roll the notice board" puts together three original notices from small lists: a 📌 Job (who + what + a 2d6×5 gp reward), a 🗣️ Rumor (with a secret ✅ true / ❌ not true only the GM sees) and 📣 News. Each card has "📤 Tell the players", which sends an `announce` to everyone in the live game ("No players in the game" if nobody is there). Nothing is saved.
+
 ## 💡 Ideas (so none repeat)
-Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232), 🗺️ journey tracker (v233), 🧩 riddle box (v234), 🖼️ session postcard (v235), 🌙 night watch (v236). Next: 🗣️ GM voice presets per character, a 🏪 quick shop with haggling, 🎁 a player wish list for the GM, 📣 a town crier news board.
+Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232), 🗺️ journey tracker (v233), 🧩 riddle box (v234), 🖼️ session postcard (v235), 🌙 night watch (v236), 📜 town notice board (v237). Next: 🗣️ GM voice presets per character, a 🏪 quick shop with haggling, 🎁 a player wish list for the GM, 🐴 mounts and pets for heroes, 🧪 a potion-brewing mini game, ⏳ a countdown clock for danger.

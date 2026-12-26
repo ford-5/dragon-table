@@ -557,6 +557,14 @@
         <div id="watchResult" class="weather-result" aria-live="polite"></div>
       </details>
 
+      <!-- 📜 NOTICE BOARD: jobs, rumors and news when the heroes reach a town -->
+      <details class="panel drawer" id="noticeDrawer">
+        <summary>📜 Town notice board</summary>
+        <p class="hint">The heroes walk into town: what's on the board in the square? Roll a job, a rumor and some news. Only you see if a rumor is true. Send any of them to your players.</p>
+        <button class="small-button" id="noticeRoll">📜 Roll the notice board</button>
+        <div id="noticeList" class="notice-list" aria-live="polite"></div>
+      </details>
+
       <!-- 🎭 NAME MAKER: instant names when the players ask "what's your name?" -->
       <details class="panel drawer" id="nameMaker">
         <summary>🎭 Name maker</summary>
@@ -4691,6 +4699,48 @@
           box.append(line);
         });
         box.append(makeEl("p", "hint", fight ? "☀️ Morning. A fight in the night can break the Long Rest: you decide if it still counts." : "☀️ Morning! A peaceful night: press 🌙 Long rest."));
+      });
+    })();
+
+    // 📜 NOTICE BOARD: original pieces put together at random. A job (who + what + reward),
+    // a rumor (with a secret true/false for the GM), and a bit of town news.
+    const NOTICE_WHO = ["The miller", "Old Granny Bram", "The mayor", "A worried farmer", "The innkeeper", "The temple priest", "A travelling merchant", "The blacksmith's apprentice"];
+    const NOTICE_JOBS = ["needs someone to find a lost goat that ran into the old woods", "will pay for help clearing giant rats out of the cellar",
+      "wants a letter carried safely to the next town", "is looking for brave folk to guard a wagon on the mountain road",
+      "needs rare moonflowers picked from the swamp, at night", "lost a family ring down an old well and needs it back",
+      "wants to know what's making strange lights on the hill", "needs the bridge troll asked (nicely!) to stop charging double"];
+    const NOTICE_RUMORS = ["A dragon was seen flying over the hills last week", "The old mill is haunted by a friendly ghost who bakes bread",
+      "There's a secret tunnel under the inn", "The mayor's new advisor is not who they say they are",
+      "A treasure map was hidden inside a library book", "Wolves in the forest are being led by something smarter",
+      "A wizard's tower appeared overnight on the far hill", "The well water grants one wish a year, on the first frost"];
+    const NOTICE_NEWS = ["The harvest fair is in three days: pie contest, archery, and a pig race!", "The road north is closed: a landslide blocks the pass.",
+      "Prices at the market are up: a merchant caravan never arrived.", "A new shop opened: it sells only potions and hats.",
+      "The town guard is hiring. Free lunch for anyone who signs up.", "A famous bard will sing at the inn tonight.",
+      "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
+    function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
+    (function setupNoticeBoard() {
+      document.getElementById("noticeRoll").addEventListener("click", function () {
+        const reward = (rollOneDie(6) + rollOneDie(6)) * 5;
+        const notes = [
+          { icon: "📌", kind: "Job", text: pickOne(NOTICE_WHO) + " " + pickOne(NOTICE_JOBS) + ". Reward: " + reward + " gp." },
+          { icon: "🗣️", kind: "Rumor", text: pickOne(NOTICE_RUMORS) + ".", secret: rollOneDie(2) === 1 ? "✅ True (only you see this)" : "❌ Not true (only you see this)" },
+          { icon: "📣", kind: "News", text: pickOne(NOTICE_NEWS) }
+        ];
+        const list = document.getElementById("noticeList");
+        list.textContent = "";
+        for (const note of notes) {
+          const card = makeEl("div", "notice-card", "");
+          card.append(makeEl("strong", "", note.icon + " " + note.kind + ": "), document.createTextNode(note.text));
+          if (note.secret) card.append(makeEl("p", "hint", note.secret));
+          const send = makeEl("button", "small-button", "📤 Tell the players");
+          send.addEventListener("click", function () {
+            const n = liveMembers().length;
+            if (n) sendToPlayers({ type: "announce", from: gmName(), text: "📜 On the notice board: " + note.text });
+            send.textContent = n ? "📤 Sent!" : "📤 No players in the game";
+          });
+          card.append(send);
+          list.append(card);
+        }
       });
     })();
 

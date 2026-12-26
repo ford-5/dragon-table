@@ -90,6 +90,7 @@
     <div id="combatBox" class="voice-box hidden">
       <h3 class="section-label" id="combatTitle">⚔️ Turn order</h3>
       <div id="turnOrder" class="turn-cards player-turns"></div>
+      <p id="upNextBox" class="up-next-box hidden" role="status">⏭️ <strong>You're up next!</strong> Get ready: pick a target and think about what you'll do.</p>
       <div id="myTurn" class="hidden">
         <p><strong>🎯 It's your turn!</strong> <span id="quickHint">Tap what you do (on the fight screen: the cards on the left and right). Your GM's screen rolls the dice, deals the damage, and the next turn starts.</span></p>
         <!-- One button per weapon, cantrip, spell and feature. On the battle map, a button
@@ -1051,7 +1052,7 @@
       for (const raw of (Array.isArray(data.order) ? data.order : []).slice(0, 40)) {
         if (!raw || typeof raw !== "object" || !["hero", "monster", "other"].includes(raw.side)) continue;
         const entry = { id: cleanNumber(raw.id, 0, 100000, 0), name: cleanText(raw.name, 40), side: raw.side,
-                        init: cleanNumber(raw.init, -10, 50, 0), current: raw.current === true };
+                        init: cleanNumber(raw.init, -10, 50, 0), current: raw.current === true, next: raw.next === true && raw.current !== true };
         if (raw.side === "hero") {
           entry.maxHp = cleanNumber(raw.maxHp, 1, 999, 1);
           entry.hp = cleanNumber(raw.hp, 0, entry.maxHp, entry.maxHp);
@@ -1068,10 +1069,18 @@
         for (const key of ["raging", "aimed", "sneakUsed", "surged"]) state[key] = data.state[key] === true;
       }
       combat = { round: cleanNumber(data.round, 0, 999, 0), started: data.started === true, order: order, yourTurn: data.yourTurn === true,
+                 upNext: data.upNext === true && data.yourTurn !== true,
                  canAct: data.canAct === true, canBonus: data.canBonus === true, state: state };
       if (!combat.yourTurn) waitingForGm = false;
       renderCombat();
       renderMySheet();   // the buttons on the sheet follow whose turn it is
+    }
+
+    function makeTurnTag(text) {
+      const tag = document.createElement("span");
+      tag.className = "turn-tag";
+      tag.textContent = text;
+      return tag;
     }
 
     function renderCombat() {
@@ -1084,7 +1093,7 @@
       row.innerHTML = "";
       for (const entry of combat.order) {
         const card = document.createElement("div");
-        card.className = "turn-card side-" + entry.side + (entry.current ? " now" : "") +
+        card.className = "turn-card side-" + entry.side + (entry.current ? " now" : "") + (entry.next ? " next" : "") +
           ((entry.side === "hero" ? entry.hp <= 0 : entry.status === "Down") ? " down" : "");
         const name = document.createElement("strong");
         name.className = "turn-name";
@@ -1093,8 +1102,15 @@
         line.className = "turn-line";
         line.textContent = "🎲 " + entry.init + "  " + (entry.side === "hero" ? "❤️ " + entry.hp + "/" + entry.maxHp : entry.status);
         card.append(name, line);
+        if (entry.current || entry.next) card.append(makeTurnTag(entry.current ? "▶️ Now" : "⏭️ Next"));
         row.append(card);
       }
+
+      // ⏭️ You're up next: a heads-up so the player can plan before their turn comes
+      const soon = el("upNextBox");
+      const wasSoon = !soon.classList.contains("hidden");
+      soon.classList.toggle("hidden", !(combat.started && combat.upNext));
+      if (combat.started && combat.upNext && !wasSoon && navigator.vibrate) { try { navigator.vibrate(120); } catch (error) { /* no buzz */ } }
 
       const mine = el("myTurn");
       mine.classList.toggle("hidden", !combat.yourTurn || waitingForGm);

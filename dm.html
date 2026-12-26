@@ -802,6 +802,7 @@
         const item = document.createElement("li");
         item.className = "combatant";
         if (c.id === currentId) item.classList.add("current-turn");
+        else if (c.id === nextTurnId()) item.classList.add("up-next");   // ⏭️ goes next
         if (c.hp === 0) item.classList.add("down");
 
         const info = document.createElement("span");
@@ -1355,10 +1356,22 @@
 
     // Each live player gets the turn order (no hidden monsters; monsters' HP only as words)
     // and whether it's their turn to act.
+    // ⏭️ Who goes after the current turn (skipping defeated monsters; heroes at 0 HP still roll death saves)
+    function nextTurnId() {
+      if (currentId === null) return null;
+      const at = combatants.findIndex(function (c) { return c.id === currentId; });
+      if (at < 0) return null;
+      for (let step = 1; step < combatants.length; step++) {
+        const c = combatants[(at + step) % combatants.length];
+        if (c.partyId || c.hp > 0) return c.id;
+      }
+      return null;
+    }
     function sendTurnInfo() {
+      const nextId = nextTurnId();
       const order = combatants.filter(function (c) { return !c.secret; }).map(function (c) {
         const side = c.partyId ? "hero" : (c.monster ? "monster" : "other");
-        const entry = { id: c.id, name: c.name, side: side, init: c.initiative, current: c.id === currentId };
+        const entry = { id: c.id, name: c.name, side: side, init: c.initiative, current: c.id === currentId, next: c.id === nextId };
         if (side === "hero") {
           entry.hp = c.hp;
           entry.maxHp = c.maxHp;
@@ -1375,6 +1388,7 @@
         const myTurn = Boolean(mine) && mine.id === currentId && mine.hp > 0;
         const message = {
           type: "turn", round: round, started: currentId !== null, order: order,
+          upNext: Boolean(mine) && mine.id === nextId && !myTurn,   // ⏭️ get ready!
           yourTurn: myTurn,   // still their turn (to move, or press "End my turn") until the turn moves on
           canAct: myTurn && !mine.acted, canBonus: myTurn && !mine.bonusActed,
           state: mine ? mine.state || null : null   // their feature uses (Second Wind left, raging...)

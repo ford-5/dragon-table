@@ -472,5 +472,8 @@ Print Forge (same website, so the same localStorage) has "🐉 Make it a map tok
 ## 🧭 Travel moments (v231, 2026-12-26)
 GM Screen drawer `#travelDrawer` (before 🎭 Name maker). Pick a place (the same 7 keys as the 👹 Monsters Encounter dice, `ENCOUNTER_PLACES`) and roll a d8: 1 = a fight ("⚔️ Roll the monsters" sets `#encounterPlace` and calls `rollEncounter()`, so the XP budget and party level rules stay in one place), 2–8 = seven original little scenes per place (`TRAVEL_MOMENTS`). "📜 See the whole table" lists all 8. The place is kept in localStorage `gmTravelPlace`. (The old plan for a random encounter table maker was dropped: the Encounter dice already roll fair fights.)
 
+## ⏭️ Up next (v232, 2026-12-26)
+In a fight, the GM Screen's `nextTurnId()` works out who goes after the current turn (defeated monsters are skipped; heroes at 0 HP still count, for death saves). The GM's turn list marks that row with a dashed gold outline (`.combatant.up-next`). Each "turn" message to players gives `next: true` on that card and `upNext: true` to the player whose hero it is. join.html tags the cards "▶️ Now" / "⏭️ Next" and shows `#upNextBox` "⏭️ You're up next! Get ready…" (a short buzz on phones that can). Hidden monsters are never marked. (The planned "spotlight" was dropped: the current turn already glows.)
+
 ## 💡 Ideas (so none repeat)
-Built: painted minis as map tokens (v230), 🧭 travel moments (v231). Next: a 🕯️ initiative "spotlight" that dims everyone but the current turn, a 🧭 travel and rations tracker, 🗣️ GM voice presets per character, a 📸 end-of-session party photo card.
+Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232). Next: a 🧭 travel and rations tracker, 🗣️ GM voice presets per character, a 📸 end-of-session party photo card.

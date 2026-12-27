@@ -589,6 +589,18 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 🎪 CARNIVAL GAMES NIGHT: players play fair games on their screens and win little prizes -->
+      <details class="panel drawer" id="fairDrawer">
+        <summary>🎪 Carnival games night</summary>
+        <p class="hint">The fair is in town! Open it and each player gets six games on their screen: 🎯 archery, 🔔 ring the bell, 🥧 pie eating, 🐷 catch the pig, 🫙 guess the beans and 🥚 the egg race. Each game is played once and rolls the right ability or skill. Prizes go from a paper hat (under 10) up to your grand prize (20 or more). You'll see every result in the chat.</p>
+        <div class="settings add-form">
+          <input id="fairPrize" type="text" maxlength="60" placeholder="Grand prize (e.g. a silver ribbon and 5 gold)">
+          <button class="small-button" id="fairOpen">🎪 Open the fair</button>
+          <button class="small-button" id="fairClose">🌙 Close the fair</button>
+        </div>
+        <p id="fairStatus" class="hint" role="status"></p>
+      </details>
+
       <!-- 👣 SOMETHING IS FOLLOWING US: a secret pursuer that creeps closer, with creepier hints for the players -->
       <details class="panel drawer" id="stalkDrawer">
         <summary>👣 Something is following us</summary>
@@ -5103,6 +5115,22 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 🎪 CARNIVAL GAMES NIGHT: the games run on the players' screens ({ type: "fair", on, prize });
+      // results come back as ordinary "say" messages, so they show in the chat.
+      document.getElementById("fairOpen").addEventListener("click", function () {
+        const status = document.getElementById("fairStatus");
+        if (!liveMembers().length) { status.textContent = "Start a live game first, so the players can play."; return; }
+        const prize = document.getElementById("fairPrize").value.replace(/\s+/g, " ").trim().slice(0, 60) || "a silver ribbon and 5 gold";
+        sendToPlayers({ type: "fair", on: true, prize: prize });
+        status.textContent = "🎪 The fair is open! Grand prize: " + prize + ". Watch the chat for results.";
+        talk("🎪 The carnival is open! Grand prize: " + prize + ".");
+      });
+      document.getElementById("fairClose").addEventListener("click", function () {
+        sendToPlayers({ type: "fair", on: false });
+        document.getElementById("fairStatus").textContent = "🌙 The fair packs up its tents for the night.";
+        talk("🌙 The carnival closes for the night.");
+      });
+
       // 👣 SOMETHING IS FOLLOWING US (localStorage gmStalker: { who, step 0..5 }). The hints are our own words.
       const STALK_HINTS = [
         ["🌿 A bird stops singing. Then the whole forest goes quiet.", "🍂 Leaves rustle somewhere behind you, but there's no wind."],

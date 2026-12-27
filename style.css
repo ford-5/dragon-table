@@ -4829,3 +4829,7 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 /* 👣 Something is following us */
 .stalk-steps { font-size: 1.5em; text-align: center; letter-spacing: 4px; margin: 6px 0; }
 #stalkDrawer #stalkWho { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
+
+/* 🎪 Carnival games */
+.fair-games button { display: inline-block; margin: 3px; }
+#fairDrawer #fairPrize { flex: 1 1 100%; width: 100%; box-sizing: border-box; }

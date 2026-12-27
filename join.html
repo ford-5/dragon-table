@@ -193,6 +193,13 @@
       <p id="riddleNote" class="hint" role="status"></p>
       <button class="small-button" id="riddleHide">✓ Close</button>
     </section>
+    <!-- 🎪 CARNIVAL GAMES NIGHT -->
+    <section id="fairCard" class="recap-box hidden" aria-labelledby="fairTitle">
+      <h3 class="section-label" id="fairTitle">🎪 Carnival games!</h3>
+      <p id="fairAbout" class="hint"></p>
+      <div class="fair-games" id="fairGames"></div>
+      <ul id="fairWins" class="journey-log"></ul>
+    </section>
     <!-- 🎤 TAVERN TALENT SHOW: pick an act and perform -->
     <section id="showCard" class="recap-box hidden" aria-labelledby="showTitle">
       <h3 class="section-label" id="showTitle">🎤 Tavern talent show!</h3>
@@ -632,6 +639,8 @@
         otherHalfView = data.view === "map" ? "map" : "chat";
         applyMainView();
         placeOtherHalf();
+      } else if (data.type === "fair" && joined) {
+        showFair(data);
       } else if (data.type === "talentShow" && joined) {
         showTalentCard(data);
       } else if (data.type === "lockGame" && joined) {
@@ -2923,6 +2932,67 @@
           send({ type: "say", text: line });
         });
         list.append(b);
+      }
+    }
+
+    // 🎪 CARNIVAL GAMES NIGHT: six fair games, one try each, our own prize list.
+    const FAIR_GAMES = [
+      { key: "archery", label: "🎯 Archery", ability: "dex", what: "Dexterity", play: "aims at the painted apple" },
+      { key: "bell", label: "🔔 Ring the bell", skill: "Athletics", play: "swings the big hammer" },
+      { key: "pie", label: "🥧 Pie eating", ability: "con", what: "Constitution", play: "dives face-first into a blueberry pie" },
+      { key: "pig", label: "🐷 Catch the pig", skill: "Acrobatics", play: "chases the slippery pig" },
+      { key: "beans", label: "🫙 Guess the beans", skill: "Investigation", play: "counts the beans in the big jar" },
+      { key: "egg", label: "🥚 Egg race", skill: "Sleight of Hand", play: "runs with an egg on a spoon" }
+    ];
+    const FAIR_PRIZES = [[0, "🎩 a paper hat"], [10, "🍯 a honey cake"], [15, "🐉 a little carved wooden dragon"]];
+    const fair = { on: false, prize: "", played: {} };
+    function fairBonus(hero, game) {
+      if (!hero) return 0;
+      if (game.ability) return getModifier(getAbilityScore(hero, game.ability));
+      const skill = SKILLS.find(function (s) { return s.name === game.skill; });
+      return skill ? getSkillBonus(hero, skill) : 0;
+    }
+    function showFair(data) {
+      const card = el("fairCard");
+      if (!data.on) {
+        fair.on = false;
+        el("fairAbout").textContent = "🌙 The fair is closed for the night. Thanks for playing!";
+        el("fairGames").textContent = "";
+        setTimeout(function () { if (!fair.on) card.classList.add("hidden"); }, 5000);
+        return;
+      }
+      fair.on = true;
+      fair.prize = cleanText(String(data.prize || ""), 60) || "a silver ribbon and 5 gold";
+      fair.played = {};
+      el("fairWins").textContent = "";
+      el("fairAbout").textContent = "Grand prize (20 or more): " + fair.prize + ". One try at each game!";
+      drawFairGames();
+      card.classList.remove("hidden");
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    function drawFairGames() {
+      const box = el("fairGames");
+      box.textContent = "";
+      const hero = selectedHero();
+      for (const game of FAIR_GAMES) {
+        const bonus = fairBonus(hero, game);
+        const button = sheetEl("button", "small-button", game.label + " (" + (game.skill || game.what) + " " + (bonus >= 0 ? "+" : "") + bonus + ")");
+        button.disabled = !!fair.played[game.key];
+        button.addEventListener("click", function () {
+          if (!fair.on || fair.played[game.key]) return;
+          fair.played[game.key] = true;
+          const d20 = Math.floor(Math.random() * 20) + 1;
+          const total = d20 + bonus;
+          let prize = "the grand prize: " + fair.prize + "! 🏆";
+          if (total < 20) { prize = FAIR_PRIZES[0][1]; for (const p of FAIR_PRIZES) if (total >= p[0]) prize = p[1]; }
+          const name = hero ? hero.name : "You";
+          const line = "🎪 " + name + " " + game.play + ": 🎲 " + d20 + (bonus >= 0 ? " + " : " − ") + Math.abs(bonus) + " = " + total + ". Wins " + prize + (total < 20 ? "." : "");
+          el("fairWins").prepend(sheetEl("li", "", line));
+          addToFeed(line);
+          send({ type: "say", text: line });
+          drawFairGames();
+        });
+        box.append(button);
       }
     }
 

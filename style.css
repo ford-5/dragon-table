@@ -4821,3 +4821,7 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 
 #showDrawer #showPrize { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
 #showActs button { display: inline-block; margin: 3px; }
+
+/* 🐾 Pet tricks */
+.pet-box.hidden { display: none; }
+.pet-tricks button { display: inline-block; margin: 3px; }

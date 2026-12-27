@@ -317,6 +317,12 @@
       <textarea id="comfortText" rows="3" maxlength="1000" class="wide-input" placeholder="Like: no spiders, no scary dolls"></textarea>
       <button class="small-button" id="comfortBtn">📬 Send to my GM privately</button>
     </details>
+    <details class="comfort-box pet-box hidden" id="petBox">
+      <summary id="petBoxTitle">🐾 My pet's tricks</summary>
+      <p class="hint" id="petBoxAbout"></p>
+      <div class="pet-tricks" id="petTricks"></div>
+      <p class="hint" id="petTrickNote" role="status"></p>
+    </details>
     <details class="comfort-box wish-box">
       <summary>🎁 My wish list for the story (only the GM sees it)</summary>
       <p class="hint">What would make the game awesome for you? Your GM can weave it into the story. No promises, but GMs love these!</p>
@@ -741,6 +747,7 @@
     }
 
     function renderMySheet() {
+      renderPetBox();
       renderItemPowerBox();
       renderFightSides();
       renderThings();
@@ -2874,6 +2881,51 @@
       el("skipNote").textContent = "✓ Your GM got it. Thank you for saying so!";
       setTimeout(function () { el("skipNote").textContent = "Not having fun with this part? Press it. The GM won't know who, and no one asks why."; }, 10000);
     });
+    // 🐾 PET TRICKS: a hero with a pet (set on the character page) can ask it to do a trick.
+    // The hero rolls Wisdom (Animal Handling) against the trick's DC; the GM hears the result
+    // (as a "say" message) and decides what happens next. The lines are our own words.
+    const PET_TRICKS = [
+      { key: "fetch", label: "🎾 Fetch", dc: 10, yes: "# trots back with the thing in its mouth, very proud.", no: "# brings back a stick instead. A very nice stick." },
+      { key: "guard", label: "🛡️ Guard this", dc: 10, yes: "# sits by it and will make a big fuss if anyone comes near.", no: "# gets bored and wanders off to nap." },
+      { key: "sniff", label: "👃 Find it", dc: 13, yes: "# sniffs around and points right at something hidden!", no: "# finds… a crumb. Delicious, but not helpful." },
+      { key: "sky", label: "🦅 Look from the sky", dc: 13, need: "fly", yes: "# circles high up and comes back excited: it saw something ahead!", no: "# flies up, gets distracted by a bug, and comes back." },
+      { key: "climb", label: "🧗 Climb up and look", dc: 12, need: "climb", yes: "# scrambles up high and spots the way through.", no: "# climbs halfway, gets stuck, and needs rescuing." },
+      { key: "swim", label: "🌊 Fetch from the water", dc: 12, need: "swim", yes: "# dives in and pops up with the thing!", no: "# splashes about happily and forgets why it went in." },
+      { key: "distract", label: "🤡 Distract them", dc: 15, yes: "# dances around and everyone looks at it instead of the heroes!", no: "# freezes and hides behind its hero." },
+      { key: "note", label: "✉️ Carry a note", dc: 15, yes: "# takes the note and rushes off to deliver it.", no: "# eats the corner of the note. Oops." },
+      { key: "dead", label: "💤 Play dead", dc: 10, yes: "# flops over with its tongue out. Very convincing!", no: "# flops over… then sneezes." }
+    ];
+    function renderPetBox() {
+      const box = el("petBox");
+      if (!box) return;
+      const hero = selectedHero();
+      const pet = hero && typeof heroPet === "function" ? heroPet(hero) : null;
+      box.classList.toggle("hidden", !pet);
+      if (!pet) return;
+      const skill = SKILLS.find(function (s) { return s.name === "Animal Handling"; });
+      const bonus = skill ? getSkillBonus(hero, skill) : 0;
+      el("petBoxTitle").textContent = pet.icon + " " + pet.name + "'s tricks";
+      el("petBoxAbout").textContent = "Tap a trick: " + hero.name + " rolls Animal Handling (" + (bonus >= 0 ? "+" : "") + bonus + "). Your GM hears how it went and says what happens next. " +
+        pet.name + ": " + pet.trick;
+      const list = el("petTricks");
+      list.textContent = "";
+      for (const t of PET_TRICKS) {
+        if (t.need && pet.speed.indexOf(t.need) < 0) continue;
+        const b = sheetEl("button", "small-button", t.label + " (DC " + t.dc + ")");
+        b.addEventListener("click", function () {
+          const d20 = Math.floor(Math.random() * 20) + 1;
+          const total = d20 + bonus;
+          const ok = total >= t.dc;
+          const line = pet.icon + " " + hero.name + " asks " + pet.name + " to " + t.label.replace(/^\S+\s/, "").toLowerCase() + ": 🎲 " + d20 + (bonus >= 0 ? " + " : " − ") + Math.abs(bonus) + " = " + total +
+            " vs DC " + t.dc + ". " + (ok ? "✅ " : "❌ ") + (ok ? t.yes : t.no).split("#").join(pet.name);
+          el("petTrickNote").textContent = line;
+          addToFeed(line);
+          send({ type: "say", text: line });
+        });
+        list.append(b);
+      }
+    }
+
     // 🎤 TAVERN TALENT SHOW: each act rolls a skill (the best of Performance or the act's own skill)
     const TALENT_ACTS = [
       { key: "song", label: "🎵 Sing a song", skills: ["Performance"] },

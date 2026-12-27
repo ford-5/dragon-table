@@ -357,6 +357,14 @@
       <div class="pet-tricks" id="disguiseList"></div>
       <p class="hint" id="disguiseNote" role="status"></p>
     </details>
+    <details class="comfort-box coin-box" id="coinBox">
+      <summary>🪙 Fate coin</summary>
+      <p class="hint">Can't decide? Ask a yes-or-no question and let fate choose. The GM and the party see the answer.</p>
+      <input id="coinAsk" type="text" maxlength="80" placeholder="Should we trust the goblin?" class="wide-input">
+      <button class="small-button" id="coinFlip">🪙 Flip the coin</button>
+      <div class="coin-face" id="coinFace" aria-hidden="true">🪙</div>
+      <p class="hint" id="coinNote" role="status"></p>
+    </details>
     <details class="comfort-box wish-box">
       <summary>🎁 My wish list for the story (only the GM sees it)</summary>
       <p class="hint">What would make the game awesome for you? Your GM can weave it into the story. No promises, but GMs love these!</p>
@@ -3016,6 +3024,29 @@
         list.append(b);
       }
     }
+
+    // 🪙 FATE COIN: heads = yes, tails = no. A little spin, then the answer goes to the GM (who passes it to everyone).
+    const COIN_YES = ["The coin lands on the dragon's head: yes!", "Heads! Fate says go for it.", "Heads. The coin winks at you: yes."];
+    const COIN_NO = ["The coin lands on the tower: no!", "Tails. Fate shakes its head.", "Tails! Better not."];
+    let coinBusy = false;
+    el("coinFlip").addEventListener("click", function () {
+      if (coinBusy) return;
+      coinBusy = true;
+      const face = el("coinFace");
+      const ask = cleanText(el("coinAsk").value.replace(/\s+/g, " ").trim(), 80);
+      face.classList.remove("spin"); void face.offsetWidth; face.classList.add("spin");
+      el("coinNote").textContent = "The coin spins in the air…";
+      setTimeout(function () {
+        const heads = Math.random() < 0.5;
+        face.textContent = heads ? "🐉" : "🏰";
+        const list = heads ? COIN_YES : COIN_NO; const answer = list[Math.floor(Math.random() * list.length)];
+        el("coinNote").textContent = answer;
+        const hero = selectedHero();
+        const line = "🪙 " + (hero ? hero.name : "A hero") + " flips the fate coin" + (ask ? " (\u201c" + ask + "\u201d)" : "") + ": " + (heads ? "heads, yes" : "tails, no") + "!";
+        if (joined) send({ type: "coinFlip", text: line });
+        coinBusy = false;
+      }, 1100);
+    });
 
     // 🌙 DREAM VISION buttons
     el("dreamTell").addEventListener("click", function () {

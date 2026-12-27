@@ -4863,3 +4863,9 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .dream-words { font-style: italic; font-size: 1.1em; line-height: 1.5; }
 @keyframes dreamIn { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
 #dreamDrawer #dreamText { width: 100%; box-sizing: border-box; }
+
+/* 🪙 Fate coin */
+.coin-face { font-size: 2.6em; text-align: center; margin: 6px 0; }
+.coin-face.spin { animation: coinSpin 1.1s ease-out; }
+@keyframes coinSpin { 0% { transform: translateY(0) rotateY(0); } 50% { transform: translateY(-30px) rotateY(900deg); } 100% { transform: translateY(0) rotateY(1800deg); } }
+#coinBox #coinAsk { width: 100%; box-sizing: border-box; }

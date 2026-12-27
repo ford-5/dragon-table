@@ -3335,6 +3335,9 @@
         saveWishes(member.name, data.wishes);
       } else if (data.type === "comfort") {
         saveComfort(member.name, data.text);
+      } else if (data.type === "coinFlip") {
+        const line = cleanText(String(data.text || ""), 160);
+        if (/^🪙 /.test(line)) { talk(line); sendToPlayers({ type: "announce", from: member.name, text: line }); }
       } else if (data.type === "dreamShare") {
         const dream = cleanText(String(data.text || ""), 400);
         if (dream.trim()) {

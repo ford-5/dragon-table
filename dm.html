@@ -589,6 +589,22 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 🧩 RUNE DOOR PUZZLE: a sliding-tile puzzle on every player's screen; the first to solve it opens the door -->
+      <details class="panel drawer" id="tileDrawer">
+        <summary>🧩 Rune door puzzle</summary>
+        <p class="hint">A magic door with sliding rune tiles! Send it to the players: each gets the same jumbled puzzle on their screen and slides tiles into the empty space until the runes are in order (1 to 8). The first hero to solve it opens the door.</p>
+        <div class="settings add-form">
+          <input id="tileName" type="text" maxlength="50" placeholder="What it opens (e.g. The moon gate)">
+          <select id="tileLevel" aria-label="How jumbled">
+            <option value="20">🙂 A little jumbled</option>
+            <option value="60" selected>😬 Quite jumbled</option>
+            <option value="200">😱 Totally jumbled</option>
+          </select>
+          <button class="small-button" id="tileSend">🧩 Send the puzzle</button>
+        </div>
+        <p id="tileStatus" class="hint" role="status"></p>
+      </details>
+
       <!-- 🏰 PARTY HIDEOUT: a home base the heroes fix up with their gold -->
       <details class="panel drawer" id="baseDrawer">
         <summary>🏰 Party hideout</summary>
@@ -3306,6 +3322,8 @@
         saveWishes(member.name, data.wishes);
       } else if (data.type === "comfort") {
         saveComfort(member.name, data.text);
+      } else if (data.type === "tileSolved") {
+        if (window.takeTileSolved) window.takeTileSolved(member, data);
       } else if (data.type === "recapAdd") {
         if (window.takeRecapAdd) window.takeRecapAdd(member, data);
       } else if (data.type === "talentAct") {
@@ -5148,6 +5166,43 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 🧩 RUNE DOOR PUZZLE: { type: "tilePuzzle", tiles: [0..8], name } to everyone; { type: "tileSolved", moves } back.
+      const tileRound = { open: false, name: "", tiles: [] };
+      function tileShuffle(steps) {
+        const t = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+        let last = -1;
+        for (let i = 0; i < steps; i++) {
+          const gap = t.indexOf(0), r = Math.floor(gap / 3), c = gap % 3;
+          const next = [];
+          if (r > 0) next.push(gap - 3); if (r < 2) next.push(gap + 3); if (c > 0) next.push(gap - 1); if (c < 2) next.push(gap + 1);
+          const choices = next.filter(function (n) { return n !== last; });
+          const pick = choices[Math.floor(Math.random() * choices.length)];
+          t[gap] = t[pick]; t[pick] = 0; last = gap;
+        }
+        return t.join("") === "123456780" ? tileShuffle(steps) : t;
+      }
+      document.getElementById("tileSend").addEventListener("click", function () {
+        const status = document.getElementById("tileStatus");
+        if (!liveMembers().length) { status.textContent = "Start a live game first, so the players get the puzzle."; return; }
+        const steps = [20, 60, 200].indexOf(Number(document.getElementById("tileLevel").value)) >= 0 ? Number(document.getElementById("tileLevel").value) : 60;
+        tileRound.open = true;
+        tileRound.name = document.getElementById("tileName").value.replace(/\s+/g, " ").trim().slice(0, 50) || "The rune door";
+        tileRound.tiles = tileShuffle(steps);
+        sendToPlayers({ type: "tilePuzzle", tiles: tileRound.tiles, name: tileRound.name });
+        status.textContent = "🧩 Puzzle sent: " + tileRound.name + ". Waiting for someone to solve it…";
+        talk("🧩 The heroes face a rune puzzle: " + tileRound.name + ".");
+      });
+      window.takeTileSolved = function (member, data) {
+        if (!tileRound.open) return;
+        tileRound.open = false;
+        const moves = Math.min(Math.max(Math.round(Number(data.moves)) || 0, 0), 9999);
+        const text = "🔓 " + member.name + " solved the runes in " + moves + " moves! " + tileRound.name + " swings open.";
+        document.getElementById("tileStatus").textContent = text;
+        talk(text);
+        sendToPlayers({ type: "tilePuzzle", done: true, by: member.name });
+        sendToPlayers({ type: "announce", from: gmName(), text: text });
+      };
+
       // 🏰 PARTY HIDEOUT (localStorage gmBase: { name, kind, gold, built: [keys] }). Upgrade ideas are our own words.
       const BASE_KINDS = { barn: "🛖 old barn", tower: "🏚️ ruined tower", ship: "⛵ leaky old ship", tree: "🌳 giant treehouse", cave: "🪨 cozy cave" };
       const BASE_UPGRADES = [

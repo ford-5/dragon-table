@@ -4849,3 +4849,11 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .faction-card.built { border-color: #6fbf73; }
 #baseDrawer #baseName { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
 #baseDrawer .faction-card button { align-self: flex-start; }
+
+/* 🧩 Rune door puzzle */
+.tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 270px; margin: 8px auto; }
+.tile-grid .tile { aspect-ratio: 1; font-size: 1.3em; border-radius: 10px; border: 2px solid #e8c25a; background: #3a2f4d; color: #f3e6c8; }
+.tile-grid .tile.gap { background: transparent; border-style: dashed; opacity: 0.5; }
+.tile-grid .tile:disabled:not(.gap) { opacity: 0.85; }
+#tileDrawer #tileName { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
+.tile-grid .tile { min-width: 0; width: 100%; padding: 0; margin: 0; }

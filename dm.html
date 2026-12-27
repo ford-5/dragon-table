@@ -550,6 +550,15 @@
               <option value="slow">🐢 Slow (18 miles a day)</option>
             </select>
           </label>
+          <label class="hint">🧭 The land
+            <select id="jLand">
+              <option value="off">🛣️ On a road (no getting lost)</option>
+              <option value="10">🌾 Open fields (DC 10)</option>
+              <option value="15" selected>🌲 Forest or hills (DC 15)</option>
+              <option value="20">🌫️ Swamp, peaks or fog (DC 20)</option>
+            </select>
+          </label>
+          <label class="hint">Guide's Survival bonus <input id="jGuide" type="number" min="-5" max="15" value="2" class="mini-number"></label>
         </div>
         <p id="jPaceNote" class="hint"></p>
         <div class="roll-row">
@@ -4873,7 +4882,7 @@
                     normal: { miles: 24, note: "🚶 Normal: no change to checks." },
                     slow: { miles: 18, note: "🐢 Slow: Advantage on Wisdom (Perception or Survival) checks. Good for sneaking or searching." } };
     (function setupJourney() {
-      const ids = ["jWhere", "jMiles", "jHeroes", "jFood", "jPace"];
+      const ids = ["jWhere", "jMiles", "jHeroes", "jFood", "jPace", "jLand", "jGuide"];
       let journey = { day: 0, log: [] };
       try { const saved = JSON.parse(localStorage.getItem("gmJourney") || "null"); if (saved && typeof saved === "object") journey = saved; } catch (e) { /* new */ }
       if (!Array.isArray(journey.log)) journey.log = [];
@@ -4881,9 +4890,36 @@
       for (const id of ids) if (journey[id] !== undefined) document.getElementById(id).value = String(journey[id]).slice(0, 40);
       if (journey.jHeroes === undefined && party.length) document.getElementById("jHeroes").value = String(party.length);
       if (!PACES[document.getElementById("jPace").value]) document.getElementById("jPace").value = "normal";
+      if (!document.getElementById("jLand").value) document.getElementById("jLand").value = "15";
+      // 🧭 GETTING LOST: each day the guide rolls Wisdom (Survival) against the land's DC.
+      // Fast pace = roll twice and take the lower, Slow = roll twice and take the higher (the pace rule above).
+      // Miss = half the day is spent going the wrong way; miss by 5 or more = the whole day is lost.
+      const LOST_SCENES = [
+        "The path splits, and splits again. That big rock looks very familiar…",
+        "Someone was very sure the river was on the left. It was on the right.",
+        "A fog creeps in, and when it lifts, the hills all look the same.",
+        "The heroes follow a deer trail that leads straight into a bramble patch.",
+        "The sun hides behind clouds all day, and nobody can tell which way is north.",
+        "A signpost has been turned around by some joker. Very funny.",
+        "The party walks in a big circle and finds their own campfire from this morning."
+      ];
+      function lostCheck(pace) {
+        const land = document.getElementById("jLand").value;
+        if (land === "off") return { share: 1, text: "" };
+        const dc = Number(land) || 15;
+        const bonus = num("jGuide", -5, 15);
+        const a = rollOneDie(20), b = rollOneDie(20);
+        const d20 = pace === "fast" ? Math.min(a, b) : pace === "slow" ? Math.max(a, b) : a;
+        const total = d20 + bonus;
+        const roll = "🧭 Guide rolls " + (pace === "normal" ? d20 : a + " & " + b + " → " + d20) + (bonus >= 0 ? " + " : " − ") + Math.abs(bonus) + " = " + total + " vs DC " + dc;
+        if (total >= dc) return { share: 1, text: roll + ": right on track." };
+        const scene = pickOne(LOST_SCENES);
+        if (total <= dc - 5) return { share: 0, text: roll + ": 😵 Lost all day! " + scene };
+        return { share: 0.5, text: roll + ": 🤔 lost half the day. " + scene };
+      }
       const num = function (id, lo, hi) { const n = Math.round(Number(document.getElementById(id).value)); return Math.min(Math.max(isFinite(n) ? n : lo, lo), hi); };
       function save() {
-        for (const id of ids) journey[id] = id === "jWhere" || id === "jPace" ? document.getElementById(id).value.slice(0, 40) : num(id, 0, 5000);
+        for (const id of ids) journey[id] = id === "jWhere" || id === "jPace" || id === "jLand" ? document.getElementById(id).value.slice(0, 40) : id === "jGuide" ? num(id, -5, 15) : num(id, 0, 5000);
         journey.log = journey.log.slice(-10);
         try { localStorage.setItem("gmJourney", JSON.stringify(journey)); } catch (e) { /* this visit only */ }
       }
@@ -4911,7 +4947,8 @@
         const heroes = num("jHeroes", 1, 12);
         if (miles <= 0) { show(); return; }
         journey.day++;
-        const went = Math.min(miles, pace.miles);
+        const lost = lostCheck(document.getElementById("jPace").value);
+        const went = Math.min(miles, Math.floor(pace.miles * lost.share));
         miles -= went;
         const ate = Math.min(food, heroes);
         food -= ate;
@@ -4919,6 +4956,7 @@
         document.getElementById("jFood").value = String(food);
         let line = "Day " + journey.day + ": walked " + went + " miles, ate " + ate + " Ration" + (ate === 1 ? "" : "s") + ".";
         if (ate < heroes) line += " 😟 " + (heroes - ate) + " hero" + (heroes - ate === 1 ? "" : "es") + " went hungry: they risk Exhaustion (see Malnutrition in the rules).";
+        if (lost.text) line += " " + lost.text;
         if (miles === 0) line += " 🏁 Arrived!";
         journey.log.push(line);
         save();

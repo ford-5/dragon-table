@@ -4816,3 +4816,5 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 #factionDrawer #factionName { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
 
 #knowDrawer #knowTopic { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
+
+#journeyDrawer #jLand { max-width: 100%; }

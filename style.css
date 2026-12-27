@@ -4734,3 +4734,7 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .map-dist { position: absolute; z-index: 5; display: block; text-align: center; font-size: 11px; line-height: 16px; height: 16px;
   white-space: nowrap; color: #fff3e0; background: rgba(26, 20, 36, 0.85); border-radius: 8px; pointer-events: auto; }
 .map-dist.close { background: rgba(160, 50, 50, 0.92); }
+
+/* 🔎 GM search: the web search row and "nothing found" */
+.gm-search-web { border-top: 1px dashed var(--edge); text-decoration: none; color: inherit; }
+.gm-search-none { margin: 6px 10px; }

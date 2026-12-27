@@ -297,7 +297,7 @@
         <button class="small-button gm-notes-btn" id="sessionsBtn" title="Your game sessions: get the next one ready">📅 Sessions</button>
         <button class="small-button gm-notes-btn" id="notesBtn" title="Open your notes in the middle">📝 DM Notes</button>
         <div class="gm-search">
-          <input id="gmSearch" type="search" class="wide-input" placeholder="🔎 Search every book: spells, monsters, items, rules, classes…" autocomplete="off" aria-label="Search all the books">
+          <input id="gmSearch" type="search" class="wide-input" placeholder="🔎 Search everything: rules, spells, monsters, items, adventures, your notes…" autocomplete="off" aria-label="Search all the books">
           <div id="gmSearchList" class="gm-search-list hidden" role="listbox"></div>
         </div>
         <label class="gm-difficulty" title="How tough the monsters are: pick it before the game">
@@ -3776,14 +3776,63 @@
       for (const c of CLASSES) list.push({ kind: "📓 Class", name: c.name, sub: "d" + c.hitDie + " · " + (CLASS_GUIDE[c.name] ? CLASS_GUIDE[c.name].about.slice(0, 60) + "…" : ""), hay: (CLASS_GUIDE[c.name] || {}).about || "", data: c, type: "class" });
       for (const sp of SPECIES) list.push({ kind: "📓 Species", name: sp.name, sub: sp.size + " · " + sp.traits.slice(0, 3).join(", "), hay: (SPECIES_GUIDE[sp.name] || {}).about || "", data: sp, type: "species" });
       for (const it of readyMadeItems()) list.push({ kind: "✨ Special item", name: it.name, sub: it.rarity + " · ready-made", hay: describeItemPicks(it.picks), data: it, type: "special" });
+      // 🔎 More of what's in Dragon Table: rules, gear, skills, backgrounds, adventures and pre-made maps
+      for (const r of RULES_BRIEF) list.push({ kind: "📕 Rule", name: r.title, sub: String(r.lines[0] || "").slice(0, 70) + "…", hay: r.lines.join(" "), data: r, type: "rule" });
+      for (const g of ADVENTURING_GEAR) list.push({ kind: "🎒 Gear", name: g.name, sub: formatCoins(g.cp) + (gearWhatItDoes(g.name) ? " · " + gearWhatItDoes(g.name).slice(0, 50) : ""), hay: gearWhatItDoes(g.name), data: g, type: "gear" });
+      for (const sk of SKILLS) list.push({ kind: "🎯 Skill", name: sk.name, sub: abilityName(sk.ability) + " check", hay: "", data: sk, type: "skill" });
+      for (const b of BACKGROUNDS) list.push({ kind: "📓 Background", name: b.name, sub: "Skills: " + b.skills.join(", ") + " · Feat: " + b.feat, hay: b.tool, data: b, type: "background" });
+      if (typeof STORY_ADVENTURES !== "undefined") {
+        for (const key in STORY_ADVENTURES) {
+          const a = STORY_ADVENTURES[key];
+          list.push({ kind: "🗺️ Adventure", name: String(a.title || key), sub: String(a.about || "").slice(0, 80), hay: String(a.about || ""), data: { key: key, a: a }, type: "adventure" });
+        }
+      }
+      if (typeof PREMADE_MAPS !== "undefined") {
+        for (const m of PREMADE_MAPS) list.push({ kind: "🧱 Map", name: m.name, sub: (m.level || "") + " · " + String(m.about || "").slice(0, 60), hay: String(m.about || ""), data: m, type: "premap" });
+      }
       return list;
+    }
+    // The GM's own things, read fresh every search: notes, sessions, NPCs and saved maps
+    function searchMine() {
+      const list = [];
+      const notes = (function () { try { return String(localStorage.getItem("dmNotes") || ""); } catch (e) { return ""; } })();
+      notes.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (line, i) {
+        list.push({ kind: "📝 My notes", name: line.slice(0, 60), sub: "Line " + (i + 1) + " of your DM Notes", hay: line, data: { line: line }, type: "note" });
+      });
+      for (const s of loadSessions()) list.push({ kind: "📅 My session", name: String(s.name || "Session").slice(0, 60), sub: String(s.date || "") + (s.done ? " · played" : ""), hay: String(s.prep || "") + " " + String(s.recap || ""), data: s, type: "session" });
+      try {
+        for (const n of JSON.parse(localStorage.getItem("gmNpcs") || "[]").slice(0, 100)) {
+          if (!n || !n.name) continue;
+          list.push({ kind: "🧑 My NPC", name: String(n.name).slice(0, 40), sub: String(n.role || "").slice(0, 40), hay: [n.voice, n.want, n.secret, n.notes].join(" ").slice(0, 600), data: n, type: "npc" });
+        }
+      } catch (e) { /* none */ }
+      try {
+        for (const m of JSON.parse(localStorage.getItem("savedMaps") || "[]").slice(0, 100)) {
+          if (m && m.name) list.push({ kind: "💾 My map", name: String(m.name).slice(0, 40), sub: "A map you saved", hay: "", data: m, type: "mymap" });
+        }
+      } catch (e) { /* none */ }
+      return list;
+    }
+    // The adventures and pre-made maps live in big files the GM Screen doesn't need until someone searches
+    let searchExtrasLoading = false;
+    function loadSearchExtras() {
+      if (searchExtrasLoading) return;
+      searchExtrasLoading = true;
+      for (const file of ["stories.js", "maps.js"]) {
+        if (file === "stories.js" && typeof STORY_ADVENTURES !== "undefined") continue;
+        if (file === "maps.js" && typeof PREMADE_MAPS !== "undefined") continue;
+        const tag = document.createElement("script");
+        tag.src = file;
+        tag.onload = function () { searchIndex = null; };   // build it again with the new books
+        document.head.append(tag);
+      }
     }
     function searchBooks(text) {
       if (!searchIndex) searchIndex = buildSearchIndex();
       const q = text.trim().toLowerCase();
       if (q.length < 2) return [];
       const scored = [];
-      for (const entry of searchIndex) {
+      for (const entry of searchIndex.concat(searchMine())) {
         const name = entry.name.toLowerCase();
         let score = 0;
         if (name === q) score = 100;
@@ -3842,6 +3891,34 @@
       } else if (entry.type === "special") {
         add("p", describeItemPicks(d.picks));
         if (d.price || d.price === 0) add("p", "Price: " + d.price.toLocaleString() + " gp");
+      } else if (entry.type === "rule") {
+        for (const line of d.lines) add("p", line);
+      } else if (entry.type === "gear") {
+        add("p", "Price: " + formatCoins(d.cp));
+        if (gearWhatItDoes(d.name)) add("p", gearWhatItDoes(d.name));
+      } else if (entry.type === "skill") {
+        add("p", "A " + abilityName(d.ability) + " check. Heroes trained in it add their proficiency bonus.");
+      } else if (entry.type === "background") {
+        add("p", "Ability scores: " + d.abilities.map(abilityName).join(", ") + " · Skills: " + d.skills.join(", ") + " · Feat: " + d.feat + " · Tool: " + d.tool);
+      } else if (entry.type === "adventure") {
+        add("p", String(d.a.about || ""));
+        const go = add("a", "▶ Open this adventure", "small-button");
+        go.href = "adventure.html?story=" + encodeURIComponent(d.key);
+        go.target = "_blank"; go.rel = "noopener";
+      } else if (entry.type === "premap") {
+        add("p", String(d.about || ""));
+        add("p", "Load it on the 🗺️ Battle Map: Pre-made maps & dungeons.", "hint");
+      } else if (entry.type === "note") {
+        add("p", d.line);
+        add("p", "From your 📝 DM Notes.", "hint");
+      } else if (entry.type === "session") {
+        if (d.prep) add("p", String(d.prep).slice(0, 2000));
+        if (d.recap) add("p", String(d.recap).slice(0, 1200));
+        add("p", "Open 📅 Sessions to change it.", "hint");
+      } else if (entry.type === "npc") {
+        for (const [label, key] of [["🗣️ Voice", "voice"], ["🎯 Wants", "want"], ["🤫 Secret", "secret"], ["📝 Notes", "notes"]]) if (d[key]) add("p", label + ": " + String(d[key]).slice(0, 200));
+      } else if (entry.type === "mymap") {
+        add("p", "Load it on the 🗺️ Battle Map: My saved maps.", "hint");
       }
       setStage("search");
     }
@@ -3851,10 +3928,13 @@
       const results = document.getElementById("gmSearchList");
       let shown = [];
       const close = function () { results.classList.add("hidden"); };
+      box.addEventListener("focus", loadSearchExtras);
       box.addEventListener("input", function () {
         shown = searchBooks(box.value);
         results.innerHTML = "";
-        if (!shown.length) { close(); return; }
+        const q = box.value.trim();
+        if (q.length < 2) { close(); return; }
+        if (!shown.length) results.append(Object.assign(document.createElement("p"), { className: "hint gm-search-none", textContent: "Nothing in Dragon Table for \u201c" + q + "\u201d." }));
         for (const entry of shown) {
           const row = document.createElement("button");
           row.type = "button";
@@ -3864,6 +3944,16 @@
           row.addEventListener("click", function () { close(); showSearchEntry(entry); });
           results.append(row);
         }
+        // 🌐 Anything else: a normal web search in a new tab (outside Dragon Table, the GM's own browser)
+        const web = document.createElement("a");
+        web.className = "gm-search-item gm-search-web";
+        web.href = "https://duckduckgo.com/?q=" + encodeURIComponent(q + " 5e");
+        web.target = "_blank";
+        web.rel = "noopener noreferrer";
+        web.append(Object.assign(document.createElement("strong"), { textContent: "🌐 Search the web for \u201c" + q + "\u201d" }));
+        web.append(Object.assign(document.createElement("small"), { textContent: "Opens a new tab outside Dragon Table. Dragon Table only has the free rules (SRD 5.2.1) built in." }));
+        web.addEventListener("click", close);
+        results.append(web);
         results.classList.remove("hidden");
       });
       box.addEventListener("keydown", function (event) {

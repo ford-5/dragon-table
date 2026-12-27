@@ -503,5 +503,11 @@ In a fight on a shown map, every weapon or spell card on the player's screen (th
 ## 📏 GM map: monster distance over each hero (v240, 2026-12-27)
 map.html (the GM's own map, also inside the GM Screen) draws a small tag above every hero token: "👹 10 ft" = how far the nearest monster is (edge to edge, every square 5 feet, diagonals too; `squaresApart`, the same count as combat.js `squaresBetween`). It turns red when a monster is right next to the hero. Hover it for every monster's distance. Defeated monsters don't count. The checkbox "📏 Show over each hero how far the monsters are" (`#distBox`, localStorage `mapShowDist`) turns it off. Players' screens don't get these tags.
 
+## 🔎 GM search: everything in Dragon Table + a web search button (v241, 2026-12-27)
+The user wanted the GM search "connected to every D&D source". Only the free rules (SRD 5.2.1) and our own original content can be built in (other books are copyrighted), so the search covers everything we have and sends the rest to the web:
+- `buildSearchIndex` now also has 📕 rules (RULES_BRIEF), 🎒 gear (ADVENTURING_GEAR, with what it does), 🎯 skills, 📓 backgrounds, 🗺️ story adventures (stories.js, with "▶ Open this adventure" → adventure.html?story=key) and 🧱 pre-made maps (maps.js). stories.js and maps.js load only the first time the search box gets focus (`loadSearchExtras`).
+- `searchMine()` reads the GM's own things fresh every search: 📝 DM Notes lines, 📅 sessions (plan and recap), 🧑 NPCs (gmNpcs) and 💾 saved maps. All shown with textContent.
+- The list always ends with "🌐 Search the web for “…”": a DuckDuckGo search (the words + "5e") in a new tab. "Nothing in Dragon Table for …" shows when nothing matched. policies.html says the words leave the device only on that tap.
+
 ## 💡 Ideas (so none repeat)
 Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232), 🗺️ journey tracker (v233), 🧩 riddle box (v234), 🖼️ session postcard (v235), 🌙 night watch (v236), 📜 town notice board (v237). Next: 🗣️ GM voice presets per character, a 🏪 quick shop with haggling, 🎁 a player wish list for the GM, 🐴 mounts and pets for heroes, 🧪 a potion-brewing mini game, ⏳ a countdown clock for danger.

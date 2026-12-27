@@ -193,6 +193,14 @@
       <p id="riddleNote" class="hint" role="status"></p>
       <button class="small-button" id="riddleHide">✓ Close</button>
     </section>
+    <!-- 🏆 SESSION AWARDS: vote for the other heroes at the end of the game -->
+    <section id="awardCard" class="recap-box award-card hidden" aria-labelledby="awardTitle">
+      <h3 class="section-label" id="awardTitle">🏆 Session awards: time to vote!</h3>
+      <p class="hint">Who did it best tonight? Pick another hero for each award (not yourself). Your votes are secret: only the GM sees the totals.</p>
+      <div id="awardPicks" class="award-picks"></div>
+      <button class="small-button" id="awardSend">🗳️ Send my votes</button>
+      <p id="awardNote" class="hint" role="status"></p>
+    </section>
     <!-- 📜 LAST TIME ON…: the GM's recap of the last session, shown when you join -->
     <section id="recapBox" class="recap-box hidden" aria-labelledby="recapTitle">
       <h3 class="section-label" id="recapTitle">📜 Last time on…</h3>
@@ -602,6 +610,8 @@
         otherHalfView = data.view === "map" ? "map" : "chat";
         applyMainView();
         placeOtherHalf();
+      } else if (data.type === "awardVote" && joined) {
+        showAwardVote(data);
       } else if (data.type === "riddle" && joined) {
         showRiddle(data);
       } else if (data.type === "recap" && joined) {
@@ -2844,6 +2854,40 @@
       el("skipNote").textContent = "✓ Your GM got it. Thank you for saying so!";
       setTimeout(function () { el("skipNote").textContent = "Not having fun with this part? Press it. The GM won't know who, and no one asks why."; }, 10000);
     });
+    // 🏆 SESSION AWARDS: the GM opens a vote; I pick another hero for each award
+    function showAwardVote(data) {
+      const card = el("awardCard");
+      if (data.close === true) { card.classList.add("hidden"); return; }
+      const mine = selectedHero() ? selectedHero().name : "";
+      const heroes = (Array.isArray(data.heroes) ? data.heroes : []).map(function (n) { return cleanText(String(n || ""), 40); })
+        .filter(function (n) { return n && n !== mine; }).slice(0, 12);
+      const cats = (Array.isArray(data.cats) ? data.cats : []).slice(0, 6).filter(function (c) { return Array.isArray(c) && typeof c[0] === "string"; });
+      const box = el("awardPicks");
+      box.textContent = "";
+      if (!heroes.length) { box.append(sheetEl("p", "hint", "There's nobody else to vote for this time.")); el("awardSend").classList.add("hidden"); }
+      else el("awardSend").classList.remove("hidden");
+      for (const c of cats) {
+        const label = sheetEl("label", "award-pick", cleanText(String(c[1] || ""), 40) + " ");
+        const pick = document.createElement("select");
+        pick.dataset.cat = cleanText(c[0], 20);
+        pick.append(Object.assign(document.createElement("option"), { value: "", textContent: "(pick a hero)" }));
+        for (const h of heroes) pick.append(Object.assign(document.createElement("option"), { value: h, textContent: h }));
+        label.append(pick);
+        box.append(label);
+      }
+      el("awardNote").textContent = "";
+      card.classList.remove("hidden");
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (navigator.vibrate) navigator.vibrate(100);
+    }
+    el("awardSend").addEventListener("click", function () {
+      const votes = {};
+      for (const pick of el("awardPicks").querySelectorAll("select")) if (pick.value) votes[pick.dataset.cat] = pick.value;
+      if (!Object.keys(votes).length) { el("awardNote").textContent = "Pick at least one hero first."; return; }
+      send({ type: "awardVote", votes: votes });
+      el("awardNote").textContent = "🗳️ Votes sent! You can change them and send again until the GM closes the vote.";
+    });
+
     // 🎁 Wish list: three short wishes, kept on this device and sent privately to the GM
     {
       const WISH_IDEAS = ["a pet that follows me", "a treasure map", "a big boss fight", "a funny tavern scene", "to win a contest",

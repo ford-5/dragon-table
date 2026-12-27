@@ -580,6 +580,15 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 🏆 SESSION AWARDS: players vote for each other at the end of the game -->
+      <details class="panel drawer" id="awardDrawer">
+        <summary>🏆 Session awards</summary>
+        <p class="hint">End the night on a high note: players vote (in secret) for the bravest move, the funniest moment, the cleverest idea and the best teammate. Nobody can vote for themselves. You see the totals and announce the winners.</p>
+        <button class="small-button" id="awardOpen">🗳️ Start the vote</button>
+        <button class="small-button" id="awardClose">🏆 Close the vote & announce winners</button>
+        <div id="awardBoard" class="award-board" aria-live="polite"></div>
+      </details>
+
       <!-- 🧪 POTION BREWING: mix two ingredients, roll, and see what bubbles up -->
       <details class="panel drawer" id="brewDrawer">
         <summary>🧪 Potion brewing</summary>
@@ -3170,6 +3179,8 @@
         saveWishes(member.name, data.wishes);
       } else if (data.type === "comfort") {
         saveComfort(member.name, data.text);
+      } else if (data.type === "awardVote") {
+        if (window.takeAwardVote) window.takeAwardVote(member, data);
       } else if (data.type === "riddleAnswer") {
         handleRiddleAnswer(member, data);
       } else if (data.type === "bag") {
@@ -4975,6 +4986,72 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 🏆 SESSION AWARDS: one vote round at a time (kept only while the page is open)
+      const AWARD_CATS = [["brave", "🦸 Bravest move"], ["funny", "😂 Funniest moment"], ["clever", "🧠 Cleverest idea"], ["friend", "🤝 Best teammate"]];
+      const awards = { open: false, heroes: [], votes: {} };   // votes: { voter name: { cat: hero } }
+      function awardTotals() {
+        const totals = {};
+        for (const c of AWARD_CATS) totals[c[0]] = {};
+        for (const voter of Object.keys(awards.votes)) {
+          for (const cat of Object.keys(awards.votes[voter])) totals[cat][awards.votes[voter][cat]] = (totals[cat][awards.votes[voter][cat]] || 0) + 1;
+        }
+        return totals;
+      }
+      function awardWinners(totals, cat) {
+        const t = totals[cat];
+        const best = Math.max.apply(null, [0].concat(Object.values(t)));
+        return best ? Object.keys(t).filter(function (h) { return t[h] === best; }) : [];
+      }
+      function renderAwards() {
+        const box = document.getElementById("awardBoard");
+        box.textContent = "";
+        if (!awards.open && !Object.keys(awards.votes).length) { box.append(makeEl("p", "hint", "No vote yet. Start one when the game is nearly over.")); return; }
+        box.append(makeEl("p", "hint", (awards.open ? "🗳️ Voting is open. " : "🔒 Voting is closed. ") + Object.keys(awards.votes).length + " of " + awards.heroes.length + " players have voted."));
+        const totals = awardTotals();
+        for (const c of AWARD_CATS) {
+          const row = makeEl("div", "award-row", "");
+          row.append(makeEl("strong", "", c[1]));
+          const names = Object.keys(totals[c[0]]).sort(function (a, b) { return totals[c[0]][b] - totals[c[0]][a]; });
+          row.append(makeEl("span", "hint", names.length ? names.map(function (n) { return n + " (" + totals[c[0]][n] + ")"; }).join(" · ") : "no votes yet"));
+          box.append(row);
+        }
+      }
+      window.takeAwardVote = function (member, data) {
+        if (!awards.open || !data.votes || typeof data.votes !== "object") return;
+        const clean = {};
+        for (const c of AWARD_CATS) {
+          const pick = cleanText(String(data.votes[c[0]] || ""), 40);
+          if (pick && pick !== member.name && awards.heroes.includes(pick)) clean[c[0]] = pick;   // never for yourself
+        }
+        awards.votes[member.name] = clean;
+        talk("🗳️ " + member.name + " voted for the session awards.");
+        renderAwards();
+      };
+      document.getElementById("awardOpen").addEventListener("click", function () {
+        const heroes = liveMembers().map(function (m) { return m.name; });
+        if (heroes.length < 2) { talk("🏆 The awards need at least 2 players in the game."); return; }
+        awards.open = true;
+        awards.heroes = heroes;
+        awards.votes = {};
+        sendToPlayers({ type: "awardVote", heroes: heroes, cats: AWARD_CATS });
+        talk("🗳️ Session awards: voting is open!");
+        renderAwards();
+      });
+      document.getElementById("awardClose").addEventListener("click", function () {
+        if (!awards.open) { talk("🏆 Start the vote first."); return; }
+        awards.open = false;
+        sendToPlayers({ type: "awardVote", close: true });
+        const totals = awardTotals();
+        const lines = AWARD_CATS.map(function (c) {
+          const w = awardWinners(totals, c[0]);
+          return c[1] + ": " + (w.length ? w.join(" & ") : "nobody this time");
+        });
+        sendToPlayers({ type: "announce", from: gmName(), text: "🏆 Tonight's awards! " + lines.join(" · ") });
+        talk("🏆 Winners: " + lines.join(" · "));
+        renderAwards();
+      });
+      renderAwards();
+
       // 🧪 POTION BREWING (localStorage gmRecipes: the recipe keys found so far). Ingredients are original;
       // the potions and what they do follow the free rules (SRD 5.2.1), in short words.
       const BREW_INGREDIENTS = [

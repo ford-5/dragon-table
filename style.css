@@ -4788,3 +4788,9 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .brew-result { margin: 8px 0; }
 .brew-headline { font-weight: bold; font-size: 1.05em; margin: 4px 0; }
 .brew-book { padding-left: 18px; margin: 4px 0; text-align: left; }
+
+/* 🏆 Session awards */
+.award-picks { display: grid; gap: 6px; margin: 6px 0; }
+.award-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+.award-board { display: grid; gap: 6px; margin-top: 8px; }
+.award-row { display: flex; flex-direction: column; padding: 6px 8px; border: 1px solid var(--edge); border-radius: 8px; }

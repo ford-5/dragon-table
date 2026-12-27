@@ -3369,6 +3369,22 @@
         saveWishes(member.name, data.wishes);
       } else if (data.type === "comfort") {
         saveComfort(member.name, data.text);
+      } else if (data.type === "birdList") {
+        // 🦉 MESSENGER BIRD: send the asking player the other heroes' names
+        conn.send({ type: "birdNames", heroes: liveMembers().map(function (m) { return m.name; }).filter(function (n) { return n !== member.name; }).slice(0, 12) });
+      } else if (data.type === "bird") {
+        // 🦉 MESSENGER BIRD: a note from one hero to another. The GM sees every note (birds gossip!). One bird per 15 seconds.
+        const now = Date.now();
+        window.__birdTimes = window.__birdTimes || {};
+        if (now - (window.__birdTimes[member.name] || 0) < 15000) return;
+        const to = String(data.to || "");
+        const text = cleanText(String(data.text || ""), 200).trim();
+        const target = liveMembers().find(function (m) { return m.name === to && m.name !== member.name; });
+        if (!text || !target) return;
+        window.__birdTimes[member.name] = now;
+        const c = liveConns.get(target.remoteKey);
+        if (c && c.open) c.send({ type: "birdNote", from: member.name, text: text });
+        talk("🦉 " + member.name + " sends a bird to " + target.name + ": \u201c" + text + "\u201d");
       } else if (data.type === "swapGift") {
         if (window.takeSwapGift) window.takeSwapGift(member, data);
       } else if (data.type === "pollVote") {

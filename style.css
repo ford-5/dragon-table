@@ -4879,3 +4879,7 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 
 /* 🎁 Secret gift swap */
 #swapCard #swapText { width: 100%; box-sizing: border-box; }
+
+/* 🦉 Messenger bird */
+#birdBox #birdText { width: 100%; box-sizing: border-box; }
+#birdBox #birdTo { max-width: 60%; }

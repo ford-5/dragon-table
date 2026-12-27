@@ -193,6 +193,14 @@
       <p id="riddleNote" class="hint" role="status"></p>
       <button class="small-button" id="riddleHide">✓ Close</button>
     </section>
+    <!-- 🦉 A NOTE ARRIVES -->
+    <section id="birdCard" class="recap-box hidden" aria-labelledby="birdTitle">
+      <h3 class="section-label" id="birdTitle">🦉 A bird lands on your shoulder!</h3>
+      <p id="birdFrom" class="hint"></p>
+      <p id="birdWords" class="dream-words"></p>
+      <button class="small-button" id="birdReply">↩️ Write back</button>
+      <button class="small-button" id="birdDone">✓ Got it</button>
+    </section>
     <!-- 🗳️ PARTY VOTE -->
     <section id="pollCard" class="recap-box hidden" aria-labelledby="pollTitle">
       <h3 class="section-label" id="pollTitle">🗳️ Party vote</h3>
@@ -378,6 +386,17 @@
       <p class="hint" id="disguiseAbout">Pick who you pretend to be. Your hero rolls Deception, and your GM hears how good the disguise is.</p>
       <div class="pet-tricks" id="disguiseList"></div>
       <p class="hint" id="disguiseNote" role="status"></p>
+    </details>
+    <details class="comfort-box bird-box" id="birdBox">
+      <summary>🦉 Send a messenger bird</summary>
+      <p class="hint">Send a little note to another hero. Only they get it… but the GM sees every note (birds love to gossip).</p>
+      <div class="roll-row">
+        <select id="birdTo" aria-label="Which hero gets the note"><option value="">(tap 🔄 to see who's here)</option></select>
+        <button class="small-button" id="birdWho" type="button">🔄 Who's here?</button>
+      </div>
+      <textarea id="birdText" rows="2" maxlength="200" class="wide-input" placeholder="Meet me behind the tavern at midnight…"></textarea>
+      <button class="small-button" id="birdSend">🦉 Send the bird</button>
+      <p id="birdNote" class="hint" role="status"></p>
     </details>
     <details class="comfort-box coin-box" id="coinBox">
       <summary>🪙 Fate coin</summary>
@@ -696,6 +715,16 @@
         otherHalfView = data.view === "map" ? "map" : "chat";
         applyMainView();
         placeOtherHalf();
+      } else if (data.type === "birdNames" && joined) {
+        fillBirdNames(data.heroes);
+      } else if (data.type === "birdNote" && joined) {
+        const from = cleanText(String(data.from || "Someone"), 40);
+        el("birdFrom").textContent = "A note from " + from + ":";
+        el("birdWords").textContent = cleanText(String(data.text || ""), 200);
+        el("birdReply").dataset.from = from;
+        el("birdCard").classList.remove("hidden");
+        el("birdCard").scrollIntoView({ behavior: "smooth", block: "center" });
+        addToFeed("🦉 A bird brings you a note from " + from + ".");
       } else if (data.type === "poll" && joined) {
         showPoll(data);
       } else if (data.type === "dream" && joined) {
@@ -3067,6 +3096,47 @@
         list.append(b);
       }
     }
+
+    // 🦉 MESSENGER BIRD: ask the GM who's here, pick a hero, send a short note (the GM passes it on)
+    function fillBirdNames(list, pick) {
+      const sel = el("birdTo");
+      const names = (Array.isArray(list) ? list : []).map(function (n) { return cleanText(String(n || ""), 40); }).filter(Boolean).slice(0, 12);
+      const was = pick || sel.value;
+      sel.textContent = "";
+      if (!names.length) sel.append(Object.assign(document.createElement("option"), { value: "", textContent: "(nobody else is here yet)" }));
+      for (const n of names) sel.append(Object.assign(document.createElement("option"), { value: n, textContent: "🦉 " + n }));
+      if (names.indexOf(was) >= 0) sel.value = was;
+    }
+    el("birdWho").addEventListener("click", function () {
+      if (!joined) { el("birdNote").textContent = "Join a live game first."; return; }
+      send({ type: "birdList" });
+      el("birdNote").textContent = "Looking around for the other heroes…";
+      setTimeout(function () { if (el("birdNote").textContent.indexOf("Looking") === 0) el("birdNote").textContent = ""; }, 3000);
+    });
+    let birdLast = 0;
+    el("birdSend").addEventListener("click", function () {
+      const to = el("birdTo").value;
+      const text = el("birdText").value.replace(/\s+/g, " ").trim().slice(0, 200);
+      if (!joined) { el("birdNote").textContent = "Join a live game first."; return; }
+      if (!to) { el("birdNote").textContent = "Tap 🔄 Who's here? and pick a hero first."; return; }
+      if (!text) { el("birdNote").textContent = "Write your note first."; return; }
+      if (Date.now() - birdLast < 15000) { el("birdNote").textContent = "🪶 Your bird is still flying! Wait a few seconds."; return; }
+      birdLast = Date.now();
+      send({ type: "bird", to: to, text: text });
+      el("birdText").value = "";
+      el("birdNote").textContent = "🦉 Your bird flies off to " + to + "!";
+    });
+    el("birdReply").addEventListener("click", function () {
+      const from = el("birdReply").dataset.from || "";
+      if (from && ![...el("birdTo").options].some(function (o) { return o.value === from; })) {
+        el("birdTo").append(Object.assign(document.createElement("option"), { value: from, textContent: "🦉 " + from }));
+      }
+      el("birdTo").value = from;
+      el("birdBox").open = true;
+      el("birdCard").classList.add("hidden");
+      el("birdText").focus();
+    });
+    el("birdDone").addEventListener("click", function () { el("birdCard").classList.add("hidden"); });
 
     // 🗳️ PARTY VOTE: tap a choice (you can change your mind until the GM closes it)
     function showPoll(data) {

@@ -438,6 +438,7 @@
     <div class="panel">
       <h2>Inventory & Notes</h2>
       <textarea id="sheetInventory" class="notes-box" placeholder="Longsword, 50 ft of rope, 12 gold pieces..."></textarea>
+      <div id="packCheck" class="pack-check" aria-live="polite"></div>
     </div>
 
     <button class="small-button" onclick="deleteCharacter()">🗑️ Delete this character</button>
@@ -1422,6 +1423,7 @@
       showBackstory(c);
       showOutfit(c);
       showPet(c);
+      showPack(c);
       const helpers = (Array.isArray(c.hirelings) ? c.hirelings : []).filter(function (h) { return h && Number(h.until) > Date.now(); });
       document.getElementById("hirePriceLine").textContent = "🤝 To hire " + c.name + ": " + hirePricePerDay(c) + " gp a day (" + HIRE_GP_PER_LEVEL +
         " gp a day for each level" + (getSpecialItems(c).length ? ", +5 gp for bringing a magic item" : "") + "). A GM can offer them to a party on the GM Screen." +
@@ -2088,6 +2090,36 @@
         box.append(p);
       }
     }
+    // 🧳 WHAT'S IN YOUR PACK? (weights from rules.js: weapons, armor and the inventory lines)
+    function showPack(c) {
+      const box = document.getElementById("packCheck");
+      if (!box || !c) return;
+      const p = packWeight(c);
+      box.textContent = "";
+      const pct = p.capacity ? Math.min(p.total / p.capacity, 1.5) : 0;
+      const head = document.createElement("strong");
+      head.textContent = "🧳 What's in your pack? About " + p.total + " lb of " + p.capacity + " lb you can carry (Strength × 15).";
+      const bar = document.createElement("div");
+      bar.className = "pack-bar";
+      const fill = document.createElement("div");
+      fill.className = "pack-fill" + (pct > 1 ? " over" : pct > 0.75 ? " heavy" : "");
+      fill.style.width = Math.min(pct, 1) * 100 + "%";
+      bar.append(fill);
+      const say = document.createElement("p");
+      say.className = "hint";
+      say.textContent = p.total > p.push ? "😵 Way too heavy! You can't even drag all this. Leave something behind."
+        : p.total > p.capacity ? "🐢 Too heavy to carry! You can only drag or push it (up to " + p.push + " lb), and while you do, your Speed is 5 feet."
+        : pct > 0.75 ? "😅 Heavy, but you can manage. Maybe give the tent to someone else?"
+        : "🙂 Light enough. Off you go!";
+      box.append(head, bar, say);
+      if (p.guessed) {
+        const g = document.createElement("p");
+        g.className = "hint";
+        g.textContent = "(" + p.guessed + " thing" + (p.guessed === 1 ? "" : "s") + " not on the weight list, counted as 1 lb each. Coins aren't counted.)";
+        box.append(g);
+      }
+    }
+
     function showPet(c) {
       const kind = document.getElementById("petKind");
       if (!kind.options.length) {
@@ -2209,6 +2241,7 @@
       });
       document.getElementById("sheetInventory").addEventListener("input", function (event) {
         currentCharacter.inventory = event.target.value;
+        showPack(currentCharacter);
         persist();
       });
       document.getElementById("sheetInit").addEventListener("click", function () {

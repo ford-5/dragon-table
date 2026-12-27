@@ -4837,3 +4837,10 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 /* 📜 Players fix the recap */
 .recap-add { margin-top: 10px; border-top: 1px dashed var(--edge); padding-top: 6px; }
 #memoryList button { margin-left: 4px; }
+
+/* 🧳 What's in your pack? */
+.pack-check { margin-top: 8px; text-align: left; }
+.pack-bar { height: 12px; border-radius: 6px; background: #3a2f4d; overflow: hidden; margin: 6px 0; }
+.pack-fill { height: 100%; background: #6fbf73; }
+.pack-fill.heavy { background: #e8c25a; }
+.pack-fill.over { background: #c0504d; }

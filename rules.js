@@ -2783,6 +2783,52 @@ function gearWhatItDoes(line) {
   return "";
 }
 
+// 🧳 WHAT'S IN YOUR PACK? Weights in pounds for common things (from the SRD 5.2.1 equipment lists).
+// Matched by words in each inventory line; anything not on the list counts as 1 lb (shown as "guessed").
+// Carrying capacity (SRD 5.2.1): Strength score × 15 lb for a Small or Medium hero.
+const ITEM_WEIGHT_LB = {
+  // armor and shields
+  "padded armor": 8, "leather armor": 10, "studded leather": 13, "hide armor": 12, "chain shirt": 20, "scale mail": 45,
+  "breastplate": 20, "half plate": 40, "ring mail": 40, "chain mail": 55, "splint armor": 60, "plate armor": 65, "shield": 6,
+  // weapons
+  "club": 2, "dagger": 1, "greatclub": 10, "handaxe": 2, "javelin": 2, "light hammer": 2, "mace": 4, "quarterstaff": 4,
+  "sickle": 2, "spear": 3, "dart": 0.25, "light crossbow": 5, "shortbow": 2, "sling": 0, "battleaxe": 4, "flail": 2,
+  "glaive": 6, "greataxe": 7, "greatsword": 6, "halberd": 6, "lance": 6, "longsword": 3, "maul": 10, "morningstar": 4,
+  "pike": 18, "rapier": 2, "scimitar": 3, "shortsword": 2, "trident": 4, "warhammer": 5, "war pick": 2, "whip": 3,
+  "blowgun": 1, "hand crossbow": 3, "heavy crossbow": 18, "longbow": 2, "musket": 10, "pistol": 3,
+  // gear
+  "arrows": 1, "crossbow bolts": 1.5, "backpack": 5, "ball bearings": 2, "bedroll": 7, "bell": 0, "caltrops": 2, "candle": 0,
+  "chain (10": 10, "chalk": 0, "climber's kit": 12, "component pouch": 2, "crowbar": 5, "grappling hook": 4, "healer's kit": 3,
+  "holy symbol": 1, "holy water": 1, "hooded lantern": 2, "lantern": 2, "hunting trap": 25, "lamp": 1, "manacles": 6, "mirror": 0.5,
+  "bagpipes": 6, "drum": 3, "dulcimer": 10, "flute": 1, "horn": 2, "lute": 2, "lyre": 2, "pan flute": 2, "shawm": 1, "viol": 1,
+  "oil": 1, "poisoner's kit": 2, "potion": 0.5, "ration": 2, "rope": 5, "shovel": 5, "spellbook": 3, "tent": 20,
+  "thieves' tools": 1, "tinderbox": 1, "torch": 1, "waterskin": 5, "pouch": 1, "orb": 3, "crystal": 1, "wand": 1, "rod": 2,
+  "staff": 4, "mistletoe": 0, "clothes": 4, "blanket": 3, "book": 5, "lock": 1, "quiver": 1, "ladder": 25, "pole": 7,
+  "iron pot": 10, "pot": 10, "flask": 1, "vial": 0, "map": 0, "ink": 0, "paper": 0, "parchment": 0, "sack": 0.5, "net": 3
+};
+function itemWeight(line) {
+  const text = String(line || "").toLowerCase().replace(/^[\s•✨\-*]+/, "");
+  let qty = 1;
+  const lead = text.match(/^(\d{1,3})\s*[x×]?\s+/);
+  const tail = text.match(/\s[x×]\s*(\d{1,3})\s*$/);
+  if (lead) qty = Number(lead[1]); else if (tail) qty = Number(tail[1]);
+  let best = "";
+  for (const key in ITEM_WEIGHT_LB) if (text.indexOf(key) >= 0 && key.length > best.length) best = key;
+  if (!best) return { lb: qty, known: false };
+  return { lb: ITEM_WEIGHT_LB[best] * qty, known: true };
+}
+function packWeight(character) {
+  const lines = [];
+  if (character && typeof character.armor === "string" && character.armor) lines.push(character.armor);
+  if (character && character.shield === true) lines.push("Shield");
+  for (const w of (character && Array.isArray(character.weapons) ? character.weapons : [])) lines.push(String(w));
+  for (const line of String(character && character.inventory || "").split("\n")) if (line.trim()) lines.push(line.trim());
+  let total = 0, guessed = 0;
+  for (const line of lines) { const w = itemWeight(line); total += w.lb; if (!w.known) guessed++; }
+  const str = getAbilityScore(character, "str");
+  return { total: Math.round(total * 10) / 10, guessed: guessed, items: lines.length, capacity: str * 15, push: str * 30 };
+}
+
 // Adventuring gear: bought items go into the hero's inventory notes
 const ADVENTURING_GEAR = [
   { name: "Arcane Focus: Crystal", cp: 1000 }, { name: "Arcane Focus: Orb", cp: 2000 }, { name: "Arcane Focus: Rod", cp: 1000 },

@@ -589,6 +589,30 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 🏰 PARTY HIDEOUT: a home base the heroes fix up with their gold -->
+      <details class="panel drawer" id="baseDrawer">
+        <summary>🏰 Party hideout</summary>
+        <p class="hint">Give the heroes a home! Pick what kind of place it is and name it. When they put gold in the hideout's chest, they can buy upgrades that help the story. Upgrades are ideas for you: you decide exactly how they work in your game.</p>
+        <div class="settings add-form">
+          <input id="baseName" type="text" maxlength="40" placeholder="Its name (e.g. The Lucky Lantern)">
+          <select id="baseKind" aria-label="What kind of place">
+            <option value="barn">🛖 An old barn</option>
+            <option value="tower">🏚️ A ruined tower</option>
+            <option value="ship">⛵ A leaky old ship</option>
+            <option value="tree">🌳 A giant treehouse</option>
+            <option value="cave">🪨 A cozy cave</option>
+          </select>
+        </div>
+        <div class="roll-row">
+          <label class="hint">Gold <input id="baseGold" type="number" min="1" max="10000" value="50" class="mini-number"></label>
+          <button class="small-button" id="baseAdd">💰 Put in the chest</button>
+          <button class="small-button" id="baseTake">👛 Take out</button>
+        </div>
+        <div id="baseStatus" class="weather-result" aria-live="polite"></div>
+        <div id="baseUpgrades" class="faction-list"></div>
+        <button class="small-button" id="baseTell">📤 Show the players our hideout</button>
+      </details>
+
       <!-- 📜 PLAYERS' MEMORIES: what the players say the "Last time on…" forgot -->
       <details class="panel drawer" id="memoryDrawer">
         <summary>📜 Players fix the recap</summary>
@@ -5124,6 +5148,86 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 🏰 PARTY HIDEOUT (localStorage gmBase: { name, kind, gold, built: [keys] }). Upgrade ideas are our own words.
+      const BASE_KINDS = { barn: "🛖 old barn", tower: "🏚️ ruined tower", ship: "⛵ leaky old ship", tree: "🌳 giant treehouse", cave: "🪨 cozy cave" };
+      const BASE_UPGRADES = [
+        { key: "beds", icon: "🛏️", name: "Comfy beds", gp: 50, does: "A safe, warm place for a Long Rest, without paying for an inn." },
+        { key: "kitchen", icon: "🍲", name: "Kitchen", gp: 100, does: "Everyone leaves with a day of Rations, free." },
+        { key: "stable", icon: "🐴", name: "Stable", gp: 100, does: "Horses and pets have a home. Nobody has to sleep next to the pony." },
+        { key: "caretaker", icon: "🧹", name: "A friendly caretaker", gp: 150, does: "Keeps the place tidy and has local news or a rumor each visit." },
+        { key: "workshop", icon: "🔨", name: "Workshop", gp: 150, does: "Fix broken gear here, and a place to build things for the story." },
+        { key: "library", icon: "📚", name: "Library", gp: 200, does: "Look things up here: the GM may give Advantage on one Intelligence check about it." },
+        { key: "lookout", icon: "🗼", name: "Lookout", gp: 200, does: "You see trouble coming from far away, so nobody sneaks up on the hideout." },
+        { key: "brewery", icon: "🧪", name: "Potion corner", gp: 250, does: "A friendly brewer drops by: Potions of Healing cost half price here." },
+        { key: "walls", icon: "🛡️", name: "Walls and a strong gate", gp: 300, does: "Rest without fear: enemies must break in first, and that's loud." },
+        { key: "tunnel", icon: "🚪", name: "Secret tunnel", gp: 400, does: "A hidden way out (or in) that only the heroes know about." }
+      ];
+      function loadBase() {
+        try {
+          const b = JSON.parse(localStorage.getItem("gmBase") || "null");
+          if (b && typeof b === "object") return { name: String(b.name || "").slice(0, 40), kind: BASE_KINDS[b.kind] ? b.kind : "barn",
+            gold: Math.min(Math.max(Math.round(Number(b.gold)) || 0, 0), 1000000),
+            built: Array.isArray(b.built) ? b.built.filter(function (k) { return BASE_UPGRADES.some(function (u) { return u.key === k; }); }) : [] };
+        } catch (e) { /* new */ }
+        return { name: "", kind: "barn", gold: 0, built: [] };
+      }
+      function saveBase(b) { try { localStorage.setItem("gmBase", JSON.stringify(b)); } catch (e) { /* this visit only */ } }
+      function baseTitle(b) { return (b.name || "The hideout") + " (a " + BASE_KINDS[b.kind] + ")"; }
+      function renderBase() {
+        const b = loadBase();
+        document.getElementById("baseName").value = b.name;
+        document.getElementById("baseKind").value = b.kind;
+        const status = document.getElementById("baseStatus");
+        status.textContent = "";
+        status.append(makeEl("strong", "", "🏰 " + baseTitle(b)), makeEl("p", "", "💰 In the chest: " + b.gold + " gp · ✅ " + b.built.length + " of " + BASE_UPGRADES.length + " upgrades"));
+        const box = document.getElementById("baseUpgrades");
+        box.textContent = "";
+        for (const u of BASE_UPGRADES) {
+          const card = makeEl("div", "faction-card" + (b.built.indexOf(u.key) >= 0 ? " built" : ""), "");
+          const top = makeEl("div", "faction-top", "");
+          top.append(makeEl("strong", "", u.icon + " " + u.name), makeEl("span", "faction-score", b.built.indexOf(u.key) >= 0 ? "✅ Built" : u.gp + " gp"));
+          card.append(top, makeEl("span", "hint", u.does));
+          if (b.built.indexOf(u.key) < 0) {
+            const buy = makeEl("button", "small-button", "🔨 Build it");
+            buy.disabled = b.gold < u.gp;
+            if (b.gold < u.gp) buy.title = "Not enough gold in the chest yet";
+            buy.addEventListener("click", function () {
+              const now = loadBase();
+              if (now.gold < u.gp || now.built.indexOf(u.key) >= 0) return;
+              now.gold -= u.gp;
+              now.built.push(u.key);
+              saveBase(now);
+              talk("🏰 " + baseTitle(now) + " gets a new " + u.name.toLowerCase() + "! " + u.does);
+              if (liveMembers().length) sendToPlayers({ type: "announce", from: gmName(), text: "🔨 New at " + (now.name || "the hideout") + ": " + u.icon + " " + u.name + "! " + u.does });
+              renderBase();
+            });
+            card.append(buy);
+          }
+          box.append(card);
+        }
+      }
+      function baseMoney(sign) {
+        const b = loadBase();
+        const n = Math.min(Math.max(Math.round(Number(document.getElementById("baseGold").value)) || 0, 0), 10000);
+        if (!n) return;
+        if (sign < 0 && n > b.gold) { talk("🏰 There's only " + b.gold + " gp in the chest."); return; }
+        b.gold += sign * n;
+        saveBase(b);
+        talk(sign > 0 ? "💰 The heroes put " + n + " gp in the hideout's chest. (Take it off their sheets.)" : "👛 The heroes take " + n + " gp out of the chest.");
+        renderBase();
+      }
+      document.getElementById("baseAdd").addEventListener("click", function () { baseMoney(1); });
+      document.getElementById("baseTake").addEventListener("click", function () { baseMoney(-1); });
+      document.getElementById("baseName").addEventListener("change", function () { const b = loadBase(); b.name = this.value.replace(/\s+/g, " ").trim().slice(0, 40); saveBase(b); renderBase(); });
+      document.getElementById("baseKind").addEventListener("change", function () { const b = loadBase(); b.kind = BASE_KINDS[this.value] ? this.value : "barn"; saveBase(b); renderBase(); });
+      document.getElementById("baseTell").addEventListener("click", function () {
+        const b = loadBase();
+        if (!liveMembers().length) { talk("🏰 No players are in the game yet."); return; }
+        const built = BASE_UPGRADES.filter(function (u) { return b.built.indexOf(u.key) >= 0; }).map(function (u) { return u.icon + " " + u.name; });
+        sendToPlayers({ type: "announce", from: gmName(), text: "🏰 Our hideout: " + baseTitle(b) + ". 💰 " + b.gold + " gp in the chest." + (built.length ? " It has: " + built.join(", ") + "." : " Nothing built yet!") });
+      });
+      renderBase();
+
       // 📜 PLAYERS FIX THE RECAP: { type: "recapAdd", text } from a player (3 each, kept while the page is open).
       const memories = [];
       function renderMemories() {

@@ -4725,3 +4725,7 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .inventory-list { list-style: none; padding: 0; margin: 4px 0; }
 .inventory-list li { margin: 4px 0; }
 .inventory-what { display: block; }
+
+/* ⛔ Out of range: the weapon or spell goes gray until you move closer */
+.sheet-card.out-of-range { filter: grayscale(1); opacity: 0.55; border-style: dashed; }
+.sheet-card.out-of-range .card-why { color: #f3e6c8; }

@@ -497,5 +497,8 @@ The user asked for: one half = my weapons, inventory and spells (with what they 
 - GM Screen → Game & players → "👥 Players' screens": `#halfViewPick` (localStorage `gmHalfView`, default "map") sends `{ type: "halfView", view }`, also to each player who joins. "map" = as before: a shown map turns on the fight screen (weapons down the sides, the map in the middle, the chat underneath). "chat" = no fight screen even with a map shown: weapons and chat stay side by side (`applyMainView` checks `otherHalfView`).
 Tested live with a GM tab and a player tab at 1280px and 375px.
 
+## ⛔ Out-of-range weapons go gray (v239, 2026-12-27)
+In a fight on a shown map, every weapon or spell card on the player's screen (the weapons half and the fight screen) that can't reach any enemy goes gray and dashed (`.out-of-range`), says why ("🚶 Too far: the nearest enemy is 70 ft away, and Greataxe reaches 5 ft." or "something is in the way"), and its button is disabled until the hero moves closer. `grayIfOutOfRange(card, action)` in `actionCard` uses the same `quickPlan` range check as the one-tap buttons, on every turn (not just yours). `refreshRangeGray()` redraws the weapons half whenever the map changes and the in-range list is different. Tested live: goblin 70 ft away = gray; moved next to the hero = not gray.
+
 ## 💡 Ideas (so none repeat)
 Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232), 🗺️ journey tracker (v233), 🧩 riddle box (v234), 🖼️ session postcard (v235), 🌙 night watch (v236), 📜 town notice board (v237). Next: 🗣️ GM voice presets per character, a 🏪 quick shop with haggling, 🎁 a player wish list for the GM, 🐴 mounts and pets for heroes, 🧪 a potion-brewing mini game, ⏳ a countdown clock for danger.

@@ -1016,7 +1016,22 @@
       } else if (text) {
         card.append(sheetEl("span", "hint", text));
       }
+      grayIfOutOfRange(card, action);
       return card;
+    }
+
+    // ⛔ OUT OF RANGE = GRAY: in a fight on a shown map, a weapon or spell that can't reach any enemy
+    // (too far, or something in the way) goes gray, says why, and its button waits: move closer first.
+    // The same range check as the one-tap buttons (quickPlan). Works in the weapons half and the fight screen.
+    function grayIfOutOfRange(card, action) {
+      if (!combat || !combat.order.length || !sharedMap || !myToken()) return;
+      let plan = null;
+      try { plan = quickPlan(action); } catch (error) { plan = null; }
+      if (!plan || !plan.tooFar) return;
+      card.classList.add("too-far", "out-of-range");
+      card.append(sheetEl("span", "hint card-why", "🚶 " + plan.reason));
+      const b = card.querySelector(".sheet-use");
+      if (b) { b.disabled = true; b.title = "Out of range: move closer first"; }
     }
 
     // A check from the sheet (abilities and skills): rolled here and shown to the GM.
@@ -1366,7 +1381,7 @@
       const myTurnNow = combat && combat.order.length && combat.yourTurn;
       const usableNow = myTurnNow ? myActions() : [];
       const mark = function (card, action) {
-        if (!myTurnNow) return card;
+        if (!myTurnNow || card.classList.contains("out-of-range")) return card;   // already gray, with the reason
         const live = usableNow.find(function (a) { return a.key === action.key; });
         const plan = live ? quickPlan(live) : null;
         if (live && plan && !plan.ok) {
@@ -2160,9 +2175,27 @@
       return true;
     }
 
+    // Which of my weapons and spells are out of range right now: when it changes (someone moved),
+    // the weapons half is drawn again so the gray ones update.
+    let lastRangeSig = "";
+    function refreshRangeGray() {
+      if (!combat || !combat.order.length || !sharedMap || !myToken()) { if (lastRangeSig) { lastRangeSig = ""; renderMySheet(); } return; }
+      const profile = myProfile();
+      if (!profile) return;
+      let sig = "";
+      for (const a of heroActions(profile, combat.state || undefined)) {
+        let plan = null;
+        try { plan = quickPlan(a); } catch (error) { plan = null; }
+        sig += plan && plan.tooFar ? "1" : "0";
+      }
+      sig += "|" + combat.yourTurn;
+      if (sig !== lastRangeSig) { lastRangeSig = sig; renderMySheet(); }
+    }
+
     function renderPlayerMap() {
       applyMainView();
       if (!sharedMap) return;
+      setTimeout(refreshRangeGray, 0);
       const map = sharedMap.map;
       const cell = Number(el("mapZoom").value) || 34;
       const board = el("playerBoard");

@@ -216,6 +216,14 @@
       <p id="tileNote" class="hint" role="status"></p>
     </section>
     <!-- 🎪 CARNIVAL GAMES NIGHT -->
+    <section id="swapCard" class="recap-box hidden" aria-labelledby="swapTitle">
+      <h3 class="section-label" id="swapTitle">🎁 Secret gift swap</h3>
+      <p id="swapAbout" class="hint"></p>
+      <input id="swapText" type="text" maxlength="120" class="wide-input" placeholder="A carved wooden owl, a warm scarf, a shiny rock…">
+      <button class="small-button" id="swapSend">🎁 Give the gift</button>
+      <p id="swapNote" class="hint" role="status"></p>
+      <p id="swapGot" class="dream-words"></p>
+    </section>
     <section id="cookCard" class="recap-box hidden" aria-labelledby="cookTitle">
       <h3 class="section-label" id="cookTitle">🥘 Campfire cooking</h3>
       <p class="hint" id="cookAbout">Pick 3 things to throw in the pot, then cook! You roll Survival.</p>
@@ -698,6 +706,23 @@
         if (navigator.vibrate) navigator.vibrate([40, 80, 40]);
       } else if (data.type === "tilePuzzle" && joined) {
         showTilePuzzle(data);
+      } else if (data.type === "swap" && joined) {
+        if (!data.on) {
+          el("swapSend").disabled = true;
+          el("swapNote").textContent = "🎉 The swap is over! Listen for who your secret friend was.";
+        } else {
+          el("swapAbout").textContent = "🤫 You are the secret gift-giver for " + cleanText(String(data.to || "a friend"), 40) + "! Make, find or buy them a little gift, and write what it is. They won't know it's from you.";
+          el("swapText").value = "";
+          el("swapSend").disabled = false;
+          el("swapNote").textContent = "";
+          el("swapGot").textContent = "";
+          el("swapCard").classList.remove("hidden");
+          el("swapCard").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      } else if (data.type === "swapGet" && joined) {
+        el("swapGot").textContent = "🎁 A secret friend left you a gift: " + cleanText(String(data.text || ""), 120);
+        el("swapCard").classList.remove("hidden");
+        el("swapGot").scrollIntoView({ behavior: "smooth", block: "center" });
       } else if (data.type === "campfire" && joined) {
         showCampfire(data);
       } else if (data.type === "fair" && joined) {
@@ -3214,6 +3239,15 @@
         box.append(button);
       }
     }
+
+    // 🎁 SECRET GIFT SWAP: one gift per swap
+    el("swapSend").addEventListener("click", function () {
+      const text = el("swapText").value.replace(/\s+/g, " ").trim().slice(0, 120);
+      if (!text) { el("swapNote").textContent = "Write what your gift is first."; return; }
+      send({ type: "swapGift", text: text });
+      el("swapSend").disabled = true;
+      el("swapNote").textContent = "🎀 Wrapped and delivered in secret!";
+    });
 
     // 🥘 CAMPFIRE COOKING: pick 3 ingredients, roll Survival, get a named dish. One dish per campfire.
     const COOK_FOOD = [

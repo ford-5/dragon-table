@@ -676,6 +676,16 @@
         <p id="fairStatus" class="hint" role="status"></p>
       </details>
 
+      <!-- 🎁 SECRET GIFT SWAP: each hero secretly gives a small gift to another hero -->
+      <details class="panel drawer" id="swapDrawer">
+        <summary>🎁 Secret gift swap</summary>
+        <p class="hint">A cozy moment for the party! Each player is secretly given another hero to make, find or buy a little gift for. They write what it is, and the gift arrives "from a secret friend". You see who gave what. At the end, reveal everyone's secret friend. (Needs 2 or more players.)</p>
+        <button class="small-button" id="swapOpen">🎁 Start the gift swap</button>
+        <button class="small-button" id="swapReveal">🎉 Reveal the secret friends</button>
+        <ul id="swapList" class="hint"></ul>
+        <p id="swapStatus" class="hint" role="status"></p>
+      </details>
+
       <!-- 🥘 CAMPFIRE COOKING: each player tosses 3 ingredients in the pot and rolls Survival -->
       <details class="panel drawer" id="cookDrawer">
         <summary>🥘 Campfire cooking</summary>
@@ -3359,6 +3369,8 @@
         saveWishes(member.name, data.wishes);
       } else if (data.type === "comfort") {
         saveComfort(member.name, data.text);
+      } else if (data.type === "swapGift") {
+        if (window.takeSwapGift) window.takeSwapGift(member, data);
       } else if (data.type === "pollVote") {
         if (window.takePollVote) window.takePollVote(member, data);
       } else if (data.type === "coinFlip") {
@@ -5475,6 +5487,64 @@
         sendToPlayers({ type: "fair", on: false });
         document.getElementById("fairStatus").textContent = "🌙 The fair packs up its tents for the night.";
         talk("🌙 The carnival closes for the night.");
+      });
+
+      // 🎁 SECRET GIFT SWAP: { type: "swap", on, to } to each player (a shuffled circle, nobody gets themselves);
+      // { type: "swapGift", text } back; the GM passes it on as { type: "swapGet", text } to the one it's for.
+      const swap = { on: false, to: {}, gifts: {} };
+      function swapCircle(names) {
+        const order = names.slice();
+        for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
+        const to = {};
+        order.forEach(function (n, i) { to[n] = order[(i + 1) % order.length]; });
+        return to;
+      }
+      window.swapCircle = swapCircle;
+      function swapConn(name) {
+        const m = liveMembers().find(function (x) { return x.name === name; });
+        return m ? liveConns.get(m.remoteKey) : null;
+      }
+      function swapDraw() {
+        const list = document.getElementById("swapList");
+        list.textContent = "";
+        Object.keys(swap.to).forEach(function (giver) {
+          const gift = swap.gifts[giver];
+          list.append(makeEl("li", "", giver + " → " + swap.to[giver] + ": " + (gift ? "🎁 " + gift : "⏳ still wrapping…")));
+        });
+      }
+      document.getElementById("swapOpen").addEventListener("click", function () {
+        const status = document.getElementById("swapStatus");
+        const names = liveMembers().map(function (m) { return m.name; }).filter(function (n, i, a) { return a.indexOf(n) === i; });
+        if (names.length < 2) { status.textContent = "A gift swap needs 2 or more players in the live game."; return; }
+        Object.assign(swap, { on: true, to: swapCircle(names), gifts: {} });
+        Object.keys(swap.to).forEach(function (giver) { const c = swapConn(giver); if (c && c.open) c.send({ type: "swap", on: true, to: swap.to[giver] }); });
+        status.textContent = "🎁 Every player got a secret hero to give a gift to. Only you see this list.";
+        talk("🎁 The secret gift swap begins!");
+        swapDraw();
+      });
+      window.takeSwapGift = function (member, data) {
+        if (!swap.on || !swap.to[member.name] || swap.gifts[member.name]) return;
+        const text = cleanText(String(data.text || ""), 120).trim();
+        if (!text) return;
+        swap.gifts[member.name] = text;
+        const c = swapConn(swap.to[member.name]);
+        if (c && c.open) c.send({ type: "swapGet", text: text });
+        swapDraw();
+        const done = Object.keys(swap.gifts).length, all = Object.keys(swap.to).length;
+        document.getElementById("swapStatus").textContent = "🎁 " + done + " of " + all + " gifts given.";
+      };
+      document.getElementById("swapReveal").addEventListener("click", function () {
+        const status = document.getElementById("swapStatus");
+        if (!swap.on) { status.textContent = "Start a gift swap first."; return; }
+        swap.on = false;
+        const lines = Object.keys(swap.to).map(function (giver) {
+          return giver + " gave " + swap.to[giver] + " " + (swap.gifts[giver] || "a big hug (the gift is still being wrapped!)");
+        });
+        const text = "🎉 Secret friends revealed! " + lines.join(". ") + ".";
+        status.textContent = text;
+        talk(text);
+        sendToPlayers({ type: "swap", on: false });
+        sendToPlayers({ type: "announce", from: gmName(), text: text });
       });
 
       // 🥘 CAMPFIRE COOKING: { type: "campfire", on } to everyone. Dishes come back as normal "say" chat lines.

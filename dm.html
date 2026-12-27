@@ -580,6 +580,23 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- ⏳ DANGER CLOCKS: something bad is coming; fill a slice each time the heroes waste time -->
+      <details class="panel drawer" id="clockDrawer">
+        <summary>⏳ Danger clocks</summary>
+        <p class="hint">Something bad is coming: the ritual ends, the guards arrive, the tide comes in. Fill a slice when the heroes waste time or fail a roll. When it's full, it happens. Tick "each round" to fill one slice every fight round.</p>
+        <div class="settings add-form">
+          <input id="clockName" type="text" maxlength="60" placeholder="What happens when it fills (e.g. The bridge collapses)">
+          <select id="clockSize" aria-label="How many slices">
+            <option value="4">4 slices (soon)</option>
+            <option value="6" selected>6 slices</option>
+            <option value="8">8 slices (slow)</option>
+          </select>
+          <button class="small-button" id="clockAdd">➕ Add a clock</button>
+        </div>
+        <div class="clock-ideas" id="clockIdeas"></div>
+        <div id="clockList" class="clock-list" aria-live="polite"></div>
+      </details>
+
       <!-- 🎭 NAME MAKER: instant names when the players ask "what's your name?" -->
       <details class="panel drawer" id="nameMaker">
         <summary>🎭 Name maker</summary>
@@ -803,6 +820,7 @@
         if (index >= combatants.length) {
           index = 0;
           round++;
+          if (typeof window.tickClocksForRound === "function") window.tickClocksForRound();   // ⏳ "each round" danger clocks
         }
         currentId = combatants[index].id;
       }
@@ -4916,6 +4934,119 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // ⏳ DANGER CLOCKS (localStorage gmClocks): [{ id, name, size, filled, round, shown }], at most 8
+      const CLOCK_IDEAS = ["The ritual is finished", "The guards arrive", "The tide floods the cave", "The fire spreads to the whole house",
+        "The dragon wakes up", "The bridge falls", "The thief gets away", "The storm hits", "The candle burns out", "The villagers lose hope"];
+      function loadClocks() {
+        try {
+          const list = JSON.parse(localStorage.getItem("gmClocks") || "[]");
+          return Array.isArray(list) ? list.filter(function (c) { return c && typeof c.name === "string"; }).slice(0, 8).map(function (c) {
+            const size = [4, 6, 8].includes(Number(c.size)) ? Number(c.size) : 6;
+            return { id: String(c.id || Date.now()), name: c.name.slice(0, 60), size: size, filled: Math.min(Math.max(Math.round(Number(c.filled)) || 0, 0), size), round: c.round === true, shown: c.shown === true };
+          }) : [];
+        } catch (error) { return []; }
+      }
+      function saveClocks(list) {
+        try { localStorage.setItem("gmClocks", JSON.stringify(list)); } catch (error) { /* this visit only */ }
+      }
+      function clockBar(c) { return "▰".repeat(c.filled) + "▱".repeat(c.size - c.filled); }
+      // A round picture of the clock: a pie cut into slices, the filled ones red
+      function clockPicture(c) {
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "-50 -50 100 100");
+        svg.setAttribute("class", "clock-pie");
+        svg.setAttribute("aria-hidden", "true");
+        for (let i = 0; i < c.size; i++) {
+          const a1 = (i / c.size) * Math.PI * 2 - Math.PI / 2, a2 = ((i + 1) / c.size) * Math.PI * 2 - Math.PI / 2;
+          const p = document.createElementNS(ns, "path");
+          p.setAttribute("d", "M0 0 L" + (46 * Math.cos(a1)).toFixed(2) + " " + (46 * Math.sin(a1)).toFixed(2) + " A46 46 0 0 1 " + (46 * Math.cos(a2)).toFixed(2) + " " + (46 * Math.sin(a2)).toFixed(2) + " Z");
+          p.setAttribute("class", i < c.filled ? "slice full" : "slice");
+          svg.append(p);
+        }
+        return svg;
+      }
+      function tellClock(c) {
+        if (!liveMembers().length) return;
+        sendToPlayers({ type: "announce", from: gmName(), text: c.filled >= c.size ? "⏳ Time's up: " + c.name + "!" : "⏳ " + c.name + ": " + clockBar(c) + " (" + (c.size - c.filled) + " left)" });
+      }
+      function changeClock(id, step) {
+        const list = loadClocks();
+        const c = list.find(function (x) { return x.id === id; });
+        if (!c) return;
+        const was = c.filled;
+        c.filled = Math.min(Math.max(c.filled + step, 0), c.size);
+        if (c.filled === was) return;
+        saveClocks(list);
+        if (c.filled >= c.size && was < c.size) talk("⏳ The clock is full: " + c.name + "!");
+        if (c.shown) tellClock(c);
+        renderClocks();
+      }
+      function tickClocksForRound() {
+        for (const c of loadClocks()) if (c.round && c.filled < c.size) changeClock(c.id, 1);
+      }
+      window.tickClocksForRound = tickClocksForRound;   // nextTurn() calls it when a new round starts
+      window.DangerClocks = { load: loadClocks, save: saveClocks, change: changeClock, render: renderClocks };
+      function renderClocks() {
+        const box = document.getElementById("clockList");
+        box.textContent = "";
+        const list = loadClocks();
+        if (!list.length) { box.append(makeEl("p", "hint", "No clocks yet. Add one, or tap an idea above.")); return; }
+        for (const c of list) {
+          const card = makeEl("div", "clock-card" + (c.filled >= c.size ? " done" : ""), "");
+          card.append(clockPicture(c));
+          const info = makeEl("div", "clock-info", "");
+          info.append(makeEl("strong", "", c.name));
+          info.append(makeEl("span", "hint", c.filled >= c.size ? "💥 It happens now!" : c.filled + " of " + c.size + " filled · " + (c.size - c.filled) + " left"));
+          const row = makeEl("div", "clock-buttons", "");
+          const more = makeEl("button", "small-button", "➕ Fill a slice");
+          more.addEventListener("click", function () { changeClock(c.id, 1); });
+          const less = makeEl("button", "small-button", "➖");
+          less.title = "Take a slice back";
+          less.addEventListener("click", function () { changeClock(c.id, -1); });
+          const roundLabel = makeEl("label", "hint", "");
+          const roundBox = document.createElement("input");
+          roundBox.type = "checkbox";
+          roundBox.checked = c.round;
+          roundBox.addEventListener("change", function () { const l = loadClocks(); const x = l.find(function (y) { return y.id === c.id; }); if (x) { x.round = roundBox.checked; saveClocks(l); } });
+          roundLabel.append(roundBox, document.createTextNode(" each round"));
+          const showLabel = makeEl("label", "hint", "");
+          const showBox = document.createElement("input");
+          showBox.type = "checkbox";
+          showBox.checked = c.shown;
+          showBox.addEventListener("change", function () {
+            const l = loadClocks(); const x = l.find(function (y) { return y.id === c.id; });
+            if (x) { x.shown = showBox.checked; saveClocks(l); if (x.shown) tellClock(x); }
+          });
+          showLabel.append(showBox, document.createTextNode(" players see it"));
+          const gone = makeEl("button", "small-button", "🗑️");
+          gone.title = "Remove this clock";
+          gone.addEventListener("click", function () { saveClocks(loadClocks().filter(function (y) { return y.id !== c.id; })); renderClocks(); });
+          row.append(more, less, roundLabel, showLabel, gone);
+          info.append(row);
+          card.append(info);
+          box.append(card);
+        }
+      }
+      function addClock(name) {
+        const text = String(name || "").replace(/\s+/g, " ").trim().slice(0, 60);
+        if (!text) { document.getElementById("clockName").focus(); return; }
+        const list = loadClocks();
+        if (list.length >= 8) list.shift();
+        list.push({ id: "k" + Date.now().toString(36), name: text, size: Number(document.getElementById("clockSize").value) || 6, filled: 0, round: false, shown: false });
+        saveClocks(list);
+        document.getElementById("clockName").value = "";
+        renderClocks();
+      }
+      document.getElementById("clockAdd").addEventListener("click", function () { addClock(document.getElementById("clockName").value); });
+      document.getElementById("clockName").addEventListener("keydown", function (e) { if (e.key === "Enter") addClock(e.target.value); });
+      for (const idea of CLOCK_IDEAS.slice(0, 5)) {
+        const b = makeEl("button", "small-button", "💡 " + idea);
+        b.addEventListener("click", function () { document.getElementById("clockName").value = idea; });
+        document.getElementById("clockIdeas").append(b);
+      }
+      renderClocks();
+
       document.getElementById("noticeRoll").addEventListener("click", function () {
         const reward = (rollOneDie(6) + rollOneDie(6)) * 5;
         const notes = [

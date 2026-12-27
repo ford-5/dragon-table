@@ -518,5 +518,9 @@ The user asked for one button, then the GM just tells the story: players speak, 
 - Nothing new leaves the device: the words go to the GM as the usual chat message (policies.html says so).
 Tested live with a GM tab and a player tab at 375px: "I run up to the goblin and hit it with my greataxe" moved and hit (16 damage); Undo twice brought back the goblin's HP and the hero's square; "hello everyone" stayed chat; "I'm done" ended the turn; the off switch hid the tip and stopped it.
 
+## ⏳ Danger clocks (v243, 2026-12-27)
+GM Screen drawer "⏳ Danger clocks": the GM names something bad that is coming ("The guards arrive"; 💡 idea buttons fill the box) and picks 4, 6 or 8 slices. Each clock is a round pie (SVG): "➕ Fill a slice" / "➖", 🗑️ to remove. "each round" fills one slice whenever a fight round starts (`nextTurn` → `window.tickClocksForRound`). "players see it" sends an announce with the bar (▰▰▱▱) every time it changes, and "⏳ Time's up: …!" when full; the GM's log also says when a clock fills. Saved in localStorage `gmClocks` (at most 8), names shown with textContent.
+Also fixed: the 🤖 auto mode bar showed even with auto mode off (`.auto-strip.hidden`).
+
 ## 💡 Ideas (so none repeat)
-Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232), 🗺️ journey tracker (v233), 🧩 riddle box (v234), 🖼️ session postcard (v235), 🌙 night watch (v236), 📜 town notice board (v237). Next: 🗣️ GM voice presets per character, a 🏪 quick shop with haggling, 🎁 a player wish list for the GM, 🐴 mounts and pets for heroes, 🧪 a potion-brewing mini game, ⏳ a countdown clock for danger.
+Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232), 🗺️ journey tracker (v233), 🧩 riddle box (v234), 🖼️ session postcard (v235), 🌙 night watch (v236), 📜 town notice board (v237), 🤖 GM auto mode (v242), ⏳ danger clocks (v243). Next: a 🏪 quick shop with haggling, 🎁 a player wish list for the GM, 🐴 mounts and pets for heroes, 🧪 a potion-brewing mini game.

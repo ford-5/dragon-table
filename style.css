@@ -4743,9 +4743,22 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .auto-mode-btn.on { background: #2f6b3a; border-color: #8fd18f; }
 .auto-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; padding: 6px 10px;
   border: 2px solid #8fd18f; border-radius: 10px; background: rgba(47, 107, 58, 0.25); }
+.auto-strip.hidden, .auto-tip.hidden { display: none; }
 .auto-strip .auto-off { background: #7a2b2b; }
 .auto-tip { flex-basis: 100%; margin: 0 0 6px; padding: 6px 8px; border-radius: 8px; background: rgba(47, 107, 58, 0.3); }
 .auto-ask { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 50; width: min(94vw, 460px); box-sizing: border-box;
   padding: 12px; border: 2px solid #e8c25a; border-radius: 12px; background: #2a2236; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6); }
 .auto-ask p { margin: 0 0 8px; font-weight: bold; }
 .auto-ask-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ⏳ Danger clocks */
+.clock-ideas { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.clock-list { display: grid; gap: 8px; }
+.clock-card { display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--edge); border-radius: 10px; }
+.clock-card.done { border-color: #e05a4f; background: rgba(160, 50, 50, 0.2); }
+.clock-pie { width: 64px; height: 64px; flex: 0 0 64px; }
+.clock-pie .slice { fill: #3a2f4d; stroke: #f3e6c8; stroke-width: 2; }
+.clock-pie .slice.full { fill: #c0504d; }
+.clock-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.clock-buttons { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+#clockDrawer #clockName { flex: 1 1 100%; width: 100%; box-sizing: border-box; }

@@ -336,6 +336,12 @@
       <div class="pet-tricks" id="petTricks"></div>
       <p class="hint" id="petTrickNote" role="status"></p>
     </details>
+    <details class="comfort-box disguise-box" id="disguiseBox">
+      <summary>🎭 Put on a disguise</summary>
+      <p class="hint" id="disguiseAbout">Pick who you pretend to be. Your hero rolls Deception, and your GM hears how good the disguise is.</p>
+      <div class="pet-tricks" id="disguiseList"></div>
+      <p class="hint" id="disguiseNote" role="status"></p>
+    </details>
     <details class="comfort-box wish-box">
       <summary>🎁 My wish list for the story (only the GM sees it)</summary>
       <p class="hint">What would make the game awesome for you? Your GM can weave it into the story. No promises, but GMs love these!</p>
@@ -2920,7 +2926,44 @@
       { key: "note", label: "✉️ Carry a note", dc: 15, yes: "# takes the note and rushes off to deliver it.", no: "# eats the corner of the note. Oops." },
       { key: "dead", label: "💤 Play dead", dc: 10, yes: "# flops over with its tongue out. Very convincing!", no: "# flops over… then sneezes." }
     ];
+    // 🎭 DISGUISES: Charisma (Deception) against how hard the disguise is. Funny fails are our own words.
+    const DISGUISES = [
+      { label: "💂 A town guard", dc: 10, yes: "The helmet fits, the frown is perfect. Nobody looks twice.", no: "The helmet is three sizes too big and keeps falling over your eyes." },
+      { label: "🧺 A traveling merchant", dc: 10, yes: "You even sell a spoon to someone. Very convincing!", no: "Someone asks the price of a pot, and you say \u201cum… free?\u201d" },
+      { label: "👑 A fancy noble", dc: 15, yes: "Nose in the air, cape swishing: everyone bows to you.", no: "You curtsy, bow and salute, all at the same time." },
+      { label: "🍳 A castle cook", dc: 15, yes: "Flour on your face, spoon in your hand: welcome to the kitchen!", no: "A real cook hands you an egg, and you have no idea what to do with it." },
+      { label: "🧙 A famous wizard", dc: 15, yes: "Big beard, starry hat, mysterious mumbling. They believe it!", no: "Your fake beard falls into the soup." },
+      { label: "👺 One of the bad guys", dc: 20, yes: "You growl, you scowl, they hand you the secret password!", no: "You say \u201cnice to meet you\u201d far too politely. Suspicious…" },
+      { label: "🪞 A person they know", dc: 20, yes: "Their own friend couldn't tell the difference. Wow!", no: "You got the voice right but the face is… very wrong." }
+    ];
+    function renderDisguises() {
+      const list = el("disguiseList");
+      if (!list) return;
+      const hero = selectedHero();
+      const skill = SKILLS.find(function (s) { return s.name === "Deception"; });
+      const bonus = hero && skill ? getSkillBonus(hero, skill) : 0;
+      const kit = hero && /disguise kit/i.test(String(hero.inventory || ""));
+      el("disguiseAbout").textContent = "Pick who you pretend to be: " + (hero ? hero.name : "your hero") + " rolls Deception (" + (bonus >= 0 ? "+" : "") + bonus + "). " +
+        (kit ? "🎨 You have a Disguise Kit: ask your GM if you roll with Advantage. " : "A Disguise Kit helps (ask your GM). ") + "Your GM hears how it went.";
+      list.textContent = "";
+      for (const d of DISGUISES) {
+        const b = sheetEl("button", "small-button", d.label + " (DC " + d.dc + ")");
+        b.addEventListener("click", function () {
+          const d20 = Math.floor(Math.random() * 20) + 1;
+          const total = d20 + bonus;
+          const ok = total >= d.dc;
+          const line = "🎭 " + (hero ? hero.name : "A hero") + " dresses up as " + d.label.replace(/^\S+\s/, "").replace(/^A /, "a ").replace(/^One /, "one ") + ": 🎲 " + d20 + (bonus >= 0 ? " + " : " − ") + Math.abs(bonus) + " = " + total +
+            " vs DC " + d.dc + ". " + (ok ? "✅ " + d.yes : "❌ " + d.no);
+          el("disguiseNote").textContent = line;
+          addToFeed(line);
+          send({ type: "say", text: line });
+        });
+        list.append(b);
+      }
+    }
+
     function renderPetBox() {
+      renderDisguises();
       const box = el("petBox");
       if (!box) return;
       const hero = selectedHero();

@@ -580,6 +580,22 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 🧪 POTION BREWING: mix two ingredients, roll, and see what bubbles up -->
+      <details class="panel drawer" id="brewDrawer">
+        <summary>🧪 Potion brewing</summary>
+        <p class="hint">A hero wants to brew a potion: pick two ingredients they found and roll their Intelligence check (add their proficiency bonus if they have an Herbalism Kit). The right pair makes a real potion; a wrong pair makes something silly. Found recipes go in the recipe book.</p>
+        <div class="settings add-form">
+          <select id="brewA" aria-label="First ingredient"></select>
+          <select id="brewB" aria-label="Second ingredient"></select>
+        </div>
+        <label class="hint">The brewer's bonus: <input id="brewBonus" type="number" min="-5" max="15" value="2"></label>
+        <button class="small-button" id="brewGo">🧪 Brew it!</button>
+        <button class="small-button" id="brewHint">📖 A hint from an old book</button>
+        <div id="brewResult" class="brew-result" aria-live="polite"></div>
+        <h4 class="section-label">📖 Recipe book</h4>
+        <ul id="brewBook" class="brew-book"></ul>
+      </details>
+
       <!-- 🎁 WISH LISTS: what each player would love to happen in the story (sent privately) -->
       <details class="panel drawer" id="wishDrawer">
         <summary>🎁 Players' wish lists</summary>
@@ -4959,6 +4975,91 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 🧪 POTION BREWING (localStorage gmRecipes: the recipe keys found so far). Ingredients are original;
+      // the potions and what they do follow the free rules (SRD 5.2.1), in short words.
+      const BREW_INGREDIENTS = [
+        { key: "moon", name: "🌸 Moonpetal" }, { key: "ember", name: "🔥 Ember root" }, { key: "moss", name: "🌿 Mermaid moss" },
+        { key: "glow", name: "🍄 Glowcap mushroom" }, { key: "down", name: "🪶 Griffon down" }, { key: "mint", name: "🐾 Wolfmint" },
+        { key: "pebble", name: "🪨 Giant's pebble" }, { key: "salt", name: "✨ Starsalt" }
+      ];
+      const BREW_RECIPES = [
+        { a: "moon", b: "salt", dc: 10, potion: "Potion of Healing", does: "Drink it to get back 2d4 + 2 Hit Points." },
+        { a: "down", b: "mint", dc: 10, potion: "Potion of Climbing", does: "For 1 hour you can climb as fast as you walk, with Advantage on Strength (Athletics) checks to climb." },
+        { a: "moon", b: "glow", dc: 13, potion: "Potion of Greater Healing", does: "Drink it to get back 4d4 + 4 Hit Points." },
+        { a: "moss", b: "down", dc: 13, potion: "Potion of Water Breathing", does: "You can breathe underwater for 24 hours." },
+        { a: "mint", b: "moon", dc: 13, potion: "Potion of Animal Friendship", does: "For 1 hour you can cast Animal Friendship (save DC 13) as many times as you like." },
+        { a: "pebble", b: "moss", dc: 13, potion: "Potion of Growth", does: "You grow bigger (like the Enlarge part of Enlarge/Reduce) for 1d4 hours, no Concentration needed." },
+        { a: "salt", b: "pebble", dc: 13, potion: "Potion of Resistance", does: "For 1 hour you take half damage from one kind of damage (the GM picks which when it's brewed)." },
+        { a: "ember", b: "down", dc: 13, potion: "Potion of Fire Breath", does: "For 1 hour, up to 3 times, a Bonus Action breathes fire at a creature within 30 feet: DC 13 Dexterity save, 4d6 Fire damage, half on a success." },
+        { a: "glow", b: "ember", dc: 15, potion: "Potion of Heroism", does: "For 1 hour you have 10 Temporary Hit Points and the Bless spell on you (no Concentration needed)." }
+      ];
+      const BREW_OOPS = ["Your hair turns bright green for an hour.", "You hiccup soap bubbles until the next rest.", "Your voice goes squeaky like a mouse for ten minutes.",
+        "The cauldron burps a cloud of purple smoke. Everyone smells like onions.", "Tiny flowers sprout from your ears, then fall off.", "Your shadow waves at people on its own for a while.",
+        "Everything you say rhymes until sunset.", "The potion turns into jelly and wobbles away."];
+      function brewKey(a, b) { return [a, b].sort().join("+"); }
+      function foundRecipes() {
+        try { const l = JSON.parse(localStorage.getItem("gmRecipes") || "[]"); return Array.isArray(l) ? l.filter(function (k) { return typeof k === "string"; }).slice(0, 20) : []; }
+        catch (error) { return []; }
+      }
+      function ingredientName(key) { const i = BREW_INGREDIENTS.find(function (x) { return x.key === key; }); return i ? i.name : key; }
+      function renderBrewBook() {
+        const book = document.getElementById("brewBook");
+        book.textContent = "";
+        const found = foundRecipes();
+        const known = BREW_RECIPES.filter(function (r) { return found.includes(brewKey(r.a, r.b)); });
+        if (!known.length) { book.append(makeEl("li", "hint", "Empty so far. Brew something to find your first recipe!")); return; }
+        for (const r of known) book.append(makeEl("li", "", ingredientName(r.a) + " + " + ingredientName(r.b) + " = 🧪 " + r.potion));
+        book.append(makeEl("li", "hint", known.length + " of " + BREW_RECIPES.length + " recipes found."));
+      }
+      function brewIt() {
+        const a = document.getElementById("brewA").value, b = document.getElementById("brewB").value;
+        const out = document.getElementById("brewResult");
+        out.textContent = "";
+        if (a === b) { out.append(makeEl("p", "hint", "Pick two different ingredients.")); return; }
+        const bonus = Math.min(Math.max(Math.round(Number(document.getElementById("brewBonus").value)) || 0, -5), 15);
+        const d20 = rollOneDie(20), total = d20 + bonus;
+        const recipe = BREW_RECIPES.find(function (r) { return brewKey(r.a, r.b) === brewKey(a, b); });
+        const dc = recipe ? recipe.dc : 12;
+        const roll = "🎲 " + d20 + (bonus >= 0 ? " + " : " − ") + Math.abs(bonus) + " = " + total + " vs DC " + dc;
+        let headline, does = "", made = "";
+        if (recipe && total >= dc) {
+          headline = "✨ Success! It's a " + recipe.potion + "!";
+          does = recipe.does;
+          made = recipe.potion;
+          const found = foundRecipes();
+          if (!found.includes(brewKey(a, b))) { found.push(brewKey(a, b)); try { localStorage.setItem("gmRecipes", JSON.stringify(found)); } catch (error) { /* this visit only */ } }
+        } else if (recipe) {
+          headline = total >= dc - 4 ? "💨 So close! The brew fizzles out. The ingredients are used up." : "💥 Oops! " + pickOne(BREW_OOPS);
+        } else {
+          headline = total >= dc ? "🤔 A strange brew: it's harmless, but these two don't make a real potion." : "💥 Oops! " + pickOne(BREW_OOPS);
+        }
+        out.append(makeEl("p", "brew-headline", headline), makeEl("p", "hint", ingredientName(a) + " + " + ingredientName(b) + " · " + roll));
+        if (does) out.append(makeEl("p", "", does));
+        const tell = makeEl("button", "small-button", made ? "📤 Give it to the players" : "📤 Tell the players what happened");
+        tell.addEventListener("click", function () {
+          if (!liveMembers().length) { talk("🧪 No players are in the game yet."); return; }
+          sendToPlayers({ type: "announce", from: gmName(), text: "🧪 " + headline + (does ? " " + does : "") + (made ? " Add it to your hero sheet!" : "") });
+          talk("📤 Told the players about the brew.");
+        });
+        out.append(tell);
+        talk("🧪 Brewing " + ingredientName(a) + " + " + ingredientName(b) + ": " + roll + ". " + headline);
+        renderBrewBook();
+      }
+      for (const id of ["brewA", "brewB"]) {
+        const pick = document.getElementById(id);
+        for (const i of BREW_INGREDIENTS) pick.append(Object.assign(document.createElement("option"), { value: i.key, textContent: i.name }));
+      }
+      document.getElementById("brewB").value = "salt";
+      document.getElementById("brewGo").addEventListener("click", brewIt);
+      document.getElementById("brewHint").addEventListener("click", function () {
+        const found = foundRecipes();
+        const left = BREW_RECIPES.filter(function (r) { return !found.includes(brewKey(r.a, r.b)); });
+        const out = document.getElementById("brewResult");
+        out.textContent = "";
+        out.append(makeEl("p", "", left.length ? "📖 The old book says: \u201c" + ingredientName(pickOne(left).a).replace(/^\S+\s/, "") + " likes to be mixed with something…\u201d" : "📖 You've found every recipe in the book!"));
+      });
+      renderBrewBook();
+
       // 🎁 WISH LISTS (localStorage gmWishes): { "Hero name": [{ text, done }] }, at most 12 players
       function loadWishes() {
         try {

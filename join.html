@@ -582,6 +582,13 @@
       } else if (data.type === "fightRules" && joined) {
         fightRules = { playerDice: data.playerDice === true, friendly: data.friendly !== false };
         if (area && area.center) updateAreaCenter(area.center.x, area.center.y);
+      } else if (data.type === "autoMode" && joined) {
+        setAutoMode(data.on === true);
+      } else if (data.type === "slotBack" && joined) {
+        const list = loadCharacters();
+        const hero = list.find(function (h) { return h.id === Number(el("heroSelect").value); });
+        if (hero) { giveSlotBack(hero, data.slot); saveCharacters(list); send({ type: "update", character: makeSharedCharacter(hero) }); renderMySheet(); }
+        addToFeed("↩️ Your GM undid that step: you got your spell slot back.");
       } else if (data.type === "halfView" && joined) {
         otherHalfView = data.view === "map" ? "map" : "chat";
         applyMainView();
@@ -2389,7 +2396,211 @@
       addToFeed("You: " + text);
       send({ type: "say", text: text });
       box.value = "";
+      autoAct(text);   // 🤖 auto mode: the words may be a move or an attack
     }
+
+    // =====================================================================
+    // 🤖 AUTO MODE (the GM switches it on): on your turn, what you say or type becomes a move
+    // and/or an attack, the same ones you could tap by hand. Worked out right here on your device.
+    // Not sure what you meant? It asks you with buttons and never guesses.
+    // =====================================================================
+    let autoOn = false;
+    function setAutoMode(on) {
+      autoOn = on;
+      let tip = el("autoTip");
+      if (!tip) {
+        tip = sheetEl("p", "auto-tip", "");
+        tip.id = "autoTip";
+        el("sayRow").prepend(tip);
+      }
+      tip.textContent = "🤖 Auto mode: on your turn, say what you do, like \u201cI run to the goblin and hit it with my axe\u201d, or \u201cI'm done\u201d.";
+      tip.classList.toggle("hidden", !on);
+      if (!on) closeAutoAsk();
+      addToFeed(on ? "🤖 Your GM turned on auto mode: press 🎤 and say what your hero does." : "⏸️ Your GM turned auto mode off.");
+    }
+    const AUTO_END = /\b(end (my |the )?turn|i'?m done|i am done|that'?s (it|all)|i pass)\b/;
+    const AUTO_MOVE = /\b(move|moves|run|runs|walk|go|goes|step|charge|rush|head|dash|approach|sneak|creep|get|close|back|away|retreat|toward|towards|up to)\b/;
+    const AUTO_AWAY = /\b(away|back off|retreat|run back|flee|get back)\b/;
+    const AUTO_HIT = /\b(attack|attacks|hit|hits|strike|swing|stab|slash|shoot|fire|throw|smack|punch|kick|cast|smite|bash|whack|chop|heal)\b/;
+    const AUTO_ORDINALS = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+    const AUTO_DIRS = { north: [0, -1], up: [0, -1], south: [0, 1], down: [0, 1], east: [1, 0], right: [1, 0], west: [-1, 0], left: [-1, 0] };
+    const AUTO_SKIP = ["the", "and", "with", "my", "at", "him", "her", "it", "them", "that", "this", "one", "his", "its", "then", "up", "to", "of", "a", "an", "on"];
+    function autoWordsOf(text) {
+      return " " + String(text).toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+    }
+    // Which of my attacks, spells or features did they name? → { pick } or { choices } or {}
+    function autoFindAction(words, actions) {
+      const spoken = words.trim().split(" ").filter(function (w) { return w.length >= 3 && !AUTO_SKIP.includes(w) && !AUTO_HIT.test(w); });
+      let best = 0, picks = [];
+      for (const a of actions) {
+        const name = String(a.spell ? a.spell.n : a.name).toLowerCase();
+        let score = words.includes(" " + name + " ") ? 10 : 0;
+        for (const part of name.split(/[^a-z]+/).filter(function (p) { return p.length >= 3 && !AUTO_SKIP.includes(p); })) {
+          if (spoken.includes(part)) score += 3;
+          else if (spoken.some(function (w) { return w.length >= 3 && part.includes(w); })) score += 1;   // "axe" → Greataxe
+        }
+        if (score > best) { best = score; picks = [a]; } else if (score && score === best) picks.push(a);
+      }
+      if (picks.length === 1) return { pick: picks[0] };
+      if (picks.length > 1) return { choices: picks };
+      return {};
+    }
+    // Who did they name? → a list of combat entries (best first)
+    function autoFindTargets(words, healing) {
+      const list = combat.order.filter(function (e) { return healing ? e.side === "hero" && e.hp > 0 : e.side !== "hero" && e.status !== "Down"; });
+      const me = myToken();
+      const far = function (e) { const t = tokenForEntry(e); return me && t ? squaresBetween(me, t) : 0; };
+      const named = list.filter(function (e) {
+        const name = e.name.toLowerCase().replace(/[^a-z0-9 ]+/g, " ");
+        if (words.includes(" " + name + " ")) return true;
+        return name.split(" ").some(function (w) { return w.length >= 3 && !/^\d+$/.test(w) && (words.includes(" " + w + " ") || words.includes(" " + w + "s ")); });
+      });
+      // "goblin 2" or "the second goblin": the number at the end of its name
+      const numbered = named.filter(function (e) {
+        const n = /(\d+)$/.exec(e.name);
+        if (!n) return false;
+        return words.includes(" " + n[1] + " ") || Object.keys(AUTO_ORDINALS).some(function (w) { return AUTO_ORDINALS[w] === Number(n[1]) && words.includes(" " + w + " "); });
+      });
+      const pick = (numbered.length ? numbered : named).slice();
+      pick.sort(function (a, b) { return far(a) - far(b); });
+      return { named: pick, all: list.slice().sort(function (a, b) { return far(a) - far(b); }), saidAName: /\b(the|at|on) [a-z]{3,}/.test(words) };
+    }
+    // The best square to walk to: next to the target (or away from the nearest monster), within my Speed
+    function autoMoveSquare(me, goal, away) {
+      const map = sharedMap.map;
+      const speed = Math.max(1, Math.floor((Number(me.speed) || 30) / 5));
+      let best = null;
+      for (let x = Math.max(0, me.x - speed); x <= Math.min(map.cols - 1, me.x + speed); x++) {
+        for (let y = Math.max(0, me.y - speed); y <= Math.min(map.rows - 1, me.y + speed); y++) {
+          if ((x === me.x && y === me.y) || !playerCanStand(me, x, y)) continue;
+          const spot = { x: x, y: y, size: me.size };
+          const gap = squaresBetween(spot, goal);
+          const walk = Math.max(Math.abs(x - me.x), Math.abs(y - me.y));
+          const score = away ? -gap * 100 + walk : gap * 100 + walk;
+          if (!best || score < best.score) best = { x: x, y: y, score: score, gap: gap };
+        }
+      }
+      if (best && !away && best.gap >= squaresBetween(me, goal)) return null;   // no closer square
+      return best;
+    }
+    function autoMoveBy(me, words) {
+      const feet = /\b(\d+) ?(feet|foot|ft)\b/.exec(words);
+      // north/south/east/west any time; up/down/left/right only with feet ("30 feet left"), so "run up to" isn't a direction
+      const dir = Object.keys(AUTO_DIRS).find(function (d) { return words.includes(" " + d + " ") && (feet || ["north", "south", "east", "west"].includes(d)); });
+      if (!dir) return null;
+      const speed = Math.max(1, Math.floor((Number(me.speed) || 30) / 5));
+      let steps = Math.min(feet ? Math.floor(Number(feet[1]) / 5) : speed, speed);
+      while (steps > 0) {
+        const x = me.x + AUTO_DIRS[dir][0] * steps, y = me.y + AUTO_DIRS[dir][1] * steps;
+        if (x >= 0 && y >= 0 && x < sharedMap.map.cols && y < sharedMap.map.rows && playerCanStand(me, x, y)) return { x: x, y: y, text: steps * 5 + " ft " + dir };
+        steps--;
+      }
+      return null;
+    }
+
+    // The words → what to do. Returns true when it was a game move (handled or asked about).
+    function autoAct(text) {
+      if (!autoOn || !combat || !combat.order || !combat.order.length) return false;
+      const words = autoWordsOf(text);
+      const profile = myProfile();
+      const actions = profile ? heroActions(profile, combat.state || undefined) : [];
+      const found = autoFindAction(words, actions);
+      const wantsHit = AUTO_HIT.test(words) || Boolean(found.pick && /\b(with|cast)\b/.test(words));
+      const wantsMove = AUTO_MOVE.test(words);
+      const wantsEnd = AUTO_END.test(words) && !wantsHit && !wantsMove;
+      if (!wantsHit && !wantsMove && !wantsEnd) return false;   // just talking
+      if (!combat.yourTurn) { addToFeed("⏳ It isn't your turn yet: your GM got your words."); return true; }
+      if (wantsEnd) { send({ type: "endTurn" }); addToFeed("🤖 Ending your turn."); return true; }
+
+      // Which action? (only when they want to hit something)
+      let action = null;
+      if (wantsHit) {
+        if (found.pick) action = found.pick;
+        else {
+          const pool = found.choices || actions.filter(function (a) { return a.kind === "weapon" || (a.kind === "spell" && a.spell.level === 0 && a.attack); });
+          const ready = pool.filter(function (a) { const p = quickPlan(a); return p && p.ok; });
+          const list = ready.length ? ready : pool;
+          if (list.length === 1 && !found.choices) action = list[0];
+          else if (list.length) {
+            autoAsk("🤖 Which one do you use?", list.slice(0, 6).map(function (a) {
+              return { label: (a.kind === "spell" ? "✨ " : "⚔️ ") + (a.spell ? a.spell.n : a.name), run: function () { autoAct(text + " with " + (a.spell ? a.spell.n : a.name)); } };
+            }));
+            return true;
+          }
+        }
+        if (!action) { addToFeed("🤖 I couldn't find an attack to use. Tap one on your sheet."); return true; }
+      }
+      const healing = Boolean(action && ((action.kind === "spell" && action.spell.heal) || action.heals));
+      const who = autoFindTargets(words, healing);
+      let target = who.named[0] || null;
+      const vague = /\b(it|him|her|them|the enemy|the monster|closest|nearest)\b/.test(words);
+      if (!target && who.saidAName && !vague && (wantsHit || (wantsMove && !AUTO_AWAY.test(words) && !autoMoveBy(myToken() || {}, words)))) {
+        // They named someone who isn't here ("hit the dragon"): ask, don't guess
+        if (!who.all.length) { addToFeed("🤖 There's nobody to aim at."); return true; }
+        autoAsk("🤖 I couldn't tell who you meant. Who is it?", who.all.slice(0, 6).map(function (e) {
+          return { label: (e.side === "hero" ? "🛡️ " : "👹 ") + e.name, run: function () { autoAct(text + " at " + e.name); } };
+        }));
+        return true;
+      }
+      if (!target) target = who.all[0] || null;
+
+      const doHit = function () {
+        if (!action) return;
+        aimId = target ? target.id : null;
+        const plan = quickPlan(action);
+        if (!plan) return;
+        if (!plan.ok) { addToFeed("🤖 " + plan.reason); aimId = null; return; }
+        addToFeed("🤖 " + (action.spell ? action.spell.n : action.name) + (target && plan.targets.includes(target.id) ? " → " + target.name : ""));
+        sendQuickAction(plan);
+      };
+      const me = myToken();
+      if (wantsMove && me && sharedMap && sharedMap.map) {
+        let spot = null, what = "";
+        if (AUTO_AWAY.test(words) && who.all.length && tokenForEntry(who.all[0])) { spot = autoMoveSquare(me, tokenForEntry(who.all[0]), true); what = "away from " + who.all[0].name; }
+        else if (!who.named.length) { const by = autoMoveBy(me, words); if (by) { spot = by; what = by.text; } }
+        if (!spot && !what && target && tokenForEntry(target)) {
+          if (squaresBetween(me, tokenForEntry(target)) <= 1) what = "already next to " + target.name;
+          else { spot = autoMoveSquare(me, tokenForEntry(target), false); what = "toward " + target.name; }
+        }
+        if (spot) {
+          send({ type: "mapmove", x: spot.x, y: spot.y });
+          addToFeed("🤖 Moving " + what + ".");
+          if (action) {
+            // Attack once the map really shows you there (or after 5 seconds, if the move was refused)
+            const started = Date.now();
+            const wait = setInterval(function () {
+              const now = myToken();
+              if ((now && now.x === spot.x && now.y === spot.y) || Date.now() - started > 5000) { clearInterval(wait); doHit(); }
+            }, 250);
+          }
+          return true;
+        }
+        if (!action) { addToFeed(what ? "🤖 You're " + what + "." : "🤖 I couldn't find where to move you. Drag your hero on the map."); return true; }
+      }
+      doHit();
+      return true;
+    }
+    // A question with buttons, on top of the screen (never a guess)
+    function autoAsk(question, options) {
+      closeAutoAsk();
+      const box = sheetEl("div", "auto-ask", "");
+      box.id = "autoAsk";
+      box.setAttribute("role", "dialog");
+      box.append(sheetEl("p", "", question));
+      const row = sheetEl("div", "auto-ask-row", "");
+      for (const o of options) {
+        const b = sheetEl("button", "small-button", o.label);
+        b.addEventListener("click", function () { closeAutoAsk(); o.run(); });
+        row.append(b);
+      }
+      const no = sheetEl("button", "small-button auto-ask-no", "✖ Never mind");
+      no.addEventListener("click", closeAutoAsk);
+      row.append(no);
+      box.append(row);
+      document.body.append(box);
+      if (navigator.vibrate) navigator.vibrate(80);
+    }
+    function closeAutoAsk() { if (el("autoAsk")) el("autoAsk").remove(); }
 
     function sendUpdatedSheet() {
       const hero = selectedHero();

@@ -323,7 +323,22 @@
         if (data.type === "playerMove") applyPlayerMove(data);     // a player moved their own hero
         if (data.type === "setHp") applyHpFromScreen(data);        // the GM Screen's turn cards dealt damage
         if (data.type === "newTurn") movedThisTurn = {};           // a new turn: everyone's movement starts again
+        if (data.type === "undoPos") applyUndoPos(data);           // auto mode's ↩️ Undo: back where it stood
       };
+    }
+
+    // 🤖 Auto mode's Undo on the GM Screen: put a token back where it stood, and give back the movement
+    function applyUndoPos(data) {
+      const x = Number(data.x), y = Number(data.y);
+      const token = map.tokens.find(function (t) { return t.id === data.tokenId; });
+      if (!token || !Number.isInteger(x) || !Number.isInteger(y) || !inBounds(x, y)) return;
+      const moved = Math.max(Math.abs(x - token.x), Math.abs(y - token.y));   // squares, like movedThisTurn
+      if (movedThisTurn[token.name]) movedThisTurn[token.name] = Math.max(movedThisTurn[token.name] - moved, 0);
+      token.x = x;
+      token.y = y;
+      saveMap();
+      render();
+      showStatus("↩️ " + token.name + " is back where it stood.");
     }
 
     // The GM Screen's turn cards changed a token's HP (an attack or a spell).

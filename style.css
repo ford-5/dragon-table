@@ -4738,3 +4738,14 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 /* 🔎 GM search: the web search row and "nothing found" */
 .gm-search-web { border-top: 1px dashed var(--edge); text-decoration: none; color: inherit; }
 .gm-search-none { margin: 6px 10px; }
+
+/* 🤖 Auto mode */
+.auto-mode-btn.on { background: #2f6b3a; border-color: #8fd18f; }
+.auto-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; padding: 6px 10px;
+  border: 2px solid #8fd18f; border-radius: 10px; background: rgba(47, 107, 58, 0.25); }
+.auto-strip .auto-off { background: #7a2b2b; }
+.auto-tip { flex-basis: 100%; margin: 0 0 6px; padding: 6px 8px; border-radius: 8px; background: rgba(47, 107, 58, 0.3); }
+.auto-ask { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 50; width: min(94vw, 460px); box-sizing: border-box;
+  padding: 12px; border: 2px solid #e8c25a; border-radius: 12px; background: #2a2236; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6); }
+.auto-ask p { margin: 0 0 8px; font-weight: bold; }
+.auto-ask-row { display: flex; flex-wrap: wrap; gap: 6px; }

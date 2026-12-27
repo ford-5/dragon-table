@@ -2448,6 +2448,14 @@ function spendSpellSlot(character, kind, level) {
   return true;
 }
 
+// Undo a spent slot (the GM's ↩️ Undo in auto mode)
+function giveSlotBack(character, slot) {
+  if (!slot) return;
+  if (slot.kind === "pact") { character.pactUsed = Math.max((character.pactUsed || 0) - 1, 0); return; }
+  const i = Math.min(Math.max((Number(slot.level) || 1) - 1, 0), 8);
+  if (Array.isArray(character.slotsUsed)) character.slotsUsed[i] = Math.max((character.slotsUsed[i] || 0) - 1, 0);
+}
+
 // A Long Rest restores every slot; a Short Rest restores a Warlock's Pact Magic slots.
 function takeLongRest(character) {
   character.slotsUsed = [0, 0, 0, 0, 0, 0, 0, 0, 0];

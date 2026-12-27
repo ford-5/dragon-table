@@ -325,6 +325,12 @@
       <div class="gm-tophalf">
       <div class="gm-tophalf-main">
       <section id="turnBar" class="turn-bar">
+        <div id="autoStrip" class="auto-strip hidden" role="status">
+          <span id="autoStripText">🤖 Auto mode is on: just tell the story.</span>
+          <button class="small-button" id="autoUndoBtn" onclick="undoAutoStep()" disabled>↩️ Undo</button>
+          <button class="small-button auto-off" onclick="toggleAutoMode()">⏸️ Auto mode off</button>
+          <span id="autoLast" class="hint"></span>
+        </div>
         <div class="turn-head">
           <strong id="turnRound"></strong>
           <span id="fightButtons" class="hidden">
@@ -332,6 +338,7 @@
             <button class="small-button" onclick="endCombat()">End combat</button>
           </span>
           <button class="small-button" id="giveOpen" title="Hand a player a weapon, an ability, an item or a material" aria-expanded="false">🎒 Give</button>
+          <button class="small-button auto-mode-btn" id="autoModeBtn" onclick="toggleAutoMode()" title="Players say what they do; the app moves, attacks and deals damage by itself">🤖 Auto mode</button>
           <span id="peaceButtons">
             <button class="small-button" onclick="startFight()">⚔️ Roll initiative</button>
             <button class="small-button" onclick="takeRest('short')" title="Second Wind, Action Surge, Focus and some Rage come back; Warlock slots too">☕ Short rest</button>
@@ -1543,6 +1550,7 @@
       bar.classList.add("player-acted");
       applyResult(me, result);
       reply(true, result.lines.join("\n"), slotUsed ? { kind: slot.kind, level: slot.level } : null);
+      if (slotUsed) noteAutoSlot(slot);
       // Dash: they may move twice their Speed this turn. A teleport spell (Misty Step): one jump on the map.
       const teleportFeet = action.kind === "spell" ? teleportDistance(action.spell) : 0;
       if (result.dash) turnMoves.dashed = member.name;
@@ -1566,6 +1574,84 @@
           }
         }, autoNextDelay());
       }
+    }
+
+    // =====================================================================
+    // 🤖 AUTO MODE: one button, then the GM just tells the story. Players say (or type) what they do;
+    // THEIR screen turns the words into the same moves and one-tap attacks they could press by hand,
+    // and this screen rolls and takes off damage as always. Unsure what someone meant? Their screen asks
+    // them with buttons instead of guessing. The words stay inside the game (the same connection as the chat).
+    // Every automatic step can be undone here (↩️ Undo: HP, turn, positions and a spent spell slot come back).
+    // =====================================================================
+    const autoMode = { on: false, undo: [] };
+    function toggleAutoMode() {
+      autoMode.on = !autoMode.on;
+      document.getElementById("autoModeBtn").classList.toggle("on", autoMode.on);
+      document.getElementById("autoModeBtn").textContent = autoMode.on ? "🤖 Auto mode: on" : "🤖 Auto mode";
+      document.getElementById("autoStrip").classList.toggle("hidden", !autoMode.on);
+      if (autoMode.on && mapShare.on && !mapShare.moves) {
+        document.getElementById("mapMoveBox").checked = true;   // players' words move their heroes
+        setMapMoves();
+      }
+      sendToPlayers({ type: "autoMode", on: autoMode.on });
+      talk(autoMode.on ? "🤖 Auto mode is on: say what your hero does, on your turn, and the app does it." : "⏸️ Auto mode is off: the GM runs things by hand again.");
+      renderAutoStrip();
+    }
+    function autoSnapshot(label, slotOwner) {
+      let tokens = [];
+      if (mapShare.latest && Array.isArray(mapShare.latest.tokens)) {
+        tokens = mapShare.latest.tokens.map(function (t) { return { id: t.id, name: t.name, side: t.side, x: t.x, y: t.y }; });
+      }
+      autoMode.undo.push({ label: label, when: Date.now(), fight: JSON.stringify({ combatants: combatants, currentId: currentId, round: round }),
+                           turnMoves: JSON.stringify(turnMoves), tokens: tokens, slotOwner: slotOwner, slot: null });
+      if (autoMode.undo.length > 15) autoMode.undo.shift();
+      renderAutoStrip();
+    }
+    function renderAutoStrip() {
+      const last = autoMode.undo[autoMode.undo.length - 1];
+      document.getElementById("autoUndoBtn").disabled = !last;
+      document.getElementById("autoUndoBtn").textContent = last ? "↩️ Undo: " + last.label : "↩️ Undo";
+      document.getElementById("autoLast").textContent = autoMode.undo.length > 1 ? "(" + autoMode.undo.length + " steps can be undone)" : "";
+    }
+    function undoAutoStep() {
+      const step = autoMode.undo.pop();
+      if (!step) return;
+      const saved = JSON.parse(step.fight);
+      combatants = saved.combatants;
+      currentId = saved.currentId;
+      round = saved.round;
+      Object.assign(turnMoves, JSON.parse(step.turnMoves));
+      for (const c of combatants) syncMapHp(c);
+      // Heroes and monsters go back where they stood
+      if (mapChannel && step.tokens.length && mapShare.latest && Array.isArray(mapShare.latest.tokens)) {
+        for (const before of step.tokens) {
+          const now = mapShare.latest.tokens.find(function (t) { return t.id === before.id; });
+          if (now && (now.x !== before.x || now.y !== before.y)) mapChannel.postMessage({ type: "undoPos", tokenId: before.id, x: before.x, y: before.y });
+        }
+      }
+      // A spell slot spent by that step: give it back
+      if (step.slot && step.slotOwner) {
+        const member = step.slotOwner.member;
+        if (member.characterId) {
+          const list = loadCharacters();
+          const ch = list.find(function (x) { return x.id === member.characterId; });
+          if (ch) { giveSlotBack(ch, step.slot); saveCharacters(list); }
+        } else if (member.combat) {
+          if (step.slot.kind === "pact" && member.combat.pact) member.combat.pact.left++;
+          else member.combat.slots[step.slot.level - 1] = (member.combat.slots[step.slot.level - 1] || 0) + 1;
+          saveParty();
+        }
+        const conn = liveConns.get(step.slotOwner.key);
+        if (conn && conn.open) conn.send({ type: "slotBack", slot: step.slot });
+      }
+      talk("↩️ Undone: " + step.label + ".");
+      render();
+      renderAutoStrip();
+    }
+    // The reply to a player's action says which slot it spent: remember it with the step, for Undo
+    function noteAutoSlot(slot) {
+      const last = autoMode.undo[autoMode.undo.length - 1];
+      if (autoMode.on && last && last.slotOwner && slot) last.slot = { kind: slot.kind === "pact" ? "pact" : "slot", level: Number(slot.level) || 1 };
     }
 
     // Moves earned this turn: { dashed: hero name, teleport: { name, squares } }. Cleared every new turn.
@@ -3038,8 +3124,10 @@
       } else if (data.type === "voice-leave") {
         dropVoicePlayer(key);
       } else if (data.type === "mapmove") {
+        if (autoMode.on) autoSnapshot("🚶 " + member.name + " moved", null);
         handleMapMove(key, member, data);
       } else if (data.type === "action") {
+        if (autoMode.on) autoSnapshot("⚔️ " + member.name + "'s " + cleanText(String(data.action || "action").replace(/^[a-z]+:/i, ""), 40), { key: key, member: member });
         handlePlayerAction(conn, member, data);
       } else if (data.type === "endTurn") {
         handleEndTurn(member);
@@ -3136,7 +3224,7 @@
       if (tableMusic.on) conn.send({ type: "music", on: true, mood: tableMusic.mood });   // so is the music
       const recap = latestRecap();
       if (recap) conn.send({ type: "recap", text: recap });
-      conn.send({ type: "halfView", view: halfView() });   // 👥 chat & faces, or the battle map   // 📜 "Last time on…" for the player to read
+      conn.send({ type: "halfView", view: halfView() }); if (autoMode.on) conn.send({ type: "autoMode", on: true });   // 👥 chat & faces, or the battle map   // 📜 "Last time on…" for the player to read
       lastTurnSent.delete(character.key);   // a fight is going on: send them the turn order (see render)
       setTimeout(sendVideoPeople, 300);       // who's at the table, for video
       talk("✅ " + member.name + " joined the game.");

@@ -687,6 +687,18 @@
       </details>
 
       <!-- 🥘 CAMPFIRE COOKING: each player tosses 3 ingredients in the pot and rolls Survival -->
+      <details class="panel drawer" id="kiteDrawer">
+        <summary>🪁 Kite festival race</summary>
+        <p class="hint">A windy day at the festival! Each player flies a kite through 3 gusts of wind. For each gust they pick a move (pull, let the line out, or hold steady), and the right move for that wind gives a bonus. The highest kite wins your prize. Results show up here and in the chat.</p>
+        <div class="settings add-form">
+          <input id="kitePrize" type="text" maxlength="60" placeholder="Prize (e.g. a silk ribbon and a honey cake)">
+          <button class="small-button" id="kiteOpen">🪁 Start the race</button>
+          <button class="small-button" id="kiteClose">🏁 Finish & crown the winner</button>
+        </div>
+        <ul id="kiteBoard"></ul>
+        <p id="kiteStatus" class="hint" role="status"></p>
+      </details>
+
       <details class="panel drawer" id="cookDrawer">
         <summary>🥘 Campfire cooking</summary>
         <p class="hint">Night falls and the heroes make camp. Light the fire and each player picks 3 ingredients for a camp dish, then rolls Survival to cook it. Results go from burnt to a legendary feast. You'll see every dish in the chat (and on a great roll you might give out Heroic Inspiration).</p>
@@ -3413,6 +3425,8 @@
         saveWishes(member.name, data.wishes);
       } else if (data.type === "comfort") {
         saveComfort(member.name, data.text);
+      } else if (data.type === "kiteDone") {
+        if (window.takeKiteDone) window.takeKiteDone(member, data);
       } else if (data.type === "birdList") {
         // 🦉 MESSENGER BIRD: send the asking player the other heroes' names
         conn.send({ type: "birdNames", heroes: liveMembers().map(function (m) { return m.name; }).filter(function (n) { return n !== member.name; }).slice(0, 12) });
@@ -5604,6 +5618,49 @@
         status.textContent = text;
         talk(text);
         sendToPlayers({ type: "swap", on: false });
+        sendToPlayers({ type: "announce", from: gmName(), text: text });
+      });
+
+      // 🪁 KITE FESTIVAL RACE: { type: "kite", on, prize } to everyone; { type: "kiteDone", height } back (one per hero).
+      const kiteRace = { on: false, prize: "", heights: {} };
+      function kiteDraw() {
+        const board = document.getElementById("kiteBoard");
+        board.textContent = "";
+        Object.keys(kiteRace.heights).sort(function (a, b) { return kiteRace.heights[b] - kiteRace.heights[a]; })
+          .forEach(function (n) { board.append(makeEl("li", "", "🪁 " + n + ": " + kiteRace.heights[n] + " feet up")); });
+      }
+      document.getElementById("kiteOpen").addEventListener("click", function () {
+        const status = document.getElementById("kiteStatus");
+        if (!liveMembers().length) { status.textContent = "Start a live game first, so the players can fly."; return; }
+        kiteRace.on = true;
+        kiteRace.prize = document.getElementById("kitePrize").value.replace(/\s+/g, " ").trim().slice(0, 60) || "a silk ribbon and a honey cake";
+        kiteRace.heights = {};
+        kiteDraw();
+        sendToPlayers({ type: "kite", on: true, prize: kiteRace.prize });
+        status.textContent = "🪁 The kites are up! Prize: " + kiteRace.prize + ".";
+        talk("🪁 The kite festival race begins! Prize: " + kiteRace.prize + ".");
+      });
+      window.takeKiteDone = function (member, data) {
+        if (!kiteRace.on || kiteRace.heights[member.name] !== undefined) return;
+        kiteRace.heights[member.name] = Math.min(Math.max(Math.round(Number(data.height)) || 0, 0), 150);
+        kiteDraw();
+        talk("🪁 " + member.name + "'s kite reaches " + kiteRace.heights[member.name] + " feet!");
+      };
+      document.getElementById("kiteClose").addEventListener("click", function () {
+        const status = document.getElementById("kiteStatus");
+        if (!kiteRace.on) { status.textContent = "Start a race first."; return; }
+        kiteRace.on = false;
+        sendToPlayers({ type: "kite", on: false });
+        const names = Object.keys(kiteRace.heights);
+        let text;
+        if (!names.length) text = "🪁 The wind died down before anyone finished. Maybe next festival!";
+        else {
+          const top = Math.max.apply(null, names.map(function (n) { return kiteRace.heights[n]; }));
+          const winners = names.filter(function (n) { return kiteRace.heights[n] === top; });
+          text = "🏁 The highest kite belongs to " + winners.join(" and ") + " (" + top + " feet)! They win " + kiteRace.prize + ".";
+        }
+        status.textContent = text;
+        talk(text);
         sendToPlayers({ type: "announce", from: gmName(), text: text });
       });
 

@@ -232,6 +232,13 @@
       <p id="swapNote" class="hint" role="status"></p>
       <p id="swapGot" class="dream-words"></p>
     </section>
+    <section id="kiteCard" class="recap-box hidden" aria-labelledby="kiteTitle">
+      <h3 class="section-label" id="kiteTitle">🪁 Kite festival race</h3>
+      <p class="hint" id="kiteAbout"></p>
+      <p id="kiteWind" class="dream-words"></p>
+      <div class="pet-tricks" id="kiteMoves"></div>
+      <ul id="kiteLog"></ul>
+    </section>
     <section id="cookCard" class="recap-box hidden" aria-labelledby="cookTitle">
       <h3 class="section-label" id="cookTitle">🥘 Campfire cooking</h3>
       <p class="hint" id="cookAbout">Pick 3 things to throw in the pot, then cook! You roll Survival.</p>
@@ -752,6 +759,8 @@
         el("swapGot").textContent = "🎁 A secret friend left you a gift: " + cleanText(String(data.text || ""), 120);
         el("swapCard").classList.remove("hidden");
         el("swapGot").scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (data.type === "kite" && joined) {
+        showKite(data);
       } else if (data.type === "campfire" && joined) {
         showCampfire(data);
       } else if (data.type === "fair" && joined) {
@@ -3318,6 +3327,66 @@
       el("swapSend").disabled = true;
       el("swapNote").textContent = "🎀 Wrapped and delivered in secret!";
     });
+
+    // 🪁 KITE FESTIVAL RACE: 3 gusts. Each gust has a best move (+3). Each roll is d20 + the move's bonus; height = sum.
+    const KITE_WINDS = [
+      { text: "💨 A big strong gust pulls hard!", best: "steady" },
+      { text: "🍃 The wind goes soft and lazy…", best: "pull" },
+      { text: "🌀 The wind swirls round and round!", best: "line" }
+    ];
+    const KITE_MOVES = [
+      { key: "pull", label: "💪 Pull the string", skill: "Athletics" },
+      { key: "line", label: "🧵 Let the line out", skill: "Sleight of Hand" },
+      { key: "steady", label: "🧘 Hold it steady", skill: "Acrobatics" }
+    ];
+    const kite = { on: false, gust: 0, height: 0, winds: [] };
+    function showKite(data) {
+      const card = el("kiteCard");
+      if (!data.on) {
+        kite.on = false;
+        el("kiteMoves").textContent = "";
+        el("kiteWind").textContent = "🏁 The race is over! Listen for the winner.";
+        setTimeout(function () { if (!kite.on) card.classList.add("hidden"); }, 6000);
+        return;
+      }
+      Object.assign(kite, { on: true, gust: 0, height: 0, winds: [0, 1, 2].map(function () { return KITE_WINDS[Math.floor(Math.random() * KITE_WINDS.length)]; }) });
+      el("kiteAbout").textContent = "Prize: " + cleanText(String(data.prize || ""), 60) + ". Read the wind and pick the best move for each gust!";
+      el("kiteLog").textContent = "";
+      drawKite();
+      card.classList.remove("hidden");
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    function kiteBonus(skillName) {
+      const hero = selectedHero();
+      const skill = SKILLS.find(function (s) { return s.name === skillName; });
+      return hero && skill ? getSkillBonus(hero, skill) : 0;
+    }
+    function drawKite() {
+      const box = el("kiteMoves");
+      box.textContent = "";
+      if (!kite.on || kite.gust >= 3) return;
+      const wind = kite.winds[kite.gust];
+      el("kiteWind").textContent = "Gust " + (kite.gust + 1) + " of 3: " + wind.text;
+      for (const move of KITE_MOVES) {
+        const bonus = kiteBonus(move.skill);
+        const b = sheetEl("button", "small-button", move.label + " (" + move.skill + " " + (bonus >= 0 ? "+" : "") + bonus + ")");
+        b.addEventListener("click", function () {
+          if (!kite.on || kite.gust >= 3) return;
+          const d20 = Math.floor(Math.random() * 20) + 1;
+          const good = wind.best === move.key;
+          const gain = Math.max(0, d20 + bonus + (good ? 3 : 0));
+          kite.height += gain;
+          el("kiteLog").append(sheetEl("li", "", "Gust " + (kite.gust + 1) + ": 🎲 " + d20 + (bonus >= 0 ? " + " : " − ") + Math.abs(bonus) + (good ? " + 3 (great move!)" : "") + " → up " + gain + " feet"));
+          kite.gust++;
+          if (kite.gust >= 3) {
+            el("kiteWind").textContent = "🪁 Your kite flies " + kite.height + " feet high!";
+            send({ type: "kiteDone", height: kite.height });
+          }
+          drawKite();
+        });
+        box.append(b);
+      }
+    }
 
     // 🥘 CAMPFIRE COOKING: pick 3 ingredients, roll Survival, get a named dish. One dish per campfire.
     const COOK_FOOD = [

@@ -193,6 +193,13 @@
       <p id="riddleNote" class="hint" role="status"></p>
       <button class="small-button" id="riddleHide">✓ Close</button>
     </section>
+    <!-- 🎤 TAVERN TALENT SHOW: pick an act and perform -->
+    <section id="showCard" class="recap-box hidden" aria-labelledby="showTitle">
+      <h3 class="section-label" id="showTitle">🎤 Tavern talent show!</h3>
+      <p id="showAbout" class="hint"></p>
+      <div class="clock-ideas" id="showActs"></div>
+      <p id="showNote" class="hint" role="status"></p>
+    </section>
     <!-- 🗝️ LOCK-PICKING: the GM hands you a lock; tap when the pick is in the gold spot -->
     <section id="lockCard" class="recap-box lock-card hidden" aria-labelledby="lockTitle">
       <h3 class="section-label" id="lockTitle">🗝️ Pick the lock!</h3>
@@ -619,6 +626,8 @@
         otherHalfView = data.view === "map" ? "map" : "chat";
         applyMainView();
         placeOtherHalf();
+      } else if (data.type === "talentShow" && joined) {
+        showTalentCard(data);
       } else if (data.type === "lockGame" && joined) {
         startLockGame(data);
       } else if (data.type === "awardVote" && joined) {
@@ -2865,6 +2874,42 @@
       el("skipNote").textContent = "✓ Your GM got it. Thank you for saying so!";
       setTimeout(function () { el("skipNote").textContent = "Not having fun with this part? Press it. The GM won't know who, and no one asks why."; }, 10000);
     });
+    // 🎤 TAVERN TALENT SHOW: each act rolls a skill (the best of Performance or the act's own skill)
+    const TALENT_ACTS = [
+      { key: "song", label: "🎵 Sing a song", skills: ["Performance"] },
+      { key: "jokes", label: "😂 Tell jokes", skills: ["Performance", "Deception"] },
+      { key: "juggle", label: "🤹 Juggle", skills: ["Sleight of Hand", "Acrobatics"] },
+      { key: "dance", label: "💃 Dance", skills: ["Acrobatics", "Performance"] },
+      { key: "trick", label: "🪄 Magic trick", skills: ["Sleight of Hand", "Arcana"] }
+    ];
+    function showTalentCard(data) {
+      const card = el("showCard");
+      if (!data.on) { setTimeout(function () { card.classList.add("hidden"); }, 4000); el("showNote").textContent = "🎤 The show is over!"; return; }
+      el("showAbout").textContent = "Prize: " + cleanText(String(data.prize || ""), 60) + ". Pick your act! Your hero rolls their best skill for it (one act each).";
+      el("showNote").textContent = "";
+      const box = el("showActs");
+      box.textContent = "";
+      const hero = selectedHero();
+      for (const act of TALENT_ACTS) {
+        let best = -99, bestName = act.skills[0];
+        for (const name of act.skills) {
+          const skill = SKILLS.find(function (s) { return s.name === name; });
+          const b = hero && skill ? getSkillBonus(hero, skill) : 0;
+          if (b > best) { best = b; bestName = name; }
+        }
+        const button = sheetEl("button", "small-button", act.label + " (" + bestName + " " + (best >= 0 ? "+" : "") + best + ")");
+        button.addEventListener("click", function () {
+          const d20 = Math.floor(Math.random() * 20) + 1;
+          send({ type: "talentAct", act: act.key, d20: d20, bonus: best });
+          box.textContent = "";
+          el("showNote").textContent = "🎲 You rolled " + d20 + (best >= 0 ? " + " : " − ") + Math.abs(best) + " = " + (d20 + best) + ". Listen for the crowd!";
+        });
+        box.append(button);
+      }
+      card.classList.remove("hidden");
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
     // 🗝️ LOCK-PICKING MINI GAME: 3 pins, 5 taps. The gold spot is wider with a better Sleight of Hand bonus
     // and narrower on a harder lock (higher DC). The pick slides faster on harder locks too.
     const lockGame = { on: false, dc: 15, pins: 0, taps: 0, pos: 0, dir: 1, zone: [40, 60], speed: 1, frame: 0, last: 0 };

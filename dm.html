@@ -589,6 +589,18 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 🎤 TAVERN TALENT SHOW: heroes perform, the crowd reacts, the best act wins -->
+      <details class="panel drawer" id="showDrawer">
+        <summary>🎤 Tavern talent show</summary>
+        <p class="hint">A night off at the inn! Open the show and each player picks an act on their screen (a song, jokes, juggling, a dance or a magic trick). Their hero rolls the right skill, the crowd reacts, and a local performer competes too. Close the show to crown the winner.</p>
+        <div class="settings add-form">
+          <input id="showPrize" type="text" maxlength="60" placeholder="The prize (e.g. 10 gold and free supper)">
+          <button class="small-button" id="showOpen">🎤 Open the show</button>
+          <button class="small-button" id="showClose">🏆 Close & crown the winner</button>
+        </div>
+        <ul id="showBoard" class="journey-log" aria-live="polite"></ul>
+      </details>
+
       <!-- 🗣️ WHAT DOES THE NPC KNOW? a clue, a half-truth or a price, about whatever the heroes ask -->
       <details class="panel drawer" id="knowDrawer">
         <summary>🗣️ What does the NPC know?</summary>
@@ -3234,6 +3246,8 @@
         saveWishes(member.name, data.wishes);
       } else if (data.type === "comfort") {
         saveComfort(member.name, data.text);
+      } else if (data.type === "talentAct") {
+        if (window.takeTalentAct) window.takeTalentAct(member, data);
       } else if (data.type === "lockResult") {
         if (window.takeLockResult) window.takeLockResult(member, data);
       } else if (data.type === "awardVote") {
@@ -5072,6 +5086,65 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 🎤 TAVERN TALENT SHOW (lives only while the page is open). Players send { type: "talentAct", act, d20, bonus }.
+      const SHOW_ACTS = { song: "🎵 a song", jokes: "😂 jokes", juggle: "🤹 juggling", dance: "💃 a dance", trick: "🪄 a magic trick" };
+      const SHOW_RIVALS = ["Old Pell the fiddler", "The Marigold Twins", "Big Ottilie the turnip juggler",
+        "A bard in a very feathery hat", "Grimsby the joke-telling cook", "A shy little gnome with a whistle"];
+      function showCrowd(total) {
+        if (total >= 25) return "🌟 The whole tavern stands on the tables and cheers!";
+        if (total >= 20) return "👏 A standing ovation! Coins fly onto the stage.";
+        if (total >= 15) return "😃 Big cheers and stomping feet.";
+        if (total >= 10) return "🙂 Polite clapping. Someone whistles.";
+        if (total >= 5) return "😬 A few people look at their drinks…";
+        return "🍅 Boo! A soggy tomato sails across the room.";
+      }
+      const talentShow = { on: false, acts: [], prize: "" };
+      function renderShow() {
+        const board = document.getElementById("showBoard");
+        board.textContent = "";
+        if (!talentShow.acts.length) { board.append(makeEl("li", "", talentShow.on ? "🎤 The show is open. Waiting for the first act…" : "No show right now.")); return; }
+        for (const a of talentShow.acts) board.append(makeEl("li", "", a.who + " performs " + SHOW_ACTS[a.act] + ": 🎲 " + a.total + ". " + showCrowd(a.total)));
+      }
+      document.getElementById("showOpen").addEventListener("click", function () {
+        if (!liveMembers().length) { talk("🎤 Start a live game first, so the players can perform."); return; }
+        const rivalRoll = rollOneDie(20) + 2;
+        talentShow.on = true;
+        talentShow.prize = document.getElementById("showPrize").value.replace(/\s+/g, " ").trim().slice(0, 60) || "free supper and a round of cheers";
+        talentShow.acts = [{ who: pickOne(SHOW_RIVALS), act: pickOne(Object.keys(SHOW_ACTS)), total: rivalRoll, rival: true }];
+        sendToPlayers({ type: "talentShow", on: true, prize: talentShow.prize });
+        talk("🎤 The tavern talent show is open! Prize: " + talentShow.prize + ".");
+        renderShow();
+      });
+      window.takeTalentAct = function (member, data) {
+        if (!talentShow.on || !SHOW_ACTS[data.act]) return;
+        if (talentShow.acts.some(function (a) { return a.who === member.name; })) return;   // one act each
+        const d20 = Math.min(Math.max(Math.round(Number(data.d20)) || 1, 1), 20);
+        const bonus = Math.min(Math.max(Math.round(Number(data.bonus)) || 0, -5), 17);
+        const total = d20 + bonus;
+        talentShow.acts.push({ who: member.name, act: data.act, total: total });
+        const text = "🎤 " + member.name + " performs " + SHOW_ACTS[data.act] + " (🎲 " + d20 + (bonus >= 0 ? " + " : " − ") + Math.abs(bonus) + " = " + total + "). " + showCrowd(total);
+        talk(text);
+        sendToPlayers({ type: "announce", from: gmName(), text: text });
+        renderShow();
+      };
+      document.getElementById("showClose").addEventListener("click", function () {
+        if (!talentShow.on) { talk("🎤 There's no show open."); return; }
+        talentShow.on = false;
+        const best = Math.max.apply(null, talentShow.acts.map(function (a) { return a.total; }));
+        const winners = talentShow.acts.filter(function (a) { return a.total === best; });
+        const heroWon = winners.some(function (w) { return !w.rival; });
+        const text = "🏆 The talent show is over! " + (heroWon
+          ? "Winner" + (winners.length > 1 ? "s" : "") + ": " + winners.filter(function (w) { return !w.rival; }).map(function (w) { return w.who; }).join(" & ") + ". Prize: " + talentShow.prize + "!"
+          : "The local favorite, " + winners[0].who + ", wins this year. Better luck next time, heroes!");
+        talk(text);
+        sendToPlayers({ type: "talentShow", on: false });
+        sendToPlayers({ type: "announce", from: gmName(), text: text });
+        const board = document.getElementById("showBoard");
+        renderShow();
+        board.append(makeEl("li", "", text));
+      });
+      renderShow();
+
       // 🗣️ WHAT DOES THE NPC KNOW? (# = the topic the heroes asked about)
       const KNOW_TRUE = ["I saw strange green lights near # three nights ago. Nobody believes me.", "My cousin went to # last week and came back with mud up to his knees and a silver coin.",
         "There's a hidden door at #. You knock three times on the stone with the crack in it.", "The miller's daughter knows more about # than she says. Ask her about the missing key.",

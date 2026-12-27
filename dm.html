@@ -742,6 +742,15 @@
       </details>
 
       <!-- 📯 FACTIONS: how much each group in the world likes the heroes -->
+      <details class="panel drawer" id="luckDrawer">
+        <summary>🍀 Luck of the day</summary>
+        <p class="hint">Start the game night with a little fun: every hero rolls a d20 for today's luck and gets a small omen. A great roll (18 or more) can earn Heroic Inspiration if you like. A low roll is only a funny warning, never a punishment.</p>
+        <button class="small-button" id="luckRoll">🍀 Roll everyone's luck</button>
+        <button class="small-button" id="luckTell">📤 Tell the players</button>
+        <ul id="luckList"></ul>
+        <p id="luckStatus" class="hint" role="status"></p>
+      </details>
+
       <details class="panel drawer" id="choreDrawer">
         <summary>🧹 Camp chore wheel</summary>
         <p class="hint">Making camp? Spin the wheel: every hero gets a different camp job, and something small happens while they do it. It's a quick way to give everyone a moment in the story (and sometimes a little find). Night watch has its own drawer.</p>
@@ -5767,6 +5776,41 @@
         out.append(tell);
         talk("🗣️ Asking about " + topic + ": " + roll + ".");
       });
+
+      // 🍀 LUCK OF THE DAY: a d20 and a small omen for each hero. All our own words.
+      {
+        const LUCK = [
+          [1, "🐈‍⬛ A black cat sits on your boots and refuses to move. Watch your step today!", "🌧️ A single raindrop lands right on your nose. Only yours."],
+          [6, "🧦 Your socks are on inside out. Nobody knows if that's good or bad.", "🪶 A feather floats down and lands in your hair."],
+          [11, "🌤️ The sun peeks out just for you. A nice, normal day.", "🐞 A ladybug walks across your hand and flies away."],
+          [16, "🍀 You find a four-leaf clover in your pocket!", "🌈 A tiny rainbow appears in your drink."],
+          [18, "⭐ A shooting star crosses the sky as you wake. (Heroic Inspiration if your GM says yes!)", "🦋 A golden butterfly follows you all morning. (Heroic Inspiration if your GM says yes!)"]
+        ];
+        let lastLuck = [];
+        document.getElementById("luckRoll").addEventListener("click", function () {
+          const names = party.map(function (m) { return m.name; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+          const list = document.getElementById("luckList");
+          const status = document.getElementById("luckStatus");
+          list.textContent = "";
+          if (!names.length) { status.textContent = "Add the heroes to the party first."; lastLuck = []; return; }
+          lastLuck = names.map(function (n) {
+            const d20 = rollOneDie(20);
+            let tier = LUCK[0];
+            for (const t of LUCK) if (d20 >= t[0]) tier = t;
+            return n + " (🎲 " + d20 + "): " + pickOne(tier.slice(1));
+          });
+          for (const line of lastLuck) list.append(makeEl("li", "", line));
+          status.textContent = "🍀 Luck rolled! Press 📤 to tell the players.";
+        });
+        document.getElementById("luckTell").addEventListener("click", function () {
+          const status = document.getElementById("luckStatus");
+          if (!lastLuck.length) { status.textContent = "Roll everyone's luck first."; return; }
+          const text = "🍀 Today's luck: " + lastLuck.join(" ");
+          if (liveMembers().length) { sendToPlayers({ type: "announce", from: gmName(), text: text }); status.textContent = "📤 Players were told."; }
+          else status.textContent = "📝 Read the list to the players.";
+          talk(text);
+        });
+      }
 
       // 🧹 CAMP CHORE WHEEL: each hero gets a different job and a small moment. All our own words.
       {

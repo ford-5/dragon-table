@@ -580,6 +580,22 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 🏪 QUICK SHOP: a shopkeeper, a few things for sale, and haggling with a Persuasion roll -->
+      <details class="panel drawer" id="shopDrawer">
+        <summary>🏪 Quick shop & haggling</summary>
+        <p class="hint">The heroes walk into a shop: roll a shopkeeper and what's on the shelves (prices from the free rules). When a hero haggles, roll their Persuasion: a friendly shopkeeper is easy (DC 10), a grumpy one is hard (DC 16). Each item can be haggled once.</p>
+        <div class="settings add-form">
+          <select id="shopKind" aria-label="What kind of shop">
+            <option value="smith">⚒️ Blacksmith (weapons & armor)</option>
+            <option value="general">🎒 General store (gear)</option>
+            <option value="alchemist">🧪 Alchemist (potions & oils)</option>
+          </select>
+          <button class="small-button" id="shopRoll">🏪 Open a shop</button>
+        </div>
+        <label class="hint">The haggling hero's Persuasion bonus: <input id="shopBonus" type="number" min="-5" max="15" value="2"></label>
+        <div id="shopBox" class="shop-box" aria-live="polite"></div>
+      </details>
+
       <!-- ⏳ DANGER CLOCKS: something bad is coming; fill a slice each time the heroes waste time -->
       <details class="panel drawer" id="clockDrawer">
         <summary>⏳ Danger clocks</summary>
@@ -4934,6 +4950,112 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 🏪 QUICK SHOP (localStorage gmShop): { kind, keeper, mood, items: [{ name, cp, now, tried, note }] }
+      const SHOP_FIRST = ["Bram", "Odessa", "Pim", "Greta", "Toller", "Wynn", "Marla", "Fenwick", "Hester", "Corbin", "Ilsa", "Dunstan"];
+      const SHOP_LAST = ["Copperkettle", "Ironside", "Thimblewick", "Oakbarrel", "Saltmarsh", "Brightnail", "Mossfoot", "Ashgrove"];
+      const SHOP_WAYS = ["polishes everything twice", "hums while counting coins", "has a cat that sleeps on the counter", "talks to the items like old friends",
+        "keeps a tiny ledger behind one ear", "tells a story about every item", "squints at anyone with muddy boots", "offers everyone a cup of tea first"];
+      const SHOP_MOODS = [
+        { key: "friendly", icon: "😊", word: "friendly", dc: 10, line: "Welcome, welcome! Have a look around, friends." },
+        { key: "fair", icon: "😐", word: "fair but careful", dc: 13, line: "Prices are on the tags. Don't touch what you won't buy." },
+        { key: "grumpy", icon: "😠", word: "grumpy", dc: 16, line: "Hmph. Buy something or let the draft out." }
+      ];
+      const ALCHEMIST_WORDS = /potion|antitoxin|oil|acid|alchemist|healer|holy water|perfume|poison/i;
+      function shopStock(kind) {
+        if (kind === "smith") {
+          const names = WEAPONS.map(function (w) { return w.name; }).concat(ARMOR.map(function (a) { return a.name; }));
+          return names.filter(function (n) { return GEAR_PRICES_CP[n] && GEAR_PRICES_CP[n] <= 20000; }).map(function (n) { return { name: n, cp: GEAR_PRICES_CP[n] }; });
+        }
+        const gear = ADVENTURING_GEAR.filter(function (g) { return g.cp > 0 && !/^Arcane Focus/.test(g.name); });
+        const alch = gear.filter(function (g) { return ALCHEMIST_WORDS.test(g.name); });
+        const list = kind === "alchemist" ? alch.concat([{ name: "Potion of Healing", cp: 5000 }]) : gear.filter(function (g) { return !ALCHEMIST_WORDS.test(g.name); });
+        const seen = new Set();
+        return list.filter(function (g) { const k = g.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+          .map(function (g) { return { name: g.name, cp: g.cp }; });
+      }
+      function loadShop() {
+        try {
+          const s = JSON.parse(localStorage.getItem("gmShop") || "null");
+          if (!s || !Array.isArray(s.items) || !SHOP_MOODS.some(function (m) { return m.key === s.mood; })) return null;
+          s.items = s.items.slice(0, 8).filter(function (i) { return i && typeof i.name === "string"; }).map(function (i) {
+            return { name: i.name.slice(0, 50), cp: Math.max(Number(i.cp) || 0, 0), now: Math.max(Number(i.now) || 0, 0), tried: i.tried === true, note: String(i.note || "").slice(0, 160) };
+          });
+          s.keeper = String(s.keeper || "").slice(0, 60);
+          s.ways = String(s.ways || "").slice(0, 80);
+          return s;
+        } catch (error) { return null; }
+      }
+      function saveShop(s) { try { localStorage.setItem("gmShop", JSON.stringify(s)); } catch (error) { /* this visit only */ } }
+      function openShop() {
+        const kind = document.getElementById("shopKind").value;
+        const pool = shopStock(kind).slice();
+        const items = [];
+        while (items.length < 6 && pool.length) {
+          const item = pool.splice(rollOneDie(pool.length) - 1, 1)[0];
+          items.push({ name: item.name, cp: item.cp, now: item.cp, tried: false, note: "" });
+        }
+        const d6 = rollOneDie(6);
+        const shop = { kind: kind, keeper: pickOne(SHOP_FIRST) + " " + pickOne(SHOP_LAST), ways: pickOne(SHOP_WAYS),
+                       mood: d6 <= 2 ? "friendly" : d6 <= 5 ? "fair" : "grumpy", items: items };
+        saveShop(shop);
+        renderShop();
+      }
+      // d20 + Persuasion vs the mood's DC. Beat it by 5: 20% off. Beat it: 10% off. Miss: full price. Miss by 5: 10% MORE.
+      function haggle(index) {
+        const shop = loadShop();
+        if (!shop || !shop.items[index] || shop.items[index].tried) return;
+        const item = shop.items[index];
+        const mood = SHOP_MOODS.find(function (m) { return m.key === shop.mood; });
+        const bonus = Math.min(Math.max(Math.round(Number(document.getElementById("shopBonus").value)) || 0, -5), 15);
+        const d20 = rollOneDie(20), total = d20 + bonus;
+        let change = 0, say = "";
+        if (d20 === 20 || total >= mood.dc + 5) { change = -0.2; say = "\u201cFine, fine, you drive a hard bargain!\u201d 20% off."; }
+        else if (total >= mood.dc) { change = -0.1; say = "\u201cAll right, a little off for you.\u201d 10% off."; }
+        else if (d20 === 1 || total <= mood.dc - 5) { change = 0.1; say = "\u201cHaggle with ME? Now it costs more!\u201d 10% more."; }
+        else { say = "\u201cThat's my price.\u201d No change."; }
+        item.now = Math.max(1, Math.round(item.cp * (1 + change)));
+        item.tried = true;
+        item.note = "🎲 " + d20 + (bonus >= 0 ? " + " : " − ") + Math.abs(bonus) + " = " + total + " vs DC " + mood.dc + ": " + say;
+        saveShop(shop);
+        talk("🏪 Haggling for the " + item.name + ": " + item.note);
+        renderShop();
+      }
+      function renderShop() {
+        const box = document.getElementById("shopBox");
+        box.textContent = "";
+        const shop = loadShop();
+        if (!shop) { box.append(makeEl("p", "hint", "No shop yet. Pick a kind and press 🏪 Open a shop.")); return; }
+        const mood = SHOP_MOODS.find(function (m) { return m.key === shop.mood; });
+        box.append(makeEl("p", "shop-keeper", mood.icon + " " + shop.keeper + " (" + mood.word + ", haggling DC " + mood.dc + ") " + shop.ways + "."));
+        box.append(makeEl("p", "shop-says", "\u201c" + mood.line + "\u201d"));
+        const list = makeEl("ul", "shop-items", "");
+        shop.items.forEach(function (item, i) {
+          const li = makeEl("li", "", "");
+          const top = makeEl("div", "shop-item-top", "");
+          const price = makeEl("span", "shop-cost", formatCoins(item.now));
+          if (item.now !== item.cp) price.append(makeEl("s", "hint", " " + formatCoins(item.cp)));
+          const b = makeEl("button", "small-button", item.tried ? "✔ Haggled" : "🤝 Haggle");
+          b.disabled = item.tried;
+          b.addEventListener("click", function () { haggle(i); });
+          top.append(makeEl("strong", "", item.name), price, b);
+          li.append(top);
+          const what = gearWhatItDoes(item.name);
+          if (what) li.append(makeEl("span", "hint", what));
+          if (item.note) li.append(makeEl("span", "shop-note", item.note));
+          list.append(li);
+        });
+        box.append(list);
+        const tell = makeEl("button", "small-button", "📤 Tell the players what's for sale");
+        tell.addEventListener("click", function () {
+          if (!liveMembers().length) { talk("🏪 No players are in the game yet."); return; }
+          sendToPlayers({ type: "announce", from: gmName(), text: "🏪 " + shop.keeper + "'s shop: " + shop.items.map(function (x) { return x.name + " " + formatCoins(x.now); }).join(" · ") });
+          talk("📤 Sent the shop list to the players.");
+        });
+        box.append(tell);
+      }
+      document.getElementById("shopRoll").addEventListener("click", openShop);
+      renderShop();
+
       // ⏳ DANGER CLOCKS (localStorage gmClocks): [{ id, name, size, filled, round, shown }], at most 8
       const CLOCK_IDEAS = ["The ritual is finished", "The guards arrive", "The tide floods the cave", "The fire spreads to the whole house",
         "The dragon wakes up", "The bridge falls", "The thief gets away", "The storm hits", "The candle burns out", "The villagers lose hope"];

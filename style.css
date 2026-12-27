@@ -4762,3 +4762,14 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .clock-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .clock-buttons { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 #clockDrawer #clockName { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
+
+/* 🏪 Quick shop */
+.shop-keeper { font-weight: bold; margin: 8px 0 2px; }
+.shop-says { font-style: italic; margin: 0 0 6px; }
+.shop-items { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }
+.shop-items li { padding: 6px 8px; border: 1px solid var(--edge); border-radius: 8px; display: flex; flex-direction: column; gap: 2px; }
+.shop-item-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.shop-item-top strong { flex: 1 1 auto; }
+.shop-cost { font-weight: bold; color: #e8c25a; }
+.shop-cost s { margin-left: 4px; }
+.shop-note { font-size: 0.9em; }

@@ -4857,3 +4857,9 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .tile-grid .tile:disabled:not(.gap) { opacity: 0.85; }
 #tileDrawer #tileName { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
 .tile-grid .tile { min-width: 0; width: 100%; padding: 0; margin: 0; }
+
+/* 🌙 Dream vision */
+.dream-card { background: linear-gradient(160deg, #1d1838, #3a2f5d); border-color: #9b8bd6; animation: dreamIn 1.6s ease; }
+.dream-words { font-style: italic; font-size: 1.1em; line-height: 1.5; }
+@keyframes dreamIn { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
+#dreamDrawer #dreamText { width: 100%; box-sizing: border-box; }

@@ -193,6 +193,14 @@
       <p id="riddleNote" class="hint" role="status"></p>
       <button class="small-button" id="riddleHide">✓ Close</button>
     </section>
+    <!-- 🌙 DREAM VISION: a secret dream only you see -->
+    <section id="dreamCard" class="recap-box dream-card hidden" aria-labelledby="dreamTitle">
+      <h3 class="section-label" id="dreamTitle">🌙 You have a strange dream…</h3>
+      <p id="dreamWords" class="dream-words"></p>
+      <p class="hint">🤫 Only you saw this. Keep it secret, or tell the party.</p>
+      <button class="small-button" id="dreamTell">💬 Tell the party about my dream</button>
+      <button class="small-button" id="dreamHide">✓ Keep it secret</button>
+    </section>
     <!-- 🧩 RUNE DOOR PUZZLE: slide the tiles into order -->
     <section id="tileCard" class="recap-box hidden" aria-labelledby="tileTitle">
       <h3 class="section-label" id="tileTitle">🧩 The rune door</h3>
@@ -658,6 +666,12 @@
         otherHalfView = data.view === "map" ? "map" : "chat";
         applyMainView();
         placeOtherHalf();
+      } else if (data.type === "dream" && joined) {
+        el("dreamWords").textContent = cleanText(String(data.text || ""), 400);
+        el("dreamTell").disabled = false;
+        el("dreamCard").classList.remove("hidden");
+        el("dreamCard").scrollIntoView({ behavior: "smooth", block: "center" });
+        if (navigator.vibrate) navigator.vibrate([40, 80, 40]);
       } else if (data.type === "tilePuzzle" && joined) {
         showTilePuzzle(data);
       } else if (data.type === "fair" && joined) {
@@ -3002,6 +3016,16 @@
         list.append(b);
       }
     }
+
+    // 🌙 DREAM VISION buttons
+    el("dreamTell").addEventListener("click", function () {
+      const hero = selectedHero();
+      const line = "🌙 " + (hero ? hero.name : "I") + " tells everyone about a dream: \u201c" + el("dreamWords").textContent + "\u201d";
+      addToFeed(line);
+      send({ type: "dreamShare", text: el("dreamWords").textContent.slice(0, 400) });
+      el("dreamTell").disabled = true;
+    });
+    el("dreamHide").addEventListener("click", function () { el("dreamCard").classList.add("hidden"); });
 
     // 🧩 RUNE DOOR PUZZLE: tap a tile next to the empty space to slide it. Order 1–8 with the gap last.
     const RUNES = ["", "🜁 1", "🜂 2", "🜃 3", "🜄 4", "☾ 5", "☀ 6", "✦ 7", "❖ 8"];

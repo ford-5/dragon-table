@@ -589,6 +589,19 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 🌙 DREAM VISION: a secret dream sent to only one player -->
+      <details class="panel drawer" id="dreamDrawer">
+        <summary>🌙 Dream vision</summary>
+        <p class="hint">While the heroes sleep, one of them has a strange dream. Only that player sees it, and they choose whether to tell the others. Roll a dream, or write your own (a clue, a warning, or a peek at the villain).</p>
+        <div class="roll-row">
+          <button class="small-button" id="dreamRoll">🎲 Roll a dream</button>
+          <select id="dreamWho" aria-label="Which player dreams it"></select>
+        </div>
+        <textarea id="dreamText" rows="3" maxlength="400" class="wide-input" placeholder="The dream (roll one, change it, or write your own)"></textarea>
+        <button class="small-button" id="dreamSend">🌙 Send the dream</button>
+        <p id="dreamStatus" class="hint" role="status"></p>
+      </details>
+
       <!-- 🧩 RUNE DOOR PUZZLE: a sliding-tile puzzle on every player's screen; the first to solve it opens the door -->
       <details class="panel drawer" id="tileDrawer">
         <summary>🧩 Rune door puzzle</summary>
@@ -3322,6 +3335,13 @@
         saveWishes(member.name, data.wishes);
       } else if (data.type === "comfort") {
         saveComfort(member.name, data.text);
+      } else if (data.type === "dreamShare") {
+        const dream = cleanText(String(data.text || ""), 400);
+        if (dream.trim()) {
+          const line = "🌙 " + member.name + " tells everyone about a dream: \u201c" + dream + "\u201d";
+          talk(line);
+          sendToPlayers({ type: "announce", from: member.name, text: line });
+        }
       } else if (data.type === "tileSolved") {
         if (window.takeTileSolved) window.takeTileSolved(member, data);
       } else if (data.type === "recapAdd") {
@@ -5166,6 +5186,45 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 🌙 DREAM VISION: { type: "dream", text } to ONE player. The dream pieces are our own words.
+      const DREAM_PLACES = ["You stand in a field of silver flowers under two moons.", "You are walking down a stair that never ends, deep under the ground.",
+        "You are floating above a quiet lake, and the stars are in the water instead of the sky.", "You are back home, but every door opens onto the sea.",
+        "You are in a library where the books whisper your name.", "You stand on top of a tall tower in a storm, but the rain makes no sound."];
+      const DREAM_FIGURES = ["A fox with eyes like lanterns watches you and says nothing.", "A child in a paper crown hands you a key, then runs away laughing.",
+        "A tall figure in a grey cloak points toward the mountains.", "An old woman knits a scarf that never ends. She knows your name.",
+        "A raven lands on your shoulder and drops a single gold coin.", "A shadow that looks just like you waves… a second too late."];
+      const DREAM_SIGNS = ["When you wake, your hands smell of smoke.", "You wake up with a word stuck in your head: \u201cWillowmere.\u201d",
+        "You wake holding a small black feather you didn't have before.", "As you wake, you hear a bell ring three times, far away.",
+        "You remember one thing clearly: a door with a crescent moon on it.", "You wake up cold, as if a window was open. It wasn't."];
+      function fillDreamWho() {
+        const pick = document.getElementById("dreamWho");
+        const was = pick.value;
+        pick.textContent = "";
+        const members = liveMembers();
+        if (!members.length) pick.append(Object.assign(document.createElement("option"), { value: "", textContent: "(no players yet)" }));
+        for (const m of members) pick.append(Object.assign(document.createElement("option"), { value: m.name, textContent: "🌙 " + m.name }));
+        if ([...pick.options].some(function (o) { return o.value === was; })) pick.value = was;
+      }
+      document.getElementById("dreamDrawer").addEventListener("toggle", fillDreamWho);
+      document.getElementById("dreamWho").addEventListener("focus", fillDreamWho);
+      document.getElementById("dreamRoll").addEventListener("click", function () {
+        document.getElementById("dreamText").value = pickOne(DREAM_PLACES) + " " + pickOne(DREAM_FIGURES) + " " + pickOne(DREAM_SIGNS);
+      });
+      document.getElementById("dreamSend").addEventListener("click", function () {
+        fillDreamWho();
+        const status = document.getElementById("dreamStatus");
+        const who = document.getElementById("dreamWho").value;
+        const member = liveMembers().find(function (m) { return m.name === who; });
+        if (!member) { status.textContent = "Start a live game and pick a player first."; return; }
+        const text = document.getElementById("dreamText").value.replace(/\s+/g, " ").trim().slice(0, 400);
+        if (!text) { status.textContent = "Roll a dream or write one first."; return; }
+        const conn = liveConns.get(member.remoteKey);
+        if (!conn || !conn.open) { status.textContent = who + " isn't connected right now."; return; }
+        conn.send({ type: "dream", text: text });
+        status.textContent = "🌙 Sent to " + who + " only. They decide whether to tell the others.";
+        talk("🌙 " + who + " has a strange dream… (only they saw it)");
+      });
+
       // 🧩 RUNE DOOR PUZZLE: { type: "tilePuzzle", tiles: [0..8], name } to everyone; { type: "tileSolved", moves } back.
       const tileRound = { open: false, name: "", tiles: [] };
       function tileShuffle(steps) {

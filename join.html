@@ -230,6 +230,12 @@
       <p id="recapText"></p>
       <button class="small-button" id="recapReadBtn">🔊 Read it to me</button>
       <button class="small-button" id="recapHideBtn">✓ Got it</button>
+      <div class="recap-add">
+        <p class="hint">Did the recap forget something? Tell your GM what you remember (up to 3).</p>
+        <input id="recapAddText" type="text" class="wide-input" maxlength="200" placeholder="e.g. We promised the miller we'd find his cat">
+        <button class="small-button" id="recapAddBtn">✏️ I remember this too!</button>
+        <p id="recapAddNote" class="hint" role="status"></p>
+      </div>
     </section>
     <!-- 🎒 MY THINGS: weapons, abilities, items and materials the GM hands over during the game,
          plus items and materials you write down yourself -->
@@ -2853,6 +2859,16 @@
       // Storage blocked: starts unticked.
     }
     el("recapReadBtn").addEventListener("click", function () { Voice.speak(el("recapText").textContent); });
+    let recapAdds = 0;
+    el("recapAddBtn").addEventListener("click", function () {
+      const text = el("recapAddText").value.replace(/\s+/g, " ").trim().slice(0, 200);
+      if (!text) { el("recapAddText").focus(); return; }
+      if (recapAdds >= 3) { el("recapAddNote").textContent = "You've sent 3 already. Thanks!"; return; }
+      recapAdds++;
+      send({ type: "recapAdd", text: text });
+      el("recapAddText").value = "";
+      el("recapAddNote").textContent = "📬 Sent! Your GM can add it to the story.";
+    });
     el("recapHideBtn").addEventListener("click", function () { Voice.stop(); el("recapBox").classList.add("hidden"); });
     let riddleSentAt = 0;
     el("riddleGo").addEventListener("click", function () {

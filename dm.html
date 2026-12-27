@@ -589,6 +589,13 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 📜 PLAYERS' MEMORIES: what the players say the "Last time on…" forgot -->
+      <details class="panel drawer" id="memoryDrawer">
+        <summary>📜 Players fix the recap</summary>
+        <p class="hint">When players join, they see your "📜 Last time on…". If they remember something it forgot, it shows up here. Tap ➕ to add it to the recap, so it's there next time too.</p>
+        <ul id="memoryList" class="journey-log" aria-live="polite"></ul>
+      </details>
+
       <!-- 🎪 CARNIVAL GAMES NIGHT: players play fair games on their screens and win little prizes -->
       <details class="panel drawer" id="fairDrawer">
         <summary>🎪 Carnival games night</summary>
@@ -3275,6 +3282,8 @@
         saveWishes(member.name, data.wishes);
       } else if (data.type === "comfort") {
         saveComfort(member.name, data.text);
+      } else if (data.type === "recapAdd") {
+        if (window.takeRecapAdd) window.takeRecapAdd(member, data);
       } else if (data.type === "talentAct") {
         if (window.takeTalentAct) window.takeTalentAct(member, data);
       } else if (data.type === "lockResult") {
@@ -5115,6 +5124,45 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 📜 PLAYERS FIX THE RECAP: { type: "recapAdd", text } from a player (3 each, kept while the page is open).
+      const memories = [];
+      function renderMemories() {
+        const list = document.getElementById("memoryList");
+        list.textContent = "";
+        if (!memories.length) { list.append(makeEl("li", "", "Nothing yet. Players can add to the recap when they join.")); return; }
+        for (const m of memories) {
+          const li = makeEl("li", "", m.who + " remembers: \u201c" + m.text + "\u201d ");
+          if (m.added) li.append(makeEl("span", "hint", "✔ added"));
+          else {
+            const add = makeEl("button", "small-button", "➕ Add to the recap");
+            add.addEventListener("click", function () {
+              let target = null;
+              for (let i = sessions.length - 1; i >= 0; i--) if (sessions[i] && typeof sessions[i].recap === "string" && sessions[i].recap.trim()) { target = sessions[i]; break; }
+              if (!target) { talk("📜 There's no recap yet. It's written when you press 💾 Save & end session."); return; }
+              const extra = " " + m.who + " also remembers: " + m.text + (/[.!?]$/.test(m.text) ? "" : ".");
+              if (target.recap.length + extra.length > 1200) { talk("📜 The recap is full. Shorten it in your session first."); return; }
+              const end = target.recap.indexOf(" What will happen next?");
+              target.recap = end > 0 ? target.recap.slice(0, end) + extra + target.recap.slice(end) : target.recap.trim() + extra;
+              saveSessions();
+              m.added = true;
+              talk("📜 Added to the recap: " + m.text);
+              renderMemories();
+            });
+            li.append(add);
+          }
+          list.append(li);
+        }
+      }
+      window.takeRecapAdd = function (member, data) {
+        const text = cleanText(String(data.text || ""), 200).replace(/\s+/g, " ").trim();
+        if (!text) return;
+        if (memories.filter(function (m) { return m.who === member.name; }).length >= 3) return;
+        memories.push({ who: member.name, text: text, added: false });
+        talk("📜 " + member.name + " remembers something from last time. See 📜 Players fix the recap.");
+        renderMemories();
+      };
+      renderMemories();
+
       // 🎪 CARNIVAL GAMES NIGHT: the games run on the players' screens ({ type: "fair", on, prize });
       // results come back as ordinary "say" messages, so they show in the chat.
       document.getElementById("fairOpen").addEventListener("click", function () {

@@ -4833,3 +4833,7 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 /* 🎪 Carnival games */
 .fair-games button { display: inline-block; margin: 3px; }
 #fairDrawer #fairPrize { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
+
+/* 📜 Players fix the recap */
+.recap-add { margin-top: 10px; border-top: 1px dashed var(--edge); padding-top: 6px; }
+#memoryList button { margin-left: 4px; }

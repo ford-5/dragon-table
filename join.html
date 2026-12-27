@@ -193,6 +193,13 @@
       <p id="riddleNote" class="hint" role="status"></p>
       <button class="small-button" id="riddleHide">✓ Close</button>
     </section>
+    <!-- 🗳️ PARTY VOTE -->
+    <section id="pollCard" class="recap-box hidden" aria-labelledby="pollTitle">
+      <h3 class="section-label" id="pollTitle">🗳️ Party vote</h3>
+      <p id="pollAskText" class="dream-words"></p>
+      <div class="pet-tricks" id="pollChoices"></div>
+      <p id="pollNote" class="hint" role="status"></p>
+    </section>
     <!-- 🌙 DREAM VISION: a secret dream only you see -->
     <section id="dreamCard" class="recap-box dream-card hidden" aria-labelledby="dreamTitle">
       <h3 class="section-label" id="dreamTitle">🌙 You have a strange dream…</h3>
@@ -674,6 +681,8 @@
         otherHalfView = data.view === "map" ? "map" : "chat";
         applyMainView();
         placeOtherHalf();
+      } else if (data.type === "poll" && joined) {
+        showPoll(data);
       } else if (data.type === "dream" && joined) {
         el("dreamWords").textContent = cleanText(String(data.text || ""), 400);
         el("dreamTell").disabled = false;
@@ -3023,6 +3032,34 @@
         });
         list.append(b);
       }
+    }
+
+    // 🗳️ PARTY VOTE: tap a choice (you can change your mind until the GM closes it)
+    function showPoll(data) {
+      const card = el("pollCard"), list = el("pollChoices");
+      if (!data.on) {
+        list.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+        el("pollNote").textContent = "The vote is closed. Listen for the winner!";
+        setTimeout(function () { card.classList.add("hidden"); }, 4000);
+        return;
+      }
+      const choices = (Array.isArray(data.choices) ? data.choices : []).slice(0, 4).map(function (c) { return cleanText(String(c), 40); });
+      if (choices.length < 2) return;
+      el("pollAskText").textContent = cleanText(String(data.ask || ""), 80);
+      el("pollNote").textContent = "Tap your choice.";
+      list.textContent = "";
+      choices.forEach(function (c, i) {
+        const b = sheetEl("button", "small-button", c);
+        b.addEventListener("click", function () {
+          list.querySelectorAll("button").forEach(function (x) { x.classList.remove("chosen"); });
+          b.classList.add("chosen");
+          send({ type: "pollVote", pick: i });
+          el("pollNote").textContent = "✅ You voted for " + c + ". You can change it until the GM closes the vote.";
+        });
+        list.append(b);
+      });
+      card.classList.remove("hidden");
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
     // 🪙 FATE COIN: heads = yes, tails = no. A little spin, then the answer goes to the GM (who passes it to everyone).

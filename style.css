@@ -4869,3 +4869,7 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .coin-face.spin { animation: coinSpin 1.1s ease-out; }
 @keyframes coinSpin { 0% { transform: translateY(0) rotateY(0); } 50% { transform: translateY(-30px) rotateY(900deg); } 100% { transform: translateY(0) rotateY(1800deg); } }
 #coinBox #coinAsk { width: 100%; box-sizing: border-box; }
+
+/* 🗳️ Party vote */
+#pollChoices .chosen { outline: 3px solid #e8c25a; background: #6b4f1d; }
+#pollDrawer .wide-input { width: 100%; box-sizing: border-box; margin-bottom: 4px; }

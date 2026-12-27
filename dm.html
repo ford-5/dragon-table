@@ -589,6 +589,21 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 🗳️ PARTY VOTE: the players choose what happens next -->
+      <details class="panel drawer" id="pollDrawer">
+        <summary>🗳️ Party vote</summary>
+        <p class="hint">Can't agree where to go? Write a question and 2 to 4 choices. Each player taps one on their screen, and you see the votes come in. Close the vote to tell everyone the winner.</p>
+        <input id="pollAsk" type="text" maxlength="80" class="wide-input" placeholder="Where do we go next?">
+        <input id="pollA" type="text" maxlength="40" class="wide-input" placeholder="Choice 1 (e.g. The dark forest)">
+        <input id="pollB" type="text" maxlength="40" class="wide-input" placeholder="Choice 2 (e.g. The river town)">
+        <input id="pollC" type="text" maxlength="40" class="wide-input" placeholder="Choice 3 (you can leave it empty)">
+        <input id="pollD" type="text" maxlength="40" class="wide-input" placeholder="Choice 4 (you can leave it empty)">
+        <button class="small-button" id="pollOpen">🗳️ Start the vote</button>
+        <button class="small-button" id="pollClose">📣 Close & tell the winner</button>
+        <div id="pollBoard"></div>
+        <p id="pollStatus" class="hint" role="status"></p>
+      </details>
+
       <!-- 🌙 DREAM VISION: a secret dream sent to only one player -->
       <details class="panel drawer" id="dreamDrawer">
         <summary>🌙 Dream vision</summary>
@@ -3335,6 +3350,8 @@
         saveWishes(member.name, data.wishes);
       } else if (data.type === "comfort") {
         saveComfort(member.name, data.text);
+      } else if (data.type === "pollVote") {
+        if (window.takePollVote) window.takePollVote(member, data);
       } else if (data.type === "coinFlip") {
         const line = cleanText(String(data.text || ""), 160);
         if (/^🪙 /.test(line)) { talk(line); sendToPlayers({ type: "announce", from: member.name, text: line }); }
@@ -5189,6 +5206,57 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 🗳️ PARTY VOTE: { type: "poll", on, ask, choices } to everyone; { type: "pollVote", pick } back (one vote each, can change).
+      const poll = { on: false, ask: "", choices: [], votes: {} };
+      function pollDraw() {
+        const board = document.getElementById("pollBoard");
+        board.textContent = "";
+        if (!poll.choices.length) return;
+        const counts = poll.choices.map(function () { return []; });
+        Object.keys(poll.votes).forEach(function (name) { counts[poll.votes[name]].push(name); });
+        poll.choices.forEach(function (c, i) {
+          const row = makeEl("div", "faction-card");
+          row.append(makeEl("strong", "", c + ": " + counts[i].length + (counts[i].length === 1 ? " vote" : " votes")));
+          if (counts[i].length) row.append(makeEl("div", "hint", counts[i].join(", ")));
+          board.append(row);
+        });
+      }
+      document.getElementById("pollOpen").addEventListener("click", function () {
+        const status = document.getElementById("pollStatus");
+        const clean = function (id, max) { return document.getElementById(id).value.replace(/\s+/g, " ").trim().slice(0, max); };
+        const choices = ["pollA", "pollB", "pollC", "pollD"].map(function (id) { return clean(id, 40); }).filter(Boolean);
+        if (choices.length < 2) { status.textContent = "Write at least 2 choices."; return; }
+        if (!liveMembers().length) { status.textContent = "Start a live game first, so the players can vote."; return; }
+        Object.assign(poll, { on: true, ask: clean("pollAsk", 80) || "What do we do next?", choices: choices, votes: {} });
+        sendToPlayers({ type: "poll", on: true, ask: poll.ask, choices: poll.choices });
+        status.textContent = "🗳️ Vote open: " + poll.ask;
+        pollDraw();
+      });
+      window.takePollVote = function (member, data) {
+        const pick = Math.round(Number(data.pick));
+        if (!poll.on || !(pick >= 0 && pick < poll.choices.length)) return;
+        poll.votes[member.name] = pick;
+        pollDraw();
+        document.getElementById("pollStatus").textContent = "🗳️ " + Object.keys(poll.votes).length + " of " + liveMembers().length + " players voted.";
+      };
+      document.getElementById("pollClose").addEventListener("click", function () {
+        const status = document.getElementById("pollStatus");
+        if (!poll.on) { status.textContent = "There's no vote open."; return; }
+        poll.on = false;
+        const counts = poll.choices.map(function () { return 0; });
+        Object.values(poll.votes).forEach(function (i) { counts[i]++; });
+        const top = Math.max.apply(null, counts);
+        const winners = poll.choices.filter(function (c, i) { return counts[i] === top; });
+        let text;
+        if (!top) text = "🗳️ Nobody voted on \u201c" + poll.ask + "\u201d. The GM decides!";
+        else if (winners.length > 1) text = "🗳️ It's a tie between " + winners.join(" and ") + "! The GM breaks the tie.";
+        else text = "🗳️ The party chose: " + winners[0] + " (" + top + (top === 1 ? " vote" : " votes") + ")!";
+        status.textContent = text;
+        talk(text);
+        sendToPlayers({ type: "poll", on: false });
+        sendToPlayers({ type: "announce", from: gmName(), text: text });
+      });
+
       // 🌙 DREAM VISION: { type: "dream", text } to ONE player. The dream pieces are our own words.
       const DREAM_PLACES = ["You stand in a field of silver flowers under two moons.", "You are walking down a stair that never ends, deep under the ground.",
         "You are floating above a quiet lake, and the stars are in the water instead of the sky.", "You are back home, but every door opens onto the sea.",

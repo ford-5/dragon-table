@@ -589,6 +589,23 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 👣 SOMETHING IS FOLLOWING US: a secret pursuer that creeps closer, with creepier hints for the players -->
+      <details class="panel drawer" id="stalkDrawer">
+        <summary>👣 Something is following us</summary>
+        <p class="hint">Only you know who's following the heroes. Each scene, press 👣 It creeps closer: it rolls Stealth against the heroes' best Passive Perception. If the heroes notice, they get a clue and the creature stays back. If not, it gets one step closer. Each step sends the players a creepier hint. At step 5 it shows itself!</p>
+        <div class="settings add-form">
+          <input id="stalkWho" type="text" maxlength="40" placeholder="Who is it? (only you see this, e.g. a hungry wolf)">
+          <label class="hint">Its Stealth <input id="stalkStealth" type="number" min="-2" max="12" value="4" class="mini-number"></label>
+          <label class="hint">Heroes' best Passive Perception <input id="stalkPP" type="number" min="5" max="25" value="13" class="mini-number"></label>
+        </div>
+        <div class="roll-row">
+          <button class="small-button" id="stalkStep">👣 It creeps closer</button>
+          <button class="small-button" id="stalkReset">🔄 Start over</button>
+        </div>
+        <div class="stalk-steps" id="stalkSteps" aria-hidden="true"></div>
+        <div id="stalkStatus" class="weather-result" aria-live="polite"></div>
+      </details>
+
       <!-- 🎤 TAVERN TALENT SHOW: heroes perform, the crowd reacts, the best act wins -->
       <details class="panel drawer" id="showDrawer">
         <summary>🎤 Tavern talent show</summary>
@@ -5086,6 +5103,70 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 👣 SOMETHING IS FOLLOWING US (localStorage gmStalker: { who, step 0..5 }). The hints are our own words.
+      const STALK_HINTS = [
+        ["🌿 A bird stops singing. Then the whole forest goes quiet.", "🍂 Leaves rustle somewhere behind you, but there's no wind."],
+        ["🥢 A twig snaps. Not close… but not far, either.", "🐾 The horses (or pets) keep looking back the way you came."],
+        ["👣 Fresh tracks cross your path. They weren't there an hour ago.", "🔦 For a second, two little lights shine in the dark. Then they're gone."],
+        ["😮‍💨 You hear breathing that isn't yours.", "🪵 Your camp things were moved in the night. Just a little."],
+        ["🌑 A shadow slides past, right at the edge of the firelight.", "🫣 Everyone feels it: something is watching. Right now."]
+      ];
+      const STALK_NOTICED = ["🔍 Someone spots a shape ducking behind a tree. It's real, and it's following you!", "🔍 Sharp eyes catch a glint in the bushes. You're being followed!",
+        "🔍 A fresh footprint, still filling with water. Something is right behind you!"];
+      function loadStalker() {
+        try { const s = JSON.parse(localStorage.getItem("gmStalker") || "null"); if (s && typeof s === "object") return { who: String(s.who || "").slice(0, 40), step: Math.min(Math.max(Math.round(Number(s.step)) || 0, 0), 5) }; } catch (e) { /* new */ }
+        return { who: "", step: 0 };
+      }
+      function saveStalker(s) { try { localStorage.setItem("gmStalker", JSON.stringify(s)); } catch (e) { /* this visit only */ } }
+      function drawStalker(s, text) {
+        const steps = document.getElementById("stalkSteps");
+        steps.textContent = [0, 1, 2, 3, 4].map(function (i) { return i < s.step ? "👣" : "·"; }).join(" ") + (s.step >= 5 ? "  👹" : "");
+        if (text !== undefined) { const box = document.getElementById("stalkStatus"); box.textContent = ""; for (const line of text) box.append(makeEl("p", "", line)); }
+      }
+      function stalkTell(text) {
+        if (!liveMembers().length) return "📝 Read this to the players: ";
+        sendToPlayers({ type: "announce", from: gmName(), text: text });
+        return "📤 Players were told: ";
+      }
+      document.getElementById("stalkWho").value = loadStalker().who;
+      document.getElementById("stalkWho").addEventListener("change", function () { const s = loadStalker(); s.who = this.value.trim().slice(0, 40); saveStalker(s); });
+      document.getElementById("stalkStep").addEventListener("click", function () {
+        const s = loadStalker();
+        s.who = document.getElementById("stalkWho").value.replace(/\s+/g, " ").trim().slice(0, 40) || "something hungry";
+        if (s.step >= 5) { drawStalker(s, ["👹 It's already here! Press 🔄 Start over for a new one."]); return; }
+        const stealth = Math.min(Math.max(Math.round(Number(document.getElementById("stalkStealth").value)) || 0, -2), 12);
+        const pp = Math.min(Math.max(Math.round(Number(document.getElementById("stalkPP").value)) || 10, 5), 25);
+        const d20 = rollOneDie(20), total = d20 + stealth;
+        const roll = "🎲 Stealth " + d20 + (stealth >= 0 ? " + " : " − ") + Math.abs(stealth) + " = " + total + " vs Passive Perception " + pp + ".";
+        let lines;
+        if (total < pp) {
+          const clue = pickOne(STALK_NOTICED);
+          const said = stalkTell(clue);
+          lines = [roll, "🔍 The heroes notice! It stays back (still step " + s.step + " of 5).", said + clue, "🤫 Only you: it's " + s.who + "."];
+        } else {
+          s.step++;
+          if (s.step >= 5) {
+            const reveal = "👹 It steps out of the shadows. It was following you all along!";
+            const said = stalkTell(reveal);
+            lines = [roll, "👹 Step 5: " + s.who + " shows itself! Time for a fight, a chase, or a very tense talk.", said + reveal];
+            talk("👣 The thing following the heroes shows itself: " + s.who + "!");
+          } else {
+            const hint = pickOne(STALK_HINTS[s.step - 1]);
+            const said = stalkTell(hint);
+            lines = [roll, "👣 Not noticed. It creeps to step " + s.step + " of 5.", said + hint, "🤫 Only you: it's " + s.who + "."];
+          }
+        }
+        saveStalker(s);
+        drawStalker(s, lines);
+      });
+      document.getElementById("stalkReset").addEventListener("click", function () {
+        const s = { who: "", step: 0 };
+        document.getElementById("stalkWho").value = "";
+        saveStalker(s);
+        drawStalker(s, ["🔄 Nobody is following the heroes… yet."]);
+      });
+      drawStalker(loadStalker());
+
       // 🎤 TAVERN TALENT SHOW (lives only while the page is open). Players send { type: "talentAct", act, d20, bonus }.
       const SHOW_ACTS = { song: "🎵 a song", jokes: "😂 jokes", juggle: "🤹 juggling", dance: "💃 a dance", trick: "🪄 a magic trick" };
       const SHOW_RIVALS = ["Old Pell the fiddler", "The Marigold Twins", "Big Ottilie the turnip juggler",

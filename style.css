@@ -4825,3 +4825,7 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 /* 🐾 Pet tricks */
 .pet-box.hidden { display: none; }
 .pet-tricks button { display: inline-block; margin: 3px; }
+
+/* 👣 Something is following us */
+.stalk-steps { font-size: 1.5em; text-align: center; letter-spacing: 4px; margin: 6px 0; }
+#stalkDrawer #stalkWho { flex: 1 1 100%; width: 100%; box-sizing: border-box; }

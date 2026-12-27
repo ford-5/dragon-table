@@ -402,6 +402,21 @@ function cleanText(value, maxLength) {
   return String(value === undefined || value === null ? "" : value).slice(0, maxLength);
 }
 
+// 😂 Emoji reactions in live games. This one list makes the player's buttons AND is
+// what the GM's screen checks, so nothing else can ever be shown.
+const REACTIONS = [
+  { emoji: "😂", name: "Laugh" },
+  { emoji: "😱", name: "Shock" },
+  { emoji: "👏", name: "Clap" }
+];
+const REACTION_WAIT = 1000;   // the GM accepts one reaction per player per second (1000 milliseconds)
+
+// Gives back the emoji if it is on the list, or "" for anything else.
+function cleanReaction(value) {
+  const found = REACTIONS.find(function (r) { return r.emoji === value; });
+  return found ? found.emoji : "";
+}
+
 function cleanNumber(value, min, max, fallback) {
   const n = Math.round(Number(value));
   if (!isFinite(n)) return fallback;

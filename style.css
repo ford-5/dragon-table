@@ -4911,3 +4911,19 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .holiday-on-btn { display: block; margin: 16px auto; }
 .season-gift { margin-top: 12px; }
 .season-card { border-style: dashed; }
+
+/* 😂 Emoji reactions: the player's buttons (join.html) and the floating emojis (dm.html) */
+.react-bar { position: sticky; bottom: 8px; z-index: 40; display: flex; gap: 6px; width: fit-content; margin: 10px auto 0; padding: 4px 8px;
+  border: 2px solid var(--gold); border-radius: 999px; background: rgba(26, 20, 36, 0.92); }
+.react-btn { width: 48px; height: 44px; margin: 0; padding: 0; border: none; border-radius: 999px; background: transparent; font-size: 26px; line-height: 1; touch-action: manipulation; }
+.react-bar.resting .react-btn { opacity: 0.4; cursor: default; }
+.reaction-layer { position: fixed; inset: 0; z-index: 9996; overflow: hidden; pointer-events: none; }   /* clicks go straight through */
+.reaction-float { position: absolute; bottom: 12%; display: grid; justify-items: center; gap: 2px; transform: translateX(-50%);
+  animation: reaction-rise 4s ease-out forwards; }
+.reaction-emoji { font-size: 56px; line-height: 1.1; }
+.reaction-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 10px; border-radius: 999px;
+  background: rgba(26, 20, 36, 0.9); color: #fff3e0; font-size: 14px; font-weight: bold; }
+@keyframes reaction-rise { 0% { opacity: 0; transform: translate(-50%, 0) scale(0.5); } 12% { opacity: 1; transform: translate(-50%, -6vh) scale(1.1); }
+  70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -55vh) scale(1); } }
+/* Less movement asked for: the emoji just appears, stays still, and goes away */
+@media (prefers-reduced-motion: reduce) { .reaction-float { animation: none; } }

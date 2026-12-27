@@ -64,6 +64,8 @@
       <div id="sessionList"></div>
     </div>
   </div>
+  <!-- 😂 Players' emoji reactions float up in here (it never blocks clicks) -->
+  <div id="reactionLayer" class="reaction-layer" aria-live="polite"></div>
   <!-- 🛑 A player pressed "Skip this" (it doesn't say who) -->
   <div id="skipAlert" class="skip-alert hidden" role="alert">
     <strong>🛑 A player asked to skip this part.</strong>
@@ -3424,6 +3426,8 @@
         // The GM can have players' messages read out loud to the table (voice.js)
         const readBox = document.getElementById("readPlayers");
         if (readBox && readBox.checked && said.trim()) Voice.speak(member.name + " says: " + said);
+      } else if (data.type === "reaction") {
+        showReaction(key, member, data);
       } else if (data.type === "giftUse") {
         handleGiftUse(member, data);
       } else if (data.type === "skip") {
@@ -3505,6 +3509,29 @@
         talk(data.type === "video-on" ? "📹 " + member.name + " turned their camera on." : "📹 " + member.name + " turned their camera off.");
         sendVideoPeople();
       }
+    }
+
+    // ---------- 😂 Emoji reactions from players ----------
+    const lastReactionAt = new Map();   // player key -> when their last reaction was shown
+    const MOST_REACTIONS = 12;          // never more than this many on the screen at once
+
+    function showReaction(key, member, data) {
+      const emoji = cleanReaction(data.emoji);   // from play.js: only 😂 😱 👏 get through
+      if (!emoji) return;
+
+      // The speed limit is checked HERE, because a player could change the page on their own device.
+      const now = Date.now();
+      if (now - (lastReactionAt.get(key) || 0) < REACTION_WAIT) return;
+      lastReactionAt.set(key, now);
+
+      const layer = document.getElementById("reactionLayer");
+      if (layer.children.length >= MOST_REACTIONS) return;
+
+      const bubble = makeEl("div", "reaction-float");
+      bubble.append(makeEl("span", "reaction-emoji", emoji), makeEl("span", "reaction-name", cleanText(member.name, 40)));
+      bubble.style.left = (15 + Math.random() * 70) + "%";   // a random spot, so they don't pile up
+      layer.append(bubble);
+      setTimeout(function () { bubble.remove(); }, 4000);    // as long as the animation in style.css
     }
 
     // Copy a shared character's details onto a party member. The GM's tracked HP is kept.

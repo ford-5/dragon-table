@@ -443,6 +443,8 @@
       </div>
       <nav class="book-edge" id="rightBooks" aria-label="More books"></nav>
     </div>
+    <!-- 😂 Emoji reactions: stays at the bottom of the screen, near your thumb, while you scroll -->
+    <div id="reactBar" class="react-bar" role="group" aria-label="Send a reaction to your GM"></div>
   </div>
 
   <script src="dice.js"></script>
@@ -2791,6 +2793,36 @@
       if (navigator.vibrate) navigator.vibrate(80);
     }
     function closeAutoAsk() { if (el("autoAsk")) el("autoAsk").remove(); }
+
+    // ---------- 😂 Emoji reactions ----------
+    // One button per emoji on the shared list (REACTIONS in play.js).
+    function makeReactionButtons() {
+      for (const reaction of REACTIONS) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "react-btn";
+        button.textContent = reaction.emoji;
+        button.title = reaction.name;
+        button.setAttribute("aria-label", reaction.name);
+        button.addEventListener("click", function () { sendReaction(reaction.emoji); });
+        el("reactBar").append(button);
+      }
+    }
+    makeReactionButtons();
+
+    let reactionResting = false;   // true for a moment after each tap
+    function sendReaction(emoji) {
+      if (!joined || reactionResting) return;
+      send({ type: "reaction", emoji: emoji });
+      // The buttons go dim while they rest. The rest is a bit longer than the GM's limit, so a
+      // slow connection never makes the GM's screen drop a fair tap.
+      reactionResting = true;
+      el("reactBar").classList.add("resting");
+      setTimeout(function () {
+        reactionResting = false;
+        el("reactBar").classList.remove("resting");
+      }, REACTION_WAIT + 300);
+    }
 
     function sendUpdatedSheet() {
       const hero = selectedHero();

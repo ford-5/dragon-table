@@ -4802,3 +4802,15 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .lock-pick { position: absolute; top: 2px; bottom: 2px; width: 6px; margin-left: -3px; border-radius: 3px; background: #f3e6c8; box-shadow: 0 0 6px #fff; }
 .lock-tap { display: block; width: 100%; font-size: 1.15em; padding: 12px; }
 #lockDrawer #lockName { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
+
+/* 📯 Factions */
+.faction-list { display: grid; gap: 8px; }
+.faction-card { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--edge); border-radius: 10px; text-align: left; }
+.faction-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+.faction-score { font-weight: bold; }
+.faction-meter { position: relative; height: 10px; border-radius: 5px; background: #3a2f4d; }
+.faction-meter::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: #f3e6c8; }
+.faction-fill { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: #6fbf73; }
+.faction-fill.bad { background: #c0504d; }
+.faction-note { width: 100%; box-sizing: border-box; }
+#factionDrawer #factionName { flex: 1 1 100%; width: 100%; box-sizing: border-box; }

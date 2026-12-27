@@ -580,6 +580,18 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 📯 FACTIONS: how much each group in the world likes the heroes -->
+      <details class="panel drawer" id="factionDrawer">
+        <summary>📯 Factions & reputation</summary>
+        <p class="hint">Groups in your world remember what the heroes do. Add a faction, then move it up when the heroes help them and down when they cause trouble. From 😡 Enemies (−5) to 🏅 Heroes to them (+5). It says how that group treats the party.</p>
+        <div class="settings add-form">
+          <input id="factionName" type="text" maxlength="40" placeholder="A group (e.g. The Harbor Watch)">
+          <button class="small-button" id="factionAdd">➕ Add a faction</button>
+        </div>
+        <div class="clock-ideas" id="factionIdeas"></div>
+        <div id="factionList" class="faction-list" aria-live="polite"></div>
+      </details>
+
       <!-- 🗝️ LOCK-PICKING: send a lock to a player's screen as a little tap game -->
       <details class="panel drawer" id="lockDrawer">
         <summary>🗝️ Lock-picking game</summary>
@@ -5005,6 +5017,106 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 📯 FACTIONS (localStorage gmFactions): [{ id, name, score (-5..5), note }], at most 10
+      const FACTION_IDEAS = ["🛡️ The Town Guard", "🗝️ The Thieves' Guild", "🌲 The Forest Folk", "💰 The Merchants' League", "☀️ The Temple of Dawn", "🧙 The Wizards' Circle"];
+      const FACTION_LEVELS = [
+        [-5, "😡 Enemies", "They attack or arrest the heroes on sight."],
+        [-3, "😠 Hostile", "They refuse to help and may set traps or spread lies."],
+        [-1, "😒 Suspicious", "Prices go up, doors stay shut, eyes follow the heroes."],
+        [0, "😐 Neutral", "They don't know the heroes yet."],
+        [1, "🙂 Friendly", "A warm welcome, small favors, and a rumor or two."],
+        [3, "😃 Allies", "They share secrets, give discounts and lend a hand."],
+        [5, "🏅 Heroes to them", "They throw a feast, send help in a fight and sing songs about the heroes."]
+      ];
+      function factionLevel(score) {
+        let pick = FACTION_LEVELS[0];
+        for (const l of FACTION_LEVELS) if (score >= l[0]) pick = l;
+        return pick;
+      }
+      function loadFactions() {
+        try {
+          const l = JSON.parse(localStorage.getItem("gmFactions") || "[]");
+          return Array.isArray(l) ? l.filter(function (f) { return f && typeof f.name === "string"; }).slice(0, 10).map(function (f) {
+            return { id: String(f.id || Date.now()), name: f.name.slice(0, 40), score: Math.min(Math.max(Math.round(Number(f.score)) || 0, -5), 5), note: String(f.note || "").slice(0, 140) };
+          }) : [];
+        } catch (error) { return []; }
+      }
+      function saveFactions(list) { try { localStorage.setItem("gmFactions", JSON.stringify(list)); } catch (error) { /* this visit only */ } }
+      function changeFaction(id, step) {
+        const list = loadFactions();
+        const f = list.find(function (x) { return x.id === id; });
+        if (!f) return;
+        const before = factionLevel(f.score)[1];
+        f.score = Math.min(Math.max(f.score + step, -5), 5);
+        saveFactions(list);
+        const after = factionLevel(f.score)[1];
+        if (after !== before) talk("📯 " + f.name + " now see the heroes as: " + after + ".");
+        renderFactions();
+      }
+      function renderFactions() {
+        const box = document.getElementById("factionList");
+        box.textContent = "";
+        const list = loadFactions();
+        if (!list.length) { box.append(makeEl("p", "hint", "No factions yet. Add one, or tap an idea above.")); return; }
+        for (const f of list) {
+          const level = factionLevel(f.score);
+          const card = makeEl("div", "faction-card", "");
+          const top = makeEl("div", "faction-top", "");
+          top.append(makeEl("strong", "", f.name), makeEl("span", "faction-score", (f.score > 0 ? "+" : "") + f.score + " · " + level[1]));
+          card.append(top);
+          const meter = makeEl("div", "faction-meter", "");
+          const fill = makeEl("div", "faction-fill" + (f.score < 0 ? " bad" : ""), "");
+          fill.style.left = (f.score < 0 ? 50 + f.score * 10 : 50) + "%";
+          fill.style.width = Math.abs(f.score) * 10 + "%";
+          meter.append(fill);
+          card.append(meter);
+          card.append(makeEl("span", "hint", level[2]));
+          const note = document.createElement("input");
+          note.type = "text";
+          note.maxLength = 140;
+          note.className = "faction-note";
+          note.placeholder = "Your note (e.g. they owe the heroes for saving the bridge)";
+          note.value = f.note;
+          note.addEventListener("change", function () { const l = loadFactions(); const x = l.find(function (y) { return y.id === f.id; }); if (x) { x.note = note.value.slice(0, 140); saveFactions(l); } });
+          card.append(note);
+          const row = makeEl("div", "clock-buttons", "");
+          const up = makeEl("button", "small-button", "👍 They like us more");
+          up.addEventListener("click", function () { changeFaction(f.id, 1); });
+          const down = makeEl("button", "small-button", "👎 Less");
+          down.addEventListener("click", function () { changeFaction(f.id, -1); });
+          const tell = makeEl("button", "small-button", "📤 Tell the players");
+          tell.addEventListener("click", function () {
+            if (!liveMembers().length) { talk("📯 No players are in the game yet."); return; }
+            sendToPlayers({ type: "announce", from: gmName(), text: "📯 " + f.name + ": " + level[1] + ". " + level[2] });
+          });
+          const gone = makeEl("button", "small-button", "🗑️");
+          gone.title = "Remove this faction";
+          gone.addEventListener("click", function () { saveFactions(loadFactions().filter(function (y) { return y.id !== f.id; })); renderFactions(); });
+          row.append(up, down, tell, gone);
+          card.append(row);
+          box.append(card);
+        }
+      }
+      function addFaction(name) {
+        const text = String(name || "").replace(/\s+/g, " ").trim().slice(0, 40);
+        if (!text) { document.getElementById("factionName").focus(); return; }
+        const list = loadFactions();
+        if (list.some(function (f) { return f.name.toLowerCase() === text.toLowerCase(); })) return;
+        if (list.length >= 10) list.shift();
+        list.push({ id: "f" + Date.now().toString(36) + rollOneDie(999), name: text, score: 0, note: "" });
+        saveFactions(list);
+        document.getElementById("factionName").value = "";
+        renderFactions();
+      }
+      document.getElementById("factionAdd").addEventListener("click", function () { addFaction(document.getElementById("factionName").value); });
+      document.getElementById("factionName").addEventListener("keydown", function (e) { if (e.key === "Enter") addFaction(e.target.value); });
+      for (const idea of FACTION_IDEAS) {
+        const b = makeEl("button", "small-button", idea);
+        b.addEventListener("click", function () { addFaction(idea); });
+        document.getElementById("factionIdeas").append(b);
+      }
+      renderFactions();
+
       // 🗝️ LOCK-PICKING: the GM sends { type: "lockGame", dc, name } to one player; the result comes back
       const lockWait = { name: "", lock: "" };
       function fillLockWho() {

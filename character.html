@@ -37,6 +37,11 @@
       <button onclick="startCreator()">✨ Create a new character</button>
       <button onclick="startCreator(); showQuickHero(true)">⚡ Quick hero (answer 2 questions)</button>
     </div>
+    <div class="panel hidden" id="hallPanel">
+      <h2>🏛️ Hall of Legends</h2>
+      <p class="hint">Heroes whose stories have ended live on here. Tap ↩️ to bring one back for a new adventure.</p>
+      <ul id="hallList" class="roster-list"></ul>
+    </div>
   </section>
 
   <!-- =================================================================
@@ -441,6 +446,17 @@
       <div id="packCheck" class="pack-check" aria-live="polite"></div>
     </div>
 
+    <details class="panel hall-form" id="hallForm">
+      <summary>🏛️ Send this hero to the Hall of Legends</summary>
+      <p class="hint">When a hero's story ends, they don't have to be deleted. Put them in the Hall of Legends to remember their adventures. You can bring them back any time.</p>
+      <select id="hallEnding" aria-label="How the story ended">
+        <option value="retired">🌅 Retired happily</option>
+        <option value="journey">🧭 Went off on a new journey</option>
+        <option value="fell">🕯️ Fell bravely</option>
+      </select>
+      <input id="hallWords" type="text" maxlength="120" class="wide-input" placeholder="A few words to remember them by (e.g. Never left a friend behind)">
+      <button class="small-button" id="hallSend" type="button">🏛️ Send to the Hall</button>
+    </details>
     <button class="small-button" onclick="deleteCharacter()">🗑️ Delete this character</button>
   </section>
 
@@ -527,6 +543,7 @@
     // =====================================================================
     function showRoster() {
       renderRoster();
+      renderHall();
       setTitle("🧙 Characters");
       showView("rosterView");
     }
@@ -2212,6 +2229,76 @@
     function clampHp(hp, maxHp) {
       return Math.min(Math.max(hp, 0), maxHp);
     }
+
+    // 🏛️ HALL OF LEGENDS (localStorage heroHall, up to 30): finished heroes are kept, not deleted.
+    const HALL_ENDINGS = { retired: "🌅 Retired happily", journey: "🧭 Went off on a new journey", fell: "🕯️ Fell bravely" };
+    function loadHall() {
+      try { const h = JSON.parse(localStorage.getItem("heroHall") || "[]"); return Array.isArray(h) ? h : []; } catch (e) { return []; }
+    }
+    function saveHall(hall) { try { localStorage.setItem("heroHall", JSON.stringify(hall.slice(0, 30))); } catch (e) {} }
+    function renderHall() {
+      const hall = loadHall();
+      const list = document.getElementById("hallList");
+      list.textContent = "";
+      document.getElementById("hallPanel").classList.toggle("hidden", !hall.length);
+      hall.forEach(function (entry, i) {
+        const c = entry.hero || {};
+        const item = document.createElement("li");
+        item.className = "hall-card";
+        const name = document.createElement("strong");
+        name.textContent = (HALL_ENDINGS[entry.ending] || "🏛️").split(" ")[0] + " " + (c.name || "A hero");
+        const details = document.createElement("span");
+        details.className = "hint";
+        details.textContent = describeCharacter(c) + " · " + (HALL_ENDINGS[entry.ending] || "Their story ended") + (entry.date ? " · " + entry.date : "");
+        item.append(name, details);
+        if (entry.words) {
+          const words = document.createElement("em");
+          words.className = "hall-words";
+          words.textContent = "\u201c" + entry.words + "\u201d";
+          item.append(words);
+        }
+        const back = document.createElement("button");
+        back.className = "small-button";
+        back.textContent = "↩️ Bring back";
+        back.addEventListener("click", function () {
+          const h = loadHall();
+          const [out] = h.splice(i, 1);
+          if (!out || !out.hero) return;
+          characters.push(out.hero);
+          saveHall(h);
+          persist();
+          showRoster();
+        });
+        const forget = document.createElement("button");
+        forget.className = "small-button";
+        forget.textContent = "🗑️ Forget";
+        forget.addEventListener("click", function () {
+          if (!confirm("Remove " + (c.name || "this hero") + " from the Hall of Legends forever?")) return;
+          const h = loadHall();
+          h.splice(i, 1);
+          saveHall(h);
+          renderHall();
+        });
+        item.append(back, forget);
+        list.append(item);
+      });
+    }
+    function sendToHall() {
+      if (!currentCharacter) return;
+      const ending = HALL_ENDINGS[document.getElementById("hallEnding").value] ? document.getElementById("hallEnding").value : "retired";
+      const words = document.getElementById("hallWords").value.replace(/\s+/g, " ").trim().slice(0, 120);
+      const hall = loadHall();
+      if (hall.length >= 30) { alert("The Hall of Legends is full (30 heroes). Forget one first."); return; }
+      hall.unshift({ hero: currentCharacter, ending: ending, words: words, date: new Date().toLocaleDateString() });
+      saveHall(hall);
+      const hero = currentCharacter;
+      characters = characters.filter(function (c) { return c !== hero; });
+      persist();
+      document.getElementById("hallWords").value = "";
+      document.getElementById("hallForm").open = false;
+      showRoster();
+    }
+    document.getElementById("hallSend").addEventListener("click", sendToHall);
 
     function deleteCharacter() {
       if (!confirm("Delete " + currentCharacter.name + " forever?")) return;

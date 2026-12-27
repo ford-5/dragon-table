@@ -4883,3 +4883,9 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 /* 🦉 Messenger bird */
 #birdBox #birdText { width: 100%; box-sizing: border-box; }
 #birdBox #birdTo { max-width: 60%; }
+
+/* 🏛️ Hall of Legends */
+.hall-card { display: flex; flex-direction: column; gap: 4px; padding: 10px; margin-bottom: 8px; border: 1px solid #e8c25a; border-radius: 10px; background: rgba(232, 194, 90, 0.08); }
+.hall-card .small-button { align-self: flex-start; }
+.hall-words { opacity: 0.9; }
+.hall-form .wide-input { width: 100%; box-sizing: border-box; margin: 6px 0; }

@@ -580,6 +580,23 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 🗣️ WHAT DOES THE NPC KNOW? a clue, a half-truth or a price, about whatever the heroes ask -->
+      <details class="panel drawer" id="knowDrawer">
+        <summary>🗣️ What does the NPC know?</summary>
+        <p class="hint">The heroes ask a villager about something you didn't plan for. Type what they ask about, pick how the person feels about the heroes, and roll the hero's Persuasion (or Intimidation). A good roll gets a real clue; a poor one gets a half-truth (only you see which), and some want something in return.</p>
+        <div class="settings add-form">
+          <input id="knowTopic" type="text" maxlength="50" placeholder="What they ask about (e.g. the old mill)">
+          <select id="knowMood" aria-label="How the person feels about the heroes">
+            <option value="10">😊 Friendly (DC 10)</option>
+            <option value="15" selected>😐 Doesn't care (DC 15)</option>
+            <option value="20">😠 Doesn't like them (DC 20)</option>
+          </select>
+        </div>
+        <label class="hint">The hero's bonus: <input id="knowBonus" type="number" min="-5" max="15" value="2"></label>
+        <button class="small-button" id="knowRoll">🗣️ Ask them</button>
+        <div id="knowResult" class="weather-result" aria-live="polite"></div>
+      </details>
+
       <!-- 📯 FACTIONS: how much each group in the world likes the heroes -->
       <details class="panel drawer" id="factionDrawer">
         <summary>📯 Factions & reputation</summary>
@@ -5017,6 +5034,54 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 🗣️ WHAT DOES THE NPC KNOW? (# = the topic the heroes asked about)
+      const KNOW_TRUE = ["I saw strange green lights near # three nights ago. Nobody believes me.", "My cousin went to # last week and came back with mud up to his knees and a silver coin.",
+        "There's a hidden door at #. You knock three times on the stone with the crack in it.", "The miller's daughter knows more about # than she says. Ask her about the missing key.",
+        "Whatever is at # only comes out after dark. The dogs won't go near it.", "Old maps call # by another name: the Hollow. There's a tunnel under it.",
+        "Someone's been buying lots of rope and lanterns. All of it was sent to #.", "A goblin was seen near # carrying a bag that jingled.",
+        "The guards were paid to stay away from # this week. I don't know who paid them.", "If you go to #, take the river path. The road is watched."];
+      const KNOW_HALF = ["Oh, # is haunted for sure. (Not true: it's just an owl and a draft.)", "Everyone knows a dragon lives at #. (Not true: it's a very big, very grumpy goat.)",
+        "The treasure at # was dug up years ago. (Not true: there's still some left.)", "Nobody's been to # in a hundred years. (Not true: someone was there yesterday.)",
+        "You can only get into # on the full moon. (Half true: it's just easier then.)", "The mayor owns #. (Not true: the mayor only wishes she did.)"];
+      const KNOW_PRICE = ["…but I'll only say more if you fix my leaky roof.", "…and it'll cost you a pie from the bakery. A big one.", "…if you promise not to tell anyone it was me.",
+        "…once you find my lost cat. She's orange. And angry.", "…for 5 gold pieces. Information isn't free, friend.", "…if one of you sings me a song. A good one."];
+      const KNOW_WAYS = ["whispers and looks over their shoulder", "talks way too loudly", "keeps polishing the same cup", "answers every question with a question first",
+        "chews on a pipe and squints", "gets excited and waves their hands", "taps the table nervously", "laughs at their own jokes"];
+      document.getElementById("knowRoll").addEventListener("click", function () {
+        const topic = document.getElementById("knowTopic").value.replace(/\s+/g, " ").trim().slice(0, 50) || "that place";
+        const dc = Number(document.getElementById("knowMood").value) || 15;
+        const bonus = Math.min(Math.max(Math.round(Number(document.getElementById("knowBonus").value)) || 0, -5), 15);
+        const d20 = rollOneDie(20), total = d20 + bonus;
+        const roll = "🎲 " + d20 + (bonus >= 0 ? " + " : " − ") + Math.abs(bonus) + " = " + total + " vs DC " + dc;
+        const fill = function (t) { return t.split("#").join(topic); };
+        let says, secret, price = "";
+        if (total >= dc) {
+          says = fill(pickOne(KNOW_TRUE));
+          secret = "✅ A real clue.";
+          if (total < dc + 5 && rollOneDie(2) === 1) price = pickOne(KNOW_PRICE);
+        } else if (total >= dc - 5) {
+          const half = fill(pickOne(KNOW_HALF));
+          const cut = half.indexOf(" (");
+          says = cut > 0 ? half.slice(0, cut) : half;
+          secret = "⚠️ Only for you: " + (cut > 0 ? half.slice(cut + 2, -1) : "it's only half true.");
+        } else {
+          says = pickOne(["I don't know anything about that. Good day!", "Never heard of it. Are you buying something or not?", "Who's asking? …No. Go away."]);
+          secret = "❌ They won't talk (try again later, or try a different hero).";
+        }
+        const out = document.getElementById("knowResult");
+        out.textContent = "";
+        out.append(makeEl("p", "hint", roll + " · the NPC " + pickOne(KNOW_WAYS) + "."));
+        out.append(makeEl("p", "brew-headline", "\u201c" + says + (price ? " " + price : "") + "\u201d"));
+        out.append(makeEl("p", "hint", secret));
+        const tell = makeEl("button", "small-button", "📤 Tell the players what they said");
+        tell.addEventListener("click", function () {
+          if (!liveMembers().length) { talk("🗣️ No players are in the game yet."); return; }
+          sendToPlayers({ type: "announce", from: gmName(), text: "🗣️ \u201c" + says + (price ? " " + price : "") + "\u201d" });
+        });
+        out.append(tell);
+        talk("🗣️ Asking about " + topic + ": " + roll + ".");
+      });
+
       // 📯 FACTIONS (localStorage gmFactions): [{ id, name, score (-5..5), note }], at most 10
       const FACTION_IDEAS = ["🛡️ The Town Guard", "🗝️ The Thieves' Guild", "🌲 The Forest Folk", "💰 The Merchants' League", "☀️ The Temple of Dawn", "🧙 The Wizards' Circle"];
       const FACTION_LEVELS = [

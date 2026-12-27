@@ -4814,3 +4814,5 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .faction-fill.bad { background: #c0504d; }
 .faction-note { width: 100%; box-sizing: border-box; }
 #factionDrawer #factionName { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
+
+#knowDrawer #knowTopic { flex: 1 1 100%; width: 100%; box-sizing: border-box; }

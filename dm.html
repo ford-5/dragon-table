@@ -580,6 +580,13 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 🎁 WISH LISTS: what each player would love to happen in the story (sent privately) -->
+      <details class="panel drawer" id="wishDrawer">
+        <summary>🎁 Players' wish lists</summary>
+        <p class="hint">Players can send you up to three wishes from their screen (🎁 My wish list): something to find, someone to meet, a moment to have. Only you see them. Tick ✔ when you've made one happen.</p>
+        <div id="wishList" class="wish-list" aria-live="polite"></div>
+      </details>
+
       <!-- 🏪 QUICK SHOP: a shopkeeper, a few things for sale, and haggling with a Persuasion roll -->
       <details class="panel drawer" id="shopDrawer">
         <summary>🏪 Quick shop & haggling</summary>
@@ -3143,6 +3150,8 @@
         handleGiftUse(member, data);
       } else if (data.type === "skip") {
         showSkipAlert();
+      } else if (data.type === "wishes") {
+        saveWishes(member.name, data.wishes);
       } else if (data.type === "comfort") {
         saveComfort(member.name, data.text);
       } else if (data.type === "riddleAnswer") {
@@ -4950,6 +4959,65 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 🎁 WISH LISTS (localStorage gmWishes): { "Hero name": [{ text, done }] }, at most 12 players
+      function loadWishes() {
+        try {
+          const raw = JSON.parse(localStorage.getItem("gmWishes") || "{}");
+          const out = {};
+          if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+            for (const name of Object.keys(raw).slice(0, 12)) {
+              if (!Array.isArray(raw[name])) continue;
+              out[String(name).slice(0, 40)] = raw[name].slice(0, 3).filter(function (w) { return w && typeof w.text === "string" && w.text.trim(); })
+                .map(function (w) { return { text: w.text.slice(0, 120), done: w.done === true }; });
+            }
+          }
+          return out;
+        } catch (error) { return {}; }
+      }
+      function storeWishes(all) { try { localStorage.setItem("gmWishes", JSON.stringify(all)); } catch (error) { /* this visit only */ } }
+      function saveWishes(name, wishes) {
+        const who = cleanText(name, 40) || "A player";
+        const all = loadWishes();
+        const old = all[who] || [];
+        const list = (Array.isArray(wishes) ? wishes : []).slice(0, 3).map(function (w) { return cleanText(String(w || ""), 120).replace(/\s+/g, " ").trim(); }).filter(Boolean)
+          .map(function (text) { const was = old.find(function (o) { return o.text === text; }); return { text: text, done: Boolean(was && was.done) }; });
+        if (list.length) all[who] = list; else delete all[who];
+        storeWishes(all);
+        renderWishes();
+        setLiveStatus("🎁 " + who + " sent their wish list (in 🎁 Players' wish lists)");
+      }
+      window.saveWishes = saveWishes;   // the live-game handler calls it
+      function renderWishes() {
+        const box = document.getElementById("wishList");
+        box.textContent = "";
+        const all = loadWishes();
+        const names = Object.keys(all);
+        if (!names.length) { box.append(makeEl("p", "hint", "None yet. When a player sends one, it shows up here.")); return; }
+        for (const name of names) {
+          const card = makeEl("div", "wish-card", "");
+          card.append(makeEl("strong", "", "🎁 " + name));
+          const ul = makeEl("ul", "", "");
+          all[name].forEach(function (w, i) {
+            const li = makeEl("li", w.done ? "wish-done" : "", "");
+            const tick = document.createElement("input");
+            tick.type = "checkbox";
+            tick.checked = w.done;
+            tick.setAttribute("aria-label", "Made it happen");
+            tick.addEventListener("change", function () { const a = loadWishes(); if (a[name] && a[name][i]) { a[name][i].done = tick.checked; storeWishes(a); renderWishes(); } });
+            const label = makeEl("label", "", "");
+            label.append(tick, document.createTextNode(" " + w.text));
+            li.append(label);
+            ul.append(li);
+          });
+          card.append(ul);
+          const gone = makeEl("button", "small-button", "✖ Remove");
+          gone.addEventListener("click", function () { const a = loadWishes(); delete a[name]; storeWishes(a); renderWishes(); });
+          card.append(gone);
+          box.append(card);
+        }
+      }
+      renderWishes();
+
       // 🏪 QUICK SHOP (localStorage gmShop): { kind, keeper, mood, items: [{ name, cp, now, tried, note }] }
       const SHOP_FIRST = ["Bram", "Odessa", "Pim", "Greta", "Toller", "Wynn", "Marla", "Fenwick", "Hester", "Corbin", "Ilsa", "Dunstan"];
       const SHOP_LAST = ["Copperkettle", "Ironside", "Thimblewick", "Oakbarrel", "Saltmarsh", "Brightnail", "Mossfoot", "Ashgrove"];

@@ -293,6 +293,15 @@
       <textarea id="comfortText" rows="3" maxlength="1000" class="wide-input" placeholder="Like: no spiders, no scary dolls"></textarea>
       <button class="small-button" id="comfortBtn">📬 Send to my GM privately</button>
     </details>
+    <details class="comfort-box wish-box">
+      <summary>🎁 My wish list for the story (only the GM sees it)</summary>
+      <p class="hint">What would make the game awesome for you? Your GM can weave it into the story. No promises, but GMs love these!</p>
+      <input id="wish1" class="wide-input" maxlength="120" placeholder="Something I'd love my hero to find (e.g. a sword that glows)" aria-label="Wish 1">
+      <input id="wish2" class="wide-input" maxlength="120" placeholder="Someone I'd love to meet or face (e.g. my hero's lost brother)" aria-label="Wish 2">
+      <input id="wish3" class="wide-input" maxlength="120" placeholder="A moment I'd love to have (e.g. ride a griffon)" aria-label="Wish 3">
+      <div class="wish-ideas" id="wishIdeas"></div>
+      <button class="small-button" id="wishBtn">🎁 Send my wishes to my GM</button>
+    </details>
 
     <div class="settings add-form" id="sayRow">
       <input id="sayText" type="text" class="wide-input" maxlength="300" placeholder="Say something to your GM (or press 🎤 and talk)">
@@ -2835,6 +2844,32 @@
       el("skipNote").textContent = "✓ Your GM got it. Thank you for saying so!";
       setTimeout(function () { el("skipNote").textContent = "Not having fun with this part? Press it. The GM won't know who, and no one asks why."; }, 10000);
     });
+    // 🎁 Wish list: three short wishes, kept on this device and sent privately to the GM
+    {
+      const WISH_IDEAS = ["a pet that follows me", "a treasure map", "a big boss fight", "a funny tavern scene", "to win a contest",
+        "a mysterious stranger", "to save a village", "a ride on a flying creature", "a puzzle to solve", "my own small castle"];
+      try {
+        const saved = JSON.parse(localStorage.getItem("myWishes") || "[]");
+        if (Array.isArray(saved)) [1, 2, 3].forEach(function (n, i) { el("wish" + n).value = String(saved[i] || "").slice(0, 120); });
+      } catch (error) { /* none */ }
+      for (const idea of WISH_IDEAS) {
+        const chip = sheetEl("button", "small-button", "💡 " + idea);
+        chip.type = "button";
+        chip.addEventListener("click", function () {
+          const empty = [1, 2, 3].map(function (n) { return el("wish" + n); }).find(function (box) { return !box.value.trim(); });
+          (empty || el("wish3")).value = idea.charAt(0).toUpperCase() + idea.slice(1);
+        });
+        el("wishIdeas").append(chip);
+      }
+      el("wishBtn").addEventListener("click", function () {
+        const wishes = [1, 2, 3].map(function (n) { return el("wish" + n).value.replace(/\s+/g, " ").trim().slice(0, 120); });
+        try { localStorage.setItem("myWishes", JSON.stringify(wishes)); } catch (error) { /* this visit only */ }
+        if (!(conn && conn.open)) { el("wishBtn").textContent = "🎁 Saved. Join a game to send it"; return; }
+        send({ type: "wishes", wishes: wishes });
+        el("wishBtn").textContent = "🎁 Sent privately ✓";
+        setTimeout(function () { el("wishBtn").textContent = "🎁 Send my wishes to my GM"; }, 4000);
+      });
+    }
     el("comfortBtn").addEventListener("click", function () {
       if (!(conn && conn.open)) { el("comfortBtn").textContent = "📬 Join a game first"; return; }
       send({ type: "comfort", text: el("comfortText").value.slice(0, 1000) });

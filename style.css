@@ -4773,3 +4773,13 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .shop-cost { font-weight: bold; color: #e8c25a; }
 .shop-cost s { margin-left: 4px; }
 .shop-note { font-size: 0.9em; }
+
+/* 🎁 Wish lists */
+.wish-box input { display: block; margin: 4px 0; box-sizing: border-box; width: 100%; }
+.wish-ideas { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.wish-list { display: grid; gap: 8px; }
+.wish-card { padding: 8px; border: 1px solid var(--edge); border-radius: 10px; }
+.wish-card ul { list-style: none; padding: 0; margin: 6px 0; }
+.wish-card li { margin: 4px 0; }
+.wish-card li.wish-done label { text-decoration: line-through; opacity: 0.7; }
+.wish-box .wish-ideas button { display: inline-block; width: auto; margin: 0; font-size: 0.85em; padding: 3px 8px; }

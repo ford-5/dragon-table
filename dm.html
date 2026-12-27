@@ -742,6 +742,15 @@
       </details>
 
       <!-- 📯 FACTIONS: how much each group in the world likes the heroes -->
+      <details class="panel drawer" id="choreDrawer">
+        <summary>🧹 Camp chore wheel</summary>
+        <p class="hint">Making camp? Spin the wheel: every hero gets a different camp job, and something small happens while they do it. It's a quick way to give everyone a moment in the story (and sometimes a little find). Night watch has its own drawer.</p>
+        <button class="small-button" id="choreSpin">🧹 Spin the chore wheel</button>
+        <button class="small-button" id="choreTell">📤 Tell the players</button>
+        <ul id="choreList"></ul>
+        <p id="choreStatus" class="hint" role="status"></p>
+      </details>
+
       <details class="panel drawer" id="keyDrawer">
         <summary>🗝️ Who has the key?</summary>
         <p class="hint">Keep track of the important things: the key, the map, the magic egg… Write the item, pick who is carrying it, and change it whenever it's passed on. The last few moves are remembered, so nobody can say "I gave it back!"</p>
@@ -5758,6 +5767,41 @@
         out.append(tell);
         talk("🗣️ Asking about " + topic + ": " + roll + ".");
       });
+
+      // 🧹 CAMP CHORE WHEEL: each hero gets a different job and a small moment. All our own words.
+      {
+        const CHORES = [
+          { job: "🪵 gathers firewood", moments: ["finds a perfectly round stone, warm to the touch.", "is chased back to camp by a very angry squirrel.", "spots old claw marks high on a tree."] },
+          { job: "💧 fetches water", moments: ["sees something silver flash in the stream.", "meets a frog that will not stop staring.", "finds boot prints by the water that aren't the party's."] },
+          { job: "⛺ puts up the tents", moments: ["builds the best tent anyone has ever seen.", "gets tangled in the ropes and needs rescuing.", "finds a forgotten copper piece under a rock."] },
+          { job: "🍲 cooks dinner", moments: ["makes a stew that tastes a little like adventure.", "burns the bread, but the soup is great.", "hears someone hum the same song from the dark… then silence."] },
+          { job: "🐴 looks after the animals", moments: ["gets a big friendly nuzzle.", "notices the animals keep looking toward the hill.", "finds a tiny lost kitten curled up in the hay."] },
+          { job: "🧺 washes the pots", moments: ["finds a ring stuck in the bottom of the pot. Whose is it?", "starts a bubble fight that everyone joins.", "sees a face in the soapy water for just a second."] },
+          { job: "🗺️ checks the map", moments: ["spots a shortcut no one noticed before.", "finds a tiny note scribbled on the back of the map.", "realizes the party walked in a small circle today."] },
+          { job: "🎶 keeps everyone cheerful", moments: ["teaches the party a silly marching song.", "tells a story so good the fire seems to lean closer.", "makes a lucky charm out of twigs and string."] }
+        ];
+        let lastChores = [];
+        document.getElementById("choreSpin").addEventListener("click", function () {
+          const names = party.map(function (m) { return m.name; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+          const status = document.getElementById("choreStatus");
+          const list = document.getElementById("choreList");
+          list.textContent = "";
+          if (!names.length) { status.textContent = "Add the heroes to the party first."; lastChores = []; return; }
+          const deck = CHORES.slice();
+          for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+          lastChores = names.map(function (n, i) { const c = deck[i % deck.length]; return n + " " + c.job + " and " + pickOne(c.moments); });
+          for (const line of lastChores) list.append(makeEl("li", "", line));
+          status.textContent = "🧹 Camp is busy! Press 📤 to tell the players.";
+        });
+        document.getElementById("choreTell").addEventListener("click", function () {
+          const status = document.getElementById("choreStatus");
+          if (!lastChores.length) { status.textContent = "Spin the wheel first."; return; }
+          const text = "🧹 Making camp: " + lastChores.join(" ");
+          if (liveMembers().length) { sendToPlayers({ type: "announce", from: gmName(), text: text }); status.textContent = "📤 Players were told."; }
+          else status.textContent = "📝 Read the list to the players.";
+          talk(text);
+        });
+      }
 
       // 🗝️ WHO HAS THE KEY? (localStorage gmKeyItems): [{ id, name, holder, moves: ["holder", …] }], at most 12
       {

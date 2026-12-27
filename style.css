@@ -4729,3 +4729,8 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 /* ⛔ Out of range: the weapon or spell goes gray until you move closer */
 .sheet-card.out-of-range { filter: grayscale(1); opacity: 0.55; border-style: dashed; }
 .sheet-card.out-of-range .card-why { color: #f3e6c8; }
+
+/* 📏 GM map: how far the monsters are, over each hero */
+.map-dist { position: absolute; z-index: 5; display: block; text-align: center; font-size: 11px; line-height: 16px; height: 16px;
+  white-space: nowrap; color: #fff3e0; background: rgba(26, 20, 36, 0.85); border-radius: 8px; pointer-events: auto; }
+.map-dist.close { background: rgba(160, 50, 50, 0.92); }

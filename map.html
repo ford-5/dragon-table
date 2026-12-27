@@ -44,6 +44,7 @@
     <p id="trapAlert" class="trap-alert hidden" role="status"></p>
     <p id="modeHint" class="hint"></p>
     <div id="barrierBox" class="barrier-box hidden"></div>
+    <label class="hint"><input type="checkbox" id="distBox" checked> 📏 Show over each hero how far the monsters are</label><br>
     <button class="small-button" id="fogAllBtn">☁️ Cover the whole map in fog</button>
     <button class="small-button" id="revealAllBtn">🔦 Clear all fog</button>
   </div>
@@ -727,8 +728,36 @@
         connectToken(piece, token);
         board.append(piece);
       }
+      drawMonsterDistances(board, cell);
       renderTokenPanel();
       renderHeroButtons();
+    }
+
+    // 📏 OVER EACH HERO: how far the nearest monster is, in feet (each square is 5 feet, diagonals too,
+    // edge to edge like combat.js squaresBetween). Hover or tap for every monster. Defeated monsters don't count.
+    // Only on the GM's map: players never see this tag.
+    function squaresApart(a, b) {
+      const sa = Math.max(Number(a.size) || 1, 1), sb = Math.max(Number(b.size) || 1, 1);
+      const dx = Math.max(0, a.x - (b.x + sb - 1), b.x - (a.x + sa - 1));
+      const dy = Math.max(0, a.y - (b.y + sb - 1), b.y - (a.y + sa - 1));
+      return Math.max(dx, dy);
+    }
+    function drawMonsterDistances(board, cell) {
+      if (!el("distBox").checked) return;
+      const monsters = map.tokens.filter(function (t) { return t.side === "monster" && t.hp > 0; });
+      if (!monsters.length) return;
+      for (const hero of map.tokens.filter(function (t) { return t.side === "hero"; })) {
+        const list = monsters.map(function (m) { return { name: m.name, feet: squaresApart(hero, m) * FEET_PER_SQUARE }; })
+          .sort(function (a, b) { return a.feet - b.feet; });
+        const tag = document.createElement("span");
+        tag.className = "map-dist" + (list[0].feet <= FEET_PER_SQUARE ? " close" : "");
+        tag.textContent = "👹 " + list[0].feet + " ft";   // the nearest one; hover for all of them
+        tag.title = hero.name + ": " + list.map(function (m) { return m.name + " " + m.feet + " ft"; }).join(" · ");
+        tag.style.left = hero.x * cell + "px";
+        tag.style.top = Math.max(0, hero.y * cell - 18) + "px";
+        tag.style.width = Math.max(hero.size * cell, 64) + "px";
+        board.append(tag);
+      }
     }
 
     function showStatus(text) {
@@ -1248,6 +1277,11 @@
       if (!token) return;
       if (el("miniPick").value) token.mini = el("miniPick").value; else delete token.mini;
       saveMap();
+      render();
+    });
+    try { el("distBox").checked = localStorage.getItem("mapShowDist") !== "off"; } catch (error) { /* on */ }
+    el("distBox").addEventListener("change", function () {
+      try { localStorage.setItem("mapShowDist", el("distBox").checked ? "on" : "off"); } catch (error) { /* this visit only */ }
       render();
     });
     el("hiddenBox").addEventListener("change", function () {

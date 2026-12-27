@@ -490,5 +490,12 @@ GM Screen drawer `#watchDrawer` (after 🗺️ Journey tracker). Pick 2–4 watc
 ## 📜 Town notice board (v237, 2026-12-26)
 GM Screen drawer `#noticeDrawer` (before 🎭 Name maker). "📜 Roll the notice board" puts together three original notices from small lists: a 📌 Job (who + what + a 2d6×5 gp reward), a 🗣️ Rumor (with a secret ✅ true / ❌ not true only the GM sees) and 📣 News. Each card has "📤 Tell the players", which sends an `announce` to everyone in the live game ("No players in the game" if nobody is there). Nothing is saved.
 
+## 👥 Player screen halves: weapons & inventory | chat & faces or the map (v238, 2026-12-27)
+The user asked for: one half = my weapons, inventory and spells (with what they do); the other half = the chat with everyone's faces OR the battle map, picked by the GM.
+- join.html weapons half now also has "🎒 My inventory & what it does": armor + AC, then each backpack line with a short note from `GEAR_WHAT` / `gearWhatItDoes(line)` in rules.js (about 40 common SRD 5.2.1 items, original wording). Lines are text only.
+- The campaign half starts with `#otherHalf` "💬 Chat & faces": `placeOtherHalf()` moves `connBox` (camera, voice, music; opened once), `readFeedRow`, `feed` and `sayRow` into `#otherHalfSlot`, in that order. In a map fight the read-aloud switch stays at the fight screen's top.
+- GM Screen → Game & players → "👥 Players' screens": `#halfViewPick` (localStorage `gmHalfView`, default "map") sends `{ type: "halfView", view }`, also to each player who joins. "map" = as before: a shown map turns on the fight screen (weapons down the sides, the map in the middle, the chat underneath). "chat" = no fight screen even with a map shown: weapons and chat stay side by side (`applyMainView` checks `otherHalfView`).
+Tested live with a GM tab and a player tab at 1280px and 375px.
+
 ## 💡 Ideas (so none repeat)
 Built: painted minis as map tokens (v230), 🧭 travel moments (v231), ⏭️ up next (v232), 🗺️ journey tracker (v233), 🧩 riddle box (v234), 🖼️ session postcard (v235), 🌙 night watch (v236), 📜 town notice board (v237). Next: 🗣️ GM voice presets per character, a 🏪 quick shop with haggling, 🎁 a player wish list for the GM, 🐴 mounts and pets for heroes, 🧪 a potion-brewing mini game, ⏳ a countdown clock for danger.

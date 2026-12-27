@@ -4718,3 +4718,10 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .notice-card { text-align: left; margin: 8px 0; padding: 8px 10px; background: #efe0bd; color: #3a2410; border-radius: 4px; box-shadow: 2px 2px 0 rgba(0,0,0,0.35); transform: rotate(-0.6deg); }
 .notice-card:nth-child(2) { transform: rotate(0.7deg); }
 .notice-card .hint { color: #6b4a2a; margin: 4px 0; }
+
+/* 👥 The other half of the player screen (chat & faces, or the map) and the inventory */
+.other-half { margin-bottom: 12px; }
+.other-half #feed { max-height: 260px; }
+.inventory-list { list-style: none; padding: 0; margin: 4px 0; }
+.inventory-list li { margin: 4px 0; }
+.inventory-what { display: block; }

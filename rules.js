@@ -2723,6 +2723,58 @@ const GEAR_PRICES_CP = {
   "Ring Mail": 3000, "Chain Mail": 7500, "Splint Armor": 20000, "Plate Armor": 150000, "Shield": 1000
 };
 
+// 🎒 What common gear does, in a few plain words (the rules are SRD 5.2.1 "Adventuring Gear").
+// Matched by the start of a backpack line, so "Rope (50 feet)" or "2 Torches" still find it.
+const GEAR_WHAT = {
+  "potion of healing": "Drink it (a Bonus Action) to get back 2d4 + 2 Hit Points.",
+  "healer's kit": "10 uses. Use one to stabilize a friend at 0 HP without a Wisdom (Medicine) check.",
+  "rope": "Climb, tie things up, or pull a friend out of a pit. Can be burst with a DC 20 Strength check.",
+  "torch": "Burns 1 hour: Bright Light 20 feet, Dim Light 20 feet more. Can be used as a weapon for 1 Fire damage.",
+  "lantern": "Burns oil for 6 hours: Bright Light 30 feet, Dim Light 30 feet more.",
+  "candle": "Burns 1 hour: Bright Light 5 feet, Dim Light 5 feet more.",
+  "ration": "One day of food. Each hero eats one a day on a journey.",
+  "waterskin": "Holds a day of water.",
+  "bedroll": "Sleep comfortably on a long rest outdoors.",
+  "backpack": "Holds your gear.",
+  "crowbar": "Gives Advantage on Strength checks to pry things open.",
+  "grappling hook": "Tie it to a rope and throw it up to catch a ledge.",
+  "caltrops": "Spread them on the floor: anyone who walks in must save or take 1 Piercing damage and slow down.",
+  "ball bearings": "Spill them: anyone who walks in must save or fall Prone.",
+  "chalk": "Mark walls so you don't get lost.",
+  "tinderbox": "Lights a fire, torch or candle.",
+  "thieves' tools": "Pick locks and disarm traps.",
+  "holy water": "Throw it at a fiend or undead for 2d8 Radiant damage.",
+  "antitoxin": "Drink it for Advantage on saves against poison for 1 hour.",
+  "climber's kit": "Anchor yourself while climbing so you can't fall more than 25 feet.",
+  "component pouch": "Holds the little things spells need, so a caster can cast them.",
+  "arcane focus": "A wizard's or sorcerer's tool for casting spells.",
+  "holy symbol": "A cleric's or paladin's tool for casting spells.",
+  "druidic focus": "A druid's tool for casting spells.",
+  "arrows": "Ammunition for bows.",
+  "crossbow bolts": "Ammunition for crossbows.",
+  "quiver": "Holds 20 arrows.",
+  "bell": "Rings loudly. Tie it to a door or a string as an alarm.",
+  "chain": "Strong chain to tie something up.",
+  "mirror": "Look around corners, or signal with the sun.",
+  "spyglass": "Makes far things look twice as close.",
+  "net": "Throw it to catch a creature: it's Restrained until it gets out.",
+  "oil": "Pour it and light it for a fire on the ground, or fill a lantern.",
+  "shovel": "Dig.",
+  "manacles": "Lock someone's hands together.",
+  "lock": "Lock a door or chest. Comes with a key.",
+  "traveler's clothes": "Clothes for the road.",
+  "gaming set": "Play a game of dice or cards.",
+  "musical instrument": "Play music (bards can use it to cast spells)."
+};
+function gearWhatItDoes(line) {
+  const name = String(line).toLowerCase().replace(/^\s*(\d+\s*x?\s*|a |an )/, "").trim();
+  for (const key in GEAR_WHAT) {
+    if (name.startsWith(key) || name.startsWith(key + "s") || name.startsWith(key.replace(/y$/, "ies"))) return GEAR_WHAT[key];
+  }
+  if (/^potion of healing|^healing potion/.test(name)) return GEAR_WHAT["potion of healing"];
+  return "";
+}
+
 // Adventuring gear: bought items go into the hero's inventory notes
 const ADVENTURING_GEAR = [
   { name: "Arcane Focus: Crystal", cp: 1000 }, { name: "Arcane Focus: Orb", cp: 2000 }, { name: "Arcane Focus: Rod", cp: 1000 },

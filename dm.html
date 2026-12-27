@@ -120,6 +120,14 @@
           <h3 class="section-label">Join requests</h3>
           <ul id="requests" class="request-list"></ul>
 
+          <h3 class="section-label">👥 Players' screens</h3>
+          <label class="hint">Next to their weapons, players see
+            <select id="halfViewPick" onchange="setHalfView()">
+              <option value="map">🗺️ the battle map (when you show one)</option>
+              <option value="chat">💬 the chat with everyone's faces</option>
+            </select>
+          </label>
+
           <h3 class="section-label">🗺️ Sharing the map</h3>
           <div id="mapControls">
             <button id="mapShareBtn" onclick="toggleMapShare()">🗺️ Show the map to players</button>
@@ -1132,6 +1140,16 @@
     // to whoever opened it; a trap is an ambush that hurts the opener (never knocks them out).
     // =====================================================================
     let chestWaiting = false;
+    // 👥 What players see next to their weapons: "chat" (faces and messages) or "map". localStorage gmHalfView.
+    function halfView() {
+      try { return localStorage.getItem("gmHalfView") === "chat" ? "chat" : "map"; } catch (error) { return "map"; }
+    }
+    function setHalfView() {
+      const view = document.getElementById("halfViewPick").value === "map" ? "map" : "chat";
+      try { localStorage.setItem("gmHalfView", view); } catch (error) { /* this visit only */ }
+      sendToPlayers({ type: "halfView", view: view });
+    }
+    document.addEventListener("DOMContentLoaded", function () { const pick = document.getElementById("halfViewPick"); if (pick) pick.value = halfView(); });
     function liveMembers() { return party.filter(function (m) { return m.remoteKey && liveConns.get(m.remoteKey) && liveConns.get(m.remoteKey).open; }); }
     function sendToPlayers(message) {
       for (const connection of liveConns.values()) if (connection.open) connection.send(message);
@@ -3117,7 +3135,8 @@
       if (mapShare.on) sendMapTo(character.key, conn);          // the map is already being shown
       if (tableMusic.on) conn.send({ type: "music", on: true, mood: tableMusic.mood });   // so is the music
       const recap = latestRecap();
-      if (recap) conn.send({ type: "recap", text: recap });   // 📜 "Last time on…" for the player to read
+      if (recap) conn.send({ type: "recap", text: recap });
+      conn.send({ type: "halfView", view: halfView() });   // 👥 chat & faces, or the battle map   // 📜 "Last time on…" for the player to read
       lastTurnSent.delete(character.key);   // a fight is going on: send them the turn order (see render)
       setTimeout(sendVideoPeople, 300);       // who's at the table, for video
       talk("✅ " + member.name + " joined the game.");

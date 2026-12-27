@@ -174,6 +174,12 @@
     <div class="play-split" id="playSplit">
     <section id="weaponsHalf" class="play-half weapons-half" aria-labelledby="weaponsHalfTitle"></section>
     <div id="campaignHalf" class="play-half campaign-half">
+    <!-- 👥 THE OTHER HALF: the GM picks what goes here: the chat with everyone's faces, or the battle map -->
+    <section id="otherHalf" class="other-half" aria-labelledby="otherHalfTitle">
+      <h3 class="half-title" id="otherHalfTitle">💬 Chat &amp; faces</h3>
+      <p id="otherHalfWait" class="hint hidden">🗺️ When your GM shows the battle map, it takes over the screen: your weapons down the sides, the map in the middle.</p>
+      <div id="otherHalfSlot"></div>
+    </section>
     <h3 class="half-title">📜 Our campaign</h3>
     <!-- 🧩 A RIDDLE from the GM: type your answer and send it -->
     <section id="riddleCard" class="recap-box riddle-card hidden" aria-labelledby="riddleTitle">
@@ -288,7 +294,7 @@
       <button class="small-button" id="comfortBtn">📬 Send to my GM privately</button>
     </details>
 
-    <div class="settings add-form">
+    <div class="settings add-form" id="sayRow">
       <input id="sayText" type="text" class="wide-input" maxlength="300" placeholder="Say something to your GM (or press 🎤 and talk)">
       <button class="small-button" id="sayBtn">Send</button>
     </div>
@@ -576,6 +582,10 @@
       } else if (data.type === "fightRules" && joined) {
         fightRules = { playerDice: data.playerDice === true, friendly: data.friendly !== false };
         if (area && area.center) updateAreaCenter(area.center.x, area.center.y);
+      } else if (data.type === "halfView" && joined) {
+        otherHalfView = data.view === "map" ? "map" : "chat";
+        applyMainView();
+        placeOtherHalf();
       } else if (data.type === "riddle" && joined) {
         showRiddle(data);
       } else if (data.type === "recap" && joined) {
@@ -818,14 +828,27 @@
       }
       half.append(how);
 
-      // --- Equipment ---
+      // --- 🎒 Inventory, with what each thing does (in the weapons half) ---
       const gear = sheetEl("div", "sheet-section");
-      gear.append(sheetEl("h3", "section-label", "🎒 Equipment"));
+      gear.append(sheetEl("h3", "section-label", "🎒 My inventory & what it does"));
       const armor = findByName(ARMOR, hero.armor);
-      gear.append(sheetEl("p", "", "Armor: " + (armor ? armor.name : "none") + (hero.shield ? " + Shield" : "") +
-        " · Weapons: " + ((hero.weapons || []).join(", ") || "none")));
-      if (hero.inventory) gear.append(sheetEl("p", "sheet-inventory", "Backpack: " + hero.inventory));
-      box.append(gear);
+      gear.append(sheetEl("p", "", "🛡️ Armor: " + (armor ? armor.name : "none") + (hero.shield ? " + Shield" : "") + " (Armor Class " + getAc(hero) + ")"));
+      const packLines = String(hero.inventory || "").split(/\n|,(?![^(]*\))/).map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 60);
+      if (packLines.length) {
+        const list = sheetEl("ul", "inventory-list");
+        for (const line of packLines) {
+          const li = sheetEl("li", "");
+          li.append(sheetEl("strong", "", line.slice(0, 80)));
+          const what = gearWhatItDoes(line);
+          if (what) li.append(sheetEl("span", "hint inventory-what", " " + what));
+          list.append(li);
+        }
+        gear.append(list);
+      } else {
+        gear.append(sheetEl("p", "hint", "Your backpack is empty. Add things on your hero sheet, or your GM can give you some."));
+      }
+      gear.append(sheetEl("p", "hint", "Things your GM hands you are in 🎒 My things."));
+      half.insertBefore(gear, how);
 
       // --- Skills (tap to roll) ---
       const skills = sheetEl("details", "sheet-section");
@@ -1254,12 +1277,22 @@
     // =====================================================================
     let aimId = null;   // the combat entry you tapped on the map
 
+    // 👥 The GM's pick for the other half: "map" (the fight screen once a map is shown) or "chat"
+    let otherHalfView = "map";
     // Main view: "map" or "sheet" (remembered in this browser)
     let mainView = "map";
     try { if (localStorage.getItem("playerView") === "sheet") mainView = "sheet"; } catch (error) { /* map */ }
     function applyMainView() {
       const hasMap = sharedMap !== null;
-      applyFightLayout(hasMap);
+      const fightScreen = hasMap && otherHalfView === "map";   // 👥 the GM picked the map for the other half
+      applyFightLayout(fightScreen);
+      if (!fightScreen && hasMap) {
+        // The GM picked 💬 chat & faces: weapons on one half, the chat on the other, no map
+        el("viewSwitch").classList.add("hidden");
+        el("mapBox").classList.add("hidden");
+        el("mySheet").classList.remove("hidden");
+        return;
+      }
       if (hasMap) {
         // The fight screen shows the map AND your abilities, weapons and spells at once
         el("viewSwitch").classList.add("hidden");
@@ -1296,9 +1329,23 @@
         for (const id of FIGHT_PARTS) homes[id].after(el(id));
       }
       el("voiceWaiting").classList.toggle("hidden", !on);
+      placeOtherHalf();   // back to the GM's choice for the other half
       el("weaponsHalf").classList.toggle("hidden", on);
       el("playSplit").classList.toggle("one-half", on);
     }
+
+    // 👥 THE OTHER HALF, next to the weapons: the chat with everyone's faces (table connections,
+    // messages and the box to talk). The GM picks "map" (a shown map takes over as the fight screen,
+    // with the chat underneath) or "chat" (weapons and chat stay side by side, no map).
+    // In a map fight the 🔊 read-aloud switch goes up to the fight screen's top.
+    const OTHER_CHAT = ["connBox", "readFeedRow", "feed", "sayRow"];
+    function placeOtherHalf() {
+      const slot = el("otherHalfSlot"), map = otherHalfView === "map";
+      for (const id of OTHER_CHAT) if (el(id) && !(fightOn && id === "readFeedRow")) slot.append(el(id));   // in this order every time
+      if (otherHalfView === "chat" && !el("connBox").dataset.opened) { el("connBox").open = true; el("connBox").dataset.opened = "1"; }   // show the faces once
+      el("otherHalfWait").classList.toggle("hidden", !map || fightOn);
+    }
+    placeOtherHalf();
 
     // The two sides of the fight screen, built from your hero's sheet.
     // Every card has a button: on your turn it goes straight to your GM's screen

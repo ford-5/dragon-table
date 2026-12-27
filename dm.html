@@ -742,6 +742,17 @@
       </details>
 
       <!-- 📯 FACTIONS: how much each group in the world likes the heroes -->
+      <details class="panel drawer" id="keyDrawer">
+        <summary>🗝️ Who has the key?</summary>
+        <p class="hint">Keep track of the important things: the key, the map, the magic egg… Write the item, pick who is carrying it, and change it whenever it's passed on. The last few moves are remembered, so nobody can say "I gave it back!"</p>
+        <div class="settings add-form">
+          <input id="keyName" type="text" maxlength="40" placeholder="Important item (e.g. The silver key)">
+          <button class="small-button" id="keyAdd">➕ Add</button>
+        </div>
+        <div id="keyList"></div>
+        <p id="keyStatus" class="hint" role="status"></p>
+      </details>
+
       <details class="panel drawer" id="factionDrawer">
         <summary>📯 Factions & reputation</summary>
         <p class="hint">Groups in your world remember what the heroes do. Add a faction, then move it up when the heroes help them and down when they cause trouble. From 😡 Enemies (−5) to 🏅 Heroes to them (+5). It says how that group treats the party.</p>
@@ -5747,6 +5758,75 @@
         out.append(tell);
         talk("🗣️ Asking about " + topic + ": " + roll + ".");
       });
+
+      // 🗝️ WHO HAS THE KEY? (localStorage gmKeyItems): [{ id, name, holder, moves: ["holder", …] }], at most 12
+      {
+        const KEY_PLACES = ["🏕️ Left at camp", "🐴 In the saddlebags", "❓ Lost!"];
+        const loadKeys = function () {
+          try { const l = JSON.parse(localStorage.getItem("gmKeyItems") || "[]"); return Array.isArray(l) ? l.filter(function (k) { return k && typeof k.name === "string"; }).slice(0, 12) : []; } catch (e) { return []; }
+        };
+        const saveKeys = function (l) { try { localStorage.setItem("gmKeyItems", JSON.stringify(l)); } catch (e) { /* this visit only */ } };
+        const holders = function (extra) {
+          const names = party.map(function (m) { return m.name; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+          const all = names.concat(KEY_PLACES);
+          if (extra && all.indexOf(extra) < 0) all.unshift(extra);
+          return all;
+        };
+        const tellKey = function (k) {
+          const text = "🗝️ " + k.name + (k.holder.indexOf("❓") === 0 ? " is lost!" : " is with " + k.holder.replace(/^(🏕️|🐴) /, "") + ".");
+          if (liveMembers().length) { sendToPlayers({ type: "announce", from: gmName(), text: text }); document.getElementById("keyStatus").textContent = "📤 Players were told: " + text; }
+          else document.getElementById("keyStatus").textContent = "📝 Read this to the players: " + text;
+          talk(text);
+        };
+        const drawKeys = function () {
+          const box = document.getElementById("keyList");
+          box.textContent = "";
+          const list = loadKeys();
+          if (!list.length) { box.append(makeEl("p", "hint", "No important items yet.")); return; }
+          list.forEach(function (k) {
+            const card = makeEl("div", "faction-card");
+            card.append(makeEl("strong", "", "🗝️ " + k.name));
+            const pick = document.createElement("select");
+            pick.setAttribute("aria-label", "Who has " + k.name);
+            if (!k.holder) pick.append(Object.assign(document.createElement("option"), { value: "", textContent: "(nobody yet)" }));
+            for (const h of holders(k.holder)) pick.append(Object.assign(document.createElement("option"), { value: h, textContent: h }));
+            pick.value = k.holder || "";
+            pick.addEventListener("change", function () {
+              const l = loadKeys(); const item = l.find(function (x) { return x.id === k.id; }); if (!item) return;
+              item.holder = pick.value;
+              item.moves = [pick.value].concat(item.moves || []).slice(0, 5);
+              saveKeys(l);
+              document.getElementById("keyStatus").textContent = "🗝️ " + item.name + " → " + item.holder;
+              drawKeys();
+            });
+            card.append(pick);
+            if (k.moves && k.moves.length > 1) card.append(makeEl("div", "hint", "Before: " + k.moves.slice(1).join(" ← ")));
+            const row = makeEl("div", "roll-row");
+            const tell = makeEl("button", "small-button", "📤 Tell");
+            tell.addEventListener("click", function () { if (k.holder) tellKey(k); });
+            const del = makeEl("button", "small-button", "🗑️");
+            del.setAttribute("aria-label", "Remove " + k.name);
+            del.addEventListener("click", function () { saveKeys(loadKeys().filter(function (x) { return x.id !== k.id; })); drawKeys(); });
+            row.append(tell, del);
+            card.append(row);
+            box.append(card);
+          });
+        };
+        document.getElementById("keyAdd").addEventListener("click", function () {
+          const name = document.getElementById("keyName").value.replace(/\s+/g, " ").trim().slice(0, 40);
+          const status = document.getElementById("keyStatus");
+          if (!name) { status.textContent = "Write the item first."; return; }
+          const l = loadKeys();
+          if (l.length >= 12) { status.textContent = "That's 12 items already. Remove one first."; return; }
+          l.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, holder: "", moves: [] });
+          saveKeys(l);
+          document.getElementById("keyName").value = "";
+          status.textContent = "Now pick who has it.";
+          drawKeys();
+        });
+        document.getElementById("keyDrawer").addEventListener("toggle", drawKeys);
+        drawKeys();
+      }
 
       // 📯 FACTIONS (localStorage gmFactions): [{ id, name, score (-5..5), note }], at most 10
       const FACTION_IDEAS = ["🛡️ The Town Guard", "🗝️ The Thieves' Guild", "🌲 The Forest Folk", "💰 The Merchants' League", "☀️ The Temple of Dawn", "🧙 The Wizards' Circle"];

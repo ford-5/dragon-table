@@ -676,6 +676,15 @@
         <p id="fairStatus" class="hint" role="status"></p>
       </details>
 
+      <!-- 🥘 CAMPFIRE COOKING: each player tosses 3 ingredients in the pot and rolls Survival -->
+      <details class="panel drawer" id="cookDrawer">
+        <summary>🥘 Campfire cooking</summary>
+        <p class="hint">Night falls and the heroes make camp. Light the fire and each player picks 3 ingredients for a camp dish, then rolls Survival to cook it. Results go from burnt to a legendary feast. You'll see every dish in the chat (and on a great roll you might give out Heroic Inspiration).</p>
+        <button class="small-button" id="cookOpen">🔥 Light the campfire</button>
+        <button class="small-button" id="cookClose">🌙 Put out the fire</button>
+        <p id="cookStatus" class="hint" role="status"></p>
+      </details>
+
       <!-- 👣 SOMETHING IS FOLLOWING US: a secret pursuer that creeps closer, with creepier hints for the players -->
       <details class="panel drawer" id="stalkDrawer">
         <summary>👣 Something is following us</summary>
@@ -5466,6 +5475,20 @@
         sendToPlayers({ type: "fair", on: false });
         document.getElementById("fairStatus").textContent = "🌙 The fair packs up its tents for the night.";
         talk("🌙 The carnival closes for the night.");
+      });
+
+      // 🥘 CAMPFIRE COOKING: { type: "campfire", on } to everyone. Dishes come back as normal "say" chat lines.
+      document.getElementById("cookOpen").addEventListener("click", function () {
+        const status = document.getElementById("cookStatus");
+        if (!liveMembers().length) { status.textContent = "Start a live game first, so the players can cook."; return; }
+        sendToPlayers({ type: "campfire", on: true });
+        status.textContent = "🔥 The campfire crackles. Watch the chat for everyone's dishes!";
+        talk("🔥 The heroes make camp and light a fire. Time to cook!");
+      });
+      document.getElementById("cookClose").addEventListener("click", function () {
+        sendToPlayers({ type: "campfire", on: false });
+        document.getElementById("cookStatus").textContent = "🌙 The fire burns down to warm coals.";
+        talk("🌙 The campfire burns low. Time to sleep.");
       });
 
       // 👣 SOMETHING IS FOLLOWING US (localStorage gmStalker: { who, step 0..5 }). The hints are our own words.

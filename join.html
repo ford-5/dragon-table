@@ -216,6 +216,13 @@
       <p id="tileNote" class="hint" role="status"></p>
     </section>
     <!-- 🎪 CARNIVAL GAMES NIGHT -->
+    <section id="cookCard" class="recap-box hidden" aria-labelledby="cookTitle">
+      <h3 class="section-label" id="cookTitle">🥘 Campfire cooking</h3>
+      <p class="hint" id="cookAbout">Pick 3 things to throw in the pot, then cook! You roll Survival.</p>
+      <div class="pet-tricks" id="cookPicks"></div>
+      <button class="small-button" id="cookGo" disabled>🔥 Cook it! (pick 3)</button>
+      <p id="cookNote" class="hint" role="status"></p>
+    </section>
     <section id="fairCard" class="recap-box hidden" aria-labelledby="fairTitle">
       <h3 class="section-label" id="fairTitle">🎪 Carnival games!</h3>
       <p id="fairAbout" class="hint"></p>
@@ -691,6 +698,8 @@
         if (navigator.vibrate) navigator.vibrate([40, 80, 40]);
       } else if (data.type === "tilePuzzle" && joined) {
         showTilePuzzle(data);
+      } else if (data.type === "campfire" && joined) {
+        showCampfire(data);
       } else if (data.type === "fair" && joined) {
         showFair(data);
       } else if (data.type === "talentShow" && joined) {
@@ -3205,6 +3214,73 @@
         box.append(button);
       }
     }
+
+    // 🥘 CAMPFIRE COOKING: pick 3 ingredients, roll Survival, get a named dish. One dish per campfire.
+    const COOK_FOOD = [
+      { key: "mush", label: "🍄 Mushrooms", word: "Mushroom" }, { key: "fish", label: "🐟 River fish", word: "Fish" },
+      { key: "berry", label: "🫐 Wild berries", word: "Berry" }, { key: "honey", label: "🍯 Honey", word: "Honey" },
+      { key: "herb", label: "🌿 Herbs", word: "Herb" }, { key: "egg", label: "🥚 Eggs", word: "Egg" },
+      { key: "bread", label: "🍞 Old bread", word: "Bread" }, { key: "nut", label: "🌰 Acorns", word: "Acorn" }
+    ];
+    const COOK_DISH = ["Stew", "Surprise", "Skillet", "Porridge", "Pie", "Soup"];
+    const COOK_RESULTS = [
+      [0, "🔥 burnt it black. Everyone politely eats around the charcoal."],
+      [8, "🙂 made something you can eat. Nobody complains (out loud)."],
+      [13, "😋 made a tasty meal. The whole party asks for seconds!"],
+      [18, "🌟 cooked a legendary feast! Everyone sleeps warm and happy. (Ask your GM about Heroic Inspiration.)"]
+    ];
+    const cook = { on: false, done: false, picks: [] };
+    function showCampfire(data) {
+      const card = el("cookCard");
+      if (!data.on) {
+        cook.on = false;
+        el("cookNote").textContent = "🌙 The fire burns down to warm coals.";
+        el("cookGo").disabled = true;
+        el("cookPicks").querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+        setTimeout(function () { if (!cook.on) card.classList.add("hidden"); }, 5000);
+        return;
+      }
+      Object.assign(cook, { on: true, done: false, picks: [] });
+      el("cookNote").textContent = "";
+      drawCook();
+      card.classList.remove("hidden");
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    function drawCook() {
+      const box = el("cookPicks");
+      box.textContent = "";
+      for (const food of COOK_FOOD) {
+        const b = sheetEl("button", "small-button" + (cook.picks.indexOf(food.key) >= 0 ? " chosen" : ""), food.label);
+        b.disabled = !cook.on || cook.done;
+        b.addEventListener("click", function () {
+          const at = cook.picks.indexOf(food.key);
+          if (at >= 0) cook.picks.splice(at, 1);
+          else if (cook.picks.length < 3) cook.picks.push(food.key);
+          drawCook();
+        });
+        box.append(b);
+      }
+      el("cookGo").disabled = !cook.on || cook.done || cook.picks.length !== 3;
+      el("cookGo").textContent = cook.done ? "🍽️ Dinner is served" : "🔥 Cook it! (" + cook.picks.length + " of 3)";
+    }
+    el("cookGo").addEventListener("click", function () {
+      if (!cook.on || cook.done || cook.picks.length !== 3) return;
+      cook.done = true;
+      const hero = selectedHero();
+      const skill = SKILLS.find(function (s) { return s.name === "Survival"; });
+      const bonus = hero && skill ? getSkillBonus(hero, skill) : 0;
+      const d20 = Math.floor(Math.random() * 20) + 1;
+      const total = d20 + bonus;
+      const words = cook.picks.map(function (k) { return COOK_FOOD.find(function (f) { return f.key === k; }).word; });
+      const dish = words[0] + "-" + words[1] + "-" + words[2] + " " + COOK_DISH[Math.floor(Math.random() * COOK_DISH.length)];
+      let result = COOK_RESULTS[0][1];
+      for (const r of COOK_RESULTS) if (total >= r[0]) result = r[1];
+      const line = "🥘 " + (hero ? hero.name : "A hero") + " cooks " + dish + ": 🎲 " + d20 + (bonus >= 0 ? " + " : " − ") + Math.abs(bonus) + " = " + total + ". They " + result;
+      el("cookNote").textContent = line;
+      addToFeed(line);
+      if (joined) send({ type: "say", text: line.slice(0, 300) });
+      drawCook();
+    });
 
     // 🎤 TAVERN TALENT SHOW: each act rolls a skill (the best of Performance or the act's own skill)
     const TALENT_ACTS = [

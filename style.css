@@ -4873,3 +4873,6 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 /* 🗳️ Party vote */
 #pollChoices .chosen { outline: 3px solid #e8c25a; background: #6b4f1d; }
 #pollDrawer .wide-input { width: 100%; box-sizing: border-box; margin-bottom: 4px; }
+
+/* 🥘 Campfire cooking */
+#cookPicks .chosen { outline: 3px solid #e8c25a; background: #6b4f1d; }

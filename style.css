@@ -4893,3 +4893,8 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 /* 🗝️ Who has the key? */
 #keyList select { max-width: 100%; margin: 4px 0; }
 #keyDrawer #keyName { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
+
+/* 🥚 Baby dragon egg */
+.egg-bar { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin: 6px 0; }
+.egg-fill { height: 100%; background: linear-gradient(90deg, #e8a23a, #e84a3a); transition: width 0.4s; }
+#eggDrawer #eggColor { max-width: 100%; }

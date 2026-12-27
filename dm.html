@@ -742,6 +742,21 @@
       </details>
 
       <!-- 📯 FACTIONS: how much each group in the world likes the heroes -->
+      <details class="panel drawer" id="eggDrawer">
+        <summary>🥚 Baby dragon egg</summary>
+        <p class="hint">Give the party a mysterious egg to look after! Each game night (or each good deed), press 🔥 to keep it warm. If they forget it in the cold, press ❄️. At 10 warmth it hatches into a tiny dragon friend. It's a story pet, not a fighter. Saved in this browser.</p>
+        <div class="settings add-form">
+          <select id="eggColor" aria-label="Egg color">
+            <option value="red">🔴 Red and warm</option><option value="blue">🔵 Blue and crackly</option>
+            <option value="green">🟢 Green and mossy</option><option value="gold">🟡 Gold and shiny</option>
+            <option value="silver">⚪ Silver and cold</option><option value="black">⚫ Black and smoky</option>
+          </select>
+          <button class="small-button" id="eggNew">🥚 Give them an egg</button>
+        </div>
+        <div id="eggCard"></div>
+        <p id="eggStatus" class="hint" role="status"></p>
+      </details>
+
       <details class="panel drawer" id="luckDrawer">
         <summary>🍀 Luck of the day</summary>
         <p class="hint">Start the game night with a little fun: every hero rolls a d20 for today's luck and gets a small omen. A great roll (18 or more) can earn Heroic Inspiration if you like. A low roll is only a funny warning, never a punishment.</p>
@@ -5776,6 +5791,74 @@
         out.append(tell);
         talk("🗣️ Asking about " + topic + ": " + roll + ".");
       });
+
+      // 🥚 BABY DRAGON EGG (localStorage gmEgg: { color, warmth 0..10, hatched, name, look }). All our own words.
+      {
+        const EGG_COLORS = { red: "🔴 red", blue: "🔵 blue", green: "🟢 green", gold: "🟡 gold", silver: "⚪ silver", black: "⚫ black" };
+        const EGG_WARM = ["The egg wiggles a tiny bit!", "Something inside the egg goes tap… tap… tap.", "The egg feels warm, like a happy cat.",
+          "A soft glow shines through the shell.", "The egg hums a little song when someone holds it.", "A tiny crack appears… then closes again!"];
+        const EGG_COLD = ["The egg feels chilly. Someone should hug it.", "The egg goes very still and quiet.", "Frost sparkles on the shell. Brrr!"];
+        const BABY_LOOKS = ["with huge eyes and wings too big for its body", "that sneezes little puffs of smoke", "that wants to sleep in everyone's hood",
+          "that tries to roar but only squeaks", "that collects shiny buttons", "that follows the first hero it saw everywhere"];
+        const BABY_NAMES = ["Ember", "Pebble", "Sprout", "Biscuit", "Glimmer", "Soot", "Puddle", "Nibbles"];
+        const loadEgg = function () { try { const e = JSON.parse(localStorage.getItem("gmEgg") || "null"); return e && EGG_COLORS[e.color] ? e : null; } catch (x) { return null; } };
+        const saveEgg = function (e) { try { if (e) localStorage.setItem("gmEgg", JSON.stringify(e)); else localStorage.removeItem("gmEgg"); } catch (x) { /* this visit only */ } };
+        const tellEgg = function (text) {
+          if (liveMembers().length) { sendToPlayers({ type: "announce", from: gmName(), text: text }); document.getElementById("eggStatus").textContent = "📤 Players were told: " + text; }
+          else document.getElementById("eggStatus").textContent = "📝 Read this to the players: " + text;
+          talk(text);
+        };
+        const drawEgg = function () {
+          const box = document.getElementById("eggCard");
+          box.textContent = "";
+          const egg = loadEgg();
+          if (!egg) { box.append(makeEl("p", "hint", "No egg yet. Pick a color and give the party an egg.")); return; }
+          const card = makeEl("div", "faction-card");
+          if (egg.hatched) {
+            card.append(makeEl("strong", "", "🐉 " + egg.name + ", a little " + EGG_COLORS[egg.color].split(" ")[1] + " dragon " + egg.look));
+          } else {
+            card.append(makeEl("strong", "", "🥚 A " + EGG_COLORS[egg.color] + " egg: warmth " + egg.warmth + " of 10"));
+            const bar = makeEl("div", "egg-bar");
+            const fill = makeEl("div", "egg-fill");
+            fill.style.width = (egg.warmth * 10) + "%";
+            bar.append(fill);
+            card.append(bar);
+            const row = makeEl("div", "roll-row");
+            const warm = makeEl("button", "small-button", "🔥 Keep it warm");
+            warm.addEventListener("click", function () {
+              const e = loadEgg(); if (!e || e.hatched) return;
+              e.warmth = Math.min(10, e.warmth + 1 + (Math.random() < 0.3 ? 1 : 0));
+              if (e.warmth >= 10) {
+                e.hatched = true; e.name = pickOne(BABY_NAMES); e.look = pickOne(BABY_LOOKS);
+                saveEgg(e); drawEgg();
+                tellEgg("🐣 Crack! The egg hatches! Out tumbles " + e.name + ", a little " + EGG_COLORS[e.color].split(" ")[1] + " dragon " + e.look + ". (The players can rename it!)");
+                return;
+              }
+              saveEgg(e); drawEgg(); tellEgg("🥚 " + pickOne(EGG_WARM));
+            });
+            const cold = makeEl("button", "small-button", "❄️ It got cold");
+            cold.addEventListener("click", function () {
+              const e = loadEgg(); if (!e || e.hatched) return;
+              e.warmth = Math.max(0, e.warmth - 1); saveEgg(e); drawEgg(); tellEgg("🥚 " + pickOne(EGG_COLD));
+            });
+            row.append(warm, cold);
+            card.append(row);
+          }
+          const reset = makeEl("button", "small-button", "🗑️ Start over");
+          reset.addEventListener("click", function () { if (confirm("Remove the egg (or the baby dragon)?")) { saveEgg(null); drawEgg(); } });
+          card.append(reset);
+          box.append(card);
+        };
+        document.getElementById("eggNew").addEventListener("click", function () {
+          if (loadEgg() && !confirm("There's already an egg. Replace it with a new one?")) return;
+          const color = EGG_COLORS[document.getElementById("eggColor").value] ? document.getElementById("eggColor").value : "red";
+          saveEgg({ color: color, warmth: 0, hatched: false, name: "", look: "" });
+          drawEgg();
+          tellEgg("🥚 The heroes find a " + EGG_COLORS[color].split(" ")[1] + " egg, as big as a melon. It's warm… and it just moved!");
+        });
+        document.getElementById("eggDrawer").addEventListener("toggle", drawEgg);
+        drawEgg();
+      }
 
       // 🍀 LUCK OF THE DAY: a d20 and a small omen for each hero. All our own words.
       {

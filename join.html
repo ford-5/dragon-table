@@ -193,6 +193,15 @@
       <p id="riddleNote" class="hint" role="status"></p>
       <button class="small-button" id="riddleHide">✓ Close</button>
     </section>
+    <!-- 🗝️ LOCK-PICKING: the GM hands you a lock; tap when the pick is in the gold spot -->
+    <section id="lockCard" class="recap-box lock-card hidden" aria-labelledby="lockTitle">
+      <h3 class="section-label" id="lockTitle">🗝️ Pick the lock!</h3>
+      <p id="lockAbout" class="hint"></p>
+      <div class="lock-pins" id="lockPins" aria-live="polite"></div>
+      <div class="lock-bar" id="lockBar"><div class="lock-zone" id="lockZone"></div><div class="lock-pick" id="lockPick"></div></div>
+      <button class="small-button lock-tap" id="lockTap">🗝️ Set the pin!</button>
+      <p id="lockNote" class="hint" role="status"></p>
+    </section>
     <!-- 🏆 SESSION AWARDS: vote for the other heroes at the end of the game -->
     <section id="awardCard" class="recap-box award-card hidden" aria-labelledby="awardTitle">
       <h3 class="section-label" id="awardTitle">🏆 Session awards: time to vote!</h3>
@@ -610,6 +619,8 @@
         otherHalfView = data.view === "map" ? "map" : "chat";
         applyMainView();
         placeOtherHalf();
+      } else if (data.type === "lockGame" && joined) {
+        startLockGame(data);
       } else if (data.type === "awardVote" && joined) {
         showAwardVote(data);
       } else if (data.type === "riddle" && joined) {
@@ -2854,6 +2865,67 @@
       el("skipNote").textContent = "✓ Your GM got it. Thank you for saying so!";
       setTimeout(function () { el("skipNote").textContent = "Not having fun with this part? Press it. The GM won't know who, and no one asks why."; }, 10000);
     });
+    // 🗝️ LOCK-PICKING MINI GAME: 3 pins, 5 taps. The gold spot is wider with a better Sleight of Hand bonus
+    // and narrower on a harder lock (higher DC). The pick slides faster on harder locks too.
+    const lockGame = { on: false, dc: 15, pins: 0, taps: 0, pos: 0, dir: 1, zone: [40, 60], speed: 1, frame: 0, last: 0 };
+    function startLockGame(data) {
+      const hero = selectedHero();
+      const dc = [10, 15, 20].includes(Number(data.dc)) ? Number(data.dc) : 15;
+      const skill = SKILLS.find(function (s) { return s.name === "Sleight of Hand"; });
+      const bonus = hero && skill ? getSkillBonus(hero, skill) : 0;
+      Object.assign(lockGame, { on: true, dc: dc, pins: 0, taps: 0, pos: 0, dir: 1, bonus: bonus,
+        width: Math.min(Math.max(34 - (dc - 10) * 2 + bonus * 2, 10), 60), speed: dc === 20 ? 1.6 : dc === 15 ? 1.2 : 0.9 });
+      el("lockAbout").textContent = cleanText(String(data.name || "A lock"), 60) + " · " + (dc === 10 ? "an easy lock" : dc === 15 ? "a tricky lock" : "a really hard lock") +
+        ". Your Sleight of Hand (" + (bonus >= 0 ? "+" : "") + bonus + ") makes the gold spot bigger. Set 3 pins in 5 tries.";
+      el("lockNote").textContent = "";
+      el("lockTap").disabled = false;
+      placeLockZone();
+      drawLockPins();
+      el("lockCard").classList.remove("hidden");
+      el("lockCard").scrollIntoView({ behavior: "smooth", block: "center" });
+      cancelAnimationFrame(lockGame.frame);
+      lockGame.last = 0;
+      lockGame.frame = requestAnimationFrame(moveLockPick);
+    }
+    function placeLockZone() {
+      const start = 5 + Math.random() * (90 - lockGame.width);
+      lockGame.zone = [start, start + lockGame.width];
+      el("lockZone").style.left = start + "%";
+      el("lockZone").style.width = lockGame.width + "%";
+    }
+    function drawLockPins() {
+      el("lockPins").textContent = [0, 1, 2].map(function (i) { return i < lockGame.pins ? "🟡" : "⚪"; }).join(" ") + "   tries left: " + (5 - lockGame.taps);
+    }
+    function moveLockPick(time) {
+      if (!lockGame.on) return;
+      const step = lockGame.last ? Math.min(time - lockGame.last, 50) : 16;
+      lockGame.last = time;
+      lockGame.pos += lockGame.dir * lockGame.speed * step * 0.06;
+      if (lockGame.pos >= 100) { lockGame.pos = 100; lockGame.dir = -1; }
+      if (lockGame.pos <= 0) { lockGame.pos = 0; lockGame.dir = 1; }
+      el("lockPick").style.left = lockGame.pos + "%";
+      lockGame.frame = requestAnimationFrame(moveLockPick);
+    }
+    function endLockGame(opened) {
+      lockGame.on = false;
+      cancelAnimationFrame(lockGame.frame);
+      el("lockTap").disabled = true;
+      el("lockNote").textContent = opened ? "🔓 Click! The lock opens!" : "🔒 The pick slips. The lock holds… for now.";
+      send({ type: "lockResult", opened: opened, pins: lockGame.pins, taps: lockGame.taps });
+      setTimeout(function () { el("lockCard").classList.add("hidden"); }, 5000);
+    }
+    el("lockTap").addEventListener("click", function () {
+      if (!lockGame.on) return;
+      lockGame.taps++;
+      const hit = lockGame.pos >= lockGame.zone[0] && lockGame.pos <= lockGame.zone[1];
+      if (hit) { lockGame.pins++; if (navigator.vibrate) navigator.vibrate(60); }
+      el("lockNote").textContent = hit ? "✨ A pin clicks into place!" : "😬 Missed! Careful…";
+      drawLockPins();
+      if (lockGame.pins >= 3) { endLockGame(true); return; }
+      if (lockGame.taps >= 5 || 5 - lockGame.taps < 3 - lockGame.pins) { endLockGame(false); return; }
+      if (hit) placeLockZone();
+    });
+
     // 🏆 SESSION AWARDS: the GM opens a vote; I pick another hero for each award
     function showAwardVote(data) {
       const card = el("awardCard");

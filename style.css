@@ -4794,3 +4794,11 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .award-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
 .award-board { display: grid; gap: 6px; margin-top: 8px; }
 .award-row { display: flex; flex-direction: column; padding: 6px 8px; border: 1px solid var(--edge); border-radius: 8px; }
+
+/* 🗝️ Lock-picking */
+.lock-pins { font-size: 1.4em; text-align: center; margin: 6px 0; }
+.lock-bar { position: relative; height: 34px; margin: 8px 0; border: 2px solid #e8c25a; border-radius: 17px; background: #1a1424; overflow: hidden; }
+.lock-zone { position: absolute; top: 0; bottom: 0; background: rgba(232, 194, 90, 0.55); }
+.lock-pick { position: absolute; top: 2px; bottom: 2px; width: 6px; margin-left: -3px; border-radius: 3px; background: #f3e6c8; box-shadow: 0 0 6px #fff; }
+.lock-tap { display: block; width: 100%; font-size: 1.15em; padding: 12px; }
+#lockDrawer #lockName { flex: 1 1 100%; width: 100%; box-sizing: border-box; }

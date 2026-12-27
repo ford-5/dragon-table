@@ -580,6 +580,23 @@
         <div id="noticeList" class="notice-list" aria-live="polite"></div>
       </details>
 
+      <!-- 🗝️ LOCK-PICKING: send a lock to a player's screen as a little tap game -->
+      <details class="panel drawer" id="lockDrawer">
+        <summary>🗝️ Lock-picking game</summary>
+        <p class="hint">A hero with Thieves' Tools tries a locked door or chest: send them the lock. On their screen a pick slides back and forth, and they tap when it's in the gold spot to set 3 pins in 5 tries. A better Sleight of Hand makes the spot bigger; a harder lock makes it smaller and faster. (Want the plain rule instead? It's a Dexterity (Sleight of Hand) check with Thieves' Tools against the lock's DC.)</p>
+        <div class="settings add-form">
+          <input id="lockName" type="text" maxlength="60" placeholder="What's locked (e.g. The captain's sea chest)">
+          <select id="lockDc" aria-label="How hard the lock is">
+            <option value="10">🙂 Easy lock (DC 10)</option>
+            <option value="15" selected>😬 Tricky lock (DC 15)</option>
+            <option value="20">😱 Really hard lock (DC 20)</option>
+          </select>
+          <select id="lockWho" aria-label="Which player tries"></select>
+          <button class="small-button" id="lockSend">🗝️ Send the lock</button>
+        </div>
+        <p id="lockStatus" class="hint" role="status"></p>
+      </details>
+
       <!-- 🏆 SESSION AWARDS: players vote for each other at the end of the game -->
       <details class="panel drawer" id="awardDrawer">
         <summary>🏆 Session awards</summary>
@@ -3179,6 +3196,8 @@
         saveWishes(member.name, data.wishes);
       } else if (data.type === "comfort") {
         saveComfort(member.name, data.text);
+      } else if (data.type === "lockResult") {
+        if (window.takeLockResult) window.takeLockResult(member, data);
       } else if (data.type === "awardVote") {
         if (window.takeAwardVote) window.takeAwardVote(member, data);
       } else if (data.type === "riddleAnswer") {
@@ -4986,6 +5005,45 @@
       "Curfew at sundown until the strange howling stops.", "The bell tower clock stopped at midnight and nobody can fix it."];
     function pickOne(list) { return list[rollOneDie(list.length) - 1]; }
     (function setupNoticeBoard() {
+      // 🗝️ LOCK-PICKING: the GM sends { type: "lockGame", dc, name } to one player; the result comes back
+      const lockWait = { name: "", lock: "" };
+      function fillLockWho() {
+        const pick = document.getElementById("lockWho");
+        const was = pick.value;
+        pick.textContent = "";
+        const members = liveMembers();
+        if (!members.length) pick.append(Object.assign(document.createElement("option"), { value: "", textContent: "(no players yet)" }));
+        for (const m of members) pick.append(Object.assign(document.createElement("option"), { value: m.name, textContent: m.name }));
+        if ([...pick.options].some(function (o) { return o.value === was; })) pick.value = was;
+      }
+      document.getElementById("lockDrawer").addEventListener("toggle", fillLockWho);
+      document.getElementById("lockWho").addEventListener("focus", fillLockWho);
+      document.getElementById("lockSend").addEventListener("click", function () {
+        fillLockWho();
+        const who = document.getElementById("lockWho").value;
+        const member = liveMembers().find(function (m) { return m.name === who; });
+        const status = document.getElementById("lockStatus");
+        if (!member) { status.textContent = "Start a live game and pick a player first."; return; }
+        const dc = Number(document.getElementById("lockDc").value) || 15;
+        const lock = document.getElementById("lockName").value.replace(/\s+/g, " ").trim().slice(0, 60) || "A locked door";
+        const conn = liveConns.get(member.remoteKey);
+        if (!conn || !conn.open) { status.textContent = who + " isn't connected right now."; return; }
+        conn.send({ type: "lockGame", dc: dc, name: lock });
+        lockWait.name = member.name;
+        lockWait.lock = lock;
+        status.textContent = "🗝️ " + who + " is picking the lock: " + lock + " (DC " + dc + ")…";
+        talk("🗝️ " + who + " starts picking the lock: " + lock + ".");
+      });
+      window.takeLockResult = function (member, data) {
+        if (member.name !== lockWait.name) return;   // only the hero who got the lock
+        const pins = Math.min(Math.max(Number(data.pins) || 0, 0), 3);
+        const text = data.opened === true ? "🔓 " + member.name + " picked the lock! (" + lockWait.lock + ")" : "🔒 " + member.name + "'s pick slipped: " + lockWait.lock + " stays locked (" + pins + " of 3 pins).";
+        document.getElementById("lockStatus").textContent = text;
+        talk(text);
+        sendToPlayers({ type: "announce", from: gmName(), text: text });
+        lockWait.name = "";
+      };
+
       // 🏆 SESSION AWARDS: one vote round at a time (kept only while the page is open)
       const AWARD_CATS = [["brave", "🦸 Bravest move"], ["funny", "😂 Funniest moment"], ["clever", "🧠 Cleverest idea"], ["friend", "🤝 Best teammate"]];
       const awards = { open: false, heroes: [], votes: {} };   // votes: { voter name: { cat: hero } }

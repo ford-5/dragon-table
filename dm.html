@@ -754,6 +754,13 @@
       </details>
 
       <!-- 📯 FACTIONS: how much each group in the world likes the heroes -->
+      <details class="panel drawer" id="inspireDrawer">
+        <summary>⭐ Heroic Inspiration</summary>
+        <p class="hint">Give a hero Heroic Inspiration for a great moment: a brave choice, a funny line, playing their character really well. A hero can only have one at a time. They can spend it to reroll any one die right after rolling it, and they must use the new roll. Players in a live game see a ⭐ on their sheet and can tap to use it.</p>
+        <div id="inspireList"></div>
+        <p id="inspireStatus" class="hint" role="status"></p>
+      </details>
+
       <details class="panel drawer" id="eggDrawer">
         <summary>🥚 Baby dragon egg</summary>
         <p class="hint">Give the party a mysterious egg to look after! Each game night (or each good deed), press 🔥 to keep it warm. If they forget it in the cold, press ❄️. At 10 warmth it hatches into a tiny dragon friend. It's a story pet, not a fighter. Saved in this browser.</p>
@@ -3425,6 +3432,10 @@
         saveWishes(member.name, data.wishes);
       } else if (data.type === "comfort") {
         saveComfort(member.name, data.text);
+      } else if (data.type === "inspireUse") {
+        if (window.takeInspireUse) window.takeInspireUse(member);
+      } else if (data.type === "inspireAsk") {
+        if (window.resendInspire) window.resendInspire(member);
       } else if (data.type === "kiteDone") {
         if (window.takeKiteDone) window.takeKiteDone(member, data);
       } else if (data.type === "birdList") {
@@ -5848,6 +5859,58 @@
         out.append(tell);
         talk("🗣️ Asking about " + topic + ": " + roll + ".");
       });
+
+      // ⭐ HEROIC INSPIRATION (localStorage gmInspire: { heroName: true }). { type: "inspire", on } to that player;
+      // { type: "inspireUse" } back when they spend it. One at a time, as in the rules.
+      {
+        const loadInspire = function () { try { const o = JSON.parse(localStorage.getItem("gmInspire") || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } };
+        const saveInspire = function (o) { try { localStorage.setItem("gmInspire", JSON.stringify(o)); } catch (e) { /* this visit only */ } };
+        const sendInspire = function (name, on) {
+          const m = liveMembers().find(function (x) { return x.name === name; });
+          const c = m ? liveConns.get(m.remoteKey) : null;
+          if (c && c.open) c.send({ type: "inspire", on: on });
+        };
+        const drawInspire = function () {
+          const box = document.getElementById("inspireList");
+          box.textContent = "";
+          const have = loadInspire();
+          const names = party.map(function (m) { return m.name; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+          if (!names.length) { box.append(makeEl("p", "hint", "Add the heroes to the party first.")); return; }
+          for (const n of names) {
+            const row = makeEl("div", "roll-row inspire-row");
+            row.append(makeEl("span", "", (have[n] ? "⭐ " : "☆ ") + n));
+            const b = makeEl("button", "small-button", have[n] ? "Take it back" : "⭐ Give");
+            b.addEventListener("click", function () {
+              const o = loadInspire();
+              if (o[n]) { delete o[n]; saveInspire(o); sendInspire(n, false); document.getElementById("inspireStatus").textContent = "☆ " + n + " no longer has Heroic Inspiration."; }
+              else {
+                o[n] = true; saveInspire(o); sendInspire(n, true);
+                const text = "⭐ " + n + " earns Heroic Inspiration!";
+                document.getElementById("inspireStatus").textContent = text;
+                talk(text);
+                if (liveMembers().length) sendToPlayers({ type: "announce", from: gmName(), text: text });
+              }
+              drawInspire();
+            });
+            row.append(b);
+            box.append(row);
+          }
+        };
+        window.takeInspireUse = function (member) {
+          const o = loadInspire();
+          if (!o[member.name]) return;
+          delete o[member.name];
+          saveInspire(o);
+          const text = "⭐ " + member.name + " spends Heroic Inspiration to reroll a die!";
+          document.getElementById("inspireStatus").textContent = text;
+          talk(text);
+          sendToPlayers({ type: "announce", from: gmName(), text: text });
+          drawInspire();
+        };
+        window.resendInspire = function (member) { if (loadInspire()[member.name]) sendInspire(member.name, true); };
+        document.getElementById("inspireDrawer").addEventListener("toggle", drawInspire);
+        drawInspire();
+      }
 
       // 🥚 BABY DRAGON EGG (localStorage gmEgg: { color, warmth 0..10, hatched, name, look }). All our own words.
       {

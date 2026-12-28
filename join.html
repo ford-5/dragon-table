@@ -193,6 +193,12 @@
       <p id="riddleNote" class="hint" role="status"></p>
       <button class="small-button" id="riddleHide">✓ Close</button>
     </section>
+    <!-- ⭐ HEROIC INSPIRATION -->
+    <section id="inspireCard" class="recap-box inspire-card hidden" aria-labelledby="inspireTitle">
+      <h3 class="section-label" id="inspireTitle">⭐ You have Heroic Inspiration!</h3>
+      <p class="hint">Right after you roll any die, you can spend it to roll that die again. You must use the new roll.</p>
+      <button class="small-button" id="inspireUse">⭐ Use it to reroll</button>
+    </section>
     <!-- 🦉 A NOTE ARRIVES -->
     <section id="birdCard" class="recap-box hidden" aria-labelledby="birdTitle">
       <h3 class="section-label" id="birdTitle">🦉 A bird lands on your shoulder!</h3>
@@ -676,6 +682,7 @@
       } else if (data.type === "accepted") {
         gmLabel = cleanText(data.gm, 40) || "GM";   // the GM's name at the table, e.g. "AM (App Master)"
         if (window.DragonCount) DragonCount.hit("joins");   // the App Master's "players joined" count (numbers only)
+        setTimeout(function () { if (joined) send({ type: "inspireAsk" }); }, 1500);   // ⭐ do I still have Heroic Inspiration?
         enterTable(cleanText(data.game, 40), data.hp, data.maxHp);
       } else if (data.type === "declined") {
         stopWaiting(cleanText(data.reason, 100) || "The GM declined your request.");
@@ -722,6 +729,10 @@
         otherHalfView = data.view === "map" ? "map" : "chat";
         applyMainView();
         placeOtherHalf();
+      } else if (data.type === "inspire" && joined) {
+        el("inspireCard").classList.toggle("hidden", !data.on);
+        el("inspireUse").disabled = !data.on;
+        if (data.on) addToFeed("⭐ Your GM gave you Heroic Inspiration!");
       } else if (data.type === "birdNames" && joined) {
         fillBirdNames(data.heroes);
       } else if (data.type === "birdNote" && joined) {
@@ -3105,6 +3116,15 @@
         list.append(b);
       }
     }
+
+    // ⭐ HEROIC INSPIRATION: spend it (the GM clears it and tells everyone)
+    el("inspireUse").addEventListener("click", function () {
+      if (!joined) return;
+      el("inspireUse").disabled = true;
+      send({ type: "inspireUse" });
+      el("inspireCard").classList.add("hidden");
+      addToFeed("⭐ You spend Heroic Inspiration. Roll that die again!");
+    });
 
     // 🦉 MESSENGER BIRD: ask the GM who's here, pick a hero, send a short note (the GM passes it on)
     function fillBirdNames(list, pick) {

@@ -356,6 +356,9 @@
       <!-- Shows the character's item (or invites them to pick one) -->
       <div id="itemDisplay"></div>
 
+      <!-- 🎁 Seasonal gifts: only during their holiday or season (holiday.js); heroes keep them -->
+      <div id="seasonGift" class="season-gift"></div>
+
       <!-- The editor: hidden until the player chooses to pick or create an item -->
       <div id="itemEditor" class="item-form hidden">
         <div class="item-mode-buttons">
@@ -1677,7 +1680,38 @@
     }
 
     // Draw either the character's item, or an invitation to choose one.
+    // 🎁 SEASONAL GIFTS: original items you can only claim during their holiday or season (holiday.js).
+    // Each hero can claim each one once, and keeps it forever.
+    function renderSeasonGift() {
+      const box = document.getElementById("seasonGift");
+      box.textContent = "";
+      if (!window.DragonHoliday || !currentCharacter) return;
+      box.append(Object.assign(document.createElement("h3"), { textContent: "🎁 Seasonal gifts" }));
+      box.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "These magic items can only be claimed at this time of year. Once claimed, your hero keeps them forever. (Dragon Table items: ask your GM before using them in their game.)" }));
+      const owned = getSpecialItems(currentCharacter).map(function (i) { return i.name; });
+      for (const entry of DragonHoliday.claimable()) {
+        const card = document.createElement("div");
+        card.className = "item-card season-card";
+        card.append(Object.assign(document.createElement("strong"), { textContent: "🎁 " + entry.name }));
+        card.append(Object.assign(document.createElement("p"), { className: "hint", textContent: entry.from + ": " + entry.look }));
+        addLabeledLine(card, "Powers:", entry.powers);
+        if (owned.indexOf(entry.name) !== -1) {
+          card.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "✅ " + currentCharacter.name + " already has this one." }));
+        } else {
+          card.append(makeSheetButton("🎁 Claim it for " + currentCharacter.name, function () {
+            const item = DragonHoliday.makeItem(entry);
+            if (!currentCharacter.specialItem) currentCharacter.specialItem = item;
+            else currentCharacter.moreItems = (Array.isArray(currentCharacter.moreItems) ? currentCharacter.moreItems : []).concat([item]);
+            persist(); renderItemPanel(); updateSheet();
+            if (typeof showToast === "function") showToast("🎁 " + currentCharacter.name + " got the " + item.name + "!");
+          }));
+        }
+        box.append(card);
+      }
+    }
+
     function renderItemPanel() {
+      renderSeasonGift();
       const item = currentCharacter.specialItem;
       const display = document.getElementById("itemDisplay");
       display.innerHTML = "";
@@ -3283,6 +3317,7 @@
   </script>
   <!-- The "Send feedback" link at the bottom of the page -->
   <script src="inbox.js"></script>   <!-- usernames, and "I'm here" for the App Master screen -->
+  <script src="holiday.js"></script>
   <script src="pwa.js"></script>
   <script src="feedback.js"></script>
 </body>

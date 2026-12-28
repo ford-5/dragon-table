@@ -4,6 +4,12 @@
 //      and keeps the app up to date (the update bar at the bottom of each page).
 //   2. On the home page, shows an "Install the app" button or instructions.
 // =====================================================================
+// 🎉 Holiday themes + seasonal items live in holiday.js: load it on every page (once).
+if (!window.DragonHoliday && !document.querySelector('script[src="holiday.js"]')) {
+  const holidayScript = document.createElement("script");
+  holidayScript.src = "holiday.js";
+  document.head.append(holidayScript);
+}
 (function () {
   // Service workers only run on https:// (or localhost), not on files opened from Finder.
   // ---------------------------------------------------------------------

@@ -3,6 +3,12 @@
 // This is the ONLY file you need to change to run the shop.
 // =====================================================================
 
+// ---------- Is the shop open? ----------
+// This is the shop's on/off switch.
+//   false = people can look, but nobody can order (the basket and Order buttons are hidden)
+//   true  = orders are open again
+const ORDERS_OPEN = false;
+
 // ---------- Where orders go (a Google Form) ----------
 // Orders are sent to YOUR Google Form. Google saves every order as a new row in
 // your Google Sheet and can email you each time. Nothing secret lives here:

@@ -129,6 +129,8 @@
         link.href = "mailto:" + SHOP_INFO.contactEmail;
         link.textContent = SHOP_INFO.contactEmail;
         spot.append("Email us at ", link, ".");
+      } else if (!ORDERS_OPEN) {
+        spot.append("Orders are closed right now, so the order form is hidden. Use the 💬 link at the bottom of any page, or reply to any email we sent you about your order.");
       } else {
         spot.append("Write to us in the Notes box of the order form, or reply to any email we sent you about your order.");
       }

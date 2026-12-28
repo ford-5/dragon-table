@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mini Maker</title>
-  <meta name="description" content="Turn your fifth-edition hero into a 3D-printable miniature file, or order it printed.">
+  <meta name="description" content="Turn your fifth-edition hero into a 3D-printable miniature file.">
   <link rel="stylesheet" href="style.css">
   <!-- App icon, colors, and the file that makes Dragon Table installable -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -62,9 +62,11 @@
       <p>4. The model is made of overlapping shapes; slicers join them automatically. If yours says the model has errors, let it "repair" or "fix" the model.</p>
     </details>
 
+    <div id="orderBox">
     <h3 class="section-label">No printer? Order it printed</h3>
     <button class="small-button" id="orderBtn">🛒 Add a printed mini of this hero to my order</button>
     <p id="orderNote" class="hint"></p>
+    </div>
   </div>
 
   <p><a href="character.html" class="back-link">← Characters</a> · <a href="equipment.html" class="back-link">🛒 Equipment</a></p>
@@ -206,8 +208,8 @@
     // =====================================================================
     fillPickers();
     rebuild();
-    if (!PRODUCTS.some(function (p) { return p.id === MINI_PRODUCT_ID; })) {
-      el("orderBtn").classList.add("hidden");   // the shop doesn't sell printed minis right now
+    if (!ORDERS_OPEN || !PRODUCTS.some(function (p) { return p.id === MINI_PRODUCT_ID; })) {
+      el("orderBox").classList.add("hidden");   // orders are closed, or the shop doesn't sell printed minis
     }
 
     el("heroPick").addEventListener("change", function () {

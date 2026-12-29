@@ -32,9 +32,10 @@
     <label class="sheet-field">One of your heroes <select id="heroPick"></select></label>
     <div class="sheet-grid">
       <label class="sheet-field">Species <select id="speciesPick"></select></label>
-      <label class="sheet-field">Class (sets the gear) <select id="classPick"></select></label>
+      <label class="sheet-field">Class <select id="classPick"></select></label>
     </div>
-    <p class="hint">Picking a hero fills these in. You can also choose any species and class by hand, for example to print a mini from a shop order.</p>
+    <p class="hint">Picking a hero builds the mini from their sheet: the armor they wear, their shield and the weapons they carry. Choosing by hand uses the class's starting gear.</p>
+    <p id="gearInfo" class="hint" role="status"></p>
   </div>
 
   <!-- ===== 2. Look at it ===== -->
@@ -47,7 +48,7 @@
     </div>
     <label class="hint"><input type="checkbox" id="bigBox"> Make it 1.5 times bigger (easier to print)</label>
     <p id="sizeInfo" class="hint"></p>
-    <p class="hint">A simple, chunky figure built from basic shapes: species changes the build and features, class changes the gear. Two-class heroes use their first class's gear.</p>
+    <p class="hint">A chunky tabletop figure with a real body shape: species changes the height, build, face, ears, hair, beard, horns and tail; the armor, shield and weapons come from the hero's sheet. Gear is kept tiny, thick and blunt so it doesn't snap. One color: print it in any single filament or resin, and paint it if you like.</p>
   </div>
 
   <!-- ===== 3. Print it, or order it ===== -->
@@ -59,7 +60,8 @@
       <p>1. Open the .stl file in your printer's own software (the "slicer"): for example Bambu Studio, PrusaSlicer, Cura or Orca Slicer. These came with your printer or are free to download.</p>
       <p>2. Turn on <strong>supports</strong> ("tree" or "organic" supports if you have them). The figure is designed to need very few, but heads and arms are small overhangs.</p>
       <p>3. Use fine settings: 0.08 to 0.12 mm layer height. A resin printer gives the most detail. If small parts don't come out well, tick "1.5 times bigger".</p>
-      <p>4. The model is made of overlapping shapes; slicers join them automatically. If yours says the model has errors, let it "repair" or "fix" the model.</p>
+      <p>4. The file is one figure made of overlapping solid shapes (checked: no holes, nothing floating, a flat base). Slicers join them automatically. If yours says the model has errors, let it "repair" or "fix" the model.</p>
+      <p>5. On a filament printer, tick "1.5 times bigger": thin parts like ears and bowstrings print much better.</p>
     </details>
 
     <div id="orderBox">
@@ -122,8 +124,27 @@
     // =====================================================================
     // BUILDING AND SHOWING THE MODEL
     // =====================================================================
+    // The hero's own gear, if the picked hero still matches the species and class shown.
+    function heroGear() {
+      const hero = chosenHero();
+      if (!hero || hero.species !== el("speciesPick").value || hero.className !== el("classPick").value) return null;
+      return {
+        armor: typeof hero.armor === "string" && hero.armor !== "none" ? hero.armor : "",
+        shield: hero.shield === true,
+        weapons: Array.isArray(hero.weapons) ? hero.weapons.map(String) : [],
+        inventory: String(hero.inventory || "")
+      };
+    }
     function rebuild() {
-      const result = buildHeroMini(el("speciesPick").value, el("classPick").value, el("bigBox").checked);
+      const gear = heroGear();
+      const result = buildHeroMini(el("speciesPick").value, el("classPick").value, el("bigBox").checked, gear);
+      const g = result.gear;
+      const wearing = [g.armor || "no armor", g.shield ? "a shield" : ""].filter(Boolean).join(" and ");
+      const carrying = g.inHands.concat(g.stowed);
+      el("gearInfo").textContent = (gear ? "From " + chosenHero().name + "'s sheet: " : "Starting gear: ") + wearing +
+        (carrying.length ? "; carrying " + carrying.join(", ") : "") + ".";
+      const check = checkMini(result.parts);   // mini3d.js: closed pieces, nothing floating, flat base
+      if (!check.ok) result.notes.push("⚠️ The shape check found a problem: let your slicer repair it.");
       model = result.tris;
       const box = measureMini(model);
       const mm = function (n) { return n.toFixed(0); };

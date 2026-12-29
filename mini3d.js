@@ -139,6 +139,50 @@ function makeRod(p, q, r0, r1, options) {
   return placeInBasis(shape, p, u, v, w);
 }
 
+// A smooth solid through several rings of points (each ring the same number of
+// points, going round the same way), closed at both ends. Used for shapes that
+// aren't a ball, box or rod, like a shield or a beard. The shape must bulge
+// outward everywhere (convex), so "outside" is simply away from its middle:
+// any triangle facing inward is turned round.
+function makeLoft(rings) {
+  const tris = [];
+  const n = rings[0].length;
+  const middleOf = function (ring) {
+    const c = [0, 0, 0];
+    for (const p of ring) { c[0] += p[0] / ring.length; c[1] += p[1] / ring.length; c[2] += p[2] / ring.length; }
+    return c;
+  };
+  for (let r = 0; r < rings.length - 1; r++) {
+    for (let i = 0; i < n; i++) {
+      const a = rings[r][i], b = rings[r][(i + 1) % n], c = rings[r + 1][(i + 1) % n], d = rings[r + 1][i];
+      tris.push([a, b, c], [a, c, d]);
+    }
+  }
+  const first = middleOf(rings[0]), last = middleOf(rings[rings.length - 1]);
+  for (let i = 0; i < n; i++) {
+    tris.push([first, rings[0][(i + 1) % n], rings[0][i]]);
+    tris.push([last, rings[rings.length - 1][i], rings[rings.length - 1][(i + 1) % n]]);
+  }
+  // Turn round any triangle facing inward. "Inward" is judged from the middle of the two
+  // rings next to it, so bent shapes (like a beard lying on a chest) work too.
+  const middles = rings.map(middleOf);
+  const sideCount = (rings.length - 1) * n * 2;
+  return tris.map(function (t, index) {
+    let from;
+    if (index < sideCount) {
+      const r = Math.floor(index / (n * 2));
+      from = vScale(vAdd(middles[r], middles[r + 1]), 0.5);
+    } else {
+      // An end cap faces away from the ring next to it.
+      const isFirst = (index - sideCount) % 2 === 0;
+      from = isFirst ? middles[1] : middles[rings.length - 2];
+    }
+    const n2 = vCross(vSub(t[1], t[0]), vSub(t[2], t[0]));
+    const mid = vScale(vAdd(vAdd(t[0], t[1]), t[2]), 1 / 3);
+    return vDot(n2, vSub(mid, from)) < 0 ? [t[0], t[2], t[1]] : t;
+  });
+}
+
 // ---------------------------------------------------------------------
 // THE HERO FIGURE
 // ---------------------------------------------------------------------
@@ -302,7 +346,12 @@ function buildHeroMini(speciesName, className, big, gear) {
   ball(2.9 * W, 2.0 * W, 2.0, [0, 0, hipZ + 0.3], 18);                                   // hips
   add(moveTo(makeFrustum(2.6 * W, 3.2 * W, chestZ - hipZ, 22, 0.72), [0, 0, hipZ]));     // belly
   ball(3.45 * W, 2.35 * W, sp.torso * 0.42, [0, 0, chestZ], 20);                         // chest
-  for (const side of [1, -1]) ball(1.25 * W, 1.25 * W, 1.2 * W, [side * shoulderX, 0.1, shoulderZ - 0.75], 12);   // shoulders
+  for (const side of [1, -1]) {
+    // A sloping muscle from the neck to the shoulder, and a round shoulder the same width as the arm,
+    // so the arm grows out of the body instead of looking stuck on.
+    rod([side * 0.9 * W, 0.15, shoulderZ + 0.1], [side * (shoulderX - 0.2), 0.1, shoulderZ - 0.65], 1.05 * W, 1.15 * W, { seg: 12 });
+    ball(1.15 * W, 1.15 * W, 1.15 * W, [side * shoulderX, 0.1, shoulderZ - 0.75], 12);
+  }
   rod([0, 0.1, shoulderZ - 1.2], [0, 0.05, shoulderZ + 1.3], 1.15 * Math.max(W, 0.95), 1.0 * Math.max(W, 0.95), { seg: 12 });   // neck
 
   // ----- Clothes and armor -----
@@ -390,8 +439,32 @@ function buildHeroMini(speciesName, className, big, gear) {
     if (sp.hair === "topknot") ball(1.1, 1.1, 1.3, [0, hr * 0.35, headZ + hr * 1.05], 12);
   }
   if (sp.beard) {
-    rod([0, -hr * 0.55, headZ - hr * 0.45], [0, chestFront - 0.5, chestZ - 1.2], hr * 0.72, hr * 0.42, { seg: 16, squash: 0.65, side: [0, 1, 0] });
-    ball(hr * 0.42, hr * 0.3, hr * 0.42, [0, chestFront - 0.5, chestZ - 1.2], 12);                // rounded beard tip
+    // A run of flat, overlapping egg shapes that follow the chin and then lie on the chest,
+    // wide at the cheeks and narrowing to a rounded tip.
+    const chinZ = headZ - hr * 0.5, endZ = chestZ - sp.torso * 0.2;
+    const chestRz = sp.torso * 0.42;
+    const chestSurface = function (z) {   // how far the chest's front sticks out at height z
+      const k = 1 - Math.pow((z - chestZ) / chestRz, 2);
+      return k > 0 ? -2.35 * W * Math.sqrt(k) : -1.1 * W;
+    };
+    // One smooth shape: a flat oval cross-section at each height, wide at the cheeks,
+    // narrowing down the chest to a rounded tip, its back lying on the chin and chest.
+    const steps = 9, around = 16, beardRings = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const z = chinZ + (endZ - chinZ) * t;
+      const surface = z > shoulderZ - 0.5 ? (-hr * 0.8) * (1 - t * 1.6) + chestSurface(shoulderZ - 0.5) * t * 1.6 : chestSurface(z);
+      const halfWidth = hr * (0.9 - 0.55 * t) * (i === steps ? 0.55 : 1);
+      const thick = (1.05 - 0.4 * t) * (i === steps ? 0.6 : 1);
+      const backY = Math.min(surface, -hr * 0.55) + 0.35;      // sunk a little into the chin and chest, so it joins
+      const ring = [];
+      for (let j = 0; j < around; j++) {
+        const a = (j / around) * Math.PI * 2;
+        ring.push([halfWidth * Math.cos(a), backY - thick * (1 + Math.sin(a)), z]);
+      }
+      beardRings.push(ring);
+    }
+    add(makeLoft(beardRings));
     ball(hr * 0.5, 0.5, 0.42, [0, -hr * 0.98, headZ - hr * 0.32], 10);                           // moustache
   }
   if (sp.horns === "curly") {
@@ -457,7 +530,7 @@ function buildHeroMini(speciesName, className, big, gear) {
     const elbow = [side * (Math.abs(hand[0]) * 0.5 + shoulderX * 0.5 + 0.9), Math.max(hand[1], 0) * 0.5 + 0.7, (shoulder[2] + hand[2]) / 2 + 0.4];
     const sleeve = robe ? 0.35 : 0;
     rod(shoulder, elbow, 1.15 * W, 1.0 * W, { seg: 12 });
-    ball(1.0 * W, 1.0 * W, 1.0 * W, elbow, 10);
+    ball(0.98 * W, 0.98 * W, 0.98 * W, elbow, 12);   // just inside the arm's width, so the bend is smooth
     rod(elbow, hand, 1.0 * W + sleeve * 0.5, 0.85 * W + sleeve, { seg: 12 });
     if (heavy) rod(vAdd(elbow, vScale(vSub(hand, elbow), 0.35)), vAdd(elbow, vScale(vSub(hand, elbow), 0.8)), 1.2 * W, 1.1 * W, { seg: 12 });   // vambrace
     ball(0.95 * W * (heavy ? 1.15 : 1), 0.8 * W, 1.15 * W, hand, 12);                             // a closed hand
@@ -535,12 +608,29 @@ function buildHeroMini(speciesName, className, big, gear) {
         ball(0.9, 0.9, 0.9, vAdd(center, [0, -0.7, 0]), 10);                                            // boss
         rod(hand, vAdd(center, [0, 0, r - 1.0]), 0.9, 0.9, { seg: 8 });                                  // strap to the hand
       } else {
-        // A heater shield: a flat top, straight sides, and a blunt point standing on the base.
+        // A heater shield: one smooth plate. Gently domed top, straight upper sides that
+        // curve in to a blunt point standing on the base, and rounded (bevelled) edges.
         const height = Math.min(10, hz - feet + 2.5);
-        const upper = height * 0.45;
-        add(moveTo(makeBox(6.4, 1.2, upper), [cx, cy, feet + height - upper / 2]));
-        rod([cx, cy, feet - 0.01], [cx, cy, feet + height - upper + 0.05], 1.0, 3.2, { seg: 24, squash: 0.37, side: [0, 1, 0] });
-        ball(0.8, 0.6, 0.8, [cx, cy - 0.6, feet + height - upper * 0.6], 10);                          // boss
+        const half = 3.2, shoulderOfShield = height * 0.6, tip = 0.55;
+        const outline = [];                        // (x, z) round the shield's edge
+        for (let i = 0; i <= 6; i++) {             // the right side: straight, then curving to the point
+          const a = (i / 6) * Math.PI / 2;
+          outline.push([tip + (half - tip) * Math.cos(a), shoulderOfShield - (shoulderOfShield + 0.05) * Math.sin(a)]);
+        }
+        for (let i = 6; i >= 0; i--) {             // the left side, back up
+          const a = (i / 6) * Math.PI / 2;
+          outline.push([-(tip + (half - tip) * Math.cos(a)), shoulderOfShield - (shoulderOfShield + 0.05) * Math.sin(a)]);
+        }
+        for (let i = 0; i <= 6; i++) {             // the domed top, left to right
+          const x = -half + (i / 6) * half * 2;
+          outline.push([x, height + 0.45 * Math.cos((x / half) * Math.PI / 2)]);
+        }
+        const ring = function (shrink, y) {         // the outline, pulled in toward the middle, at depth y
+          const midZ = height * 0.55;
+          return outline.map(function (p) { return [cx + p[0] * shrink, cy + y, feet + midZ + (p[1] - midZ) * shrink + (shrink < 1 ? 0.04 : 0)]; });
+        };
+        add(makeLoft([ring(1, 0.55), ring(1, -0.25), ring(0.95, -0.55), ring(0.82, -0.75)]));
+        ball(0.8, 0.55, 0.8, [cx, cy - 0.9, feet + height * 0.62], 10);                                // boss
         rod(hand, [cx, cy, Math.min(hz, feet + height - 1)], 0.9, 0.9, { seg: 8 });
       }
     } else if (kind === "orb") {
@@ -714,31 +804,45 @@ function drawMini(canvas, tris, angle) {
     return [rx, z * cosT + ry * sinT, ry * cosT - z * sinT];   // [screen x, screen up, depth]
   };
 
-  // The light comes from the upper left, in front: [right, up, toward the viewer].
-  const light = vNormalize([-0.4, 0.6, 0.8]);
-  const faces = [];
+  // A DEPTH BUFFER: for every pixel, remember how near the nearest surface drawn there is.
+  // A triangle only paints a pixel if it's nearer than what's already there. Overlapping
+  // shapes then meet cleanly, the way the printed (joined) figure will look, with no
+  // jagged "teeth" from painting whole triangles in the wrong order.
+  const image = ctx.createImageData(w, h);
+  const pixels = image.data;
+  const depth = new Float32Array(w * h).fill(Infinity);
+  const light = vNormalize([-0.4, 0.6, 0.8]);   // from the upper left, in front: [right, up, toward the viewer]
   for (const t of tris) {
     const a = project(t[0]), b = project(t[1]), c = project(t[2]);
-    // Which way does it face? Screen coordinates are [right, up, away], which is
-    // mirror-image compared to the model's, so the cross product is taken the other
-    // way round to keep "outside" pointing outside.
+    // Screen coordinates are mirror-image compared to the model's, so the cross product is
+    // taken the other way round to keep "outside" pointing outside.
     const n = vNormalize(vCross(vSub(c, a), vSub(b, a)));
     if (n[2] > 0.0001) continue;                    // facing away: hidden behind the model
     const brightness = 0.35 + 0.65 * Math.max(0, vDot([n[0], n[1], -n[2]], light));
-    faces.push({ a: a, b: b, c: c, depth: (a[2] + b[2] + c[2]) / 3, brightness: brightness });
+    const shade = Math.round(70 + 160 * brightness);
+    const red = shade, green = Math.round(shade * 0.93), blue = Math.round(shade * 0.82);
+    const ax = w / 2 + a[0] * zoom, ay = h / 2 - a[1] * zoom;
+    const bx = w / 2 + b[0] * zoom, by = h / 2 - b[1] * zoom;
+    const cx = w / 2 + c[0] * zoom, cy = h / 2 - c[1] * zoom;
+    const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    if (Math.abs(area) < 1e-9) continue;
+    const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(w - 1, Math.ceil(Math.max(ax, bx, cx)));
+    const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(h - 1, Math.ceil(Math.max(ay, by, cy)));
+    for (let py = y0; py <= y1; py++) {
+      for (let px = x0; px <= x1; px++) {
+        const sx = px + 0.5, sy = py + 0.5;
+        // How much of each corner this pixel is made of (all three ≥ 0 means inside the triangle)
+        const wa = ((bx - sx) * (cy - sy) - (by - sy) * (cx - sx)) / area;
+        const wb = ((cx - sx) * (ay - sy) - (cy - sy) * (ax - sx)) / area;
+        const wc = 1 - wa - wb;
+        if (wa < -0.001 || wb < -0.001 || wc < -0.001) continue;
+        const d = wa * a[2] + wb * b[2] + wc * c[2];
+        const k = py * w + px;
+        if (d >= depth[k]) continue;
+        depth[k] = d;
+        pixels[k * 4] = red; pixels[k * 4 + 1] = green; pixels[k * 4 + 2] = blue; pixels[k * 4 + 3] = 255;
+      }
+    }
   }
-  faces.sort(function (f, g) { return g.depth - f.depth; });   // far ones first
-
-  for (const f of faces) {
-    const shade = Math.round(70 + 160 * f.brightness);
-    ctx.fillStyle = "rgb(" + shade + "," + Math.round(shade * 0.93) + "," + Math.round(shade * 0.82) + ")";
-    ctx.beginPath();
-    ctx.moveTo(w / 2 + f.a[0] * zoom, h / 2 - f.a[1] * zoom);
-    ctx.lineTo(w / 2 + f.b[0] * zoom, h / 2 - f.b[1] * zoom);
-    ctx.lineTo(w / 2 + f.c[0] * zoom, h / 2 - f.c[1] * zoom);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = ctx.fillStyle;   // hides hairline gaps between triangles
-    ctx.stroke();
-  }
+  ctx.putImageData(image, 0, 0);
 }

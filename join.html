@@ -75,6 +75,8 @@
     <div class="player-layout">
       <nav class="book-edge" id="leftBooks" aria-label="Books"></nav>
       <div class="player-center">
+    <!-- ⏳ Turn timer: whose turn it is and how long is left (the GM switches it on; turntimer.js draws it) -->
+    <div id="turnTimer" class="turn-timer hidden"></div>
     <!-- THE FIGHT SCREEN (once the GM shares the battle map), like the user's drawing:
          voice chat with the GM on top, abilities and bonus actions on the left,
          the map in the middle, spells and weapons on the right. join.html moves the
@@ -453,6 +455,7 @@
   <script src="spells.js"></script>
   <script src="play.js"></script>
   <script src="combat.js"></script>
+  <script src="turntimer.js"></script>
   <script src="music.js"></script>
   <script src="voice.js"></script>
 
@@ -720,6 +723,10 @@
       } else if (data.type === "fightRules" && joined) {
         fightRules = { playerDice: data.playerDice === true, friendly: data.friendly !== false };
         if (area && area.center) updateAreaCenter(area.center.x, area.center.y);
+      } else if (data.type === "turnTimer" && joined) {
+        const timer = cleanTurnTimer(data);   // from play.js
+        turnClock = timer ? makeTurnClock(timer.total, timer.left, timer.paused) : null;
+        showTurnTimer();
       } else if (data.type === "autoMode" && joined) {
         setAutoMode(data.on === true);
       } else if (data.type === "slotBack" && joined) {
@@ -1340,7 +1347,22 @@
                  canAct: data.canAct === true, canBonus: data.canBonus === true, state: state };
       if (!combat.yourTurn) waitingForGm = false;
       renderCombat();
+      showTurnTimer();   // the name on the bar follows the turn order
       renderMySheet();   // the buttons on the sheet follow whose turn it is
+    }
+
+    // ⏳ TURN TIMER: the GM's screen says how much time is left, and we count down from there.
+    let turnClock = null;   // null = no timer
+    const turnBarView = createTurnBar(el("turnTimer"), function () {
+      if (!combat || !combat.yourTurn) return;   // only the player whose turn it is gets the nudge
+      addToFeed("⏰ Time's up! No rush: finish what you're doing, then end your turn.");
+      if (navigator.vibrate) { try { navigator.vibrate(120); } catch (error) { /* no buzz */ } }
+    });
+    function showTurnTimer() {
+      if (!turnClock || !combat || !combat.started || !combat.order.length) { turnBarView.hide(); return; }
+      const now = combat.order.find(function (entry) { return entry.current; });
+      // Nobody marked? The GM is playing someone we can't see, so we don't say who.
+      turnBarView.show(turnClock, combat.yourTurn ? "🎯 Your turn" : now ? now.name + "'s turn" : "The GM's turn");
     }
 
     function makeTurnTag(text) {
@@ -2260,6 +2282,8 @@
       joined = false;
       dmVoiceOn = false;
       sharedMap = null;
+      turnClock = null;   // ⏳ the GM sends the right time when we're back
+      showTurnTimer();
       el("mapBox").classList.add("hidden");
       gmMusicOn = false;
       tableMusic.stop();
@@ -2839,6 +2863,8 @@
       renderVoice();
       video.closeAll();   // camera off, everyone's pictures gone
       joined = false;
+      turnClock = null;
+      showTurnTimer();
       if (conn) {
         try {
           conn.close();

@@ -423,6 +423,14 @@ function cleanNumber(value, min, max, fallback) {
   return Math.min(Math.max(n, min), max);
 }
 
+// ⏳ The turn timer from the GM: gives back { total, left, paused } (milliseconds), or null
+// when the timer is off or the message makes no sense.
+function cleanTurnTimer(raw) {
+  if (!raw || raw.on !== true || !Number.isFinite(raw.total) || !Number.isFinite(raw.left)) return null;
+  const total = cleanNumber(raw.total, 1000, 3600000, 60000);   // one second to one hour
+  return { total: total, left: cleanNumber(raw.left, 0, total, 0), paused: raw.paused === true };
+}
+
 function cleanSharedCharacter(raw) {
   if (!raw || typeof raw !== "object") return null;
   const item = raw.item && typeof raw.item === "object" ? {

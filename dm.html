@@ -141,6 +141,8 @@
           <label class="hint"><input type="checkbox" id="autoNextBox" checked> ⏭️ After a player acts, go to the next turn automatically</label>
           <label class="hint">⏱ Wait before the next turn
             <select id="autoNextDelay"><option value="2500">Quick (2½ seconds)</option><option value="6000">Slow (6 seconds)</option></select></label>
+          <label class="hint">⏳ Turn timer (a bar everyone sees; it never skips a turn)
+            <select id="ruleTurnTime"><option value="0">Off</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select></label>
           <label class="hint">🚶 Players may move <select id="moveWhen"><option value="any">any time</option><option value="turn">only on their turn</option></select></label>
           <label class="hint"><input type="checkbox" id="ruleSpeed" checked> 🛑 Stop players at their Speed (Dash doubles it)</label>
           <label class="hint"><input type="checkbox" id="ruleOpp" checked> ⚡ Opportunity attacks: monsters get a free swing at a hero who walks away (not after Disengage)</label>
@@ -373,6 +375,13 @@
           </div>
           <p id="giveStatus" class="hint" role="status"></p>
           <div id="giveList"></div>
+        </div>
+        <!-- ⏳ Turn timer (Fight rules): turntimer.js puts the bar in here, above the buttons -->
+        <div id="turnTimer" class="turn-timer hidden">
+          <div class="turn-timer-buttons">
+            <button class="small-button" id="turnPauseBtn" onclick="toggleTurnPause()">⏸️ Pause</button>
+            <button class="small-button" onclick="addTurnTime(30)" title="Give this turn 30 more seconds">➕ 30 sec</button>
+          </div>
         </div>
         <div id="turnCards" class="turn-cards"></div>
         <p id="lizaLine" class="liza-line hidden" role="status"></p>
@@ -982,6 +991,7 @@
   <script src="custom-monsters.js"></script>
   <script src="play.js"></script>
   <script src="combat.js"></script>
+  <script src="turntimer.js"></script>
   <script src="premade.js"></script>
   <script src="music.js"></script>
   <script src="soundboard.js"></script>
@@ -1240,6 +1250,7 @@
       if (combatUiReady) {
         renderTurnCards();
         sendTurnInfo();
+        updateTurnTimer();   // after the turn order, so players already know whose turn it is
         saveFight();
       }
 
@@ -1818,6 +1829,58 @@
       }
     }
 
+    // =====================================================================
+    // ⏳ TURN TIMER (Fight rules; off by default). This screen owns the clock; turntimer.js draws it.
+    // Players hear the time left only when something changes, and count down on their own device.
+    // The message never says WHO: players read that from their turn order, which leaves out hidden monsters.
+    // =====================================================================
+    let turnClock = null;      // the clock of the turn going on now (null = no timer)
+    let turnClockFor = "";     // which turn it belongs to, e.g. "2:5:60" (round 2, creature 5, 60 seconds)
+    const turnBarView = createTurnBar(document.getElementById("turnTimer"), function () {
+      const now = findCombatant(currentId);
+      if (now) talk("⏰ Time's up for " + now.name + ". Just a nudge: the turn goes on until you or they end it.");
+    });
+
+    function turnTimerMessage() {
+      if (!turnClock) return { type: "turnTimer", on: false };
+      return { type: "turnTimer", on: true, total: turnClock.total, left: turnTimeLeft(turnClock), paused: turnClock.paused };
+    }
+
+    // render() calls this after every change. Only a NEW turn (or another length) restarts the clock,
+    // so taking damage in the middle of a turn doesn't.
+    function updateTurnTimer() {
+      const seconds = Number(fightRule("turnTime")) || 0;
+      const turnNow = seconds && currentId !== null ? round + ":" + currentId + ":" + seconds : "";
+      if (turnNow !== turnClockFor) {
+        turnClockFor = turnNow;
+        turnClock = turnNow ? makeTurnClock(seconds * 1000, seconds * 1000, false) : null;
+        sendToPlayers(turnTimerMessage());
+      }
+      showTurnTimer();
+    }
+
+    function showTurnTimer() {
+      if (!turnClock) { turnBarView.hide(); return; }
+      const now = findCombatant(currentId);
+      turnBarView.show(turnClock, (now.secret ? "🙈 " : "") + now.name + "'s turn");
+      document.getElementById("turnPauseBtn").textContent = turnClock.paused ? "▶️ Go on" : "⏸️ Pause";
+    }
+
+    // Swap in a new clock for the same turn (paused, going again, or with more time) and tell everyone
+    function changeTurnClock(total, left, paused) {
+      turnClock = makeTurnClock(total, left, paused);
+      sendToPlayers(turnTimerMessage());
+      showTurnTimer();
+    }
+    function toggleTurnPause() {
+      if (turnClock) changeTurnClock(turnClock.total, turnTimeLeft(turnClock), !turnClock.paused);
+    }
+    function addTurnTime(seconds) {
+      if (!turnClock) return;
+      const left = Math.min(turnTimeLeft(turnClock) + seconds * 1000, 3600000);   // an hour at most
+      changeTurnClock(Math.max(turnClock.total, left), left, turnClock.paused);   // more than a full bar? Then this is the new full
+    }
+
     // A player chose their own attack or spell. Check it's plausible, then the GM's
     // device rolls the dice (so nobody can fake a roll).
     function handlePlayerAction(conn, member, data) {
@@ -2109,7 +2172,7 @@
     function autoNextDelay() { return Number(document.getElementById("autoNextDelay").value) || 2500; }
 
     // ⚔️ FIGHT RULES (remembered in this browser, localStorage "fightRules")
-    const FIGHT_RULE_IDS = { delay: "autoNextDelay", moveWhen: "moveWhen", speed: "ruleSpeed", opp: "ruleOpp", friendly: "ruleFriendly", playerDice: "rulePlayerDice" };
+    const FIGHT_RULE_IDS = { delay: "autoNextDelay", moveWhen: "moveWhen", speed: "ruleSpeed", opp: "ruleOpp", friendly: "ruleFriendly", playerDice: "rulePlayerDice", turnTime: "ruleTurnTime" };
     function fightRule(name) {
       const box = document.getElementById(FIGHT_RULE_IDS[name]);
       if (!box) return null;
@@ -2129,6 +2192,7 @@
           for (const n in FIGHT_RULE_IDS) now[n] = fightRule(n);
           try { localStorage.setItem("fightRules", JSON.stringify(now)); } catch (error) { /* fine */ }
           for (const connection of liveConns.values()) if (connection.open) connection.send(fightRulesMessage());
+          updateTurnTimer();   // ⏳ switched on, off, or to another length
         });
       }
     }
@@ -2870,6 +2934,7 @@
     restoreFight();         // a fight from last time (saved automatically)
     combatUiReady = true;   // the turn cards can draw now (they need the party and live game)
     render();
+    if (turnClock) toggleTurnPause();   // ⏳ the page was reloaded in the middle of a fight: wait until the GM is ready
 
     // =====================================================================
     // CONDITIONS QUICK REFERENCE (paraphrased from the SRD 5.2.1)
@@ -3626,6 +3691,7 @@
       renderParty();
       renderRequests();
       render();   // redraws the turn cards, which also sends them the turn order if a fight is on
+      conn.send(turnTimerMessage());   // ⏳ and how long is left in the turn going on now
     }
 
     function declinePlayer(request) {

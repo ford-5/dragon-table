@@ -4927,3 +4927,24 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
   70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -55vh) scale(1); } }
 /* Less movement asked for: the emoji just appears, stays still, and goes away */
 @media (prefers-reduced-motion: reduce) { .reaction-float { animation: none; } }
+
+/* ⏳ Turn timer: whose turn it is and how long is left (turntimer.js) */
+.turn-timer { margin: 6px 0; padding: 6px 10px 8px; border: 2px solid #5fbf77; border-radius: 10px; background: #1d1a26; color: #fff; text-align: left; }
+.turn-timer.hidden { display: none; }
+.turn-timer-words { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 10px; }
+.turn-timer-who { min-width: 0; overflow-wrap: anywhere; }
+.turn-timer-note { grid-column: 1 / -1; grid-row: 2; min-height: 1.4em; font-size: 0.9em; line-height: 1.4; }   /* keeps its line when empty, so the page never jumps */
+.turn-timer-time { font-weight: bold; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.turn-timer-track { height: 12px; margin-top: 5px; border-radius: 6px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+.turn-timer-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, #2f9e6e, #7ddc6f); transition: width 0.25s linear; }
+.turn-timer[data-look="half"] { border-color: #f0c24b; }
+.turn-timer[data-look="half"] .turn-timer-fill { background: linear-gradient(90deg, #e08a2e, #f7d54a); }
+.turn-timer[data-look="low"], .turn-timer[data-look="up"] { border-color: #ff7a6b; }
+.turn-timer[data-look="low"] .turn-timer-fill { background: linear-gradient(90deg, #d63a5b, #ff8a5c); animation: turn-timer-pulse 1s ease-in-out infinite; }
+.turn-timer[data-look="paused"] { border-style: dashed; border-color: #9fb4e8; }
+.turn-timer[data-look="paused"] .turn-timer-fill { background: repeating-linear-gradient(45deg, #7f97d6 0 8px, #5a6ea6 8px 16px); }
+.turn-timer-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.turn-timer-buttons .small-button { margin: 0; padding-left: 8px; padding-right: 8px; }
+.player-center > .turn-timer { position: sticky; top: 0; z-index: 20; } /* stays in sight while a player scrolls */
+@keyframes turn-timer-pulse { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .turn-timer-fill { transition: none; } .turn-timer[data-look="low"] .turn-timer-fill { animation: none; } }

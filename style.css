@@ -4948,3 +4948,13 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .player-center > .turn-timer { position: sticky; top: 0; z-index: 20; } /* stays in sight while a player scrolls */
 @keyframes turn-timer-pulse { 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .turn-timer-fill { transition: none; } .turn-timer[data-look="low"] .turn-timer-fill { animation: none; } }
+
+/* 🎲 Your game experience (index.html) */
+.experience-choices { display: grid; gap: 10px; margin: 14px 0; }
+.experience-choice { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px; font-size: 1.05rem; }
+.experience-choice span { font-size: 0.9rem; font-weight: normal; opacity: 0.9; }
+.experience-choice[aria-pressed="true"] { outline: 3px solid var(--gold); outline-offset: 2px; }
+.experience-more { text-align: left; border-top: 1px solid var(--edge); padding-top: 8px; }
+.experience-more ul { padding-left: 20px; line-height: 1.6; }
+.experience-more a { color: var(--gold); font-weight: bold; }
+.experience-buttons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }

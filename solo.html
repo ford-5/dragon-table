@@ -94,6 +94,7 @@
     <div id="storyChoices" class="story-choices"></div>
     <div class="story-tools">
       <label class="hint"><input type="checkbox" id="storyAutoRead" checked> 🔊 Read each scene aloud</label>
+      <label class="hint scene-switch"><input type="checkbox" class="scene-toggle"> 🖼️ Background that matches the scene</label>
       <button class="small-button" id="storyReadBtn">🔁 Read it again</button>
       <button class="small-button" id="storyLeaveBtn">💾 Leave (your story is saved)</button>
     </div>
@@ -169,6 +170,7 @@
   <script src="maps.js"></script>
   <script src="stories.js"></script>
   <script src="voice.js"></script>
+  <script src="scenes.js"></script>
   <script src="bookshelf.js"></script>
   <script>
     // =====================================================================
@@ -423,6 +425,8 @@
         for (let x = 0; x < game.cols; x++) for (let y = 0; y < game.rows; y++) game.fog[x + "," + y] = 1;
       }
       picked = null;
+      // 🖼️ A story fight keeps the story's place; other fights take it from the map's name (if it says one)
+      if (!storyFight) DragonScene.show(DragonScene.fromText(name));
       el("setupPanel").classList.add("hidden");
       el("storyArea").classList.add("hidden");
       el("playArea").classList.remove("hidden");
@@ -1371,6 +1375,7 @@
 
     function backToMenu() {
       Voice.stop();   // leaving a story: stop reading it
+      DragonScene.show("");   // back to the plain table
       game = null;
       busy = false;
       el("playArea").classList.add("hidden");
@@ -1850,6 +1855,10 @@
       el("storyTitle").textContent = tale.title;
       el("storyScene").textContent = node.scene;
       el("storyText").textContent = node.text;
+      // 🖼️ The background follows the story: a scene can name its place (setting: "cave"), otherwise
+      // the words in it decide; if no place words are found, the last place stays.
+      story.place = node.setting || DragonScene.fromText(node.scene + " " + node.text, story.place) || story.place || DragonScene.fromText(tale.title);
+      DragonScene.show(story.place);
       el("storyRoll").textContent = story.roll || "";
       el("storyGain").textContent = story.gain || "";
       const clock = el("storyClock");

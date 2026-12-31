@@ -163,6 +163,7 @@
       <p>Stuck? Just ask the GM "What can I do?" They'll explain.</p>
     </details>
 
+    <p class="hint"><label class="hint scene-switch"><input type="checkbox" class="scene-toggle"> 🖼️ Background that matches the scene</label></p>
     <div id="chat" class="chat-log" aria-live="polite"></div>
 
     <!-- When the Game Master asks for a roll, this button is set up and ready -->
@@ -222,6 +223,7 @@
   <script src="music.js"></script>
   <script src="monetize.js"></script>
   <script src="voice.js"></script>
+  <script src="scenes.js"></script>
 
   <script>
     // =====================================================================
@@ -638,6 +640,10 @@
         }
       }
       log.scrollTop = log.scrollHeight;
+      // 🖼️ The background follows where the GM's latest words say you are (scenes.js); no place words: it stays
+      const lastGm = adventure.messages.filter(function (m) { return m.role === "assistant"; }).pop();
+      const place = lastGm ? DragonScene.fromText(stripDmTags(lastGm.content), DragonScene.current()) : "";
+      if (place) DragonScene.show(place);
     }
 
     function showChatError(text) {

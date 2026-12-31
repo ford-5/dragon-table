@@ -4948,3 +4948,37 @@ body.boss-rage { animation: boss-rage-shake 0.45s ease-in-out 2; }
 .player-center > .turn-timer { position: sticky; top: 0; z-index: 20; } /* stays in sight while a player scrolls */
 @keyframes turn-timer-pulse { 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .turn-timer-fill { transition: none; } .turn-timer[data-look="low"] .turn-timer-fill { animation: none; } }
+
+/* 🖼️ Scene backgrounds (scenes.js): a fixed picture behind everything, made of CSS colors + our own SVG.
+   Panels keep their solid color, so the story text stays easy to read. */
+#sceneBackdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+#sceneBackdrop::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.28); }   /* a dark veil for readability */
+.scene-shapes { position: absolute; left: 0; bottom: 0; width: 100%; height: 38vh; }
+.scene-top { top: 0; bottom: auto; height: 22vh; }
+body[data-scene] { transition: background-color 0.8s; }
+body[data-scene="forest"] #sceneBackdrop { background: linear-gradient(#1f3b2a, #2d4a2a 55%, #122216); }
+body[data-scene="cave"]   #sceneBackdrop { background: radial-gradient(ellipse at 50% 60%, #3a2e22, #1a140f 70%); }
+body[data-scene="sea"]    #sceneBackdrop { background: linear-gradient(#1b3f5c, #2c5d7a 50%, #0f2a3d); }
+body[data-scene="snow"]   #sceneBackdrop { background: linear-gradient(#5d7189, #8ea3b8 55%, #3e5266); }
+body[data-scene="desert"] #sceneBackdrop { background: linear-gradient(#a8602a, #c98a45 50%, #7a4520); }
+body[data-scene="town"]   #sceneBackdrop { background: linear-gradient(#3d2a4a, #a0563a 65%, #3a2418); }
+body[data-scene="castle"] #sceneBackdrop { background: linear-gradient(#25203a, #4a3a5c 60%, #1e1828); }
+body[data-scene="swamp"]  #sceneBackdrop { background: linear-gradient(#2e3a22, #4a5530 55%, #1e2814); }
+body[data-scene="crypt"]  #sceneBackdrop { background: linear-gradient(#141226, #2a2640 60%, #100e18); }
+body[data-scene="fire"]   #sceneBackdrop { background: linear-gradient(#2a0c08, #7a2a10 60%, #c2521a); }
+/* Words outside the panels (the page title, links) get a soft shadow so they stay readable on any scene */
+body[data-scene] > h1, body[data-scene] .top-nav { text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); }
+.scene-specks span { position: absolute; top: -5%; color: rgba(255, 255, 255, 0.55); font-size: 14px; animation: scene-fall linear infinite; }
+body[data-scene="forest"] .scene-specks span, body[data-scene="swamp"] .scene-specks span { color: #e8f27a; top: 60%; animation-name: scene-float; }   /* fireflies */
+body[data-scene="fire"] .scene-specks span { color: #ff9a3a; top: 100%; animation-name: scene-rise; }   /* embers */
+body[data-scene="sea"] .scene-specks span, body[data-scene="cave"] .scene-specks span { color: rgba(180, 220, 255, 0.4); }   /* spray, drips */
+body[data-scene="desert"] .scene-specks span { color: rgba(255, 220, 160, 0.5); top: 70%; animation-name: scene-blow; }   /* blowing sand */
+@keyframes scene-fall  { to { transform: translate(30px, 110vh); } }
+@keyframes scene-float { 0%, 100% { transform: translate(0, 0); opacity: 0.2; } 50% { transform: translate(30px, -60px); opacity: 1; } }
+@keyframes scene-rise  { to { transform: translate(-20px, -110vh); opacity: 0; } }
+@keyframes scene-blow  { to { transform: translate(100vw, -20px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .scene-specks { display: none; } }
+.scene-switch { display: inline-flex; gap: 6px; align-items: center; }
+/* With a scene showing, the story panel lets a little of the picture through; the story text itself
+   sits on the solid parchment box (.adv-read), so it stays just as easy to read. */
+body[data-scene] .story-panel, body[data-scene] .chat-log { background-color: color-mix(in srgb, var(--panel) 78%, transparent); }

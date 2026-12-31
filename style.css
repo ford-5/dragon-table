@@ -4982,3 +4982,9 @@ body[data-scene="desert"] .scene-specks span { color: rgba(255, 220, 160, 0.5); 
 /* With a scene showing, the story panel lets a little of the picture through; the story text itself
    sits on the solid parchment box (.adv-read), so it stays just as easy to read. */
 body[data-scene] .story-panel, body[data-scene] .chat-log { background-color: color-mix(in srgb, var(--panel) 78%, transparent); }
+
+/* 🫥 Tricky monsters in Solo fights (solo.html) */
+.map-token.token-invisible { opacity: 0.35; border-style: dashed; animation: token-shimmer 2s ease-in-out infinite; }
+@keyframes token-shimmer { 50% { opacity: 0.15; } }
+@media (prefers-reduced-motion: reduce) { .map-token.token-invisible { animation: none; } }
+.solo-darkness { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(0, 0, 0, 0.85) 55%, rgba(0, 0, 0, 0) 72%); pointer-events: none; }

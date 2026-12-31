@@ -418,7 +418,8 @@
         // (the tutorial's monsters are the same as anywhere else: weak ones, by the rules)
         game.monsters.push({ id: nextId++, side: "monster", name: fullName, label: shortLabel(fullName), monster: monster,
                              x: spot.x, y: spot.y, size: SIZE_OF[monster.size] || 1, hp: monster.hp, maxHp: monster.hp,
-                             ac: monster.ac, speed: speedSquares(monster.speed), awake: false });
+                             ac: monster.ac, speed: speedSquares(monster.speed), awake: false,
+                             invisible: TRICKS[monster.n] === "always" });
       }
       addHiredHelper(c, layout);
       if (fogOn) {
@@ -529,6 +530,98 @@
 
     function isHidden(m) { return game.fogOn && game.fog[m.x + "," + m.y] === 1; }
 
+    // =====================================================================
+    // 🫥 TRICKY MONSTERS: some monsters hide, turn invisible or make darkness (SRD 5.2.1 rules)
+    //  hide      Nimble Escape: after attacking, a Bonus Action to slip out of your line of sight and take
+    //            the Hide action: a DC 15 Dexterity (Stealth) check. Success = hidden (it has the Invisible
+    //            condition), and its total is the number you must reach to find it.
+    //  invisible It casts Invisibility on itself (its action). It stays invisible until it attacks.
+    //  always    It always has the Invisible condition.
+    //  darkness  Darkness Aura (1/day): magical darkness 15 ft around it that moves with it. It has
+    //            Blindsight, so it still sees you.
+    // Invisible condition: attacks against it have Disadvantage, its attacks have Advantage.
+    // Hidden: you don't know where it is: you can't target it until you find it with 🔎 Search
+    // (your action: Wisdom (Perception) against its Stealth total). Attacking gives it away.
+    // =====================================================================
+    const TRICKS = {
+      "Goblin Warrior": "hide", "Goblin Boss": "hide", "Goblin Minion": "hide",
+      "Imp": "invisible", "Quasit": "invisible", "Sprite": "invisible",
+      "Invisible Stalker": "always",
+      "Darkmantle": "darkness"
+    };
+    function trickOf(m) { return TRICKS[m.monster && m.monster.n] || ""; }
+    function canBeSeen(m) { return !m.hidden && !m.invisible && !inDarkness(m); }
+    // Magical darkness: a darkmantle's aura covers 3 squares (15 ft) around it
+    function inDarkness(w) {
+      return game.monsters.some(function (d) { return d.darkness && d.hp > 0 && distance(d, w) <= 3; });
+    }
+    // Stealth for a monster: Dexterity modifier + its proficiency bonus (worked out from its CR)
+    function monsterStealth(m) {
+      const cr = eval0(m.monster.cr);
+      const prof = cr < 5 ? 2 : cr < 9 ? 3 : cr < 13 ? 4 : cr < 17 ? 5 : cr < 21 ? 6 : cr < 25 ? 7 : 8;
+      return getModifier(m.monster.abil[1]) + prof;
+    }
+    function eval0(cr) { const p = String(cr).split("/"); return p.length === 2 ? Number(p[0]) / Number(p[1]) : Number(cr) || 0; }
+    // The hero's Perception bonus (from the character sheet; +Wis if the sheet can't be read)
+    function heroPerception() {
+      const c = heroRecord();
+      try { return c ? getSkillBonus(c, findByName(SKILLS, "Perception")) : 0; } catch (error) { return 0; }
+    }
+    // Which way is it from you? (for the hint when it hides)
+    function directionFrom(a, b) {
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const ns = dy < -1 ? "north" : dy > 1 ? "south" : "";
+      const ew = dx < -1 ? "west" : dx > 1 ? "east" : "";
+      return ns && ew ? ns + "-" + ew : ns || ew || "close by";
+    }
+    // A monster tries to hide: it must be out of your line of sight first (rules: Heavily Obscured or behind cover)
+    function tryToHide(m, moveLeft) {
+      if (canSee(m, game.hero)) {   // still in your sight: first it has to get behind something
+        const found = paths(m);
+        let spot = null;
+        for (const [k, cost] of found.cost) {
+          if (cost > moveLeft) continue;
+          const [x, y] = k.split(",").map(Number);
+          const place = { x: x, y: y, size: m.size };
+          if (!canSee(place, game.hero) && (!spot || cost < spot.cost)) spot = { x: x, y: y, cost: cost };
+        }
+        if (!spot) { log("👀 " + m.name + " looks for somewhere to hide, but there's no cover nearby."); return; }
+        m.x = spot.x;
+        m.y = spot.y;
+      }
+      const roll = rollOneDie(20);
+      const total = roll + monsterStealth(m);
+      if (total < 15) { log("🤫 " + m.name + " tries to hide but fails (Stealth " + total + ", needs 15). You can still see it."); return; }
+      const passive = 10 + heroPerception();
+      if (passive >= total) {
+        log("🤫 " + m.name + " ducks out of sight to hide (Stealth " + total + "), but your sharp eyes notice where it went (your Passive Perception is " + passive + ").");
+        return;
+      }
+      m.hidden = true;
+      m.stealthTotal = total;
+      log("🫥 " + m.name + " slips away to the " + directionFrom(game.hero, m) + " and HIDES (Stealth " + total + "). " +
+          "You can't see it. Use 🔎 Search: you need " + total + " or more on a Perception check to find it.");
+      coach("hidden", "🫥 A monster is hiding! Hidden monsters can't be targeted, and their next attack has Advantage. " +
+        "Use the 🔎 Search button (it takes your action), or move so you can see around the corner.");
+    }
+    // 🔎 The Search action: Wisdom (Perception) against each nearby hidden monster's Stealth total
+    function searchAction() {
+      if (!game || game.over || busy || !game.inCombat || game.actionUsed) return;
+      const bonus = heroPerception();
+      const roll = rollOneDie(20);
+      const total = roll + bonus;
+      DiceFx.toss();
+      game.actionUsed = true;
+      const near = living().filter(function (m) { return m.hidden && distance(game.hero, m) <= SIGHT; });
+      const found = near.filter(function (m) { return total >= m.stealthTotal; });
+      for (const m of found) m.hidden = false;
+      log("🔎 You Search: 🎲 " + roll + " " + formatBonus(bonus) + " = " + total + ". " +
+        (found.length ? "You find " + found.map(function (m) { return m.name; }).join(" and ") + "!" :
+          near.length ? "Nothing... it's still hiding somewhere. Try again next turn, or walk where you can see more." :
+          "Nothing is hiding close to you."));
+      render();
+    }
+
     // Monsters that can see you wake up. The first one starts a fight.
     function checkWakeUps() {
       const woke = [];
@@ -601,7 +694,7 @@
     function allyTurn() {
       const ally = game.ally;
       if (!ally || ally.hp <= 0 || game.over) return;
-      const foes = living().filter(function (m) { return m.awake; });
+      const foes = living().filter(function (m) { return m.awake && !m.hidden; });   // a helper can't hit what it can't find
       if (!foes.length || !ally.attacks.length) return;
       foes.sort(function (a, b) { return distance(ally, a) - distance(ally, b); });
       const target = foes[0];
@@ -869,6 +962,25 @@
       if (m.hp <= 0 || game.hero.hp <= 0) return;
       const options = monsterOptions(m);
       if (!options.length) return;
+      const trick = trickOf(m);
+      // 🫥 Invisibility (imp, quasit, sprite): when it's visible, it spends its action turning invisible again
+      if (trick === "invisible" && !m.invisible) {
+        m.invisible = true;
+        log("✨ " + m.name + " fades away: it casts Invisibility on itself! You can still hear where it is, " +
+            "but your attacks against it have Disadvantage until it attacks. (Area spells and saving-throw spells still work.)");
+        coach("invisible", "✨ An invisible monster! Its shimmer shows where it is. Attacks against it have Disadvantage, and its next attack has Advantage. When it attacks, it becomes visible again.");
+        checkFightOver();
+        return;
+      }
+      // 🌑 Darkness Aura (once): when you come within 30 ft
+      if (trick === "darkness" && !m.darknessUsed && distance(m, game.hero) <= 6) {
+        m.darknessUsed = true;
+        m.darkness = true;
+        log("🌑 " + m.name + " fills the air with magical Darkness (15 ft around it)! It has Blindsight, so it sees you; " +
+            "you can't see it: your attacks against it have Disadvantage and its attacks have Advantage. Area spells still work.");
+        coach("darkness", "🌑 Magical darkness! Normal light can't get through it. Keep fighting with Disadvantage, or use spells that make the target roll a save.");
+      }
+      let moved = 0;
       let usable = usableFrom(m, options);
       if (!usable.length) {
         // Walk toward the nearest spot where an attack can reach you, as far as its Speed allows.
@@ -888,23 +1000,36 @@
           if (x !== m.x || y !== m.y) {
             m.x = x;
             m.y = y;
-            log("🐾 " + m.name + " moves " + found.cost.get(k) * 5 + " ft toward you.");
+            moved = found.cost.get(k);
+            log(m.hidden ? "🫥 You hear something creeping closer..." : "🐾 " + m.name + " moves " + found.cost.get(k) * 5 + " ft toward you.");
           }
         } else {
           log("🐾 " + m.name + " can't find a way to reach you.");
         }
         usable = usableFrom(m, options);
       }
-      if (!usable.length) return;
+      if (!usable.length) {
+        if (trick === "hide" && !m.hidden) tryToHide(m, Math.max(0, m.speed - moved));
+        return;
+      }
       // Multiattack if it can, otherwise the attack that hurts most on average.
       usable.sort(function (a, b) {
         return averageDamage(b.action.attack.dmg) * (b.action.times || 1) - averageDamage(a.action.attack.dmg) * (a.action.times || 1);
       });
       const choice = usable[0].action;
       const raging = game.featState && game.featState.raging;
+      // Advantage when you can't see it (hidden, invisible, or in its darkness); Disadvantage when you Dodge; both = normal
+      const unseen = !canBeSeen(m);
+      if (m.hidden) log("💥 " + m.name + " leaps out of hiding! (Advantage: you didn't see it coming)");
+      // In someone else's magical darkness it can't see you either (only the darkmantle has Blindsight)
+      const blinded = game.dodging || (inDarkness(game.hero) && trick !== "darkness");
+      const attackMode = unseen && !blinded ? "advantage" : !unseen && blinded ? "disadvantage" : "normal";
       const result = resolveAction(m.name, choice, [{ id: "hero", name: game.hero.name, ac: game.hero.ac, saves: {},
-        resist: raging ? ["bludgeoning", "piercing", "slashing"] : null }], { mode: game.dodging ? "disadvantage" : "normal" });   // Dodge
+        resist: raging ? ["bludgeoning", "piercing", "slashing"] : null }], { mode: attackMode });
       applyChanges(result);
+      // Attacking gives it away: hiding ends, and so does the Invisibility spell (not an invisible stalker's)
+      if (m.hidden) m.hidden = false;
+      if (trick === "invisible" && m.invisible) { m.invisible = false; log("👁️ " + m.name + " flickers back into sight as it attacks."); }
       // 😡 an angry boss (phase 2) lashes out once more: its weakest attack that can still reach you
       if (m.enraged && m.hp > 0 && game.hero.hp > 0 && usable.length) {
         const fury = usable[usable.length - 1].action;
@@ -914,6 +1039,8 @@
         more.lines = more.lines.map(function (l) { return "😡 " + l; });
         applyChanges(more);
       }
+      // 🫥 Nimble Escape: after attacking, a goblin uses its Bonus Action to slip away and hide
+      if (trick === "hide" && m.hp > 0 && game.hero.hp > 0) tryToHide(m, Math.max(0, m.speed - moved));
       checkFightOver();
     }
 
@@ -990,7 +1117,13 @@
         return;
       }
       if (current() !== game.hero) return;
-      const foes = living().filter(function (m) { return m.awake; });
+      const hiding = living().filter(function (m) { return m.awake && m.hidden; });
+      const foes = living().filter(function (m) { return m.awake && !m.hidden; });
+      if (!foes.length && hiding.length) {
+        lizaSays(["🫥 Everyone is hiding! Use 🔎 Search (your action) to find them: roll Perception and beat their Stealth.",
+                  "🚶 Or walk to where you can see around the walls. Keep your back to a wall so nothing sneaks up on you."]);
+        return;
+      }
       if (!foes.length) return;
       foes.sort(function (a, b) { return distance(hero, a) - distance(hero, b) || a.hp - b.hp; });
       const near = foes[0];
@@ -1017,6 +1150,8 @@
       }
       if (hero.hp <= hero.maxHp * 0.4 && bag().length && !game.bonusUsed) tips.push("🧪 You're hurt: drink a potion as your Bonus Action (you can still attack).");
       if (near.hp <= near.maxHp * 0.3) tips.push("🎯 " + near.name + " is almost beaten: finish it off!");
+      if (hiding.length && !game.actionUsed) tips.push("🫥 " + hiding.length + " hiding! 🔎 Search finds them (Perception vs their Stealth).");
+      if (foes.some(function (m) { return !canBeSeen(m); })) tips.push("✨ You can't see some of them: weapon attacks have Disadvantage, but area spells and spells with a saving throw work normally.");
       if (game.actionUsed && !tips.length) tips.push("⏭️ Your action is used. Move somewhere safe, then press End my turn.");
       const touching = foes.filter(function (m) { return distance(hero, m) <= 1; }).length;
       if (touching >= 3) tips.push("😬 " + touching + " monsters are right next to you: think about moving away so fewer can hit you.");
@@ -1107,6 +1242,15 @@
         if (shooting && (action.kind === "weapon" || (spell && spell.atk)) &&
             living().some(function (m) { return m.awake && distance(game.hero, m) <= 1; })) mode = "disadvantage";
         if (mode === "disadvantage") log("(Disadvantage: " + (inRange || inMelee ? "a monster is right next to you" : "long range") + ".)");
+        // 🫥 You can't see it (invisible, or inside magical darkness)
+        if (!canBeSeen(target)) {
+          if (spell && !spell.atk && !(spell.save && isAreaSpell(spell))) {
+            log("✨ " + spell.n + " needs a target you can see, and you can't see " + target.name + ". Try a weapon, an attack spell, or an area spell.");
+            return;
+          }
+          mode = "disadvantage";
+          log("(Disadvantage: you can't see " + target.name + (inDarkness(target) ? " in the magical darkness" : ": it's invisible") + ".)");
+        }
 
         targets = [target];
         if (spell && spell.save && isAreaSpell(spell)) {
@@ -1184,7 +1328,7 @@
     function clickSquare(x, y) {
       if (!game || game.over || busy) return;
       if (game.inCombat && current() !== game.hero) return;
-      const monster = living().find(function (m) { return x >= m.x && x < m.x + m.size && y >= m.y && y < m.y + m.size && !isHidden(m); });
+      const monster = living().find(function (m) { return x >= m.x && x < m.x + m.size && y >= m.y && y < m.y + m.size && !isHidden(m) && !m.hidden; });
       if (monster) {
         if (picked) doHeroAction(picked, monster);
         else log("Pick an attack or spell first (the buttons above the map), then tap " + monster.name + ".");
@@ -1470,7 +1614,7 @@
         const before = seenHp[w.id];
         seenHp[w.id] = w.hp;
         const justFell = w.side === "monster" && w.hp <= 0 && before > 0;
-        if (w.side === "monster" && ((w.hp <= 0 && !justFell) || isHidden(w))) continue;
+        if (w.side === "monster" && ((w.hp <= 0 && !justFell) || isHidden(w) || (w.hidden && w.hp > 0))) continue;   // hidden: not drawn
         const piece = document.createElement("div");
         piece.className = "map-token side-" + w.side;
         if (justFell) piece.classList.add("token-falling");
@@ -1484,6 +1628,16 @@
         piece.style.fontSize = Math.round(cell * 0.36 * Math.min(w.size, 2)) + "px";
         piece.textContent = w.label;
         piece.title = w.name + " (" + w.hp + "/" + w.maxHp + " HP)";
+        if (w.side === "monster" && w.invisible) { piece.classList.add("token-invisible"); piece.title += ": invisible (your attacks have Disadvantage)"; }
+        if (w.side === "monster" && w.darkness && w.hp > 0) {
+          // 🌑 the darkness: a dark circle 15 ft (3 squares) around it
+          const dark = document.createElement("div");
+          dark.className = "solo-darkness";
+          dark.style.left = (w.x - 3) * cell + "px";
+          dark.style.top = (w.y - 3) * cell + "px";
+          dark.style.width = dark.style.height = (7 + w.size - 1) * cell + "px";
+          board.append(dark);
+        }
         const bar = document.createElement("span");
         bar.className = "map-hp";
         bar.style.width = Math.max(0, Math.min(1, w.hp / w.maxHp)) * 100 + "%";
@@ -1563,6 +1717,10 @@
         }
       }
       if (!game.over && (!game.inCombat || myTurn)) buttons.append(makeChip("🧙‍♀️ Ask Liza", whatCanIDo));
+      // 🔎 Search: only when something is hiding and your action is free
+      if (myTurn && game.inCombat && !game.actionUsed && living().some(function (m) { return m.hidden; })) {
+        buttons.append(makeChip("🔎 Search (action): Perception " + formatBonus(heroPerception()) + " to find what's hiding", searchAction));
+      }
       if (myTurn) {
         for (const option of heroActionsWithRange()) {
           const a = option.action;

@@ -216,6 +216,53 @@
       return cr.includes("/") ? Number(cr.split("/")[0]) / Number(cr.split("/")[1]) : Number(cr);
     }
 
+    // 🖨️ Print Forge (the 3D-print app) can build some creatures from a few words.
+    // Each line: which monster names it fits, then the wish to send. The FIRST match wins,
+    // so special cases ("dragon turtle") go above general ones ("dragon").
+    // Creatures with no good match are left out: no button is better than a wrong model.
+    const PRINT_WISHES = [
+      [/^swarm|^half-|skeleton/i, ""],                  // a crowd or a mix: no single model fits
+      [/dragon turtle|^archelon$/i, "a turtle"],
+      [/dragon|^wyvern$/i, "a dragon"],
+      [/spider$/i, "a spider"],
+      [/^owlbear$/i, "an owlbear"],
+      [/^griffon$/i, "a griffon"],
+      [/^unicorn$/i, "a unicorn"],
+      [/^pegasus$|^hippogriff$/i, "a horse with wings"],
+      [/ horse$|^warhorse$|^nightmare$/i, "a horse"],
+      [/^pony$/i, "a pony"],
+      [/\bwolf$|^worg$/i, "a wolf"],
+      [/^mastiff$|^hell hound$/i, "a dog"],
+      [/\bbear$/i, "a bear"],
+      [/^cat$/i, "a cat"],
+      [/^lion$/i, "a lion"],
+      [/\btiger$/i, "a tiger"],
+      [/\brat$/i, "a rat"],
+      [/\bgoat$/i, "a goat"],
+      [/^deer$|\belk$/i, "a deer"],
+      [/^elephant$|^mammoth$/i, "an elephant"],
+      [/^allosaurus$|^tyrannosaurus/i, "a dinosaur"],
+      [/\blizard$/i, "a lizard"],
+      [/\bcrocodile$/i, "a long lizard"],
+      [/\bsnake$/i, "a snake"],
+      [/\boctopus$|^kraken$/i, "an octopus"],
+      [/\bshark$/i, "a shark"],
+      [/\bowl$/i, "an owl"],
+      [/\beagle$|\bhawk$|^roc$/i, "a bird"],
+      [/^goblin/i, "a goblin"],
+      [/^kobold/i, "a kobold"],
+      [/^zombie$/i, "a zombie"],
+      [/^ghost$|^specter$/i, "a ghost"],
+      [/^treant$/i, "a tree"],
+      [/^mimic$/i, "a mimic"]
+    ];
+
+    // The words to send to Print Forge for this monster, or "" if there is no good match.
+    function getPrintWish(monsterName) {
+      const match = PRINT_WISHES.find(function (pair) { return pair[0].test(monsterName); });
+      return match ? match[1] : "";
+    }
+
     function buildMonsterEntry(m) {
       const entry = makeEntry(m.n, "CR " + m.cr + " · " + m.size + " " + m.type);
       entry.append(make("p", "lib-text", "AC " + m.ac + " · HP " + m.hp + " (" + m.hpDice + ") · Speed " + m.speed + " · Initiative " + formatBonus(m.init) + " · " + m.xp.toLocaleString() + " XP"));
@@ -239,6 +286,14 @@
       sim.href = "battle.html";
       note.append(sim, ".");
       entry.append(note);
+      const wish = getPrintWish(m.n);
+      if (wish) {
+        const print = make("p", "hint");
+        // encodeURIComponent turns spaces into %20, so the words are safe inside a link
+        addLink(print, "https://ford-5.github.io/print-forge/?make=" + encodeURIComponent(wish), "🖨️ Print a mini");
+        print.append(" Opens Print Forge with " + wish + " ready to change and 3D print.");
+        entry.append(print);
+      }
       return entry;
     }
 

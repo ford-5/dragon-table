@@ -52,11 +52,33 @@
       <p class="hint">Your username: <strong id="welcomeUser"></strong> · tell it to your Game Master.
         <button id="changeNameBtn" class="small-button" onclick="changeUsername()">✏️ Change</button></p>
       <p id="inboxStatus" class="hint"></p>
+      <!-- 🎲 Their game experience (asked once after the username; change it here any time) -->
+      <p class="hint experience-line"><span id="experienceNow"></span>
+        <button id="experienceChangeBtn" class="small-button" onclick="showExperience()">🎲 Change</button></p>
       <!-- Only for the App Master (creator mode): straight to their screen -->
       <div id="amHome" class="am-home hidden">
         <a class="button-link" href="am.html">👑 App Master screen</a>
       </div>
     </div>
+  </div>
+
+  <!-- 🎲 YOUR GAME EXPERIENCE: shown once, right after a new username is saved.
+       Picking a level explains where to start; the choice is saved on this device only
+       (localStorage "playerExperience": beginner / middle / advanced / skipped). -->
+  <div id="experienceBox" class="panel experience-box hidden" aria-labelledby="experienceTitle">
+    <h2 id="experienceTitle">🎲 Your game experience</h2>
+    <p>How much have you played tabletop role-playing games like this one? Pick one and we'll show you the best places to start.</p>
+    <div class="experience-choices" role="group" aria-label="Your experience">
+      <button class="experience-choice" data-level="beginner" onclick="pickExperience('beginner')">🌱 <strong>Beginner</strong><span>New, or only played once or twice</span></button>
+      <button class="experience-choice" data-level="middle" onclick="pickExperience('middle')">⚔️ <strong>Middle</strong><span>I know the basics and have played a few games</span></button>
+      <button class="experience-choice" data-level="advanced" onclick="pickExperience('advanced')">🐉 <strong>Advanced</strong><span>I've played a lot, or I run games as a Game Master</span></button>
+    </div>
+    <div id="experienceMore" class="experience-more hidden" role="status"></div>
+    <p class="experience-buttons">
+      <button id="experienceGo" class="hidden" onclick="finishExperience()">▶ Let's go</button>
+      <button class="small-button plain-button" id="experienceSkip" onclick="skipExperience()">Skip for now</button>
+    </p>
+    <p class="hint">You can change this any time on the home page. It's saved only on this device.</p>
   </div>
 
   <!-- 📖 WORD OF THE DAY: one rules word, explained simply (a different one each day) -->
@@ -189,7 +211,10 @@
       error.textContent = name ? "" : DragonInbox.isReservedName(input.value)
         ? "That name is taken. Pick another one."
         : "Usernames are 2 to 20 letters or numbers (- and _ are fine), starting and ending with a letter or number.";
-      if (name) showWelcome();
+      if (name) {
+        showWelcome();
+        if (!readExperience()) showExperience();   // a brand-new player: ask about their experience next
+      }
     }
     function changeUsername() {
       document.getElementById("usernameInput").value = DragonInbox.getUsername();
@@ -201,6 +226,98 @@
       if (event.key === "Enter") saveUsername();
     });
     showWelcome();
+
+    // ---------- 🎲 Your game experience ----------
+    // What each level means, and the pages that fit it best (all pages that already exist).
+    const EXPERIENCE = {
+      beginner: {
+        label: "🌱 Beginner",
+        text: "Welcome! You don't need to know any rules: Dragon Table works out the numbers for you. Start small and learn by playing.",
+        links: [
+          ["learn-play.html", "🎓 Learn to Play", "9 short hands-on lessons, one step at a time"],
+          ["character.html", "⚡ Make a quick hero", "answer 2 questions and you have a hero"],
+          ["solo.html", "📖 Solo story adventures", "read the story and choose what your hero does"],
+          ["library.html", "📚 The Library", "look up any word you don't know"]
+        ]
+      },
+      middle: {
+        label: "⚔️ Middle",
+        text: "You know how a turn works. Now sharpen your rules, build heroes your way, and try a live game with friends.",
+        links: [
+          ["quiz.html", "🧠 Rules Quiz", "10 questions: can you get the gold badge?"],
+          ["character.html", "🧙 Characters", "build a hero, level up, try two classes"],
+          ["player.html", "🎲 Play a game", "join a friend's live game or play with the AI Game Master"],
+          ["dm-learn.html", "🛡️ Learn to be a GM", "ready to run a game yourself? Start here"]
+        ]
+      },
+      advanced: {
+        label: "🐉 Advanced",
+        text: "Jump straight in: run games, build your own monsters and maps, and plan whole campaigns.",
+        links: [
+          ["dm.html", "🛡️ GM Screen", "everything for running a live game on one screen"],
+          ["adventure.html", "🗺️ Starter adventures", "ready-to-run adventures for your table"],
+          ["create.html", "🛠️ Create", "maps, battles, treasure chests and NPCs"],
+          ["campaign.html", "📜 Campaigns", "XP, gold and what to play next"]
+        ]
+      }
+    };
+    function readExperience() {
+      try { return localStorage.getItem("playerExperience") || ""; } catch (e) { return ""; }
+    }
+    function saveExperience(level) {
+      try { localStorage.setItem("playerExperience", level); } catch (e) { /* this visit only */ }
+      drawExperienceLine();
+    }
+    function drawExperienceLine() {
+      const level = EXPERIENCE[readExperience()];
+      document.getElementById("experienceNow").textContent = level ? "Your experience: " + level.label + "." : "Tell us your game experience to see where to start.";
+      document.getElementById("experienceChangeBtn").textContent = level ? "🎲 Change" : "🎲 Choose";
+    }
+    function showExperience() {
+      document.getElementById("welcomeBox").classList.add("hidden");
+      document.getElementById("homeMain").classList.add("hidden");
+      document.getElementById("wordOfDay").classList.add("hidden");
+      const box = document.getElementById("experienceBox");
+      box.classList.remove("hidden");
+      const now = readExperience();
+      if (EXPERIENCE[now]) pickExperience(now, true);
+      else {
+        document.getElementById("experienceMore").classList.add("hidden");
+        document.getElementById("experienceGo").classList.add("hidden");
+        for (const b of document.querySelectorAll(".experience-choice")) b.setAttribute("aria-pressed", "false");
+      }
+      box.scrollIntoView({ block: "start" });
+    }
+    function pickExperience(levelKey, quiet) {
+      const level = EXPERIENCE[levelKey];
+      if (!level) return;
+      if (!quiet) saveExperience(levelKey);
+      for (const b of document.querySelectorAll(".experience-choice")) b.setAttribute("aria-pressed", String(b.dataset.level === levelKey));
+      const more = document.getElementById("experienceMore");
+      more.textContent = "";
+      more.append(Object.assign(document.createElement("h3"), { textContent: level.label }));
+      more.append(Object.assign(document.createElement("p"), { textContent: level.text }));
+      const list = document.createElement("ul");
+      for (const link of level.links) {
+        const item = document.createElement("li");
+        item.append(Object.assign(document.createElement("a"), { href: link[0], textContent: link[1] }), " · " + link[2]);
+        list.append(item);
+      }
+      more.append(list);
+      more.classList.remove("hidden");
+      document.getElementById("experienceGo").classList.remove("hidden");
+    }
+    function finishExperience() {
+      document.getElementById("experienceBox").classList.add("hidden");
+      document.getElementById("welcomeBox").classList.remove("hidden");
+      document.getElementById("wordOfDay").classList.remove("hidden");
+      showWelcome();
+    }
+    function skipExperience() {
+      if (!readExperience()) saveExperience("skipped");   // don't ask again; they can still choose on the home page
+      finishExperience();
+    }
+    drawExperienceLine();
 
 
     document.getElementById("shareLink").addEventListener("click", function (event) {

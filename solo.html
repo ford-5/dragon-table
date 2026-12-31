@@ -49,6 +49,16 @@
       <label><input type="radio" name="difficulty" value="normal"> ⚔️ <strong>Normal</strong>: the real rules. A level 1 hero can fall in two or three hits!</label>
     </div>
     <p class="hint">Easy is a Dragon Table solo rule (not from the rulebook), because the real rules expect a whole party of heroes helping each other.</p>
+    <!-- 🔥 Last stand: an optional HOUSE RULE (not from the rulebook), off unless you choose it -->
+    <label class="hint last-stand-pick">🔥 <strong>Last stand</strong> (house rule):
+      <select id="lastStandPick" aria-label="Last stand house rule">
+        <option value="off">Off (the real rules)</option>
+        <option value="berserk">Berserk: the toughest monster goes wild at low HP</option>
+        <option value="heal">Second wind: the toughest monster heals fully, once</option>
+        <option value="surprise">Surprise me (one of the two)</option>
+      </select>
+    </label>
+    <p class="hint">A <em>house rule</em> is a rule a table makes up for fun; it isn't in the rulebook. With Last stand on, when the toughest monster in a fight drops to a quarter of its HP it either goes <strong>berserk</strong> (it and you both get Advantage against each other, and it moves 10 ft faster) or gets a <strong>second wind</strong> (back to full HP, once).</p>
 
     <h2>3. 📖 Play a story</h2>
     <p class="hint">The starter adventures, made for one player. Each scene is read aloud, then YOU decide what to do. Your hero's real skills are rolled for every check, and fights happen on the map.</p>
@@ -422,6 +432,12 @@
                              invisible: TRICKS[monster.n] === "always" });
       }
       addHiredHelper(c, layout);
+      // 🔥 Last stand (house rule): remember the setting and which monster is the toughest (most XP)
+      game.lastStand = el("lastStandPick").value || "off";
+      if (game.lastStand !== "off" && game.monsters.length) {
+        const toughest = game.monsters.slice().sort(function (a, b) { return b.monster.xp - a.monster.xp; })[0];
+        game.lastStandId = toughest.id;
+      }
       if (fogOn) {
         for (let x = 0; x < game.cols; x++) for (let y = 0; y < game.rows; y++) game.fog[x + "," + y] = 1;
       }
@@ -924,6 +940,26 @@
           document.body.classList.add("boss-rage");
           setTimeout(function () { document.body.classList.remove("boss-rage"); }, 900);
         }
+        // 🔥 LAST STAND (house rule, only if switched on): the toughest monster at a quarter of its HP or less
+        if (target.id === game.lastStandId && !target.lastStandUsed && before > 0 && target.hp * 4 <= target.maxHp && change.amount < 0) {
+          let kind = game.lastStand === "surprise" ? (rollOneDie(2) === 1 ? "berserk" : "heal") : game.lastStand;
+          if (kind === "berserk" && target.hp === 0) kind = "";   // too late to go berserk: it's beaten
+          if (kind) target.lastStandUsed = true;
+          if (kind === "heal") {
+            target.hp = target.maxHp;
+            log("🔥 LAST STAND (house rule): " + target.name + " refuses to fall! It catches its breath and heals back to full: " + target.maxHp + " HP!");
+          } else if (kind === "berserk") {
+            target.berserk = true;
+            target.speed = (Number(target.speed) || 6) + 2;   // +10 ft
+            log("🔥 LAST STAND (house rule): " + target.name + " goes BERSERK! It attacks wildly with Advantage and moves 10 ft faster, " +
+                "but it stops guarding itself: your attacks against it have Advantage too.");
+          }
+          if (kind) {
+            bossShout(kind === "heal" ? "🔥 Not yet!" : "🔥 RAAAH!");
+            document.body.classList.add("boss-rage");
+            setTimeout(function () { document.body.classList.remove("boss-rage"); }, 900);
+          }
+        }
         if (target.side === "monster" && before > 0 && target.hp === 0) {
           game.xp += target.monster.xp;
           log("☠️ " + target.name + " is defeated!");
@@ -1023,7 +1059,8 @@
       if (m.hidden) log("💥 " + m.name + " leaps out of hiding! (Advantage: you didn't see it coming)");
       // In someone else's magical darkness it can't see you either (only the darkmantle has Blindsight)
       const blinded = game.dodging || (inDarkness(game.hero) && trick !== "darkness");
-      const attackMode = unseen && !blinded ? "advantage" : !unseen && blinded ? "disadvantage" : "normal";
+      const wild = unseen || m.berserk;   // 🔥 a berserk monster attacks with Advantage (house rule)
+      const attackMode = wild && !blinded ? "advantage" : !wild && blinded ? "disadvantage" : "normal";
       const result = resolveAction(m.name, choice, [{ id: "hero", name: game.hero.name, ac: game.hero.ac, saves: {},
         resist: raging ? ["bludgeoning", "piercing", "slashing"] : null }], { mode: attackMode });
       applyChanges(result);
@@ -1250,6 +1287,11 @@
           }
           mode = "disadvantage";
           log("(Disadvantage: you can't see " + target.name + (inDarkness(target) ? " in the magical darkness" : ": it's invisible") + ".)");
+        }
+        // 🔥 Berserk (house rule): it isn't guarding itself, so you have Advantage (it cancels a Disadvantage)
+        if (target.berserk && (action.kind === "weapon" || (spell && spell.atk))) {
+          mode = mode === "disadvantage" ? "normal" : "advantage";
+          log("(🔥 " + target.name + " is berserk and wide open: " + (mode === "advantage" ? "Advantage" : "Advantage and Disadvantage cancel out") + ".)");
         }
 
         targets = [target];
@@ -2613,6 +2655,10 @@
         try { localStorage.setItem("soloDifficulty", chosenDifficulty()); } catch (error) { /* fine */ }
       });
     }
+    try { el("lastStandPick").value = ["berserk", "heal", "surprise"].includes(localStorage.getItem("soloLastStand")) ? localStorage.getItem("soloLastStand") : "off"; } catch (error) { /* off */ }
+    el("lastStandPick").addEventListener("change", function () {
+      try { localStorage.setItem("soloLastStand", el("lastStandPick").value); } catch (error) { /* fine */ }
+    });
     el("arenaBtn").addEventListener("click", startArena);
     el("towerBtn").addEventListener("click", startTower);
     el("dailyBtn").addEventListener("click", startDaily);

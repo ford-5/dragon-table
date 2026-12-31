@@ -1326,6 +1326,11 @@ button.big-choice {
   cursor: pointer;
 }
 
+/* Without this, links here are the browser's dark blue: hard to read on brown. */
+.lib-item a {
+  color: var(--gold);
+}
+
 .lib-text {
   font-size: 15px;
   line-height: 1.5;

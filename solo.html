@@ -1015,6 +1015,7 @@
         log("🌑 " + m.name + " fills the air with magical Darkness (15 ft around it)! It has Blindsight, so it sees you; " +
             "you can't see it: your attacks against it have Disadvantage and its attacks have Advantage. Area spells still work.");
         coach("darkness", "🌑 Magical darkness! Normal light can't get through it. Keep fighting with Disadvantage, or use spells that make the target roll a save.");
+        return;   // Darkness Aura is its action, so no attack this turn
       }
       let moved = 0;
       let usable = usableFrom(m, options);
@@ -1361,6 +1362,13 @@
       }
       hero.x = x;
       hero.y = y;
+      // 🫥 Walking round the corner works too: a hidden monster you can now see isn't hidden any more
+      for (const m of living()) {
+        if (m.hidden && distance(hero, m) <= SIGHT && canSee(hero, m)) {
+          m.hidden = false;
+          log("👀 You spot " + m.name + " in its hiding place!");
+        }
+      }
       if (game.inCombat) game.moveLeft -= cost;
       else coach("moved", "Nice walking! Out of a fight you can go as far as you like. Keep exploring, and watch out for monsters.");
       checkWakeUps();

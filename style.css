@@ -4964,7 +4964,7 @@ body[data-scene] { transition: background-color 0.8s; }
 body[data-scene="forest"] #sceneBackdrop { background: linear-gradient(#1f3b2a, #2d4a2a 55%, #122216); }
 body[data-scene="cave"]   #sceneBackdrop { background: radial-gradient(ellipse at 50% 60%, #3a2e22, #1a140f 70%); }
 body[data-scene="sea"]    #sceneBackdrop { background: linear-gradient(#1b3f5c, #2c5d7a 50%, #0f2a3d); }
-body[data-scene="snow"]   #sceneBackdrop { background: linear-gradient(#5d7189, #8ea3b8 55%, #3e5266); }
+body[data-scene="snow"]   #sceneBackdrop { background: linear-gradient(#3a4c63, #56697f 55%, #2c3d50); }
 body[data-scene="desert"] #sceneBackdrop { background: linear-gradient(#a8602a, #c98a45 50%, #7a4520); }
 body[data-scene="town"]   #sceneBackdrop { background: linear-gradient(#3d2a4a, #a0563a 65%, #3a2418); }
 body[data-scene="castle"] #sceneBackdrop { background: linear-gradient(#25203a, #4a3a5c 60%, #1e1828); }
@@ -4972,7 +4972,7 @@ body[data-scene="swamp"]  #sceneBackdrop { background: linear-gradient(#2e3a22, 
 body[data-scene="crypt"]  #sceneBackdrop { background: linear-gradient(#141226, #2a2640 60%, #100e18); }
 body[data-scene="fire"]   #sceneBackdrop { background: linear-gradient(#2a0c08, #7a2a10 60%, #c2521a); }
 /* Words outside the panels (the page title, links) get a soft shadow so they stay readable on any scene */
-body[data-scene] > h1, body[data-scene] .top-nav { text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); }
+body[data-scene] > h1, body[data-scene] > .hint, body[data-scene] .top-nav { text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); }
 .scene-specks span { position: absolute; top: -5%; color: rgba(255, 255, 255, 0.55); font-size: 14px; animation: scene-fall linear infinite; }
 body[data-scene="forest"] .scene-specks span, body[data-scene="swamp"] .scene-specks span { color: #e8f27a; top: 60%; animation-name: scene-float; }   /* fireflies */
 body[data-scene="fire"] .scene-specks span { color: #ff9a3a; top: 100%; animation-name: scene-rise; }   /* embers */
@@ -4992,7 +4992,7 @@ body[data-scene] .story-panel, body[data-scene] .chat-log { background-color: co
 .map-token.token-invisible { opacity: 0.35; border-style: dashed; animation: token-shimmer 2s ease-in-out infinite; }
 @keyframes token-shimmer { 50% { opacity: 0.15; } }
 @media (prefers-reduced-motion: reduce) { .map-token.token-invisible { animation: none; } }
-.solo-darkness { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(0, 0, 0, 0.85) 55%, rgba(0, 0, 0, 0) 72%); pointer-events: none; }
+.solo-darkness { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(0, 0, 0, 0.6) 55%, rgba(0, 0, 0, 0) 72%); pointer-events: none; }
 .last-stand-pick select { margin-left: 6px; max-width: 100%; }
 /* 🎲 Your game experience (index.html) */
 .experience-choices { display: grid; gap: 10px; margin: 14px 0; }
